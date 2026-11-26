@@ -4329,7 +4329,7 @@
           "description": "Longitude in decimal degrees, inside Curitiba (-49.45 to -49.15)."
         },
         "include": {
-          "description": "Parts to answer; default all three.",
+          "description": "Parts to answer; default place, service_areas and census (risk only when asked).",
           "minItems": 1,
           "type": "array",
           "items": {
@@ -4337,7 +4337,8 @@
             "enum": [
               "place",
               "service_areas",
-              "census"
+              "census",
+              "risk"
             ]
           }
         },
@@ -5086,6 +5087,120 @@
               ],
               "description": "IBGE 2022 census sector and neighbourhood; null when not in `include` or not read (then `partial` is true and `notes` says why)."
             },
+            "risk": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "inside_curitiba": {
+                      "type": "boolean"
+                    },
+                    "flood": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "class": {
+                                "type": "string"
+                              },
+                              "map_year": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "class",
+                              "map_year"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Flood classes as published; [] none mapped, not \"no risk\"; null not read or outside Curitiba"
+                    },
+                    "mass_movement": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "class": {
+                                "type": "string"
+                              },
+                              "map_year": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "class",
+                              "map_year"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Landslide classes as published; [] none mapped, not \"no risk\"; null not read or outside Curitiba"
+                    },
+                    "partial": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "source_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "checked_at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "description": "When the server read the oldest layer used for this part (cached for up to 6 hours)."
+                    }
+                  },
+                  "required": [
+                    "inside_curitiba",
+                    "flood",
+                    "mass_movement",
+                    "partial",
+                    "source",
+                    "source_url",
+                    "checked_at"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "SGB susceptibility maps; null when not in `include` or not read (then `partial` is true and `notes` says why)."
+            },
             "partial": {
               "type": "boolean",
               "description": "True when a part, or a layer inside one, was not read: the call's time budget ran out (requests to the host are 5 s apart) or the host failed. Call again: the layers already read are cached."
@@ -5096,6 +5211,7 @@
             "place",
             "service_areas",
             "census",
+            "risk",
             "partial"
           ],
           "additionalProperties": false

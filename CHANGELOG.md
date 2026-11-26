@@ -2,6 +2,14 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.54.0 - 2026-11-26
+
+Flood and landslide susceptibility at a point, phase B of the 1.0 roadmap. 27 tools. Publishes nothing.
+
+- `place_at_point`: new part `risk`, only when asked: flood and landslide classes of the SGB maps on GeoCuritiba
+  (layers 47, 48). `[]` is "none mapped", not "no risk"; not a laudo; Defesa Civil 199.
+- Contract: `include`, `risk`, description. No new host or link. Eval: q132; 128 of 132.
+
 ## 0.53.0 - 2026-11-26
 
 Municipal schools, CMEIs, CMAEEs and contracted CEIs, phase B of the 1.0 roadmap. 27 tools. Publishes nothing.

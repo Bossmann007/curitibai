@@ -119,6 +119,8 @@ function pointRoutes(lat: number, lon: number): Record<string, Route> {
     civil_district: attrs([{ nm_divisao: "Divisão Teste", nm_distrito: "99º Distrito Policial", sg_distrito: "99º DP", fonte: "PCPR TESTE" }]),
     fire_platoon: attrs([{ batalhao: "Batalhão Teste", companhia: "Companhia Teste", pelotao: "Pelotão Teste", sigla: "9ª Pel. BM", fonte: "CBMPR TESTE" }]),
     census_sector: attrs([{ cd_setor: "410690205010084", nm_bairro: CENSUS_BAIRRO, v0001: 231, v0007: 129, area_km2: 0.19, dens_pop_km2: 1229.99, renda_media: 4583.33 }]),
+    flood_susceptibility: attrs([{ classe: "Alta", ano: 2019 }]),
+    mass_movement: attrs([]),
   };
   const out: Record<string, Route> = {};
   const totals = censusBairroUrl(CENSUS_BAIRRO, 20);
