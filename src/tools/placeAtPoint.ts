@@ -302,6 +302,8 @@ async function riskAt(p: Point, reads: PointReads): Promise<RiskResult> {
   };
   const flood = await read("flood_susceptibility");
   const mass = await read("mass_movement");
+  // Both maps failed: nothing was read, so the part fails like the others (the facade then answers an error if it was alone).
+  if (errors.length === 2) throw errors.find((e) => !(e instanceof OutOfTimeError)) ?? errors[0];
   const year = flood?.find((s) => s.map_year)?.map_year;
   const note = [
     `Risk: suscetibilidade (carta do Serviço Geológico do Brasil${year ? `, ${year}` : ""}), 1:25,000, approximate ` +
@@ -447,7 +449,7 @@ export async function placeFacade(p: Point, include: readonly Part[], areas: Are
 
 export const placeAtPoint: ToolDef<typeof placeAtPointInput, typeof placeAtPointOutput> = {
   name: "place_at_point",
-  title: "Place, service areas and census of a point in Curitiba (IPPUC GeoCuritiba)",
+  title: "Place, service areas, census and risk of a point in Curitiba (IPPUC GeoCuritiba)",
   description:
     "Where is a point in Curitiba, who serves it, who lives there? `include`: place (bairro, regional, zoning, " +
     "street, IPTU PGV micro-region), service_areas (`areas`: care, safety, registry, civic, all), census (IBGE 2022; " +

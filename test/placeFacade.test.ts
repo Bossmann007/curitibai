@@ -252,11 +252,15 @@ describe("place_at_point outside Curitiba and privacy", () => {
     expect(calls.map((c) => `GET ${c.url}`)).toEqual([key("bairro", OTHER)]);
   });
 
-  it("risk: a susceptibility layer failing is null and partial, never []", async () => {
-    stubFetch({ ...routes(), [key("flood_susceptibility")]: { contentType: JSON_TYPE, body: "{}", status: 500 } });
-    const out = await facade({ ...AT, include: ["risk"] });
-    expect(out.data.risk).toMatchObject({ flood: null, mass_movement: null, partial: true }); // the host gate waits 60 s after a failure
+  it("risk: a failing susceptibility layer is an error when risk is alone, a null and partial part, never [], when others answered", async () => {
+    const down = { contentType: JSON_TYPE, body: "{}", status: 500 }; // the host gate waits 60 s after a failure
+    stubFetch({ ...routes(), [key("flood_susceptibility")]: down, [key("mass_movement")]: down });
+    expect(errorOf((await callAll({ ...AT, include: ["risk"] }))[0]!)).toMatchObject({ error: "source_unavailable" });
+    stubFetch({ ...routes(), [key("flood_susceptibility")]: down, [key("mass_movement")]: down });
+    const out = await facade({ ...AT, include: ["place", "risk"] });
+    expect(out.data.risk).toBeNull();
     expect(out.data.partial).toBe(true);
+    expect(out.data.place).not.toBeNull();
     expect(out.notes.join(" ")).not.toMatch(/no mapped susceptibility/);
   });
 
