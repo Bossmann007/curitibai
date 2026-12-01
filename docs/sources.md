@@ -2069,11 +2069,12 @@ Since 0.32.0 this is the `census` part of `place_at_point` ([ADR 0011](adr/0011-
   - RIGeo's "Termos de uso" page (`/info/end-user-agreement`) is a client-rendered shell: its body was not read, on
     2026-11-26 or on 2026-12-01 (the `/assets/i18n/*/end-user-agreement.html` paths return the same 751-byte shell). The
     32.8 MB map PDF (`CS-Curitiba.pdf`) and the zips of the item were not downloaded, so a reproduction statement in a
-    map imprint, if any, was not read.
+    map imprint, if any, was not read. A bounded look for the agreement in RIGeo's lazy script chunks stopped at
+    `/runtime.241359287ec42ea0.js` (18:36:47 UTC): it lists about 170 unnamed chunk ids, so the right one cannot be picked
+    without downloading them all.
   - Under [ADR 0001](adr/0001-facts-and-links-from-unlicensed-sources.md) the part returns facts only (class, year),
     with SGB, IPT and IPPUC cited in `source` and the notes (`license_note`: "No licence found; facts only; IPPUC, SGB
-    and IPT cited."), no copied text, no data file and no link to SGB. Nothing found forbids reuse, so ADR 0001 covers
-    it. The part was written as 0.54.0 under the owner's standing go-ahead of 2026-11-25 and paused; the owner's
+    and IPT cited."), no copied text, no data file and no link to SGB. Nothing found forbids reuse (if RIGeo's unread terms do, the part is removed), so ADR 0001 is applied as written. The part was written as 0.54.0 under the owner's standing go-ahead of 2026-11-25 and paused; the owner's
     2026-12-01 order was to review it and merge it as 0.90.0. The owner has not otherwise ruled on this licence.
 - **Requests by hand (2026-11-26 UTC, curl, User-Agent `curitibai-mcp/0.54 (+https://github.com/Bossmann007/curitibai)`,
   GET only, at least 5 s apart per host):** GeoCuritiba: `/robots.txt` 02:11:14; layers 47 and 48 metadata 02:11:20

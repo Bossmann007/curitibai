@@ -23,7 +23,7 @@ polygons) and 48 "Suscetibilidade a Movimentos de Massa" (50), group "Cartas de 
 Brasil", Curitiba only. robots.txt 404. No new server host, no new link. Details:
 [docs/sources.md](docs/sources.md#place_at_point-part-risk-sgb-susceptibility-maps-via-ippuc-geocuritiba-since-0900).
 
-**Licence decision: no licence found, nothing found forbids reuse, so ADR 0001 applies as written.**
+**Licence decision: no licence found, nothing found forbids reuse (RIGeo's terms body is unread), so ADR 0001 applies as written.**
 
 - RIGeo (SGB's repository) marks the Curitiba map (IPT, 2015) `dc.rights` "open": an access flag, no licence URI.
 - The item's `LICENSE` bundle is DSpace's unedited sample deposit text (depositor to repository), silent on reuse.
@@ -49,7 +49,7 @@ What the read showed and how this version handles it:
 2. **Part `risk`** in `place_at_point` (`src/tools/placeAtPoint.ts`), only when in `include` (the default stays
    `place`, `service_areas`, `census`: two more gated requests would slow every cold call). The bairro layer decides
    `inside_curitiba`; outside, neither map is asked and both lists are null. `flood` and `mass_movement`: distinct
-   `{class, map_year}`, at most 3; `[]` = none mapped (the note says "not no risk"); null = not read (`partial`). A risk part whose two maps both fail rejects like any part (an error when alone).
+   `{class, map_year}`, at most 3; `[]` = none mapped (the note says "not no risk"); null = not read (`partial`). A risk part whose maps are both unread rejects like any part (an error when alone).
 3. **Notes**: "suscetibilidade (carta do Serviço Geológico do Brasil, <ano>)", 1:25,000, approximate boundaries, not an
    official risk area, "não é laudo; em emergência, Defesa Civil 199", `weather_alerts`, no licence found, facts only,
    SGB, IPT and IPPUC cited. `source` credits SGB/CPRM, IPT and IPPUC/GeoCuritiba. The call's `license_note` cites SGB
@@ -73,7 +73,7 @@ sentences, the maps of other cities, any new host or link, any SGB data file.
 - `npx vitest run test/placeFacade.test.ts test/contracts.test.ts test/eval`: `include: ["risk"]` asks bairro, 47, 48
   in that order; classes and year as published, "Media" accented; the note has the wording above and never "área de
   risco"; `license_note` cites SGB and IPT; empty polygons give `[]` and "not no risk"; outside Curitiba asks only the
-  bairro layer and gives null; a failed layer (the host gate then cuts the other) is `source_unavailable` when `risk` is alone and a null part with `partial` when other parts answered; the default call does not ask the maps; q145
+  bairro layer and gives null; a failed flood layer (the host gate then cuts the landslide one) is `source_unavailable` when `risk` is alone and a null part with `partial` when other parts answered; a failed landslide layer alone keeps the flood classes, `mass_movement` null and `partial`; the default call does not ask the maps; q145
   answered; descriptions ≤ 400 each and ≤ 9,600 in total.
 - `node scripts/eval-summary.mjs`: `answered 141 / 145`.
 - `scripts/verify` exits 0 on the PR head; packed size under `MAX_PACKED_BYTES`.

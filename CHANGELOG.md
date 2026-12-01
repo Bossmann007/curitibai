@@ -13,7 +13,9 @@ Flood and landslide susceptibility at a point, phase B of the 1.0 roadmap. 27 to
   `census`).
 - Licence: no licence found for the SGB maps (checked 2026-12-01; `docs/sources.md`), so facts only under ADR 0001:
   `license_note` is "No licence found; facts only; IPPUC, SGB and IPT cited." when `risk` is answered.
-- Contract: `include`, `risk`, descriptions. No new host or link. Eval: q145; 141 of 145.
+- A call with only `risk` whose maps are both unread is `source_unavailable` (as for the other parts); with other parts
+  it is a null `risk` and `partial`; only the landslide map failing keeps the flood classes and sets `partial`.
+- Contract: `include`, `risk`, the tool title and description. No new host or link. Eval: q145; 141 of 145.
 
 ## 0.89.0 - 2026-11-27
 

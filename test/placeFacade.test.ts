@@ -252,15 +252,23 @@ describe("place_at_point outside Curitiba and privacy", () => {
     expect(calls.map((c) => `GET ${c.url}`)).toEqual([key("bairro", OTHER)]);
   });
 
-  it("risk: a failing susceptibility layer is an error when risk is alone, a null and partial part, never [], when others answered", async () => {
+  it("risk: the flood layer failing cuts the landslide one too (host gate), so risk alone is an error; with other parts it is a null, partial part", async () => {
     const down = { contentType: JSON_TYPE, body: "{}", status: 500 }; // the host gate waits 60 s after a failure
-    stubFetch({ ...routes(), [key("flood_susceptibility")]: down, [key("mass_movement")]: down });
+    stubFetch({ ...routes(), [key("flood_susceptibility")]: down });
     expect(errorOf((await callAll({ ...AT, include: ["risk"] }))[0]!)).toMatchObject({ error: "source_unavailable" });
-    stubFetch({ ...routes(), [key("flood_susceptibility")]: down, [key("mass_movement")]: down });
+    stubFetch({ ...routes(), [key("flood_susceptibility")]: down });
     const out = await facade({ ...AT, include: ["place", "risk"] });
     expect(out.data.risk).toBeNull();
     expect(out.data.partial).toBe(true);
     expect(out.data.place).not.toBeNull();
+    expect(out.notes.join(" ")).not.toMatch(/no mapped susceptibility/);
+  });
+
+  it("risk: only the landslide layer failing keeps the flood classes, mass_movement null and partial, never []", async () => {
+    stubFetch({ ...routes(), [key("mass_movement")]: { contentType: JSON_TYPE, body: "{}", status: 500 } });
+    const out = await facade({ ...AT, include: ["risk"] });
+    expect(out.data.risk).toMatchObject({ flood: [{ class: "Alta", map_year: 2019 }], mass_movement: null, partial: true });
+    expect(out.data.partial).toBe(true);
     expect(out.notes.join(" ")).not.toMatch(/no mapped susceptibility/);
   });
 
