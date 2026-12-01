@@ -30,6 +30,8 @@ const BODIES: Record<PointLayer, string> = {
   civil_registry: attrs([{ servicos: "9º SERVIÇO DE REGISTRO CIVIL", fonte: "Lei Teste 1/1900" }]),
   electoral_zone: attrs([{ zona_eleitoral: "999ª", num_locais: 1, num_secoes: 2, data_alteracao: "31/08/2099" }]),
   census_sector: attrs([{ cd_setor: "410690205010084", nm_bairro: "São Francisco", v0001: 231, v0007: 129, area_km2: 0.19, dens_pop_km2: 1229.99, renda_media: 4583.33 }]),
+  flood_susceptibility: attrs([{ classe: "Alta", ano: 2019 }, { classe: "Alta", ano: 2019 }]),
+  mass_movement: attrs([{ classe: "Media" }]),
 };
 const TOTALS_KEY = `GET ${censusBairroUrl("São Francisco", 20)}`;
 const TOTALS = attrs([{ persons: 5008, households: 2395, area_km2: 1.3055, sectors: 12 }]);
@@ -61,13 +63,14 @@ async function facade(args: Record<string, unknown>) {
 }
 
 const answered = (out: ReturnType<typeof placeAtPointOutput.parse>) =>
-  (["place", "service_areas", "census"] as const).filter((part) => out.data[part] !== null);
+  (["place", "service_areas", "census", "risk"] as const).filter((part) => out.data[part] !== null);
 
 describe("place_at_point include", () => {
   it.each<[string[], string[], PointLayer[]]>([
     [["place"], ["place"], ["bairro", "zoning_decree", "street"]],
     [["service_areas"], ["service_areas"], ["health_area", "cras_territory"]],
     [["census"], ["census"], ["census_sector"]],
+    [["risk"], ["risk"], ["bairro", "flood_susceptibility", "mass_movement"]],
     [["place", "service_areas"], ["place", "service_areas"], ["bairro", "health_area", "zoning_decree", "cras_territory"]],
     [["census", "place"], ["place", "census"], ["bairro", "census_sector", "zoning_decree"]],
     [["service_areas", "census", "service_areas"], ["service_areas", "census"], ["health_area", "census_sector", "cras_territory"]],
@@ -221,6 +224,52 @@ describe("place_at_point outside Curitiba and privacy", () => {
     expect(out.data.census).toMatchObject({ sector: null, sector_withheld: true, neighbourhood: { persons: 5008 } });
     expect(JSON.stringify(out)).not.toMatch(/9876|1850|410690205010084/);
     expect(out.notes.join(" ")).toMatch(/fewer than 20 occupied private households: its figures are withheld/);
+  });
+
+  it("risk: SGB classes as published (Media accented), year, susceptibility wording; never asked by default", async () => {
+    const calls = stubFetch(routes());
+    const out = await facade({ ...AT, include: ["risk"] });
+    expect(out.data.risk).toMatchObject({ inside_curitiba: true, flood: [{ class: "Alta", map_year: 2019 }], mass_movement: [{ class: "Média", map_year: null }], partial: false });
+    const note = out.notes.join(" ");
+    expect(note).toMatch(/suscetibilidade \(carta do Serviço Geológico do Brasil, 2019\)/);
+    expect(note).toMatch(/não é laudo; em emergência, Defesa Civil 199.*weather_alerts/);
+    expect(JSON.stringify(out)).not.toMatch(/área de risco/i);
+    expect(out.license_note).toBe("No licence found; facts only; IPPUC, SGB and IPT cited.");
+    calls.length = 0;
+    expect((await facade(AT)).data.risk).toBeNull();
+    expect(calls.map((c) => `GET ${c.url}`)).not.toContain(key("flood_susceptibility"));
+  });
+
+  it("risk: no polygon is [] with 'not no risk'; outside Curitiba asks no susceptibility layer", async () => {
+    stubFetch(routes({ flood_susceptibility: EMPTY, mass_movement: EMPTY }));
+    const out = await facade({ ...AT, include: ["risk"] });
+    expect(out.data.risk).toMatchObject({ flood: [], mass_movement: [] });
+    expect(out.notes.join(" ")).toMatch(/no mapped susceptibility at the point, not no risk/);
+    const calls = stubFetch(routes({ bairro: EMPTY }, OTHER));
+    const outside = await facade({ lat: OTHER.lat, lon: OTHER.lon, include: ["risk"] });
+    expect(outside.data.risk).toMatchObject({ inside_curitiba: false, flood: null, mass_movement: null });
+    expect(outside.notes.join(" ")).not.toMatch(/no mapped susceptibility/);
+    expect(calls.map((c) => `GET ${c.url}`)).toEqual([key("bairro", OTHER)]);
+  });
+
+  it("risk: the flood layer failing cuts the landslide one too (host gate), so risk alone is an error; with other parts it is a null, partial part", async () => {
+    const down = { contentType: JSON_TYPE, body: "{}", status: 500 }; // the host gate waits 60 s after a failure
+    stubFetch({ ...routes(), [key("flood_susceptibility")]: down });
+    expect(errorOf((await callAll({ ...AT, include: ["risk"] }))[0]!)).toMatchObject({ error: "source_unavailable" });
+    stubFetch({ ...routes(), [key("flood_susceptibility")]: down });
+    const out = await facade({ ...AT, include: ["place", "risk"] });
+    expect(out.data.risk).toBeNull();
+    expect(out.data.partial).toBe(true);
+    expect(out.data.place).not.toBeNull();
+    expect(out.notes.join(" ")).not.toMatch(/no mapped susceptibility/);
+  });
+
+  it("risk: only the landslide layer failing keeps the flood classes, mass_movement null and partial, never []", async () => {
+    stubFetch({ ...routes(), [key("mass_movement")]: { contentType: JSON_TYPE, body: "{}", status: 500 } });
+    const out = await facade({ ...AT, include: ["risk"] });
+    expect(out.data.risk).toMatchObject({ flood: [{ class: "Alta", map_year: 2019 }], mass_movement: null, partial: true });
+    expect(out.data.partial).toBe(true);
+    expect(out.notes.join(" ")).not.toMatch(/no mapped susceptibility/);
   });
 
   it("every part failing is an error, not an empty answer", async () => {

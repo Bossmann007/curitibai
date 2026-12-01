@@ -48,7 +48,7 @@ behind it.
   The links are public: consent is enforced by the citizen's client and assistant, not by withholding the URL, and a
   call without `open_step` returns every step with its link.
 - **User position (`place_at_point` since 0.22.0; its service areas since 0.23.0 and census since 0.27.0, separate tools
-  until 0.31.0).** It is the only tool that sends a position to a source, and every part follows the same rules. The point is rounded to 4 decimals (about 11 m) before anything else; only the rounded point is sent to
+  until 0.31.0).** It is the only tool that sends a position to a source, and every part, including `risk` (since 0.90.0: two more layer queries at the same point, same host), follows the same rules. The point is rounded to 4 decimals (about 11 m) before anything else; only the rounded point is sent to
   `geocuritiba.ippuc.org.br` (in the query URL), kept as the in-memory cache key (6 hours, at most 500 points) and
   returned. The full-precision position is never sent, cached, logged or written anywhere (the server writes no
   files and logs no request). A point outside the Curitiba box is refused before any request. Every other tool that

@@ -2,6 +2,21 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.90.0 - 2026-12-01
+
+Flood and landslide susceptibility at a point, phase B of the 1.0 roadmap. 27 tools. Publishes nothing. Written as
+0.54.0 (commit ef44be8, paused) and carried onto main (0.89.0) as 0.90.0; no 0.54.0 of this change was released.
+
+- `place_at_point`: new part `risk`, only when asked: flood and landslide classes of the Serviço Geológico do Brasil
+  susceptibility maps on GeoCuritiba (layers 47, 48), with the map year when the layer gives one. `[]` is "none
+  mapped", not "no risk"; not a laudo; Defesa Civil 199. The default `include` is unchanged (`place`, `service_areas`,
+  `census`).
+- Licence: no licence found for the SGB maps (checked 2026-12-01; `docs/sources.md`), so facts only under ADR 0001:
+  `license_note` is "No licence found; facts only; IPPUC, SGB and IPT cited." when `risk` is answered.
+- A call with only `risk` whose maps are both unread is `source_unavailable` (as for the other parts); with other parts
+  it is a null `risk` and `partial`; only the landslide map failing keeps the flood classes and sets `partial`.
+- Contract: `include`, `risk`, the tool title and description. No new host or link. Eval: q145; 141 of 145.
+
 ## 0.89.0 - 2026-11-27
 
 Annual procurement plan (PCA), phase B of the 1.0 roadmap. 27 tools. Publishes nothing. Built as 0.68.0 in PR #83

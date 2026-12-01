@@ -25,6 +25,11 @@
 - **IPPUC / GeoCuritiba data** (`city_facilities_search`): no licence found (checked 2026-11-21); facts only, with
   IPPUC cited as "IPPUC / GeoCuritiba" and the layer URL in every result; the sport and conservation unit types added
   in 0.24.0 cite "Fonte: IPPUC/GeoCuritiba (SMELJ / SMMA)".
+- **SGB susceptibility maps** (`place_at_point` `risk`, 0.90.0): no licence found (checked 2026-12-01; source and
+  quotes in [sources.md](sources.md#place_at_point-part-risk-sgb-susceptibility-maps-via-ippuc-geocuritiba-since-0900));
+  SGB's repository marks the Curitiba map "open" (an access flag, not a licence), its "Dados Abertos" page declares no
+  plan or licence and its footer reserves all rights; nothing found forbids reuse. Facts only (class, year), with SGB,
+  IPT and IPPUC cited and the layer URL in every result (ADR 0001).
 - **ANA telemetry data** (`river_levels`): no licence found (checked 2026-11-22); facts only, with ANA cited and the
   service URL in every result.
 - **Teatro Guaíra calendar** (`guaira_events`): no licence found (checked 2026-11-22); facts and links only, with
