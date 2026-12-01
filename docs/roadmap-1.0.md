@@ -414,3 +414,10 @@ planned totals per category and per requesting unit (Município de Curitiba 2027
 items, R$ 4.16 billion); never items or suppliers. The Curitiba App rows are unchanged (18, 16 covered). The citizen
 eval answers 140 of 144 questions (q140); 4 are gaps (real-time buses 2, other cities 2). No 0.68.0 was released:
 the earlier notes "q140 is left to v0.68.0, PR #83" mean this version.
+
+At v0.90.0 (phase B; written as v0.54.0 and paused, then carried onto main) `place_at_point` has a `risk` part, only when
+asked: the flood and landslide susceptibility classes (Baixa, Média, Alta) of the Serviço Geológico do Brasil maps on
+IPPUC's thematic layers 47 and 48, never called a risk area; `[]` means none mapped, not no risk; the note says it is
+not a laudo and gives Defesa Civil 199. No licence found for the maps (checked 2026-12-01), so facts only under ADR 0001.
+The Curitiba App rows are unchanged (18, 16 covered). The citizen eval answers 141 of 145 questions (q145); 4 are gaps
+(real-time buses 2, other cities 2). No 0.54.0 was released by this change: that number went to another version.

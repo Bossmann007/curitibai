@@ -135,6 +135,8 @@ function pointRoutes(lat: number, lon: number): Record<string, Route> {
     civil_registry: attrs([{ servicos: "9º SERVIÇO DE REGISTRO CIVIL", fonte: "Lei Estadual Teste 1/1900" }]),
     electoral_zone: attrs([{ zona_eleitoral: "999ª", num_locais: 45, num_secoes: 415, data_alteracao: "31/08/2099" }]),
     census_sector: attrs([{ cd_setor: "410690205010084", nm_bairro: CENSUS_BAIRRO, v0001: 231, v0007: 129, area_km2: 0.19, dens_pop_km2: 1229.99, renda_media: 4583.33 }]),
+    flood_susceptibility: attrs([{ classe: "Alta", ano: 2019 }]),
+    mass_movement: attrs([]),
   };
   const out: Record<string, Route> = {};
   const totals = censusBairroUrl(CENSUS_BAIRRO, 20);

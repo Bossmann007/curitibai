@@ -8,9 +8,11 @@ import {
   pointReads,
   roundPoint,
   STREET_RADIUS_M,
+  THEMATIC_SERVICE_URL,
   type Point,
   type PointReads,
   type PointFeature,
+  type PointLayer,
 } from "../sources/geocuritiba.js";
 import { distanceToPaths, FACILITIES_LICENSE_NOTE } from "./cityFacilitiesSearch.js";
 import { OutOfTimeError } from "../hostGate.js";
@@ -20,14 +22,16 @@ import { missingNote, serviceAreasAt, serviceAreasAtPointOutput } from "./servic
 
 export const PLACE_SOURCE = "Fonte: IPPUC/GeoCuritiba";
 const MAX_ZONES = 5;
+const RISK_LICENSE_NOTE = "No licence found; facts only; IPPUC, SGB and IPT cited.";
 
-const PARTS = ["place", "service_areas", "census"] as const;
+const PARTS = ["place", "service_areas", "census", "risk"] as const;
 type Part = (typeof PARTS)[number];
+const DEFAULT_PARTS: readonly Part[] = ["place", "service_areas", "census"];
 
 export const placeAtPointInput = {
   lat: z.number().min(-90).max(90).describe("Latitude in decimal degrees, inside Curitiba (-25.7 to -25.3)."),
   lon: z.number().min(-180).max(180).describe("Longitude in decimal degrees, inside Curitiba (-49.45 to -49.15)."),
-  include: z.array(z.enum(PARTS)).min(1).optional().describe("Parts to answer; default all three."),
+  include: z.array(z.enum(PARTS)).min(1).optional().describe("Parts to answer; default place, service_areas and census (risk only when asked)."),
   areas: z
     .enum(["care", "safety", "registry", "civic", "all"])
     .optional()
@@ -251,9 +255,74 @@ async function placeAt(p: Point, reads: PointReads): Promise<PlaceResult> {
   };
 }
 
+const Susc = z.object({ class: z.string(), map_year: z.number().int().nullable() });
+const susc = (what: string) =>
+  z.array(Susc).nullable().describe(`${what} classes as published; [] none mapped, not "no risk"; null not read or outside Curitiba`);
+const RiskData = z.object({
+  inside_curitiba: z.boolean(),
+  flood: susc("Flood"),
+  mass_movement: susc("Landslide"),
+  partial: z.boolean(),
+});
+interface RiskResult {
+  data: z.infer<typeof RiskData> & Point;
+  source: string;
+  source_url: string;
+  checked_at: string;
+  note: string;
+}
+
+function classesOf(features: PointFeature[]): z.infer<typeof Susc>[] {
+  const out = new Map<string, z.infer<typeof Susc>>();
+  for (const { attributes: a } of features) {
+    const c = cleanPointField(a.classe, 20);
+    if (c === null) continue;
+    const s = { class: c === "Media" ? "Média" : c, map_year: Number.isInteger(a.ano) ? (a.ano as number) : null };
+    out.set(JSON.stringify(s), s);
+  }
+  return [...out.values()].slice(0, 3);
+}
+
+async function riskAt(p: Point, reads: PointReads): Promise<RiskResult> {
+  const b = await reads.layer("bairro");
+  const times = [b.fetchedAt];
+  const { bairro, regional } = bairroOf(b.value);
+  const inside = bairro !== null || regional !== null;
+  const errors: unknown[] = [];
+  const read = async (layer: PointLayer) => {
+    if (!inside) return null;
+    try {
+      const r = await reads.layer(layer);
+      times.push(r.fetchedAt);
+      return classesOf(r.value);
+    } catch (err) {
+      errors.push(err);
+      return null;
+    }
+  };
+  const flood = await read("flood_susceptibility");
+  const mass = await read("mass_movement");
+  const year = flood?.find((s) => s.map_year)?.map_year;
+  const note = [
+    `Risk: suscetibilidade (carta do Serviço Geológico do Brasil${year ? `, ${year}` : ""}), 1:25,000, approximate ` +
+      "boundaries; not an official risk area; não é laudo; em emergência, Defesa Civil 199. Warnings: weather_alerts. " +
+      "No licence found; facts only; SGB, IPT and IPPUC cited.",
+    inside ? "" : "Outside Curitiba: the maps were not asked.",
+    [flood, mass].some((l) => l?.length === 0) ? "[] means no mapped susceptibility at the point, not no risk." : "",
+    errors.length > 0 ? `Partial: ${missingNote(errors)}` : "",
+  ];
+  return {
+    data: { ...p, inside_curitiba: inside, flood, mass_movement: mass, partial: errors.length > 0 },
+    source: "Serviço Geológico do Brasil (SGB/CPRM; IPT), via IPPUC/GeoCuritiba",
+    source_url: THEMATIC_SERVICE_URL,
+    checked_at: times.reduce((a, c) => (c < a ? c : a)),
+    note: note.filter(Boolean).join(" "),
+  };
+}
+
 type AreasResult = z.infer<typeof serviceAreasAtPointOutput>;
 type CensusResult = z.infer<typeof censusAtPointOutput>;
-type Result = PlaceResult | AreasResult | CensusResult;
+type Result = PlaceResult | AreasResult | CensusResult | RiskResult;
 
 /** Each part keeps its own credit and read time; its point is given once, at the top (`omit` drops it on parse). */
 const attribution = {
@@ -264,6 +333,7 @@ const attribution = {
 const PlacePart = placeResult.shape.data.omit({ lat: true, lon: true }).extend(attribution);
 const AreasPart = serviceAreasAtPointOutput.shape.data.omit({ lat: true, lon: true }).extend(attribution);
 const CensusPart = censusAtPointOutput.shape.data.omit({ lat: true, lon: true }).extend(attribution);
+const RiskPart = RiskData.extend(attribution);
 const notRead = "; null when not in `include` or not read (then `partial` is true and `notes` says why).";
 
 export const placeAtPointOutput = z.object({
@@ -274,6 +344,7 @@ export const placeAtPointOutput = z.object({
     place: PlacePart.nullable().describe(`Bairro, regional, zoning, nearest street and IPTU PGV micro-region${notRead}`),
     service_areas: AreasPart.nullable().describe(`Areas that cover the point${notRead}`),
     census: CensusPart.nullable().describe(`IBGE 2022 census sector and neighbourhood${notRead}`),
+    risk: RiskPart.nullable().describe(`SGB susceptibility maps${notRead}`),
     partial: z
       .boolean()
       .describe(
@@ -305,6 +376,7 @@ function jobsFor(include: readonly Part[], areas: Areas, p: Point, reads: PointR
   return PARTS.filter((part) => include.includes(part)).flatMap((part): Job[] => {
     if (part === "place") return [{ part, label: "place", run: () => placeAt(p, reads) }];
     if (part === "census") return [{ part, label: "census", run: () => censusAt(p, reads) }];
+    if (part === "risk") return [{ part, label: "risk", run: () => riskAt(p, reads) }];
     return groups.map((g) => ({ part, label: `service areas (${g})`, run: () => serviceAreasAt(p, reads, g) }));
   });
 }
@@ -353,7 +425,8 @@ export async function placeFacade(p: Point, include: readonly Part[], areas: Are
   // With `areas: "all"` and one group not read, the answer still says "all"; that group's lists stay null (not read).
   const areasResult = second ? mergeAreas(first!, second) : first && areas === "all" ? { ...first, data: { ...first.data, areas, partial: true } } : first;
   const [census] = answered("census") as CensusResult[];
-  const parts = [place, areasResult, census].filter((r) => r !== undefined);
+  const [risk] = answered("risk") as RiskResult[];
+  const parts = [place, areasResult, census, risk].filter((r) => r !== undefined);
   const cut = jobs.flatMap((j, i) => {
     const s = settled[i]!;
     return s.status === "rejected" ? [`Partial: the ${j.label} part was not read. ${missingNote([s.reason])}`] : [];
@@ -364,10 +437,11 @@ export async function placeFacade(p: Point, include: readonly Part[], areas: Are
       place: place ? PlacePart.parse(credit(place)) : null,
       service_areas: areasResult ? AreasPart.parse(credit(areasResult)) : null,
       census: census ? CensusPart.parse(credit(census)) : null,
+      risk: risk ? RiskPart.parse(credit(risk)) : null,
       partial: cut.length > 0 || parts.some((r) => r.data.partial),
     },
     notes: [COMMON_NOTE, ...parts.map((r) => r.note), ...cut],
-    license_note: FACILITIES_LICENSE_NOTE,
+    license_note: risk ? RISK_LICENSE_NOTE : FACILITIES_LICENSE_NOTE,
   };
 }
 
@@ -375,10 +449,10 @@ export const placeAtPoint: ToolDef<typeof placeAtPointInput, typeof placeAtPoint
   name: "place_at_point",
   title: "Place, service areas and census of a point in Curitiba (IPPUC GeoCuritiba)",
   description:
-    "Where is a point in Curitiba, who serves it, who lives there? `include`: place (bairro, " +
-    "regional, zoning, nearest street, IPTU PGV micro-region), service_areas (`areas`: care, safety, registry, civic, all) and census (IBGE 2022; sectors " +
-    `under ${MIN_HOUSEHOLDS} households withheld). Live from IPPUC's GeoCuritiba (not affiliated); only the point ` +
-    "rounded to 4 decimals is sent. If partial, call again. Read-only.",
+    "Where is a point in Curitiba, who serves it, who lives there? `include`: place (bairro, regional, zoning, " +
+    "street, IPTU PGV micro-region), service_areas (`areas`: care, safety, registry, civic, all), census (IBGE 2022; " +
+    `sectors under ${MIN_HOUSEHOLDS} households withheld), risk (SGB flood, landslide; on request). Live ` +
+    "from IPPUC (not affiliated); only the rounded point is sent. If partial, call again. Read-only.",
   inputSchema: placeAtPointInput,
   outputSchema: placeAtPointOutput,
   handler: async (args) => {
@@ -388,7 +462,7 @@ export const placeAtPoint: ToolDef<typeof placeAtPointInput, typeof placeAtPoint
       return fail("invalid_argument", "The point is outside Curitiba (latitude -25.7 to -25.3, longitude -49.45 to -49.15).");
     }
     try {
-      return ok(await placeFacade(p, args.include ?? PARTS, args.areas ?? "care", callStartBy()));
+      return ok(await placeFacade(p, args.include ?? DEFAULT_PARTS, args.areas ?? "care", callStartBy()));
     } catch (err) {
       return failFrom(err);
     }

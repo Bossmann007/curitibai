@@ -1263,7 +1263,9 @@ export type PointLayer =
   | "property_registry"
   | "civil_registry"
   | "electoral_zone"
-  | "census_sector";
+  | "census_sector"
+  | "flood_susceptibility"
+  | "mass_movement";
 
 const ZONING_FIELDS = "sg_zona,nm_zona,legislacao,data_versao";
 /** Service, layer id and fixed fields, read from the services on 2026-11-23 (see docs/sources.md). */
@@ -1289,6 +1291,9 @@ export const POINT_LAYERS: Record<PointLayer, { service: string; id: number; fie
   electoral_zone: { service: THEMATIC_SERVICE_URL, id: 13, fields: "zona_eleitoral,num_locais,num_secoes,data_alteracao" },
   // IBGE 2022 census sector (3,190 sectors): never v0005, v0006 (household-level averages) or nm_fcu.
   census_sector: { service: THEMATIC_SERVICE_URL, id: 43, fields: "cd_setor,nm_bairro,v0001,v0007,area_km2,dens_pop_km2,renda_media" },
+  // v0.90.0: SGB susceptibility maps; 48 has no `ano`.
+  flood_susceptibility: { service: THEMATIC_SERVICE_URL, id: 47, fields: "classe,ano" },
+  mass_movement: { service: THEMATIC_SERVICE_URL, id: 48, fields: "classe" },
 };
 
 export interface Point {

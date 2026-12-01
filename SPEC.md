@@ -1,8 +1,9 @@
-# SPEC: v0.89.0 Annual procurement plan (PCA)
+# SPEC: v0.90.0 Flood and landslide susceptibility at a point
 
 Approved: task brief from Boss (routine run under Enzo's standing go-ahead of 2026-11-25, "continua até pelo menos a 0.60"), not reviewed by Enzo
-Continued 2026-11-27 on a task brief that relays Enzo's approval to continue PR #83: main (0.88.0) merged in, the release
-renumbered from 0.68.0 to 0.89.0, and the licence question decided (below).
+Continued 2026-12-01 on a task brief that relays Enzo's order "review dele dai faz o merge" for this change (written as
+0.54.0, commit ef44be8, paused on a package-size overflow and the SGB licence question): ported onto main (0.89.0) and
+renumbered to 0.90.0; both questions decided below.
 **This change publishes nothing**: no workflow run, no tag, no merge.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
@@ -10,69 +11,69 @@ versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/ad
 
 ## Goal
 
-Answer "O que a Prefeitura planeja comprar em 2027?" from the Plano de Contratações Anual (PCA) that Curitiba municipal
-bodies publish in PNCP: how much each body plans to spend in a year, split by category (material, service, works) and
-by requesting unit (secretaria, departamento). Never supplier data. Smallest change: a `plan` mode of
-`procurement_search`.
+Phase B of [docs/roadmap-1.0.md](docs/roadmap-1.0.md): answer "A minha rua no Cajuru tem risco de alagamento?" with the
+flood and landslide susceptibility class of the Serviço Geológico do Brasil maps at a point. It is a susceptibility map,
+not an official risk-area designation and not a technical report: the answer never says "área de risco", says "não é
+laudo; em emergência, Defesa Civil 199", and points to `weather_alerts` for current warnings.
 
-## Source (read 2026-11-27 UTC)
+## Source (read 2026-11-26 UTC, licence rechecked 2026-12-01 UTC)
 
-`pncp.gov.br`, already contacted by `procurement_search` (same host, same gate, no new host or link). robots.txt 404
-(2026-11-27 00:54:17 UTC, User-Agent `curitibai-mcp/0.68`). gov.br/pncp "Dados Abertos" page, reread 01:01:54 UTC:
-the APIs give "itens do plano de contratações anual" and "Todas as buscas podem ser feitas sem necessidade de cadastro
-ou login"; the site is under CC BY-ND 3.0; no API terms found. Owner decision (2026-11-27, relayed in the task brief):
-the CC BY-ND licence covers the gov.br site and the API has no licence of its own, so the tool keeps returning only
-aggregate facts (totals), with credit to PNCP and the source link.
+IPPUC GeoCuritiba, `Publico_Interno_GeoCuritiba_BaseTematica/MapServer` layers 47 "Suscetibilidade à Inundação" (2,088
+polygons) and 48 "Suscetibilidade a Movimentos de Massa" (50), group "Cartas de Suscetibilidade - Serv. Geológico do
+Brasil", Curitiba only. robots.txt 404. No new server host, no new link. Details:
+[docs/sources.md](docs/sources.md#place_at_point-part-risk-sgb-susceptibility-maps-via-ippuc-geocuritiba-since-0900).
 
-The briefed route, Consulta `/api/consulta/v1/pca/atualizacao?cnpj=...`, timed out twice at 40 s and then answered
-in 27.8 s with 9,015 item rows (902 pages of 10) for one CNPJ and no year filter: unusable inside a 20 s call. Its two
-other PCA routes need a platform user id or a catalogue class. The PNCP API's own read routes (no auth in its OpenAPI)
-answer in about 0.1 s:
+**Licence decision: no licence found, nothing found forbids reuse, so ADR 0001 applies as written.**
 
-- `GET /api/pncp/v1/orgaos/{cnpj}/pca/{ano}/consolidado/unidades?pagina=1&tamanhoPagina=500`: one row per requesting
-  unit (name, item count, total value, publication and update dates). Município de Curitiba 2027: 31 units, 4,897
-  items, R$ 4,161,572,267.52, equal to its `/consolidado` total.
-- `GET /api/pncp/v1/orgaos/{cnpj}/pca/{ano}/valorescategoriaitem`: item count and total per category (Material,
-  Serviço, Obra, ...).
-- No plan for that body and year: HTTP 404 (the units route says "CNPJ do Órgão/Entidade inválido" even for a listed
-  body) or 422 "Nenhum Plano de Contratação Anual cadastrado para o ano informado".
+- RIGeo (SGB's repository) marks the Curitiba map (IPT, 2015) `dc.rights` "open": an access flag, no licence URI.
+- The item's `LICENSE` bundle is DSpace's unedited sample deposit text (depositor to repository), silent on reuse.
+- SGB's "Dados Abertos" page (2026-12-01): "O Serviço Geológico do Brasil - SGB, por não estar no escopo definido pelo
+  Decreto nº 8.777/2016, não possui Plano de Dados Abertos (PDA)." The site footer: "© Copyright 2024 SGB. Todos os
+  direitos reservados."
+- RIGeo's terms page is client-rendered and its body was not read; the map PDF was not downloaded.
+- So: facts only (class, year), SGB, IPT and IPPUC cited, `license_note` "No licence found; facts only; IPPUC, SGB and
+  IPT cited.", no copied text, no data file, no SGB link. If SGB's terms are later found to forbid reuse, the part is
+  removed (ADR 0001: removal on request).
 
-Item rows (descriptions) are not read: thousands per body, and free text.
+What the read showed and how this version handles it:
+
+- Layer 48 has no `ano`, `fonte` or `executor`: it is asked for `classe` only and its `map_year` is null.
+- Layer 47 says `ano` 2019 (execution "IPT (2014)", RIGeo citation 2015): the layer's year is returned as published.
+- Layer 48 spells "Media" without the accent: returned as "Média".
+- `geometriaaproximada` is 0 on every record: not returned; "approximate boundaries" comes from the 1:25,000 scale.
 
 ## Changes
 
-1. **Mode** `plan` of `procurement_search` (`src/tools/procurementPlan.ts`, one early branch in the handler). Inputs
-   `mode` (`search` default, unchanged), `year` (default next year in Brasília, at most next year), `body_cnpj`
-   (default `76417005000186`, Município de Curitiba; only the 15 listed bodies); `limit` caps the units. Search-only
-   arguments in plan mode, and `year`/`body_cnpj` without it, are `invalid_argument`. Output `data` is the search
-   object (unchanged) or the plan object: body, year, `plan_found`, item count, total, first publication and last
-   update, `categories[]`, the `units[]` with the largest totals, `units_total`, `discarded`, note. Two requests at
-   most, through the PNCP gate: units first; no plan stops there.
-   Why a mode and not a sibling tool: tool descriptions sum to 9,586 of the 9,600 ceiling (`test/contracts.test.ts`);
-   a sibling needed about 225 characters cut from other tools. The brief named the mode first, and ADR 0005's own
-   example (`tax_reform_curitiba`) has topics with different answer shapes. The rewritten description is 398
-   characters; the sum is 9,593.
-2. **Source** (`src/sources/pncp.ts`): URLs, a strict parser (rows of another CNPJ or year, or with a missing field,
-   are dropped and counted; a body that is not an array, or rows that all fail, is `source_unavailable`), unit and
-   body names through `maskObject`, and a 404/422 returned as "no plan" inside the gate's turn, so the gate does not
-   hold back the host.
-3. **Eval**: q140 "O que a Prefeitura planeja comprar em 2027?" → `procurement_search {mode: "plan", year: 2027}`,
-   expect `ok` with `data.units` and `data.categories`; synthetic fixtures. `RESULT_PATH` reads `data.items` or
-   `data.units`.
-4. **Docs and version**: docs/tools.md (row and Curitiba App "extra" row), docs/sources.md (robots rows, PCA section
-   with every request), README row, docs/roadmap-1.0.md, CHANGELOG 0.89.0, version 0.89.0 in `package.json`,
-   `package-lock.json`, `server.json`. Still 27 tools.
+1. **Layers** `flood_susceptibility` (47, `classe,ano`) and `mass_movement` (48, `classe`) in `POINT_LAYERS`
+   (`src/sources/geocuritiba.ts`): same point query, host gate, cache and fail-closed parser as the other areas.
+2. **Part `risk`** in `place_at_point` (`src/tools/placeAtPoint.ts`), only when in `include` (the default stays
+   `place`, `service_areas`, `census`: two more gated requests would slow every cold call). The bairro layer decides
+   `inside_curitiba`; outside, neither map is asked and both lists are null. `flood` and `mass_movement`: distinct
+   `{class, map_year}`, at most 3; `[]` = none mapped (the note says "not no risk"); null = not read (`partial`).
+3. **Notes**: "suscetibilidade (carta do Serviço Geológico do Brasil, <ano>)", 1:25,000, approximate boundaries, not an
+   official risk area, "não é laudo; em emergência, Defesa Civil 199", `weather_alerts`, no licence found, facts only,
+   SGB, IPT and IPPUC cited. `source` credits SGB/CPRM, IPT and IPPUC/GeoCuritiba. The call's `license_note` cites SGB
+   and IPT when `risk` is answered.
+4. **Contract**: `include` enum and description, `data.risk`, tool description (at most 400 characters; the sum stays
+   at most 9,600). Snapshot regenerated with `npm run contracts:update`; only `place_at_point` changed.
+5. **Eval**: q145 "A minha rua no Cajuru tem risco de alagamento?" → `place_at_point` `{lat: -25.4517, lon: -49.2158,
+   include: ["risk"]}`, expecting `data.risk.flood`; synthetic layers in `test/eval/world.ts`.
+6. **Docs and version**: README, docs/tools.md, docs/sources.md, docs/licences.md, docs/roadmap-1.0.md, CHANGELOG
+   0.90.0, version 0.90.0 in `package.json`, `package-lock.json`, `server.json`. The Curitiba App table is unchanged.
+7. **Package size**: no trimming needed on main. `MAX_PACKED_BYTES` stays 252,000 (not raised); packed size before and
+   after is in the PR body.
 
 ## Out of scope
 
-Item lists, a search inside a plan, other years' comparisons, every listed body in one call, the PCA CSV (bulk
-download), a public PNCP page link (the app route was not read).
+Official risk areas (Defesa Civil), any laudo, live flood alerts (stay in `weather_alerts`), the `fonte` and `projeto`
+sentences, the maps of other cities, any new host or link, any SGB data file.
 
 ## Check
 
-- `npx vitest run test/procurementPlan.test.ts test/contracts.test.ts test/eval`: plan with categories and the top
-  units sorted by total; masked unit names; dropped foreign rows; no plan → `plan_found: false` and the host still
-  answers the next call; unlisted CNPJ, a future year and mixed search/plan arguments → `invalid_argument`; q140 ok;
-  descriptions ≤ 9,600.
-- `node scripts/eval-summary.mjs`: `answered 140 / 144`.
-- `scripts/verify` exits 0 on the PR head; packed size under the `MAX_PACKED_BYTES` limit.
+- `npx vitest run test/placeFacade.test.ts test/contracts.test.ts test/eval`: `include: ["risk"]` asks bairro, 47, 48
+  in that order; classes and year as published, "Media" accented; the note has the wording above and never "área de
+  risco"; `license_note` cites SGB and IPT; empty polygons give `[]` and "not no risk"; outside Curitiba asks only the
+  bairro layer and gives null; a failed layer gives null and `partial`; the default call does not ask the maps; q145
+  answered; descriptions ≤ 400 each and ≤ 9,600 in total.
+- `node scripts/eval-summary.mjs`: `answered 141 / 145`.
+- `scripts/verify` exits 0 on the PR head; packed size under `MAX_PACKED_BYTES`.
