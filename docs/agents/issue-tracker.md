@@ -2,6 +2,8 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
+**Never file a security flaw as a public issue.** Report it privately at https://github.com/Bossmann007/curitibai/security/advisories/new (see `SECURITY.md`). Never put personal data in an issue (see `CONTRIBUTING.md`).
+
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
