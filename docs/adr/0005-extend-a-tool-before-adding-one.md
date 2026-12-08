@@ -25,6 +25,19 @@ A new tool is right when the source, the guards or the answer shape differ.
 Where it is written: `SPEC.md` at tag v0.21.0 (`git show v0.21.0:SPEC.md`), "v0.20.0 changes" and "v0.21.0 changes";
 CHANGELOG 0.20.0 and 0.21.0; `docs/tools.md`.
 
+### Ceiling (owner approval 2026-12-08, issue 127)
+
+The tool list has two byte ceilings, checked by the stdio smoke test (`scripts/smoke.mjs`) in `scripts/verify`:
+
+- `name`, `description` and `inputSchema` of all tools, as compact JSON: at most 50,000 bytes. This is the part a model
+  reads to choose a tool. 35,776 bytes for 27 tools on 2026-12-08.
+- The whole list, `outputSchema` and the other fields included: at most 160,000 bytes, for clients that load every
+  definition at once. 137,666 bytes on 2026-12-08, of which `outputSchema` is about 100 KB.
+
+The ceiling counts bytes, not tools. A new service of the coverage backlog becomes a selector value of an existing tool
+or part of a facade ([ADR 0011](0011-one-place-facade.md)) first. When a new tool would pass a ceiling, two tools are
+merged before it is added. Trimming `outputSchema` waits until the second ceiling gets close.
+
 ## Consequences
 
 - Tool descriptions grow (the selector values and their notes); `docs/tools.md` lists them in the tool's row.

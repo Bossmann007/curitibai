@@ -7,6 +7,10 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 - The npm package no longer ships `CHANGELOG.md`: it was 212 KB of the 845 KB unpacked and grew with each release,
   leaving 4,396 bytes under the 252,000-byte packed ceiling. Packed size drops from 247,604 to 177,470 bytes. The full
   history stays in the repository. `scripts/check-pack.mjs` now refuses the file.
+- Decision (Enzo, 2026-12-08, issue 127): the tool list is capped in bytes, not in number of tools. The stdio smoke
+  test in `scripts/verify` fails when `name`, `description` and `inputSchema` of all tools pass 50,000 bytes of compact
+  JSON (35,776 today, 27 tools), or the whole list, `outputSchema` included, passes 160,000 bytes (137,666 today).
+  `docs/adr/0005` records the ceiling and how new services respect it.
 
 ## 0.91.0 - 2026-12-08
 
