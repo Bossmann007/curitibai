@@ -9,11 +9,15 @@ means a guide with the official link, and the citizen acts ([ADR 0010](adr/0010-
 
 1.0 is released only when all of these hold:
 
-1. **Every Curitiba App row is covered.** Each row of the table in
+1. **Every gated Curitiba App row is covered.** Each row of the table in
    [Compared with the Curitiba App](tools.md#compared-with-the-curitiba-app) has the status ✓ (a data tool answers it)
    or "guide + official link, citizen acts" (`city_service_guide`, for a service that needs a login). A row marked
    `partial` or `—` is not covered. A row can also leave the table only when the app no longer offers it, with the
-   source that says so.
+   source that says so. A row can leave the count, and stay in the table, in one narrow case: it is how the app
+   works, not a service of the city, and it is marked `out of scope`. Today that is one row, the AI assistant,
+   by Enzo's decision of 2026-12-08: CuritibAI is an MCP server that gives tools to the assistant the user picks, so
+   that row can never be data or a guide. A row that is a service, or is only hard to cover, never qualifies; the
+   scoreboard's test fails if any other row is marked `out of scope`.
 2. **Every Carta de Serviços service is reachable.** Each service of the Prefeitura's Carta de Serviços is either
    answered by a data tool or covered by a `city_service_guide` guide with its official link. `city_services_search`
    finding the service page is not enough on its own.
@@ -43,8 +47,11 @@ CURITIBAI_DATA_DIR=/path/to/your/data node scripts/coverage-report.mjs
 
 A dev script, not in the package; it reads and never writes or fetches. It prints:
 
-- **Part (a):** the Curitiba App rows by status (data, guide, partial, none, extras), how many are covered and which
-  are not.
+- **Part (a):** the Curitiba App rows by status (data, guide, partial, none, out of scope, extras), how many gated
+  rows are covered and which are not. A row with the status `out of scope` (since v0.91.0; the exact words, nothing
+  after them) is listed by name, in the terminal and in the JSON summary (`out_of_scope`), and is not counted in
+  `gated` or in `covered_pct`; `covered_pct_all_rows` is the same count over every row but the extras, and `rows` still
+  counts those.
 - **Part (b)**, only when your local Carta copy exists (the same `carta-servicos.json` that `city_services_search`
   reads, [Local data files](local-data.md)): each service classed data, guide or none, with counts and percentages
   per category (since v0.37.0 also `guide_generated` and `reachable_without_generated_pct`), the uncovered count per
@@ -421,3 +428,9 @@ IPPUC's thematic layers 47 and 48, never called a risk area; `[]` means none map
 not a laudo and gives Defesa Civil 199. No licence found for the maps (checked 2026-12-01), so facts only under ADR 0001.
 The Curitiba App rows are unchanged (18, 16 covered). The citizen eval answers 141 of 145 questions (q145); 4 are gaps
 (real-time buses 2, other cities 2). No 0.54.0 was released by this change: that number went to another version.
+
+At v0.91.0 (phase B) the AI assistant row of the Curitiba App table is `out of scope` and leaves the gate count (Enzo's
+decision of 2026-12-08: it is how the app answers, not a city service; the row stays in the table). The scoreboard has
+the new status. No new question, source or host. The Curitiba App rows are 18, 17 gated, 16 covered (94.1%; 88.9% over all 18); real-time
+buses stays not covered. The citizen eval answers 141 of 145 questions (no new question in this version); 4 are gaps
+(real-time buses 2, other cities 2).

@@ -41,6 +41,7 @@ const TABLE = `# Tools
 | School calendar | ✓ (municipal network) | x |
 | 156 (requests; [i](https://example.invalid/i)) | guide + official link, citizen acts | x |
 | EstaR (parking) * | — | x |
+| How it answers ([chat](https://example.invalid/c)) | out of scope | x |
 | — | extra (not named in the listing) | x |
 
 ## Deferred
@@ -89,13 +90,27 @@ describe("coverage-report", () => {
       { feature: "School calendar", status: "data" },
       { feature: "156", status: "guide" },
       { feature: "EstaR (parking)", status: "none" },
+      { feature: "How it answers", status: "out_of_scope" },
       { feature: "extra", status: "extra" },
     ]);
-    expect(appReport(rows)).toMatchObject({ rows: 5, data: 2, guide: 1, partial: 1, none: 1, extra: 1, covered: 3, covered_pct: 60 });
+    expect(appReport(rows)).toMatchObject({ rows: 6, gated: 5, data: 2, guide: 1, partial: 1, none: 1, extra: 1, covered: 3, covered_pct: 60, covered_pct_all_rows: 50 });
+  });
+
+  it("an out of scope row is listed apart and leaves the gate count; a row that is not covered stays in it", () => {
+    const report = appReport(parseAppTable(TABLE));
+    expect(report.out_of_scope).toEqual(["How it answers"]);
+    expect(report.not_covered).toEqual(["AI assistant (partial)", "EstaR (parking) (none)"]);
+    const moved = appReport(parseAppTable(TABLE.replace("| partial |", "| out of scope |")));
+    expect([moved.gated, moved.covered, moved.covered_pct, moved.out_of_scope]).toEqual([4, 3, 75, ["AI assistant", "How it answers"]]);
+    expect(appReport(parseAppTable(TABLE.replace("| ✓ |", "| out of scope |"))).covered).toBe(2);
+    expect(summary(report, null).app.out_of_scope).toEqual(["How it answers"]);
   });
 
   it("an unknown status cell fails instead of being counted", () => {
     expect(() => parseAppTable(TABLE.replace("| — |", "| maybe |"))).toThrow(/unknown status "maybe" in row "EstaR \(parking\)"/);
+    for (const near of ["out of scopee", "outofscope", "out-of-scope", "scope", "out of scope, partial", "out of scope (for now)"]) {
+      expect(() => parseAppTable(TABLE.replace("| out of scope |", `| ${near} |`))).toThrow(new RegExp(`unknown status "${near.replace(/[()]/g, "\\$&")}" in row "How it answers"`));
+    }
     expect(() => parseAppTable("# no section")).toThrow(/no "## Compared with the Curitiba App" section/);
   });
 
@@ -103,6 +118,13 @@ describe("coverage-report", () => {
     const rows = parseAppTable(readFileSync(join(import.meta.dirname, "..", "docs", "tools.md"), "utf8"));
     expect(rows.length).toBeGreaterThan(10);
     expect(rows.some((r) => r.status === "extra")).toBe(true);
+  });
+
+  it("the real table takes only the AI assistant row out of the gate (decision 2026-12-08, docs/roadmap-1.0.md rule 1)", () => {
+    const report = appReport(parseAppTable(readFileSync(join(import.meta.dirname, "..", "docs", "tools.md"), "utf8")));
+    expect(report.out_of_scope).toEqual(["AI assistant"]);
+    expect(report.gated).toBe(report.rows - 1);
+    expect(report.not_covered).toContain("Real-time buses (none)");
   });
 
   it("counts per category and overall; uncovered titles never reach the JSON summary", () => {
@@ -151,6 +173,10 @@ describe("coverage-report", () => {
       const typo = run(["--tools", tools, "--carta", join(dir, "missing.json")]);
       expect([typo.code, typo.error]).toEqual([2, "coverage-report: FAIL: cannot read the catalog (ENOENT)"]);
       expect(absent.text).toMatch(/"carta": null/);
+
+      expect(absent.text).toMatch(/5 gated rows, 3 covered \(60%\); 1 out of scope, not counted \(all 6 rows: 50%\)/);
+      expect(absent.text).toMatch(/ {2}out of scope: How it answers/);
+      expect(absent.text).toMatch(/"out_of_scope": \[\n {6}"How it answers"\n {4}\]/);
 
       writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify({ items: ITEMS }));
       const both = run(["--tools", tools], { CURITIBAI_DATA_DIR: dir });

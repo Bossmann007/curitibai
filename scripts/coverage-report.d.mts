@@ -1,6 +1,6 @@
 // Types for scripts/coverage-report.mjs, so the tests can import it (the script itself is plain JavaScript).
 
-export type AppStatus = "data" | "guide" | "partial" | "none" | "extra";
+export type AppStatus = "data" | "guide" | "partial" | "none" | "extra" | "out_of_scope";
 export type Coverage = "data" | "guide" | "none";
 export interface CategoryCount {
   category: string;
@@ -13,13 +13,16 @@ export interface CategoryCount {
 }
 export interface AppReport {
   rows: number;
+  gated: number;
   data: number;
   guide: number;
   partial: number;
   none: number;
   extra: number;
+  out_of_scope: string[];
   covered: number;
   covered_pct: number;
+  covered_pct_all_rows: number;
   not_covered: string[];
 }
 export interface CartaReport {
