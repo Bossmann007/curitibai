@@ -2,6 +2,26 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.91.0 - 2026-12-08
+
+The AI assistant row leaves the 1.0 gate count, phase B of the 1.0 roadmap. 27 tools. Publishes nothing.
+
+- Owner decision (Enzo, 2026-12-08): CuritibAI is a read-only MCP server that gives tools to the assistant the user
+  picks (Claude, ChatGPT) and does not answer by itself, so the "AI assistant" row of the Curitiba App table can never
+  be covered by design. It stays in the table, status `out of scope` (was `partial`), with its reason and the date.
+- `docs/roadmap-1.0.md` rule 1: a row may be marked `out of scope` when the owner decides CuritibAI cannot offer it by
+  design; it stays in the table with its reason, is not counted and the decision is dated. The rule that a row leaves
+  the table only when the app no longer offers it is unchanged.
+- `scripts/coverage-report.mjs`: the status `out of scope` (exact words) is a class of its own, `out_of_scope`, left
+  out of the gated rows like `extra` and counted apart. Part (a) now prints `17 gated rows, 16 covered (94.1%)` with
+  `out of scope 1` beside the other counts; in the JSON summary `rows` is the gated count (17, was 18) and `out_of_scope`
+  is new. Real-time buses stays not covered. A status with other words around it, or any unknown one, still fails with
+  exit 2.
+- Docs: `docs/tools.md` (the row, the line above the table, the refresh note), the README line on the gate and the
+  roadmap's scoreboard description and "Where it stands" say the same.
+- No tool behaviour or contract change, no new question, source, host or dependency; the citizen eval is unchanged
+  (141 of 145; 4 gaps).
+
 ## 0.90.0 - 2026-12-01
 
 Flood and landslide susceptibility at a point, phase B of the 1.0 roadmap. 27 tools. Publishes nothing. Written as

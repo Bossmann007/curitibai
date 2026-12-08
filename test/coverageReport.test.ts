@@ -94,8 +94,20 @@ describe("coverage-report", () => {
     expect(appReport(rows)).toMatchObject({ rows: 5, data: 2, guide: 1, partial: 1, none: 1, extra: 1, covered: 3, covered_pct: 60 });
   });
 
+  it("an out of scope row is parsed, counted apart and left out of the gate", () => {
+    const rows = parseAppTable(TABLE.replace("| partial |", "| out of scope |"));
+    expect(rows[0]).toEqual({ feature: "AI assistant", status: "out_of_scope" });
+    const report = appReport(rows);
+    expect(report).toMatchObject({ rows: 4, data: 2, guide: 1, partial: 0, none: 1, out_of_scope: 1, extra: 1, covered: 3, covered_pct: 75 });
+    expect(report.not_covered).toEqual(["EstaR (parking) (none)"]);
+    expect(appReport(parseAppTable(TABLE)).out_of_scope).toBe(0);
+  });
+
   it("an unknown status cell fails instead of being counted", () => {
     expect(() => parseAppTable(TABLE.replace("| — |", "| maybe |"))).toThrow(/unknown status "maybe" in row "EstaR \(parking\)"/);
+    for (const near of ["out of scopee", "outofscope", "out-of-scope", "out of scope, partial"]) {
+      expect(() => parseAppTable(TABLE.replace("| partial |", `| ${near} |`))).toThrow(`unknown status "${near}" in row "AI assistant"`);
+    }
     expect(() => parseAppTable("# no section")).toThrow(/no "## Compared with the Curitiba App" section/);
   });
 
@@ -103,6 +115,7 @@ describe("coverage-report", () => {
     const rows = parseAppTable(readFileSync(join(import.meta.dirname, "..", "docs", "tools.md"), "utf8"));
     expect(rows.length).toBeGreaterThan(10);
     expect(rows.some((r) => r.status === "extra")).toBe(true);
+    expect(rows.find((r) => r.feature === "AI assistant")?.status).toBe("out_of_scope");
   });
 
   it("counts per category and overall; uncovered titles never reach the JSON summary", () => {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Coverage scoreboard for the 1.0 gate (docs/roadmap-1.0.md). Dev only, not in the package; reads, never writes.
-// (a) the "Compared with the Curitiba App" table in docs/tools.md: rows by status (data, guide, partial, none, extra);
+// (a) the "Compared with the Curitiba App" table in docs/tools.md: rows by status (data, guide, partial, none, out of
+//     scope, extra); an out of scope row is counted apart and is not part of the gate (docs/roadmap-1.0.md, rule 1);
 // (b) the user's local Carta de Serviços copy (CURITIBAI_DATA_DIR/carta-servicos.json, the file city_services_search
 //     reads): each service is data (a tool answers it), guide (a hand-written city_service_guide guide, or the guide
 //     the tool generates from the copy, counted apart as guide_generated) or none, by the rules below. Absent copy:
@@ -184,6 +185,7 @@ const STATUS = [
   [/^partial\b/, "partial"],
   [/^—$/, "none"],
   [/^extra\b/, "extra"],
+  [/^out of scope$/, "out_of_scope"],
 ];
 
 const cells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
@@ -217,10 +219,13 @@ export function parseAppTable(markdown) {
 
 const pct = (n, total) => (total === 0 ? 0 : Math.round((n * 1000) / total) / 10);
 
-/** Part (a): counts by status; the gate counts every non-extra row, covered = data or guide (partial is not covered). */
+/**
+ * Part (a): counts by status; the gate counts every row except extra and out of scope (the owner's decision,
+ * docs/roadmap-1.0.md rule 1), covered = data or guide (partial is not covered).
+ */
 export function appReport(rows) {
   const count = (s) => rows.filter((r) => r.status === s).length;
-  const gated = rows.filter((r) => r.status !== "extra");
+  const gated = rows.filter((r) => r.status !== "extra" && r.status !== "out_of_scope");
   const covered = gated.filter((r) => r.status === "data" || r.status === "guide").length;
   return {
     rows: gated.length,
@@ -228,6 +233,7 @@ export function appReport(rows) {
     guide: count("guide"),
     partial: count("partial"),
     none: count("none"),
+    out_of_scope: count("out_of_scope"),
     extra: count("extra"),
     covered,
     covered_pct: pct(covered, gated.length),
@@ -340,8 +346,8 @@ export function main(argv, env = process.env, out = console.log, err = console.e
   try {
     const opts = parseArgs(argv, env);
     const app = appReport(parseAppTable(readInput(opts.tools, "the tools table")));
-    out(`Curitiba App comparison (docs/tools.md): ${app.rows} rows, ${app.covered} covered (${app.covered_pct}%)`);
-    out(`  data ${app.data} | guide ${app.guide} | partial ${app.partial} | none ${app.none} | extras ${app.extra}`);
+    out(`Curitiba App comparison (docs/tools.md): ${app.rows} gated rows, ${app.covered} covered (${app.covered_pct}%)`);
+    out(`  data ${app.data} | guide ${app.guide} | partial ${app.partial} | none ${app.none} | out of scope ${app.out_of_scope} | extras ${app.extra}`);
     for (const f of app.not_covered) out(`  not covered: ${f}`);
     const items = opts.carta === null ? null : readCarta(opts.carta, opts.explicit);
     let carta = null;
