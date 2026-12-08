@@ -22,6 +22,7 @@ export interface AppReport {
   out_of_scope: string[];
   covered: number;
   covered_pct: number;
+  covered_pct_all_rows: number;
   not_covered: string[];
 }
 export interface CartaReport {

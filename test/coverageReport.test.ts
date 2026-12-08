@@ -93,26 +93,23 @@ describe("coverage-report", () => {
       { feature: "How it answers", status: "out_of_scope" },
       { feature: "extra", status: "extra" },
     ]);
-    expect(appReport(rows)).toMatchObject({ rows: 6, gated: 5, data: 2, guide: 1, partial: 1, none: 1, extra: 1, covered: 3, covered_pct: 60 });
+    expect(appReport(rows)).toMatchObject({ rows: 6, gated: 5, data: 2, guide: 1, partial: 1, none: 1, extra: 1, covered: 3, covered_pct: 60, covered_pct_all_rows: 50 });
   });
 
   it("an out of scope row is listed apart and leaves the gate count; a row that is not covered stays in it", () => {
     const report = appReport(parseAppTable(TABLE));
     expect(report.out_of_scope).toEqual(["How it answers"]);
     expect(report.not_covered).toEqual(["AI assistant (partial)", "EstaR (parking) (none)"]);
-    // Moving a not-covered row out of the gate is the only way the percentage rises: 3 of 5 becomes 3 of 4.
     const moved = appReport(parseAppTable(TABLE.replace("| partial |", "| out of scope |")));
     expect([moved.gated, moved.covered, moved.covered_pct, moved.out_of_scope]).toEqual([4, 3, 75, ["AI assistant", "How it answers"]]);
-    // An out of scope row is never counted as covered, so it cannot raise the covered count.
     expect(appReport(parseAppTable(TABLE.replace("| ✓ |", "| out of scope |"))).covered).toBe(2);
     expect(summary(report, null).app.out_of_scope).toEqual(["How it answers"]);
   });
 
   it("an unknown status cell fails instead of being counted", () => {
     expect(() => parseAppTable(TABLE.replace("| — |", "| maybe |"))).toThrow(/unknown status "maybe" in row "EstaR \(parking\)"/);
-    // Only the exact words "out of scope" are a status: a near miss is unknown, never a quiet way out of the gate.
-    for (const near of ["out of scopee", "outofscope", "out-of-scope", "scope"]) {
-      expect(() => parseAppTable(TABLE.replace("| out of scope |", `| ${near} |`))).toThrow(new RegExp(`unknown status "${near}" in row "How it answers"`));
+    for (const near of ["out of scopee", "outofscope", "out-of-scope", "scope", "out of scope, partial", "out of scope (for now)"]) {
+      expect(() => parseAppTable(TABLE.replace("| out of scope |", `| ${near} |`))).toThrow(new RegExp(`unknown status "${near.replace(/[()]/g, "\\$&")}" in row "How it answers"`));
     }
     expect(() => parseAppTable("# no section")).toThrow(/no "## Compared with the Curitiba App" section/);
   });
@@ -177,7 +174,7 @@ describe("coverage-report", () => {
       expect([typo.code, typo.error]).toEqual([2, "coverage-report: FAIL: cannot read the catalog (ENOENT)"]);
       expect(absent.text).toMatch(/"carta": null/);
 
-      expect(absent.text).toMatch(/5 gated rows, 3 covered \(60%\); 1 out of scope, not counted \(6 rows besides extras\)/);
+      expect(absent.text).toMatch(/5 gated rows, 3 covered \(60%\); 1 out of scope, not counted \(all 6 rows: 50%\)/);
       expect(absent.text).toMatch(/ {2}out of scope: How it answers/);
       expect(absent.text).toMatch(/"out_of_scope": \[\n {6}"How it answers"\n {4}\]/);
 

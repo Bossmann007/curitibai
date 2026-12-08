@@ -10,12 +10,12 @@ The AI assistant row leaves the 1.0 gate count, phase B of the 1.0 roadmap. 27 t
   answers. CuritibAI is an MCP server that gives tools to the assistant the user picks, so the row can never be data or
   a guide. It stays in the table, now with the status `out of scope`, and is out of the gate count.
 - `scripts/coverage-report.mjs` knows the status `out of scope` (class `out_of_scope`, not `extra`: extras are features
-  CuritibAI adds). Part (a) prints `17 gated rows, 16 covered (94.1%); 1 out of scope, not counted (18 rows besides
-  extras)` and lists the row by name; the JSON summary has the new keys `gated` (17, the denominator of `covered_pct`)
-  and `out_of_scope` (the row names). `rows` keeps its meaning, every row but the extras (18). Real-time buses stays
+  CuritibAI adds). Part (a) prints `17 gated rows, 16 covered (94.1%); 1 out of scope, not counted (all 18 rows: 88.9%)` and lists the row by name; the JSON summary has the new keys `gated` (17, the denominator of `covered_pct`),
+  `covered_pct_all_rows` (88.9, the same 16 over all 18 rows, so the rise from the new denominator stays visible) and
+  `out_of_scope` (the row names). `rows` keeps its count, every row but the extras (18), but is no longer the denominator. Real-time buses stays
   not covered. An unknown status still fails with exit 2.
-- Guard: a test fails if any row other than the AI assistant is `out of scope`, so the status cannot quietly lift the
-  percentage. `docs/roadmap-1.0.md` rule 1 states the exception: a row that is how the app works, not a service, by this
+- Guard: a test fails if any row other than the AI assistant is `out of scope`, and the status is the exact words
+  `out of scope` (trailing text is an unknown status), so it cannot quietly lift the percentage. `docs/roadmap-1.0.md` rule 1 states the exception: a row that is how the app works, not a service, by this
   decision only.
 - Docs: the row's Why cell and the line above the table say it is out of the gate count and why; the roadmap's
   scoreboard section lists the new status.

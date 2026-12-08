@@ -185,7 +185,7 @@ const STATUS = [
   [/^partial\b/, "partial"],
   [/^—$/, "none"],
   [/^extra\b/, "extra"],
-  [/^out of scope\b/, "out_of_scope"],
+  [/^out of scope$/, "out_of_scope"],
 ];
 
 const cells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
@@ -221,7 +221,8 @@ const pct = (n, total) => (total === 0 ? 0 : Math.round((n * 1000) / total) / 10
 
 /**
  * Part (a): counts by status. `rows` is every row but the extras; the gate (`gated`) is those minus the out_of_scope
- * rows, which are listed by name and never count as covered. Covered = data or guide (partial is not covered).
+ * rows, which are listed by name and never count as covered; `covered_pct_all_rows` is the same covered count over every
+ * row, so the rise from dropping a row stays visible. Covered = data or guide (partial is not covered).
  */
 export function appReport(rows) {
   const count = (s) => rows.filter((r) => r.status === s).length;
@@ -239,6 +240,7 @@ export function appReport(rows) {
     out_of_scope: appRows.filter((r) => r.status === "out_of_scope").map((r) => r.feature),
     covered,
     covered_pct: pct(covered, gated.length),
+    covered_pct_all_rows: pct(covered, appRows.length),
     not_covered: gated.filter((r) => r.status === "partial" || r.status === "none").map((r) => `${r.feature} (${r.status})`),
   };
 }
@@ -348,7 +350,7 @@ export function main(argv, env = process.env, out = console.log, err = console.e
   try {
     const opts = parseArgs(argv, env);
     const app = appReport(parseAppTable(readInput(opts.tools, "the tools table")));
-    out(`Curitiba App comparison (docs/tools.md): ${app.gated} gated rows, ${app.covered} covered (${app.covered_pct}%); ${app.out_of_scope.length} out of scope, not counted (${app.rows} rows besides extras)`);
+    out(`Curitiba App comparison (docs/tools.md): ${app.gated} gated rows, ${app.covered} covered (${app.covered_pct}%); ${app.out_of_scope.length} out of scope, not counted (all ${app.rows} rows: ${app.covered_pct_all_rows}%)`);
     out(`  data ${app.data} | guide ${app.guide} | partial ${app.partial} | none ${app.none} | out of scope ${app.out_of_scope.length} | extras ${app.extra}`);
     for (const f of app.not_covered) out(`  not covered: ${f}`);
     for (const f of app.out_of_scope) out(`  out of scope: ${f}`);
