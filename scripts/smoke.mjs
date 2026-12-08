@@ -79,6 +79,18 @@ if (JSON.stringify(names) !== JSON.stringify(expected)) {
   console.error(`smoke: unexpected tools ${JSON.stringify(names)}`);
   process.exit(1);
 }
+const MAX_MODEL_READ_BYTES = 50_000;
+const MAX_TOOLS_LIST_BYTES = 160_000;
+const modelReadBytes = Buffer.byteLength(
+  JSON.stringify(tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))),
+);
+const toolsListBytes = Buffer.byteLength(JSON.stringify(tools));
+if (modelReadBytes > MAX_MODEL_READ_BYTES || toolsListBytes > MAX_TOOLS_LIST_BYTES) {
+  console.error(
+    `smoke: tools/list too large: name+description+inputSchema ${modelReadBytes} bytes (max ${MAX_MODEL_READ_BYTES}), whole list ${toolsListBytes} bytes (max ${MAX_TOOLS_LIST_BYTES}); extend an existing tool or merge two before adding one (docs/adr/0005)`,
+  );
+  process.exit(1);
+}
 // The built server reads its version from package.json (dist/../package.json), the one place it is written.
 const pkgVersion = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 if (client.getServerVersion()?.version !== pkgVersion) {
@@ -139,6 +151,9 @@ console.log(`smoke: bus_stops_near OK (${near.structuredContent.data.total} synt
 console.log(`smoke: bus_departures OK (${bus.structuredContent.data.total} synthetic weekday departures of line 901)`);
 console.log(`smoke: city_services_search OK (${cs.structuredContent.data.total} synthetic services match "ficticia")`);
 console.log(`smoke: tools/list over stdio OK (${names.length} tools: ${names.join(", ")})`);
+console.log(
+  `smoke: tools/list size OK (name+description+inputSchema ${modelReadBytes} of ${MAX_MODEL_READ_BYTES} bytes, whole list ${toolsListBytes} of ${MAX_TOOLS_LIST_BYTES})`,
+);
 {
   const bad = spawnSync(process.execPath, ["dist/server.js"], {
     env: { PATH: process.env.PATH ?? "", CURITIBAI_REMOTE_DATA: "maybe" },
