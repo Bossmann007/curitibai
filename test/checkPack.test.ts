@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkNotices, checkPack, MAX_PACKED_BYTES, REQUIRED_NOTICES, scanSecrets } from "../scripts/check-pack.mjs";
 
-const base = ["package.json", "README.md", "LICENSE", "CHANGELOG.md", "docs/licences.md", "dist/server.js", "dist/tools/busLines.js"];
+const base = ["package.json", "README.md", "LICENSE", "docs/licences.md", "dist/server.js", "dist/tools/busLines.js"];
 const pack = (paths: string[], size = 1000) => ({ files: paths.map((path) => ({ path })), size });
 
 describe("scripts/check-pack.mjs", () => {
@@ -24,6 +24,10 @@ describe("scripts/check-pack.mjs", () => {
 
   it("refuses a path that is not on the allowlist", () => {
     expect(checkPack(pack([...base, "scripts/verify"]))).toEqual([expect.stringContaining("not on the allowlist")]);
+  });
+
+  it("refuses CHANGELOG.md, whose full history stays in the repository", () => {
+    expect(checkPack(pack([...base, "CHANGELOG.md"]))).toEqual([expect.stringContaining("not on the allowlist")]);
   });
 
   it("refuses a dist/ file that no src/ module builds", () => {
