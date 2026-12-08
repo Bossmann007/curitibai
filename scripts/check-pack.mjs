@@ -21,7 +21,6 @@ const ALLOWED = [
   /^package\.json$/,
   /^README\.md$/,
   /^LICENSE$/,
-  /^CHANGELOG\.md$/,
   /^docs\/licences\.md$/, // the data licences, including the ODbL notice for dist/sources/osmBundled.js
   /^dist\/[A-Za-z0-9_/.-]+\.js$/,
 ];

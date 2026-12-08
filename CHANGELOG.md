@@ -2,6 +2,12 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## Unreleased
+
+- The npm package no longer ships `CHANGELOG.md`: it was 212 KB of the 845 KB unpacked and grew with each release,
+  leaving 4,396 bytes under the 252,000-byte packed ceiling. Packed size drops from 247,604 to 177,470 bytes. The full
+  history stays in the repository. `scripts/check-pack.mjs` now refuses the file.
+
 ## 0.91.0 - 2026-12-08
 
 The AI assistant row leaves the 1.0 gate count, phase B of the 1.0 roadmap. 27 tools. Publishes nothing.

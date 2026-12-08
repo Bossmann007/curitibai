@@ -27,7 +27,6 @@
   },
   "files": [
     "dist/",
-    "CHANGELOG.md",
     "docs/licences.md"
   ],
   "publishConfig": {
