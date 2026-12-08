@@ -14,7 +14,7 @@ import { buildDataDir, NOW, routesFor } from "./world.js";
 
 const BANK = JSON.parse(readFileSync(new URL("./citizen-questions.json", import.meta.url), "utf8")) as Question[];
 const TOOLS = new Map<string, (typeof tools)[number]>(tools.map((t) => [t.name, t]));
-/** The App gaps of docs/tools.md (rows partial or none, AI assistant aside) that the bank must ask about. */
+/** The App gaps of docs/tools.md (rows partial or none; the out of scope AI assistant row is aside) that the bank must ask about. */
 const APP_GAPS = ["realtime_bus"];
 
 let dataDir = "";
