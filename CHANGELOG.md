@@ -42,7 +42,8 @@ user's own computer. 30 tools. Publishes nothing.
   8,886 to 9,150 of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 36,416 to 37,257 of
   50,000; whole list 121,656 to 124,025 of 160,000; packed 193,803 to 208,265 of 252,000. No ceiling changed.
 - Tests: synthetic zips only (no INEP row): filters, order independent of score, null markers, comma decimals,
-  `downloading`, both stages when `stage` is omitted, cache reuse and revalidation by HEAD (same ETag, changed ETag,
+  `downloading`, both stages when `stage` is omitted (one stage's failure keeps the other's rows, with a note), an
+  over-long ETag not kept, cache reuse and revalidation by HEAD (same ETag, changed ETag,
   5xx, then no request for 24 hours even after a restart), next edition, an unreadable next edition downloaded once
   (and, with no cache, the fallback to the known one), zip and xlsx
   deleted, cache under 200 KB, unexpected entry name, duplicate and encrypted entries, uncompressed cap, entity not

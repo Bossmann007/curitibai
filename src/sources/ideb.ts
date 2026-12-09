@@ -53,8 +53,8 @@ export const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 export const HEAD_TIMEOUT_MS = 30_000;
 /** Cache older than this is revalidated by HEAD (Last-Modified or ETag). */
 export const REVALIDATE_MS = 30 * 24 * 60 * 60 * 1000;
-/** A lock older than the download timeout plus a minute belongs to a process that died. */
-export const LOCK_STALE_MS = DOWNLOAD_TIMEOUT_MS + 60_000;
+/** One job may download every stage under one lock: older than that, plus a minute per stage, it belongs to a dead process. */
+export const LOCK_STALE_MS = STAGES.length * (DOWNLOAD_TIMEOUT_MS + 60_000);
 /** After a failed download the next call answers the failure for this long, then tries again. */
 export const FAILURE_BACKOFF_MS = 10 * 60 * 1000;
 const MAX_CACHE_BYTES = 1024 * 1024;
@@ -402,7 +402,10 @@ async function downloadZip(dir: string, url: string, name: string): Promise<Fetc
     throw networkError(err);
   }
   renameSync(part, inDir(dir, name));
-  return { lastModified: res.headers["last-modified"] ?? null, etag: res.headers["etag"] ?? null, size };
+  // Kept only within the cache schema's limits, so a valid download always gives a cache that reads back.
+  const lm = res.headers["last-modified"] ?? null;
+  const etag = res.headers["etag"] ?? null;
+  return { lastModified: lm !== null && lm.length <= 64 ? lm : null, etag: etag !== null && etag.length <= 200 ? etag : null, size };
 }
 
 /** A zip on disk as a ByteSource (read-only, no-follow). */

@@ -56,7 +56,8 @@ Measured 2026-12-09 on this laptop (line about 38 Mbit/s to a reference host):
    divulgacao_anos_(iniciais|finais)_escolas_<year>.zip`. `node:https`, same User-Agent, no redirect, 128 MiB cap per
    zip, 10 minute timeout, streamed to `os.tmpdir()/curitibai/ideb/` (created 0700; refused when it or its parent is a
    link, another user's or writable by others), files created exclusive and no-follow as `.part` then renamed, one
-   download at a time behind a lock file (pid inside; a dead or 11-minute-old lock is taken over). Cache: one JSON per
+   download at a time behind a lock file (pid inside; a dead process's lock, or one older than 11 minutes per stage, is
+   taken over). With `stage` omitted, a stage that fails is named in `note` and the other stage's rows are still returned. Cache: one JSON per
    stage, validated with zod on read (1 MiB cap). Revalidation by HEAD after 30 days (ETag, else Last-Modified); a 5xx
    keeps the cache with a note. Any failed refresh keeps the cache, records what failed and a retry time in the cache
    file (24 hours), and a newer edition this version cannot read is not downloaded again (with no cache, the known

@@ -93,13 +93,23 @@ export const schoolIdeb: ToolDef<typeof schoolIdebInput, typeof schoolIdebOutput
   outputSchema: schoolIdebOutput,
   handler: async ({ query, inep_code, stage, limit }) => {
     const stages: Stage[] = stage ? [stage] : [...STAGES];
-    let answers: StageAnswer[];
-    try {
-      answers = stages.map((s) => idebStage(s));
-    } catch (err) {
-      return failIdeb(err);
+    // Each stage on its own: one stage's failure does not hide the other's rows; the call fails only when all failed.
+    const answers: StageAnswer[] = [];
+    const failed: { stage: Stage; err: unknown }[] = [];
+    for (const s of stages) {
+      try {
+        answers.push(idebStage(s));
+      } catch (err) {
+        failed.push({ stage: s, err });
+      }
     }
+    if (answers.length === 0) return failIdeb(failed[0]!.err);
     const notes: string[] = [];
+    for (const f of failed) {
+      const text = (failIdeb(f.err).content[0] as { text: string }).text;
+      const message = (JSON.parse(text) as { message?: string }).message ?? "";
+      notes.push(`The ${STAGE_PT[f.stage]} results are not available now: ${message}`.trim());
+    }
     const downloading = answers.filter((a) => a.status === "downloading");
     if (downloading.length > 0) {
       const what = downloading.map((a) => `${STAGE_PT[a.stage]}, cerca de ${mb(a.status === "downloading" ? a.bytes : EXPECTED_BYTES[a.stage])} MB`).join("; ");

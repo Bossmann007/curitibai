@@ -310,6 +310,27 @@ describe("school_ideb tool", () => {
     expect(readdirSync(idebDir())).toEqual([]);
   });
 
+  it("with stage omitted, one stage's failure keeps the other stage's rows, with a note", async () => {
+    fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 }, [zipUrl("anos_finais", 2025)]: new InepTlsError() });
+    await call({});
+    await idebJobDone();
+    const res = await call({});
+    expect(res.isError, JSON.stringify(res.content)).toBeFalsy();
+    const out = schoolIdebOutput.parse(res.structuredContent);
+    expect(out.data).toMatchObject({ status: "ready", total: 3 });
+    expect(out.data.schools.every((x) => x.stage === "anos_iniciais")).toBe(true);
+    expect(out.data.note).toMatch(/The anos finais results are not available now: INEP's download server/);
+  });
+
+  it("an over-long ETag from INEP is not kept, so the cache still reads back (no endless re-download)", async () => {
+    const calls = fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025, etag: `"${"x".repeat(300)}"` } });
+    await ready({ stage: "anos_iniciais" });
+    calls.length = 0;
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(calls).toEqual([]);
+  });
+
   it("an oversize zip is refused at 128 MiB and nothing is kept", async () => {
     const transport: InepTransport = async (_url, method) => ({
       status: method === "HEAD" ? 404 : 200,
