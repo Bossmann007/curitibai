@@ -27,7 +27,7 @@ HEAD on `..._escolas_<year+2>.zip`; that works while INEP keeps the naming patte
 column layout needs a small release.
 
 **Licence.** Each user's computer downloads straight from INEP, so CuritibAI commits and packs no copy of INEP rows.
-Values unchanged, no computed score, attribution, sorted by name. Fine under CC BY (the dados.gov.br dataset) or CC
+Values unchanged (a school name over 300 characters is cut, so the cache file always reads back), no computed score, attribution, sorted by name. Fine under CC BY (the dados.gov.br dataset) or CC
 BY-ND (the gov.br site footer); decision 4 and the INEP e-mail no longer block this tool. Test and eval fixtures are
 synthetic.
 
@@ -103,7 +103,7 @@ Measured on a rebuilt `dist` over stdio; main 0.100.0 (`cc33470`) before, this v
 | Descriptions sum (`MAX_DESCRIPTIONS_SUM`) | 8,886 | 9,150 | 9,600 |
 | name + description + inputSchema (ADR 0005) | 36,416 | 37,257 | 50,000 |
 | Whole tools/list (ADR 0005) | 121,656 | 124,025 | 160,000 |
-| Packed (`MAX_PACKED_BYTES`) | 194,584 | 209,627 | 252,000 |
+| Packed (`MAX_PACKED_BYTES`) | 194,584 | 209,682 | 252,000 |
 
 ## Fallback (not taken; Enzo's decision)
 

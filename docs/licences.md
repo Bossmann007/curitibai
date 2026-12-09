@@ -54,7 +54,7 @@
   Decreto 8.777/2016, art. 2º III, asks open data users only for credit; INEP's results page footer carries the gov.br
   site default, CC BY-ND 3.0. Not proven: that the per-school zip is that dataset's resource. So the tool is built to fit
   either: each user's computer downloads the file from INEP, CuritibAI ships and commits no INEP row (test fixtures
-  are synthetic), values are returned unchanged, selected columns only, no computed score, sorted by name, with "INEP,
+  are synthetic), values are returned unchanged (a school name over 300 characters is cut), selected columns only, no computed score, sorted by name, with "INEP,
   Ideb resultados por escola; filtered to Curitiba by CuritibAI" and the file link in every result.
 - **Test fixtures with real third-party content**:
 

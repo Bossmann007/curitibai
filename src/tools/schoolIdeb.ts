@@ -64,7 +64,7 @@ export function idebLicenseNote(url: string, lastModified: string | null): strin
     "Curitiba by CuritibAI. Licence: Creative Commons Attribution (dados.gov.br dataset 'Índice de Desenvolvimento da " +
     "Educação Básica (Ideb)'); Decreto 8.777/2016 asks for credit only. Values are unchanged and only selected " +
     "columns are returned; no score is computed. Format conversions: a comma decimal is read as a number and INEP's " +
-    "non-numeric markers as null. Downloaded from INEP by this computer, not by CuritibAI. Unofficial; not " +
+    "non-numeric markers as null; a school name over 300 characters is cut, ending in '…'. Downloaded from INEP by this computer, not by CuritibAI. Unofficial; not " +
     "affiliated with INEP."
   );
 }
