@@ -2,6 +2,13 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.126.0 - 2026-12-09
+
+Feature PRs stop changing the version: each adds `changes/<branch>.md` (CHANGELOG entry and spec); a release PR made by
+`scripts/release.mjs` writes the version, the CHANGELOG heading and `SPEC.md`
+([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md), accepted by Enzo 2026-12-09; ADR 0006 amended). `--check` is a
+new `scripts/verify` step; `scripts/pr-size.mjs` skips lines deleted under `changes/`. Same tools. Publishes nothing.
+
 ## 0.121.0 - 2026-12-09
 
 `tax_reform_curitiba` `rates` returns the Receita's own CBS rate next to the reference rate, and warns when 2026 values

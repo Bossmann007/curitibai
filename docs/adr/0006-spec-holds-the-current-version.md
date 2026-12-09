@@ -1,6 +1,8 @@
 # 0006. `SPEC.md` describes the current version only; releases are checked
 
-Status: Accepted (v0.21.1 brief, owner approval 2026-11-23)
+Status: Accepted (v0.21.1 brief, owner approval 2026-11-23); amended by [0016](0016-version-at-release-from-change-fragments.md)
+(2026-12-09): the version, CHANGELOG heading and `SPEC.md` change only in a release PR, read "version" below as
+"release".
 
 ## Context
 
@@ -12,7 +14,8 @@ decisions recorded only there were hard to find. The version was also written tw
 ## Decision
 
 - `SPEC.md` holds only the version being built: goal, changes, out of scope, check and the `Approved:` line. At each
-  version it is rewritten; the old text stays in git (`git show v<version>:SPEC.md`).
+  version it is rewritten; the old text stays in git (`git show v<version>:SPEC.md`). Since ADR 0016, a feature PR
+  writes these in its `changes/` fragment and `scripts/release.mjs` writes `SPEC.md` for the release.
 - What changed per version goes in `CHANGELOG.md`; a decision that must outlive its version goes in an ADR here.
 - The version is written once, in `package.json`; the server reads it at start.
 - `scripts/check-release.mjs` (run by `scripts/verify`) fails when `package.json` is not the newest CHANGELOG release,
