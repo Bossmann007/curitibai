@@ -37,7 +37,8 @@ downloading ANP's 8 MB files.
 
 - No `www.gov.br` in `ALLOWED_HOSTS`, no per-source cap, no host gate or 24 h cache for ANP in the server.
 - `layout_changed` is split: the collector stops on a CSV header without a needed column; the tool answers
-  `layout_changed` when the published JSON does not have the collector's exact shape.
+  `layout_changed` when the published JSON is not `format` 1 or a row has a key other than the collector's (unknown
+  keys elsewhere in the file are dropped, so the collector can add one later).
 - The stale note uses the newest collection date (over 14 days), since an unchanged survey week writes no new file.
 - Licence wording: CC BY (dados.gov.br) per the 2026-12-09 licence check, with the CC BY-ND handling kept.
 

@@ -133,7 +133,7 @@ export function fuelPricesResult(
         NOTE +
         empty +
         (stale
-          ? ` The newest collection in the copy is more than ${FUEL_STALE_DAYS} days old (stale: true): the weekly collection may have stopped.`
+          ? ` The newest collection in the copy is more than ${FUEL_STALE_DAYS} days old (stale: true): ANP may not have published a new week, or the weekly collection may have stopped.`
           : ""),
     },
     source_url: ANP_DATASET_URL,

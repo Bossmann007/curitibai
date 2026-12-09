@@ -304,6 +304,7 @@ export async function run({ fetch, now, env, log, sleep = (ms) => new Promise((r
         cmp(a.price_brl, b.price_brl),
     );
     const output = {
+      format: 1,
       license_note: LICENSE_NOTE,
       dataset_url: DATASET_URL,
       fetched_at: now().toISOString(),

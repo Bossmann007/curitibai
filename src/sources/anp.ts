@@ -57,6 +57,8 @@ const FuelRow = z
   })
   .strict();
 
+// Unknown keys of a file entry or of the whole file are dropped (never returned or cached), so the collector can add
+// one without breaking installed servers; the rows stay strict, so a row with any other key refuses the whole file.
 const FuelFileEntry = z
   .object({
     url: z.string().startsWith(ANP_FILE_PREFIX),
@@ -65,18 +67,18 @@ const FuelFileEntry = z
     records: z.number().int().min(0),
     curitiba_rows: z.number().int().min(0),
     skipped: z.number().int().min(0),
-  })
-  .strict();
+  });
 
-export const FuelFile = z
-  .object({
-    license_note: z.literal(ANP_LICENSE),
-    dataset_url: z.literal(ANP_DATASET_URL),
-    fetched_at: IsoDateTime,
-    files: z.array(FuelFileEntry).min(1).max(3),
-    rows: z.array(FuelRow).max(5000),
-  })
-  .strict();
+/** `format` 1: the shape written by scripts/fetch-fuel-prices.mjs since 0.102.0. The tool answers with its own licence
+ * line and link, so the file's may be corrected later without breaking installed servers. */
+export const FuelFile = z.object({
+  format: z.literal(1),
+  license_note: z.string().min(1).max(500),
+  dataset_url: z.string().startsWith("https://www.gov.br/anp/").max(300),
+  fetched_at: IsoDateTime,
+  files: z.array(FuelFileEntry).min(1).max(3),
+  rows: z.array(FuelRow).max(5000),
+});
 
 export interface FuelRowData {
   product: string;

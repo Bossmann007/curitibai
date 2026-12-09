@@ -116,6 +116,7 @@ export function buildDataDir(): string {
   writeFileSync(
     join(dir, FUEL_FILE),
     JSON.stringify({
+      format: 1,
       license_note: ANP_LICENSE,
       dataset_url: ANP_DATASET_URL,
       fetched_at: checkedAt,

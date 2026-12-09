@@ -122,6 +122,7 @@ describe("scripts/fetch-fuel-prices.mjs (weekly collector)", () => {
     }
     expect(sleeps).toEqual([GAP_MS, GAP_MS, GAP_MS]);
     const out = output();
+    expect(out.format).toBe(1);
     expect(out.license_note).toBe(LICENSE_NOTE);
     expect(out.license_note).toBe("Fonte: ANP, Levantamento de Preços de Combustíveis, CC BY (dados.gov.br), filtrado por CuritibAI");
     expect(out.fetched_at).toBe("2026-12-12T11:41:00.000Z");

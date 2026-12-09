@@ -28,8 +28,11 @@ main is 0.100.0 (PR 140) and 0.101.0 is taken by the open `school_ideb` pull req
 - Tool: `product` (7), optional `bairro` (accents and case ignored, ANP's spelling), `limit` 1-100 (default 30).
   `total` is counted before `limit`; no average, minimum or ranking; `stale: true` with a note when the newest
   collection in the copy is more than 14 days old (measured from the newest collection date, not the file date, since
-  an unchanged week writes no new file). A file that does not have the collector's exact shape (any extra key such as
-  a CNPJ) is `layout_changed`; a CSV header change is caught earlier, by the collector. Local
+  an unchanged week writes no new file). A file that is not `format` 1, or a row with any key other than the
+  collector's (such as a CNPJ), is `layout_changed`; unknown keys elsewhere in the file are dropped, never returned or
+  cached, and the tool answers with its own licence line, so the file's can be corrected later without breaking
+  installed servers. A CSV header change is caught earlier, by the collector. The masking guard changed 0 of the 740
+  real rows of Gate 0. Local
   `CURITIBAI_DATA_DIR/fuel/curitiba.json` first, else the published copy (cached 1 hour); `CURITIBAI_REMOTE_DATA=0`
   turns the published copy off.
 - Gate 0, the collector once against the live files (2026-12-09 05:22-05:23 UTC, from the owner's machine): 7,966,000,

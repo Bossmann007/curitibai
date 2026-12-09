@@ -120,18 +120,33 @@ describe("fuel_prices", () => {
     expect(res.isError).toBe(true);
     expect(errorOf(res)).toMatchObject({ error: "layout_changed" });
     expect(JSON.stringify(res)).not.toMatch(/98\.765|PLANTADO/);
+    // An unknown top-level key (a later collector field) is accepted but dropped: never returned or cached.
     const top = JSON.parse(text);
-    top.revenda = ["x"];
+    top.revenda = ["AUTO POSTO SINTETICO PLANTADO LTDA"];
     writeLocal(JSON.stringify(top));
+    const res2 = await call({ product: "gasolina" });
+    expect(res2.isError).toBeFalsy();
+    expect(JSON.stringify(res2)).not.toContain("PLANTADO");
+    expect(JSON.stringify(buildFuel(top))).not.toContain("PLANTADO");
+    // A file without format 1 is refused.
+    const noFormat = JSON.parse(text);
+    delete noFormat.format;
+    writeLocal(JSON.stringify(noFormat));
     expect(errorOf(await call({ product: "gasolina" }))).toMatchObject({ error: "layout_changed" });
   });
 
-  it("reads the published copy when there is no local one; extra keys there are refused and never cached", async () => {
-    const calls = stubFetch({ [`GET ${URL_PUBLISHED}`]: { body: text, contentType: "text/plain; charset=utf-8" } });
-    const out = fuelPricesOutput.parse((await call({ product: "etanol" })).structuredContent);
+  it("reads the published copy when there is no local one; the second call is served from the cache with no planted value", async () => {
+    // The published file carries a planted company name at the top level (dropped) on top of the collector's output.
+    const doc = { ...JSON.parse(text), revenda: "AUTO POSTO SINTETICO PLANTADO LTDA" };
+    const calls = stubFetch({ [`GET ${URL_PUBLISHED}`]: { body: JSON.stringify(doc), contentType: "text/plain; charset=utf-8" } });
+    const first = await call({ product: "etanol" });
+    const out = fuelPricesOutput.parse(first.structuredContent);
     expect(out.data.total).toBe(3);
     expect(out.data.note).toContain(URL_PUBLISHED);
-    expect(calls).toEqual([{ url: URL_PUBLISHED, method: "GET" }]);
+    const second = await call({ product: "gasolina", limit: 100 });
+    expect(second.isError).toBeFalsy();
+    expect(calls).toEqual([{ url: URL_PUBLISHED, method: "GET" }]); // one fetch: the second answer came from the cache
+    for (const res of [first, second]) for (const p of PLANTED) expect(JSON.stringify(res)).not.toContain(p);
   });
 
   it("published copy with a CNPJ key: layout_changed, nothing returned", async () => {
