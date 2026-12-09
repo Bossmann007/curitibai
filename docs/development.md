@@ -71,7 +71,7 @@ Approved: Enzo <date>   (when the change needs it)
 `node scripts/release.mjs --check` (a `scripts/verify` step) fails on a missing, empty, repeated or unknown section.
 To release: from `main`, `git switch -c release/X.Y.Z`, `node scripts/release.mjs [X.Y.Z]` (default: next minor; it
 writes nothing when a fragment is wrong or there is none), read the diff, `scripts/verify`, open the release PR, then
-merge and tag as below. PRs merged behind `main` are first tested together by the `verify` run on `main` after the
+merge and tag as below (only when `changes/` is empty at the merge commit; else a new release branch). PRs merged behind `main` are first tested together by the `verify` run on `main` after the
 merge: a red run there gets a fix PR before the next release.
 
 ## Release

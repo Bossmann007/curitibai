@@ -4,17 +4,10 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 
 ## 0.126.0 - 2026-12-09
 
-Feature PRs stop changing the version: each adds a fragment `changes/<branch>.md` (its CHANGELOG entry and spec), and a
-release PR made by `scripts/release.mjs` writes the version, the CHANGELOG heading and `SPEC.md`
-([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md), Proposed; ADR 0006 amended). Same tools and
-answers. 31 tools. Publishes nothing. This PR still follows the old rule (0.121.0 to 0.125.0 merge first).
-
-- `scripts/release.mjs` (Node built-ins only): `--check` checks each fragment's sections (new `scripts/verify` step);
-  with no flag it folds the fragments into `## X.Y.Z`, rewrites `SPEC.md`, bumps `package.json`, `package-lock.json`
-  and `server.json` and deletes the fragments, or writes nothing when a fragment is wrong or there is none.
-- `scripts/pr-size.mjs`: lines deleted under `changes/` do not count.
-- `docs/development.md` "Changes and releases", `CONTRIBUTING.md` steps 3 and 6.
-- Tests: fragments to heading, version bump, empty `changes/`, bad fragment, the CLI in a temporary copy.
+Feature PRs stop changing the version: each adds `changes/<branch>.md` (CHANGELOG entry and spec); a release PR made by
+`scripts/release.mjs` writes the version, the CHANGELOG heading and `SPEC.md`
+([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md), Proposed; ADR 0006 amended). `--check` is a
+new `scripts/verify` step; `scripts/pr-size.mjs` skips lines deleted under `changes/`. Same tools. Publishes nothing.
 
 ## 0.121.0 - 2026-12-09
 
