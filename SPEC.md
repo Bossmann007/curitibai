@@ -1,30 +1,31 @@
-# SPEC: v0.114.0 Bad-input tests for `school_ideb` and `fuel_prices`
+# SPEC: v0.115.0 Pin the `cleanField` and zod `max()` code-point agreement
 
-Asked by the principles Part A audit of merged PRs 139 and 141 (FAIL): the rejects table in `test/tools.test.ts` had no
-bad-input case for `school_ideb` or `fuel_prices`. **This change publishes nothing**: no `src` change, no workflow run,
-no tag. Main is at 0.113.0 (PR 148); this PR is 0.114.0.
+Asked by the Change Reviewer (PR 150). **This change publishes nothing**: no workflow run, no tag, no merge. Built on
+main at 0.114.0 (merged with origin/main 63f8161).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-Every input rule of the two tools is pinned by a test that fails when the rule is loosened.
+`cleanField` cuts at `max` code points and the fuel reader (`src/sources/anp.ts`) checks `z.string().max(120)`. With the
+pinned zod 4.6.7 `.max()` counts code points too (`node_modules/zod/v4/core/checks.js`), so a 120-emoji field (240
+UTF-16 units) is valid. Pin that agreement, so a zod that counts UTF-16 units fails `scripts/verify` instead of
+rejecting the whole fuel file on a Monday.
 
 ## Changes
 
-1. `test/tools.test.ts`, new table `input schema`, nine cases, each one field wrong and the rest valid:
-   `school_ideb` `inep_code` "1234567", `query` "a", `stage` "medio", `limit` 0 and 51; `fuel_prices` `{}`,
-   `product` "querosene", `bairro` "a", `limit` 101. Each asserts `isError`, the text starting
-   `MCP error -32602: Input validation error: Invalid arguments for tool <name>:`, and no outgoing request.
-2. Version 0.114.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.114.0.
+1. `test/fetchFuelPrices.test.ts`, one test: `cleanField` keeps 120 emoji whole and cuts 121 to 119 plus "…"; the
+   collector writes both; `buildFuel` accepts the file.
+2. Version 0.115.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.115.0.
+3. **No change to `src/`**, the tools or their descriptions.
 
 ## Out of scope
 
-No change to `src/`, the tools or their schemas. A case that the schema accepts would be reported as a bug, not fixed
-here (none was found).
+Cutting `cleanField` at UTF-16 units (it fixes nothing and halves the cap for astral text in every caller), and any
+other change.
 
 ## Check
 
-`scripts/verify` exits 0. Mutation check: `limit` of `school_ideb` loosened to `max(500)` makes the `limit: 51` case
-fail; `src` restored.
+- `scripts/verify` exit 0.
+- With the reader's `Text` schema changed to count UTF-16 units, the new test fails with `FuelLayoutError`.

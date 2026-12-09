@@ -17,7 +17,8 @@ import {
   SOURCE_URLS,
   USER_AGENT,
 } from "../scripts/fetch-fuel-prices.mjs";
-import { ANP_DATASET_URL, ANP_LICENSE, FUEL_FILE, FUEL_MAX_BYTES } from "../src/sources/anp.js";
+import { cleanField } from "../src/mask.js";
+import { ANP_DATASET_URL, ANP_LICENSE, buildFuel, FUEL_FILE, FUEL_MAX_BYTES } from "../src/sources/anp.js";
 import { CSV, PLANTED } from "./anpFixture.js";
 
 interface Call {
@@ -112,6 +113,21 @@ describe("scripts/fetch-fuel-prices.mjs (weekly collector)", () => {
     expect(complement).toMatch(/^CNPJ \[masked\] CPF \[masked\] TEL \[masked\] \[masked\]$/);
     // The other fields are unchanged.
     expect(rows[0]).toMatchObject({ street: "RUA A", number: "1", bairro: "CENTRO", brand: "BRANCA", price_brl: 6.49 });
+  });
+
+  it("120 emoji pass whole through cleanField and the collector, and the reader schema accepts the file (a zod that counts UTF-16 units fails here)", async () => {
+    const E = "\u{1F600}";
+    expect(cleanField(E.repeat(120), 120)).toBe(E.repeat(120));
+    expect(cleanField(E.repeat(121), 120)).toBe(`${E.repeat(119)}…`);
+    const header = CSV.split("\r\n")[0]!;
+    const row = (complement: string) =>
+      `S;PR;CURITIBA;X LTDA;11.111.111/0001-11;RUA A;1;${complement};CENTRO;80000-000;GASOLINA;01/12/2026;6,49;;R$ / litro;BRANCA`;
+    const body = `${header}\r\n${row(E.repeat(120))}\r\n${row(E.repeat(121))}\r\n`;
+    expect(await run(deps(fakeFetch(allFiles(body)).fetch))).toMatchObject({ code: "ok" });
+    const complements = output().rows.map((r: { complement: string }) => r.complement);
+    const expected = new Set([E.repeat(120), `${E.repeat(119)}…`]);
+    expect(new Set(complements)).toEqual(expected);
+    expect(new Set(buildFuel(output()).rows.map((r) => r.complement))).toEqual(expected);
   });
 
   it("parses the same rows whatever the chunk boundaries (one byte at a time)", async () => {
