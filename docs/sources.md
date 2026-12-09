@@ -2215,7 +2215,8 @@ front matter copied (the front matter names municipal staff).
      `src/sources/farmaciaCuritibana.ts`); a test pins the hard cases.
 - **Result.** **128 items** (26, 28, 26, 29 and 19 on pages 9 to 13). **1 mismatch** in 128 lines: the first reader
   left out "comprimido" of "Piridoxina, cloridrato 40mg"; the page image shows it. The 127 other lines were identical.
-  No character was flagged as unreadable. Both readers used the same low-resolution images, so a shared misreading
+  No character was flagged as unreadable by either reader. The independent verifier, reading all five pages a third time, found one more
+  difference that both readers had missed: "Insulina NPH" prints "distribuida" without its accent; the list now keeps it as printed. Both readers used the same low-resolution images, so a shared misreading
   would not show in the comparison: a third check against the page images is part of the pull request's independent
   verification. **The SPEC's 136 to 137 items** (a figure from city news, not read here) **are not reproduced**: this
   list has 128 lines, and no printed line was skipped (counts per page agree between the two readers). Not verified: what the news figure counts.

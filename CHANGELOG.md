@@ -20,17 +20,19 @@ Publishes nothing.
   each stamped "v.4 - 28.02.2024". `list_version` is `v.4` and `list_date` `2024-02-28`; the note warns that the list may be
   outdated once more than 365 days have passed since that date, which is already the case, so every real answer says it.
 - Transcription: **128 items**, hand-transcribed and checked by a second independent reader that had not seen the first
-  list; **1 mismatch** (a missing form), settled on the page image. The SPEC expected 136 to 137 items (a city-news
+  list; **1 mismatch** (a missing form), settled on the page image; a third, independent reading of all five pages found one accent
+  both had missed ("distribuida" is printed without it, and is kept so). The SPEC expected 136 to 137 items (a city-news
   figure); the annex has 128 and no printed line was skipped. Method, requests (robots.txt 404, one PDF, 2026-12-09) and
   the split rule are in [docs/sources.md](docs/sources.md#sus_medicines-farmácia-curitibana-medicine-list-bundled-since-0970).
 - Facts only (ADR 0001): none of the PDF's prose or front matter (which names municipal staff) is copied; a test checks
   that nothing shaped like a CPF, e-mail or phone number is in the data.
-- Result, measured over stdio from a rebuilt `dist/`: descriptions sum 8,259 to 8,561 of 9,600 (the new one is 302).
+- Result, measured over stdio from a rebuilt `dist/`: descriptions sum 8,259 to 8,561 of 9,600 (the new one is 300 characters, 302 as JSON).
   Name, description and `inputSchema` 34,891 to 35,625 of 50,000. Whole list 115,449 to 117,325 of 160,000. Packed
   187,592 of 252,000 bytes (was 183,515 on 0.95.0). No ceiling changed.
 - Also: `src/server.ts` instructions name the SMS; `README.md`, `docs/tools.md`, `docs/sources.md` and
   `docs/licences.md` describe the tool; `test/fixtures/tool-contracts.json` regenerated (new tool only); two recorded
   `structuredContent` samples; three citizen-eval questions (q147 to q149).
+
 ## 0.95.0 - 2026-12-09
 
 `city_facilities_search` covers seven more city offices as new `type` values: the Prefeitura's head office, its

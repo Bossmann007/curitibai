@@ -10,7 +10,8 @@
  *
  * Split rule: "condition" is the last parenthesis of the printed line, without its parentheses; "form" is the printed
  * form at the end of the rest; "strength" starts at the first number of the rest and "name" is what comes before it.
- * A part the line does not print is null. Text is as printed (accents, spacing and units included).
+ * A part the line does not print is null. Text is as printed (accents, spacing and units included), even where the page
+ * has a typo: Insulina NPH prints "distribuida" without its accent.
  */
 
 export interface SusMedicine {
@@ -108,7 +109,7 @@ export const SUS_MEDICINES: readonly SusMedicine[] = [
   { name: "Hidroclorotiazida", strength: "25 mg", form: "comprimido", condition: null },
   { name: "Ibuprofeno", strength: "600 mg", form: "comprimido", condition: null },
   { name: "Imunoglobulina Anti Rh-D", strength: null, form: null, condition: "a aplicação do medicamento deverá ocorrer na unidade de saúde" },
-  { name: "Insulina NPH de origem humana", strength: null, form: "frasco e caneta aplicadora", condition: "adquirida pelo MS e distribuída pela SMS Curitiba" },
+  { name: "Insulina NPH de origem humana", strength: null, form: "frasco e caneta aplicadora", condition: "adquirida pelo MS e distribuida pela SMS Curitiba" },
   { name: "Insulina regular de origem humana", strength: "100 UI", form: "frasco e caneta aplicadora", condition: "adquirida pelo MS e distribuída pela SMS Curitiba" },
   { name: "Isossorbida", strength: "20 mg", form: "comprimido", condition: null },
   { name: "Itraconazol", strength: "100 mg", form: "comprimido", condition: "através de solicitação especial conforme protocolo" },
