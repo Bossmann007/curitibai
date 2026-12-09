@@ -1,6 +1,6 @@
 # Local data files
 
-Nine tools read files you keep in the folder set by `CURITIBAI_DATA_DIR` ([Quick start](../README.md#quick-start) shows how to
+Ten tools read files you keep in the folder set by `CURITIBAI_DATA_DIR` ([Quick start](../README.md#quick-start) shows how to
 set it). The server never downloads these files. This section says what each tool needs and how to get it.
 
 ## Summarising a file you downloaded (for example the 156 file)
@@ -308,3 +308,13 @@ the exit code is 0 only when both steps are ok (or, since 0.19.3, a window stop 
   Names of people are not detected: a person's name with a landline number would be kept.
 
 Ask, for example: "Defesa Civil phone number in Curitiba" or "telefone da Guarda Municipal".
+
+## Fuel prices (ANP survey, collected weekly)
+
+`fuel_prices` (since 0.106.0) reads `CURITIBAI_DATA_DIR/fuel/curitiba.json` when it exists, otherwise the copy that
+`.github/workflows/fuel-prices.yml` publishes every Saturday at 11:41 UTC on the `data` branch (cached 1 hour;
+`CURITIBAI_REMOTE_DATA=0` turns that off). Nobody has to run anything. To write the file yourself:
+`CURITIBAI_DATA_DIR=/absolute/path/to/a/folder node scripts/fetch-fuel-prices.mjs` (about 13 MB downloaded from
+`www.gov.br` in three GET requests 5 s apart, plus robots.txt; about 25 s). It keeps only the Curitiba rows and never
+writes the station's company name, CNPJ, CEP or purchase price. Run it at most once a week: ANP updates the files
+weekly. It writes nothing when a request fails or the rows are the same as the file's.

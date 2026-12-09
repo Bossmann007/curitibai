@@ -2,6 +2,60 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.106.0 - 2026-12-09
+
+New tool `fuel_prices`: fuel prices per Curitiba station from ANP's weekly "Levantamento de Preços de Combustíveis"
+(last 4 weeks): brand, address, bairro, sale price and collection date, newest first, as published. Gasolina,
+gasolina aditivada, etanol, diesel, diesel S10, GNV and GLP (13 kg). 31 tools. The data comes from a new weekly GitHub
+Actions collector that publishes a Curitiba-only file on the `data` branch; the server reads only that file. Version:
+main is 0.100.0 (PR 140); PR 142 (0.103.0), a follow-up (0.104.0) and `school_ideb` (PR 139, 0.105.0) land before this one, so it takes 0.106.0.
+
+- Decision (Enzo, 2026-12-09, chat question "Coletor semanal (Recomendado)"): option (B) of the batch SPEC, a weekly
+  collector to the `data` branch, instead of a per-source 16 MiB cap in the server. So: no new host in
+  `ALLOWED_HOSTS`, no change to `MAX_RESPONSE_BYTES` or `src/http.ts`; `raw.githubusercontent.com` was already allowed.
+- Collector `scripts/fetch-fuel-prices.mjs` (Node built-ins only; no `npm ci` in the job with `contents: write`): reads
+  `www.gov.br/robots.txt` (stops if the paths are disallowed), then the three fixed `.../shpc/qus/ultimas-4-semanas-*.csv`
+  files with GET only (HEAD answers 403 there), at least 5 s apart, no redirect followed, 32 MB and 120 s per file. It
+  streams the `;` CSV (BOM stripped), keeps rows with `Municipio` CURITIBA and `Estado - Sigla` PR, and builds each row
+  from a list of named columns, so the station's company name (`Revenda`), `CNPJ da Revenda`, `Cep` and `Valor de
+  Compra` are dropped as each record is read; each kept text field passes through the repository's `cleanField`
+  (`src/mask.ts`), so a CPF, CNPJ, phone or e-mail in free text such as `Complemento` is written as `[masked]`. Fails closed (refusal, robots, changed header, no Curitiba row, over a cap:
+  nothing written, exit 1, the previous copy stays). Unchanged rows: nothing written, so no commit.
+- Workflow `.github/workflows/fuel-prices.yml` and `scripts/publish-fuel-prices.sh`: Saturday 11:41 UTC, Monday 11:41
+  UTC retry and manual runs; concurrency group `data-branch` (`cancel-in-progress: false`), `contents: read` at the top
+  and `contents: write` on the job only, only `fuel/curitiba.json`, one retry and never forced
+  ([ADR 0007](docs/adr/0007-data-branch-writers.md), now three writers). The schedule comes from one observation: ANP's
+  page said "Atualizado em 04/12/2026 14h59" (a Friday) and the files' newest collection date was that Friday.
+- Tool: `product` (7), optional `bairro` (accents and case ignored, ANP's spelling), `limit` 1-100 (default 30).
+  `total` is counted before `limit`; no average, minimum or ranking; `stale: true` with a note when the newest
+  collection in the copy is more than 14 days old (measured from the newest collection date, not the file date, since
+  an unchanged week writes no new file). A file that is not `format` 1, or a row with any key other than the
+  collector's (such as a CNPJ), is `layout_changed`; unknown keys elsewhere in the file are dropped, never returned or
+  cached, and the tool answers with its own licence line, so the file's can be corrected later without breaking
+  installed servers. A CSV header change is caught earlier, by the collector. The masking guard changed 0 of the 740
+  real rows of Gate 0. Local
+  `CURITIBAI_DATA_DIR/fuel/curitiba.json` first, else the published copy (cached 1 hour); `CURITIBAI_REMOTE_DATA=0`
+  turns the published copy off.
+- Gate 0, the collector once against the live files (2026-12-09 05:22-05:23 UTC, from the owner's machine): 7,966,000,
+  3,565,109 and 2,207,983 bytes; 475, 106 and 159 Curitiba rows; 0 skipped; 22.6 s; output 146,355 bytes (cap 512 KB).
+  Details in [docs/sources.md](docs/sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01060). Over that
+  output, `fuel_prices` answered `glp` with 159 rows (30 returned), 10,958 bytes as a whole `tools/call` result;
+  `gasolina` with `limit` 100, 29,722 bytes.
+- Licence: CC BY per the dados.gov.br entry of the series (the gov.br page footer says CC BY-ND 3.0; both are met:
+  values unchanged, nothing computed, attribution "Fonte: ANP, Levantamento de Preços de Combustíveis, CC BY
+  (dados.gov.br), filtrado por CuritibAI"). Not verified: that the three files are resources of that catalogue entry.
+  No ANP file or real subset on `main`; `scripts/check-no-catalog` and `.gitignore` now also cover `fuel/`.
+- Size, measured on a rebuilt `dist/` over stdio, main 0.105.0 (`dba21c1`) before and this version after: descriptions 9,150 to 9,442 of 9,600 (`fuel_prices` 292; no other description cut);
+  name, description and `inputSchema` 37,257 to 38,100 of 50,000; whole `tools/list` 124,025 to 126,228 of 160,000;
+  packed 210,539 to 214,387 of 252,000 bytes. No ceiling changed.
+- Tests: the collector against a synthetic CSV in the real header layout (BOM, CRLF, quotes, a planted company name and
+  CNPJ, a non-Curitiba row, a Curitiba of another state, a malformed price, an impossible date): only Curitiba PR rows
+  and the listed fields, GET only with the project User-Agent and no redirect, robots first, 5 s gaps, a 403 stops the
+  run, nothing written on any failure, unchanged rows write nothing, the output cap equals the server's; the tool on the
+  collector's real output: filters, sort, `total` before `limit`, GLP unit, stale note, 404 before the first run,
+  `CURITIBAI_REMOTE_DATA=0` with no request, extra keys refused; the planted name and CNPJ appear in neither the
+  collector output, the parsed value the server caches nor any tool result. Workflow tests: schedule, permissions,
+  group, no `npm ci`, the publish script's single file, single push and token-free collector.
 ## 0.105.0 - 2026-12-09
 
 New tool `school_ideb`: the IDEB results of Curitiba's public schools from INEP, per school, downloaded live on the

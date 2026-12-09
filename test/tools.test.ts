@@ -35,6 +35,7 @@ describe("tools/list", () => {
       "dataset_files",
       "detran_pr_info",
       "events_search",
+      "fuel_prices",
       "guaira_events",
       "health_units_search",
       "local_csv_summary",
