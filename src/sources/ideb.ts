@@ -1,4 +1,4 @@
-import { closeSync, constants, createReadStream, createWriteStream, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readSync, renameSync, unlinkSync, writeSync } from "node:fs";
+import { closeSync, constants, createReadStream, createWriteStream, fstatSync, futimesSync, lstatSync, mkdirSync, openSync, readdirSync, readSync, renameSync, unlinkSync, writeSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { request } from "node:https";
 import { tmpdir } from "node:os";
@@ -55,7 +55,10 @@ export const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 export const HEAD_TIMEOUT_MS = 30_000;
 /** Cache older than this is revalidated by HEAD (Last-Modified or ETag). */
 export const REVALIDATE_MS = 30 * 24 * 60 * 60 * 1000;
-/** One job may download every stage under one lock: older than that, plus a minute per stage, it belongs to a dead process. */
+/**
+ * A lock not stamped for this long belongs to a dead process. The job stamps it when taken and before each download, so
+ * a live job's stamp is at most one download (DOWNLOAD_TIMEOUT_MS, a total deadline) plus extraction old.
+ */
 export const LOCK_STALE_MS = STAGES.length * (DOWNLOAD_TIMEOUT_MS + 60_000);
 /** After a failed download the next call answers the failure for this long, then tries again. */
 export const FAILURE_BACKOFF_MS = 10 * 60 * 1000;
@@ -144,14 +147,15 @@ export function inepRequest(url: string, method: "HEAD" | "GET", timeoutMs: numb
 
 // ---- folder and files ----------------------------------------------------------------------------------------------
 
-let hooks: { dir?: string; transport?: InepTransport; now?: () => number } = {};
+let hooks: { dir?: string; transport?: InepTransport; now?: () => number; pid?: number } = {};
 
-/** Tests only: the folder, the transport and the clock. Installed fail-closed by test/setup.ts. */
-export function setIdebTestHooks(h: { dir?: string; transport?: InepTransport; now?: () => number }): void {
+/** Tests only: the folder, the transport, the clock and the pid this process writes in the lock. Installed fail-closed by test/setup.ts. */
+export function setIdebTestHooks(h: { dir?: string; transport?: InepTransport; now?: () => number; pid?: number }): void {
   hooks = h;
 }
 
 const now = () => (hooks.now ?? Date.now)();
+const myPid = () => hooks.pid ?? process.pid;
 const transport: InepTransport = (url, method, timeoutMs) => (hooks.transport ?? inepRequest)(url, method, timeoutMs);
 
 /** os.tmpdir()/curitibai/ideb (read each call: the OS may change TMPDIR). */
@@ -195,6 +199,8 @@ export function inDir(dir: string, name: string): string {
 
 const EXCLUSIVE = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0);
 const READ = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0);
+/** The lock only: read its pid and set its mtime; never creates or truncates. */
+const LOCK_RW = constants.O_RDWR | (constants.O_NOFOLLOW ?? 0);
 
 function removeQuietly(path: string): void {
   try {
@@ -323,21 +329,50 @@ export function isoFromHttpDate(v: string | null): string | null {
 
 // ---- lock ----------------------------------------------------------------------------------------------------------
 
+function pidIn(fd: number): number | null {
+  const buf = Buffer.alloc(16);
+  const n = readSync(fd, buf, 0, 16, 0);
+  const pid = Number(buf.subarray(0, n).toString("ascii"));
+  return Number.isSafeInteger(pid) && pid > 0 ? pid : null;
+}
+
 /** The pid written in the lock, or null when unreadable. */
 function lockPid(path: string): number | null {
   try {
     const fd = openSync(path, READ);
     try {
-      const buf = Buffer.alloc(16);
-      const n = readSync(fd, buf, 0, 16, 0);
-      const pid = Number(buf.subarray(0, n).toString("ascii"));
-      return Number.isSafeInteger(pid) && pid > 0 ? pid : null;
+      return pidIn(fd);
     } finally {
       closeSync(fd);
     }
   } catch {
     return null;
   }
+}
+
+function stampLock(fd: number): void {
+  const t = new Date(now());
+  futimesSync(fd, t, t);
+}
+
+/** Stamps the lock with now() while it still holds `owner`; a lock gone, unreadable or another's is left as it is. */
+function stampOwnLock(dir: string, owner: number): void {
+  try {
+    const fd = openSync(inDir(dir, "download.lock"), LOCK_RW);
+    try {
+      if (pidIn(fd) === owner) stampLock(fd);
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    return;
+  }
+}
+
+/** Removes the lock only while it holds `owner`: another process may have taken a lock it judged stale. */
+function releaseOwnLock(dir: string, owner: number): void {
+  const path = inDir(dir, "download.lock");
+  if (lockPid(path) === owner) removeQuietly(path);
 }
 
 /** False only when no process has this pid (ESRCH); signal 0 sends nothing. */
@@ -351,33 +386,35 @@ function processAlive(pid: number): boolean {
 }
 
 /**
- * Takes the cross-process lock (a file holding this pid), or returns false when another live process holds it. A lock
- * whose process is gone, or older than LOCK_STALE_MS, is taken over.
+ * Takes the cross-process lock (a file holding this pid, stamped with now()) and returns the pid written, or null when
+ * another live process holds it. A lock whose process is gone, or not stamped for LOCK_STALE_MS, is taken over.
  */
-function takeLock(dir: string): boolean {
+function takeLock(dir: string): number | null {
   const path = inDir(dir, "download.lock");
+  const me = myPid();
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const fd = createExclusive(path);
       try {
-        writeSync(fd, String(process.pid));
+        writeSync(fd, String(me));
+        stampLock(fd);
       } finally {
         closeSync(fd);
       }
-      return true;
+      return me;
     } catch {
       try {
         const st = lstatSync(path);
         const pid = lockPid(path);
-        const alive = pid !== null && pid !== process.pid && processAlive(pid);
-        if (alive && now() - st.mtimeMs < LOCK_STALE_MS) return false;
+        const alive = pid !== null && pid !== me && processAlive(pid);
+        if (alive && now() - st.mtimeMs < LOCK_STALE_MS) return null;
       } catch {
         continue;
       }
       removeQuietly(path);
     }
   }
-  return false;
+  return null;
 }
 
 /** Removes downloads a dead process left behind (.part and .zip files of this module's names only). */
@@ -473,8 +510,9 @@ async function extractXlsx(zipPath: string, stage: Stage, edition: number, name:
   renameSync(part, inDir(dir, name));
 }
 
-/** Download, filter, cache, delete the zip and the xlsx. Under the caller's lock. */
-async function fetchEdition(dir: string, stage: Stage, edition: number): Promise<IdebCache> {
+/** Download, filter, cache, delete the zip and the xlsx. Under the caller's lock (`owner`), stamped first. */
+async function fetchEdition(dir: string, stage: Stage, edition: number, owner: number): Promise<IdebCache> {
+  stampOwnLock(dir, owner);
   const zipName = `ideb-${stage}-${edition}.zip`;
   const xlsxName = `ideb-${stage}-${edition}.xlsx`;
   const zipPath = inDir(dir, zipName);
@@ -551,7 +589,7 @@ async function updateCache(dir: string, cache: IdebCache, fields: Partial<IdebCa
  * edition. With a cache, any failure keeps it, records what failed and when to try again (REFRESH_RETRY_MS), and never
  * throws. With no cache, a newer edition this version cannot read falls back to the known one, marked in the cache.
  */
-async function refreshStage(dir: string, stage: Stage, cached: IdebCache | null): Promise<void> {
+async function refreshStage(dir: string, stage: Stage, cached: IdebCache | null, owner: number): Promise<void> {
   const base = cached?.edition ?? LATEST_EDITION;
   let tryingNext = false;
   try {
@@ -559,11 +597,11 @@ async function refreshStage(dir: string, stage: Stage, cached: IdebCache | null)
     const next = cached?.newer_unreadable === base + 2 ? null : await headOf(zipUrl(stage, base + 2));
     if (next?.status === 200) {
       tryingNext = true;
-      await fetchEdition(dir, stage, base + 2);
+      await fetchEdition(dir, stage, base + 2, owner);
       return;
     }
     if (!cached) {
-      await fetchEdition(dir, stage, base);
+      await fetchEdition(dir, stage, base, owner);
       return;
     }
     const head = await headOf(cached.source_url);
@@ -575,12 +613,12 @@ async function refreshStage(dir: string, stage: Stage, cached: IdebCache | null)
       await updateCache(dir, cached, { checked_at: new Date(now()).toISOString(), retry_at: null, refresh_error: null });
       return;
     }
-    await fetchEdition(dir, stage, cached.edition);
+    await fetchEdition(dir, stage, cached.edition, owner);
   } catch (err) {
     const code = refreshCode(err);
     if (!cached) {
       if (!(tryingNext && code === "unreadable")) throw err;
-      const fallback = await fetchEdition(dir, stage, base);
+      const fallback = await fetchEdition(dir, stage, base, owner);
       await updateCache(dir, fallback, { refresh_error: "unreadable", newer_unreadable: base + 2, retry_at: new Date(now() + REFRESH_RETRY_MS).toISOString() });
       return;
     }
@@ -618,7 +656,8 @@ function startJob(dir: string, stage: Stage): void {
   state.queue.add(stage);
   if (state.running) return;
   state.running = (async () => {
-    if (!takeLock(dir)) {
+    const owner = takeLock(dir);
+    if (owner === null) {
       state.queue.clear();
       return;
     }
@@ -628,7 +667,7 @@ function startJob(dir: string, stage: Stage): void {
         const s = state.queue.values().next().value as Stage;
         state.queue.delete(s);
         try {
-          await refreshStage(dir, s, readCache(dir, s));
+          await refreshStage(dir, s, readCache(dir, s), owner);
           state.failure.delete(s);
         } catch (err) {
           const e = err instanceof SourceUnavailableError || err instanceof ArchiveError || err instanceof LayoutError ? err : new SourceUnavailableError("download failed");
@@ -636,7 +675,7 @@ function startJob(dir: string, stage: Stage): void {
         }
       }
     } finally {
-      removeQuietly(inDir(dir, "download.lock"));
+      releaseOwnLock(dir, owner);
     }
   })()
     .catch(() => undefined)

@@ -1,7 +1,7 @@
 # SPEC: v0.116.0 Publish scripts give CMD no token by default and refuse symlinks
 
 Asked by the Security Reviewer's two low findings on merged PR 147. **This change publishes nothing**: no workflow run, no
-tag, no merge. main is 0.111.0 and 0.112.0 to 0.115.0 are queued ahead, so 0.116.0.
+tag, no merge. merged with main at 0.115.0, so 0.116.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
