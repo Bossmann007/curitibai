@@ -2,7 +2,7 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.99.0 - 2026-12-09
+## 0.101.0 - 2026-12-09
 
 New tool `school_ideb`: the IDEB results of Curitiba's public schools from INEP, per school, downloaded live on the
 user's own computer. 30 tools. Publishes nothing.
@@ -38,9 +38,9 @@ user's own computer. 30 tools. Publishes nothing.
   largest unpacked entry 367,362,133 bytes (stop line 600 MB); first call to `ready` in 35 to 60 s through the server,
   worst download seen 194 s (curl, anos iniciais, INEP sending 0.58 MB/s on a line that does about 4.8 MB/s), plus about 3 s
   to filter (stop line 5 minutes).
-- Measured on a rebuilt `dist` over stdio, main 0.98.1 (`20b3aeb`) before and this version after: descriptions sum
+- Measured on a rebuilt `dist` over stdio, main 0.100.0 (`cc33470`) before and this version after: descriptions sum
   8,886 to 9,150 of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 36,416 to 37,257 of
-  50,000; whole list 121,656 to 124,025 of 160,000; packed 193,984 to 208,592 of 252,000. No ceiling changed.
+  50,000; whole list 121,656 to 124,025 of 160,000; packed 194,584 to 209,194 of 252,000. No ceiling changed.
 - Tests: synthetic zips only (no INEP row): filters, order independent of score, null markers, comma decimals,
   `downloading`, both stages when `stage` is omitted (one stage's failure keeps the other's rows, with a note), an
   over-long ETag not kept, cache reuse and revalidation by HEAD (same ETag, changed ETag,
@@ -54,6 +54,41 @@ user's own computer. 30 tools. Publishes nothing.
 - Docs: README (row, count, not-affiliated list), `docs/tools.md` (reference row and a download section),
   `docs/sources.md` (robots row, files, sizes, certificate), `docs/licences.md` (INEP), `docs/privacy.md`, server
   instructions (INEP).
+
+## 0.100.0 - 2026-12-09
+
+`city_facilities_search` covers six more city offices as new `type` values: the regional núcleos of the Urbanismo, the
+Fundação de Ação Social, Arte e Cultura, the Educação and the Meio Ambiente, and the Distritos Sanitários. No new tool,
+host or parser; `type` is a free string, so no description changes. 29 tools. Publishes nothing. (0.99.0 is taken by the
+open `school_ideb` pull request; renumber at merge if needed.)
+
+- Decision (Enzo, 2026-12-08, OpenBot card `curitibai-specs-2026-12-08`, "Aprovar com essas escolhas"): cover the
+  unused GeoCuritiba Equipamentos Urbanos layers in batches, as more `type` values
+  ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)). This is the second batch, the spec's 0.94.0 row
+  renumbered 0.100.0 (the first, 0.95.0, is merged). Later batches come in later pull requests.
+- New types, one per layer (read live on 2026-12-09, record counts as the spec's): `nucleo regional do urbanismo`
+  (layer 25, 9 records), `nucleo regional da fas` (32, 10), `nucleo regional de arte e cultura` (49, 10),
+  `nucleo regional da educacao` (77, 10), `nucleo regional do meio ambiente` (111, 5) and `distrito sanitario` (128, 10),
+  each with the aliases listed in [docs/tools.md](docs/tools.md); no bare `nucleo`, `nre` or `distrito` alias (the
+  Paraná state Núcleo Regional de Educação is another body). Five hide a line naming who is in charge (the filter of
+  `administracao regional`); `nucleo regional da fas` keeps the shelter-line filter of the social types, as the CRAS.
+  No filter function changed.
+- Layer left out: 24 Núcleo Regional de Planejamento, Finanças e Orçamento (Enzo's decision). The notes say what each
+  layer publishes: the Agenda Online booking (25, 111), the room for culture courses (49), the municipal and not the
+  state núcleo (77), 5 núcleos and not one per regional (111), and that care is at the health units (128).
+- Measured on a rebuilt `dist` over stdio, main at 0.98.1 before and this version after: descriptions sum 8,886 of
+  9,600 (unchanged), name + description + `inputSchema` 36,416 of 50,000 (unchanged), whole list 121,656 of 160,000
+  (unchanged); 103 types to 109; the "list types" answer 27,456 to 29,187 bytes (a tool result, not the tool list);
+  packed 193,984 to 194,584 of 252,000. No ceiling changed.
+- Tests: each new type and alias resolves to its layer; a bare `nucleo`, `nre`, the state's `nucleo regional de
+  educacao` and layer 24's names stay unresolved, and no type points at 24, 42, 43, 45, 46 or 164; the person filter
+  and shelter flag are pinned, with the shelter marker and a skipped shelter record tested on the FAS núcleo; each
+  note is checked against what the layer publishes; "list types" holds the six (109 in all); a synthetic answer per
+  person-filter type (five) keeps an address, hours and a landline and drops a mobile, a non-city e-mail and a named
+  person, and the FAS núcleo's drops the mobile and the non-city e-mail and hides a shelter line; masked inline
+  contacts on `distrito sanitario`. Citizen eval q153 ("Qual o horário do Núcleo Regional do Urbanismo?").
+- Docs: `docs/tools.md` (type list and a question row), `docs/sources.md` (a v0.100.0 block and the "layers left out"
+  sentence), the README City row, `docs/roadmap-1.0.md`. ADR 0005 does not change.
 
 ## 0.98.1 - 2026-12-09
 

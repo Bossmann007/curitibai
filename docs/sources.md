@@ -36,7 +36,7 @@
   - [URBS transport layers on GeoCuritiba (evaluated 2026-11-24, not used by the bus tools)](#urbs-transport-layers-on-geocuritiba-evaluated-2026-11-24-not-used-by-the-bus-tools)
   - [`river_levels`: ANA telemetry (stations operated by IAT-PR)](#river_levels-ana-telemetry-stations-operated-by-iat-pr)
   - [`guaira_events`: Centro Cultural Teatro Guaíra calendar (live)](#guaira_events-centro-cultural-teatro-guaíra-calendar-live)
-  - [`school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.99.0)](#inep-ideb)
+  - [`school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.101.0)](#inep-ideb)
   - [`local_csv_summary`: a file the user downloaded](#local_csv_summary-a-file-the-user-downloaded)
 - [Deferred](#deferred)
   - [Sources evaluated, not used (2026-11-21)](#sources-evaluated-not-used-2026-11-21)
@@ -1083,7 +1083,7 @@ changes (owner request, 2026-11-23: monthly and automatic).
   56 Cinema (19), 59 Espaço para Espetáculos ao Ar Livre (4), 62 Gibiteca (1); FeatureServer 0 Estrutura
   Cicloviária (838, all `operacional` 1 and `situacaofisica` 5 "Construída") and 1 Parques e Bosques (53). The
   largest answer was about 250 KB (layer 0 with simplified geometry). Layers left out on purpose: health units (see
-  `health_units_search`; layer 134 added in v0.44.0, layers 130, 129 and 131 in v0.45.0, layers 135, 132 and 133 in v0.46.0 and layers 167, 136 and 112 in v0.47.0, below), schools (but the layers 80, 78, 81 and 79, added in v0.53.0, below), bus terminals, police (but the Guarda Municipal layers 139 and 138, added in v0.48.0, and the police layers 143, 146, 147 and 145, added in v0.49.0, and the Instituto de Identificação layer 168, added in v0.50.0, and the registro civil, Junta Militar, Defensoria and Fórum layers 99, 21, 105 and 106, added in v0.51.0, and the social assistance layers 38, 40, 39, 36, 108 and 109, added in v0.52.0, below; the shelter and transit-house layers 45, 46 and 164 are never types, their addresses being sensitive), administrative offices (but the layers 12, 13, 16, 18, 22, 23 and 82, added in v0.95.0, below; layers 17, 20, 24, 26 and 27 stay out) and every other layer not in the
+  `health_units_search`; layer 134 added in v0.44.0, layers 130, 129 and 131 in v0.45.0, layers 135, 132 and 133 in v0.46.0 and layers 167, 136 and 112 in v0.47.0, below), schools (but the layers 80, 78, 81 and 79, added in v0.53.0, below), bus terminals, police (but the Guarda Municipal layers 139 and 138, added in v0.48.0, and the police layers 143, 146, 147 and 145, added in v0.49.0, and the Instituto de Identificação layer 168, added in v0.50.0, and the registro civil, Junta Militar, Defensoria and Fórum layers 99, 21, 105 and 106, added in v0.51.0, and the social assistance layers 38, 40, 39, 36, 108 and 109, added in v0.52.0, below; the shelter and transit-house layers 45, 46 and 164 are never types, their addresses being sensitive), administrative offices (but the layers 12, 13, 16, 18, 22, 23 and 82, added in v0.95.0, and the regional núcleos and district offices 25, 32, 49, 77, 111 and 128, added in v0.100.0, below; layers 17, 20, 24, 26 and 27 stay out) and every other layer not in the
   list (not surveyed).
 - **Added in v0.24.0** (checked 2026-11-23, one request every 5 s at most):
   - Sport and leisure, MapServer group 83 "Esporte e Lazer": 84 Núcleo Regional do Esporte, Lazer e Juventude (10),
@@ -1826,6 +1826,37 @@ changes (owner request, 2026-11-23: monthly and automatic).
     Planejamento, Finanças e Orçamento (no citizen service stated; Enzo's decision of 2026-12-08), 26 Distrito de
     Manutenção Urbana and 27 Usina de Asfalto (the layers say they do not serve the public). Layer 19 (Instituto
     Curitiba de Saúde, approved as `ics`) comes in a later batch.
+- **Added in v0.100.0** (types `nucleo regional do urbanismo`, `nucleo regional da fas`, `nucleo regional de arte e
+  cultura`, `nucleo regional da educacao`, `nucleo regional do meio ambiente` and `distrito sanitario`): urban-equipment
+  MapServer layers 25 "Núcleo Regional do Urbanismo", 32 "Núcleo Regional da Fundação de Ação Social", 49 "Núcleo
+  Regional de Arte e Cultura", 77 "Núcleo Regional da Educação", 111 "Núcleo Regional do Meio Ambiente" and 128
+  "Distrito Sanitário": the second batch of the plan to cover the unused Equipamentos Urbanos layers as more `type`
+  values of this tool (no new tool, host or parser, [ADR 0005](adr/0005-extend-a-tool-before-adding-one.md)). Read on
+  2026-12-09 (UTC) through the built server itself (its own query, whole layer, `outSR=4326`, its host gate: one
+  request at a time, at least 5 s apart; User-Agent `curitibai-mcp/0.7 (+https://github.com/Bossmann007/curitibai)`),
+  one call per type issued from 05:20:01 to 05:20:21 (the gate held each request at least 5 s after the one before),
+  all answered `ok`, no skipped record; the tool answers (not the raw layers) were 8,220, 7,097, 7,779, 7,146, 4,756
+  and 6,972 bytes. After the last label change the same six calls were made again on the final build, issued from
+  05:26:11 to 05:26:31: the same counts and bytes, except 7,121 for layer 32 (its label). Then, with
+  curl and the same User-Agent, 7 GET requests by hand, 6 s apart: `/robots.txt` at 05:20:59 (404, `text/html;
+  charset=utf-8`, 4,857 bytes: no rules, RFC 9309) and the metadata (`<layer>?f=json`) of the six layers, 05:21:05 to
+  05:21:38, all 200 and about 10 KB: Feature Layers, `maxRecordCount` 2,000, `copyrightText` and `description` empty, so
+  **no licence found** (facts only, IPPUC cited, as for the other GeoCuritiba layers). The reads were inspected offline
+  and kept out of the repository; the test fixtures are synthetic. The `label` of each type is the layer's own name from
+  that metadata.
+  - Records (all with an address and a position): 25: 9 (updated 2026-02-02; "Atendimento Geral" and "Atendimento do
+    Plantão Técnico" hours and a line saying service is booked in advance through the Agenda Online, in all 9); 32: 10
+    (2026-04-29; one hours line each); 49: 10 (2025-03 to 2025-11; a line saying it has a room for culture courses, in
+    all 10); 77: 10 (2025-11; two records carry a previous-address line); 111: 5, not one per regional (2025-11; the
+    Agenda Online line in all 5); 128: 10 (2025-08 to 2026-04; up to 7 lines, 3 phone or e-mail lines masked by the
+    server, two previous-address lines).
+  - Contacts kept: landlines 13, 10, 10, 11, 8 and 15 and city e-mail addresses 9, 9, 10, 10, 5 and 10 (layers 25, 32,
+    49, 77, 111 and 128; layer 128's are on `sms.curitiba.pr.gov.br`). Every phone in the answers is a landline; no mobile
+    number was in them.
+  - No hidden-line marker appeared and no line names a person in charge, on any of the six (the previous-address lines carry street names only); layer 32 carries the shelter filter
+    (`HIDE_SHELTER`, as the CRAS) and not the person filter, which the other five use as `administracao regional`
+    (since v0.59). No bare `nucleo` or `nre` alias: the Paraná state Núcleo Regional de Educação is another body.
+  - Left out: 24 Núcleo Regional de Planejamento, Finanças e Orçamento (Enzo's decision of 2026-12-08), as in v0.95.0.
 - **Query:** one fixed URL per layer: `where=1=1` (since v0.60 `horta comunitaria` sends a fixed `tipo_equi` filter instead), a fixed `outFields` list (`indfiscal`, `dep_admin`, `site`,
   `globalid`, edit users and every other field are never asked for), `outSR=4326` (WGS84), `f=json`; points with
   `returnGeometry=true`; parks with `returnCentroid=true` and no geometry; bike lanes with geometry simplified
@@ -2874,7 +2905,7 @@ cited, the approach the owner approved for no-licence sources).
 
 <a id="inep-ideb"></a>
 
-### `school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.99.0)
+### `school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.101.0)
 
 - **Decision.** Enzo, 2026-12-09 (OpenBot card `curitibai-school-ideb-live-2026-12-09`, "Aprovar"): "precisamos que ele
   seja baixado ao vivo por quem usar o nosso CuritibaAI e que baixa em pasta temp para o usuario", because the file can
@@ -2920,7 +2951,7 @@ cited, the approach the owner approved for no-licence sources).
 - **Transport.** A separate path for these zip URLs only (`src/sources/ideb.ts`): `node:https`, the same User-Agent,
   no redirect followed, at most 128 MiB per zip, 10 minutes per download, streamed to disk. `fetchText` and its 8 MiB
   `MAX_RESPONSE_BYTES` are unchanged for every other request, INEP's host included.
-- **Requests from this project while building 0.99.0** (2026-12-09, verification on): one plain-Node HEAD of each 2025
+- **Requests from this project while building 0.101.0** (2026-12-09, verification on): one plain-Node HEAD of each 2025
   zip (failed TLS, as expected), HEADs of the 2023 and 2025 names under `/ideb/` and `/ideb/resultados/` with the
   intermediate, two full downloads with curl for gate 0, one with the new path alone, and eight of the anos iniciais
   zip through the built server for the end-to-end check (two of them hit a bug fixed before the commit), each server

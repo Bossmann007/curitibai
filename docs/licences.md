@@ -49,7 +49,7 @@
   service URL in every result.
 - **Teatro Guaíra calendar** (`guaira_events`): no licence found (checked 2026-11-22); facts and links only, with
   "Centro Cultural Teatro Guaíra / Governo do Paraná" cited and the calendar URL in every result.
-- **INEP IDEB per-school results** (`school_ideb`, 0.99.0): the dados.gov.br dataset "Índice de Desenvolvimento da
+- **INEP IDEB per-school results** (`school_ideb`, 0.101.0): the dados.gov.br dataset "Índice de Desenvolvimento da
   Educação Básica (Ideb)" says "Licença: Creative Commons Attribution" (metadata of 25/02/2025, read 2026-12-09), and
   Decreto 8.777/2016, art. 2º III, asks open data users only for credit; INEP's results page footer carries the gov.br
   site default, CC BY-ND 3.0. Not proven: that the per-school zip is that dataset's resource. So the tool is built to fit
