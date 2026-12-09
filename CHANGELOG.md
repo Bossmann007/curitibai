@@ -15,8 +15,8 @@ threads' versions of the same backlog; this one is merged with main at `1a08b97`
   (`isscuritiba.curitiba.pr.gov.br/iss/default.aspx`); its own login (not e-Cidadão); the DAM type and period; issuing the
   DAM, with the rule to pay only one issued there, never one received by message; the shared `PAY` step unchanged. Carta
   words `["iss", "dam"]`, narrow so the other ISS titles do not route here. Tool description unchanged;
-  `test/fixtures/tool-contracts.json` regenerated (the `service` enum). tools/list: 38,141 of 50,000 bytes (name,
-  description, inputSchema) and 126,299 of 160,000 (whole list), from the smoke test.
+  `test/fixtures/tool-contracts.json` regenerated (the `service` enum). tools/list: 38,186 of 50,000 bytes (name,
+  description, inputSchema) and 126,456 of 160,000 (whole list), from the smoke test.
 - **PIX is not confirmed by any official page read.** The Prefeitura's PDFs and the ISS Curitiba page have no mention of
   PIX; the only one found is the Curitiba App's store release note of 2024 (not linked, not checked in the app). The guide
   says the citizen pays by PIX if the DAM or the app offers it, else at the bank, and its `note` says so. The service pages on
