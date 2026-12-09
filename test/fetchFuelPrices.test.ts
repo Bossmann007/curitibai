@@ -102,7 +102,7 @@ describe("scripts/fetch-fuel-prices.mjs (weekly collector)", () => {
 
   it("masks a CNPJ, a CPF, a phone and an e-mail in free text (Complemento) before anything is written", async () => {
     const header = CSV.split("\r\n")[0]!;
-    const planted = ["12.345.678/0001-95", "123.456.789-09", "(41) 99999-8888", "contato.posto@exemplo.com.br"];
+    const planted = ["12.345.678/0001-95", "123.456.789-00", "(41) 99999-8888", "contato.posto@exemplo.com.br"];
     const row = `S;PR;CURITIBA;X LTDA;11.111.111/0001-11;RUA A;1;CNPJ ${planted[0]} CPF ${planted[1]} TEL ${planted[2]} ${planted[3]};CENTRO;80000-000;GASOLINA;01/12/2026;6,49;;R$ / litro;BRANCA`;
     const { rows } = await parseAnpCsv([Buffer.from(`${header}\r\n${row}\r\n`)]);
     expect(rows).toHaveLength(1);
