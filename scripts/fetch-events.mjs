@@ -97,12 +97,35 @@ const ID = /^[1-9]\d{0,8}$/;
 
 export class StopError extends Error {
   /** @param {string} code @param {number} [httpStatus] */
-  constructor(code, httpStatus) {
+  constructor(code, httpStatus, redirect) {
     super(code);
     this.name = "StopError";
     this.code = code;
     this.httpStatus = httpStatus;
+    this.redirect = redirect;
   }
+}
+
+export const REDIRECT_TARGET_MAX = 200;
+
+export function redirectTarget(location, requestUrl) {
+  if (typeof location !== "string" || location.trim() === "") return null;
+  let url;
+  try {
+    url = new URL(location, requestUrl);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  return `${url.protocol}//${url.host}${url.pathname}`.replace(/[^A-Za-z0-9\-._~:/%=@+,;[\]]/g, "").slice(0, REDIRECT_TARGET_MAX);
+}
+
+function redirectFields(redirect) {
+  return redirect === undefined ? {} : { redirect_from: redirect.from, redirect_to: redirect.to };
+}
+
+function redirectLog(redirect, prefix) {
+  return redirect === undefined ? "" : ` ${prefix}redirect_from=${redirect.from} ${prefix}redirect_to=${redirect.to}`;
 }
 
 // ---------- time ----------
@@ -332,7 +355,9 @@ export function createClient({ fetch, now, sleep, startedAt }) {
       throw new StopError(err?.name === "TimeoutError" || err?.name === "AbortError" ? "timeout" : "network");
     }
     try {
-      if (res.status >= 300 && res.status < 400) throw new StopError("redirect", res.status);
+      if (res.status >= 300 && res.status < 400) {
+        throw new StopError("redirect", res.status, { from: path, to: redirectTarget(res.headers.get("location"), url.href) });
+      }
       if (res.status !== 200) throw new StopError("http_error", res.status);
       const bytes = await readCapped(res, maxBytes);
       return decodeBody(res.headers.get("content-type"), bytes, fallbackCharset);
@@ -823,8 +848,8 @@ export function readPreviousPhones(dir) {
  * phones/status.json tried unless the window stopped the request (then it is left as it was). `skipCode` (the events
  * step ended with a code other than ok or layout_changed) makes no request.
  */
-export async function runPhones({ client, now, env, attempt, skipCode }) {
-  const out = { code: "ok", httpStatus: undefined, entries: 0, dropped: 0 };
+export async function runPhones({ client, now, env, attempt, skipCode, skipRedirect }) {
+  const out = { code: "ok", httpStatus: undefined, redirect: undefined, entries: 0, dropped: 0 };
   let dir;
   try {
     dir = dataSubdir(env, "phones");
@@ -833,7 +858,7 @@ export async function runPhones({ client, now, env, attempt, skipCode }) {
     return out;
   }
   try {
-    if (skipCode !== null) throw new StopError(skipCode);
+    if (skipCode !== null) throw new StopError(skipCode, undefined, skipRedirect);
     const parsed = parsePhonesPage(await client.get(PHONES_PATH, PHONES_MAX_BYTES));
     const prevCount = readPreviousPhones(dir)?.entries.length ?? 0;
     if (prevCount > 0) {
@@ -859,6 +884,7 @@ export async function runPhones({ client, now, env, attempt, skipCode }) {
   } catch (err) {
     out.code = err instanceof StopError ? err.code : "internal_error";
     out.httpStatus = err instanceof StopError ? err.httpStatus : undefined;
+    out.redirect = err instanceof StopError ? err.redirect : undefined;
   }
   // Stopped by the window: status.json is left as it was, as for events.
   if (out.code === "window_closed") return out;
@@ -867,6 +893,7 @@ export async function runPhones({ client, now, env, attempt, skipCode }) {
     success: out.code === "ok" ? now().toISOString() : readStatus(dir),
     code: out.code,
     ...(out.httpStatus === undefined ? {} : { http_status: out.httpStatus }),
+    ...redirectFields(out.redirect),
   };
   try {
     writeAtomic(dir, "status.json", `${JSON.stringify(status)}\n`);
@@ -977,6 +1004,7 @@ export async function run({ fetch, now, sleep, env, log, recordedRobots = RECORD
   let release = null;
   let code = "ok";
   let httpStatus;
+  let redirect;
   let client = null;
   let robotsAccepted = false;
   let collected = null;
@@ -1063,6 +1091,7 @@ export async function run({ fetch, now, sleep, env, log, recordedRobots = RECORD
   } catch (err) {
     code = err instanceof StopError ? err.code : "internal_error";
     httpStatus = err instanceof StopError ? err.httpStatus : undefined;
+    redirect = err instanceof StopError ? err.redirect : undefined;
   }
   // A locked run leaves status.json to the run holding the lock. A skipped run and a run stopped by the window write
   // neither status file, so a late schedule entry never replaces the record of a successful collection.
@@ -1073,6 +1102,7 @@ export async function run({ fetch, now, sleep, env, log, recordedRobots = RECORD
       success: code === "ok" ? now().toISOString() : readStatus(dir),
       code,
       ...(httpStatus === undefined ? {} : { http_status: httpStatus }),
+      ...redirectFields(redirect),
     };
     try {
       writeAtomic(dir, "status.json", `${JSON.stringify(status)}\n`);
@@ -1080,12 +1110,12 @@ export async function run({ fetch, now, sleep, env, log, recordedRobots = RECORD
       // status is best effort; the exit code still reports the run
     }
   }
-  let phones = { code, httpStatus, entries: 0, dropped: 0 };
+  let phones = { code, httpStatus, redirect, entries: 0, dropped: 0 };
   if (dir !== null && !quiet) {
     // The phones page is asked for only after an ok or layout_changed events result: after any refusal, error status,
     // redirect, timeout, network error, window or deadline stop, the host is not asked again in this run.
     const phonesMayRequest = robotsAccepted && (code === "ok" || code === "layout_changed");
-    phones = await runPhones({ client, now, env, attempt: startedAt.toISOString(), skipCode: phonesMayRequest ? null : code });
+    phones = await runPhones({ client, now, env, attempt: startedAt.toISOString(), skipCode: phonesMayRequest ? null : code, skipRedirect: redirect });
   }
   release?.();
   // Stopped by the window with nothing else wrong: exit 0 only while both steps succeeded in the last 24 h, so a missed
@@ -1098,13 +1128,13 @@ export async function run({ fetch, now, sleep, env, log, recordedRobots = RECORD
       : code === "already_collected" || (code === "ok" && phones.code === "ok") || (settled(code) && settled(phones.code) && recent)
         ? 0
         : 1;
-  log(`fetch-events: code=${code}${httpStatus === undefined ? "" : ` http_status=${httpStatus}`}`);
+  log(`fetch-events: code=${code}${httpStatus === undefined ? "" : ` http_status=${httpStatus}`}${redirectLog(redirect, "")}`);
   log(
     `fetch-events: pages=${counts.pages} listed=${counts.listed} details_fetched=${counts.fetched} ` +
       `details_cached=${counts.cached} events=${counts.events}`,
   );
   log(
-    `fetch-events: phones_code=${phones.code}${phones.httpStatus === undefined ? "" : ` phones_http_status=${phones.httpStatus}`} ` +
+    `fetch-events: phones_code=${phones.code}${phones.httpStatus === undefined ? "" : ` phones_http_status=${phones.httpStatus}`}${redirectLog(phones.redirect, "phones_")} ` +
       `phones=${phones.entries} phones_dropped=${phones.dropped}`,
   );
   log(`fetch-events: exit=${exit}`);

@@ -10,8 +10,63 @@ tools merged without one (principles audit, Part A). `school_ideb`: `inep_code` 
 101. The nine cases sit in their own `input schema` table, and each must fail with the MCP input validation error
 (`MCP error -32602: Input validation error: Invalid arguments for tool <name>`), not only with `isError` and no request:
 the INEP transport is fail-closed in `test/setup.ts`, so a loosened schema would otherwise still give an error. Checked by
-loosening `limit` to 500 once: the `limit: 51` case fails. Version: last merged main is 0.110.0 (PR 147); the merge queue is PR 149
-(0.112.0), PR 148 (0.113.0) and this PR (0.114.0); 0.111.0 is PR 146.
+loosening `limit` to 500 once: the `limit: 51` case fails. Version: main is 0.113.0 (PR 148); this PR takes 0.114.0.
+
+## 0.113.0 - 2026-12-09
+
+Fix of the `school_ideb` download lock (principles Part A audit of PR 139). Same tool and answers. 31 tools. Publishes
+nothing. (Main is 0.112.0, `a5f13c8`; PR 145 takes 0.114.0.)
+
+- The bug: `LOCK_STALE_MS` is 22 minutes, but one job can run longer (up to four downloads of up to 10 minutes each),
+  the lock's mtime was set only when it was taken, and the job's end removed the lock without checking whose it was. A
+  second process could then judge a live job's lock stale, take it, and its leftover sweep deleted the live job's
+  `.zip.part`; the first job's end then removed the second one's lock.
+- Fix (`src/sources/ideb.ts`): the lock is stamped with the module's clock when taken and before each download
+  (`stampOwnLock`, only while it still holds our pid; `futimesSync` on a no-follow read-write fd that never creates or
+  truncates), so a live job's stamp is at most one 10-minute download (a total deadline) plus extraction old. The job
+  removes the lock at its end only when it still holds our pid (`releaseOwnLock`). `LOCK_STALE_MS` (22 minutes) is
+  unchanged.
+- Known and not changed here (as on main): two processes that both judge a dead lock stale at the same moment can both
+  take it over.
+- Tests (`test/schoolIdeb.test.ts`): a job whose two downloads take `LOCK_STALE_MS / 2` plus a minute each (12 minutes), with a second process (another live
+  pid, through a new tests-only `pid` hook) asking mid-download: its `.part` stays and the second process makes no
+  request (failed before the fix; passes at 6 minutes per download before the fix, so it is the staleness that fails);
+  and a lock taken over by another live pid mid-job is left in place (failed before the fix). `test/no-writes.test.ts`
+  allows `futimesSync` in `src/sources/ideb.ts`. `test/inepTls.test.ts`: a body that stalls after its first bytes ends
+  at the request's timeout (a total deadline, which the stamp interval relies on).
+
+## 0.112.0 - 2026-12-09
+
+Diagnosis for the nightly events collector, which has stopped with `redirect` (HTTP 302) since 2026-11-23 without saying
+where it pointed. Nothing is followed and no guard changes; the stop now records its source and target. 31 tools, no
+description change. Publishes nothing. (Merged with main at 0.111.0, PR 146; this takes
+0.112.0.)
+
+- `scripts/fetch-events.mjs`: on a 3xx, `events/status.json` and `phones/status.json` gain `redirect_from` (the request
+  path, e.g. `/robots.txt`) and `redirect_to` (the Location resolved against the request, scheme + host + path only, no
+  userinfo, query or fragment, URL-safe characters only, at most 200 characters, null when absent, unparsable or not
+  http/https). The skipped phones step records the events step's redirect. The log lines print the same fields.
+- `useful_phones`: its strict status schema accepts the two optional fields.
+- Tests: the sanitizer on absolute, relative, query, fragment, userinfo, quoted, overlong, newline, `javascript:`,
+  `data:`, empty and missing Locations; a redirect on `/robots.txt`, a list page, the longest detail path (218
+  characters) and the phones page end to end.
+
+## 0.111.0 - 2026-12-09
+
+Fix (repository tooling only, no server or tool change): the PR-size guard (`scripts/pr-size.mjs`) now counts `test/`
+and no longer accepts any "Large PR because:" reason. Found by the principles Part A audit: PR 139 (2671 lines) and
+PR 141 (1720) passed through that escape, and PR 140's body said 211 lines while the real size was 397 because `test/`
+was ignored. Version: main moved to 0.107.0 (PR 144); the brief reserves 0.108.0 to 0.110.0 (open PR 145 is 0.109.0), so this takes 0.111.0.
+
+- `test/` lines count. Still not counted: `package-lock.json`, `*.lock` and the generated snapshots
+  `test/fixtures/tool-contracts.json` and `test/fixtures/structured-outputs.json`.
+- Over 400 lines, the PR body line must be `Large PR because: generated: <path>[, <path>]` (the named files of the diff
+  that carry `@generated` or `DO NOT EDIT` (upper case) in their first 10 lines stop counting; the rest must be 400
+  or less) or `Large PR because: mechanical rename OLD -> NEW` (two literal identifiers: in every counted file each
+  deleted line with OLD replaced by NEW equals its paired added line, and no other line changes; checked against
+  `git diff -U0`). A comment such as "NOT auto-generated" is no marker. Any other reason is refused and the script says what the line must be.
+- `test/prSize.test.ts`: a blocked and an allowed case for each kind, plus PR 140's 397 lines. Already merged PRs are
+  not touched. CONTRIBUTING.md updated.
 
 ## 0.110.0 - 2026-12-09
 

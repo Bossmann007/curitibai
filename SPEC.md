@@ -2,7 +2,7 @@
 
 Asked by the principles Part A audit of merged PRs 139 and 141 (FAIL): the rejects table in `test/tools.test.ts` had no
 bad-input case for `school_ideb` or `fuel_prices`. **This change publishes nothing**: no `src` change, no workflow run,
-no tag. Versions in the merge queue: 0.112.0 (PR 149), 0.113.0 (PR 148), 0.114.0 (this PR).
+no tag. Main is at 0.113.0 (PR 148); this PR is 0.114.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
