@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 step() { printf '\n== %s\n' "$*"; }
 
-step "no tracked city services catalog (carta-servicos.json), URBS export (YYYY_MM_DD_*.json), collector output (events/, phones/) or HTML capture"
+step "no tracked city services catalog (carta-servicos.json), URBS export (YYYY_MM_DD_*.json), collector output (events/, phones/), HTML capture or Clique Economia file"
 scripts/check-no-catalog
 
 step "relative Markdown links and anchors resolve (README.md, CONTRIBUTING.md, SECURITY.md, CHANGELOG.md, docs/*.md)"

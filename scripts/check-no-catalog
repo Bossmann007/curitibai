@@ -6,6 +6,7 @@
 # Also fails if git tracks anything inside a folder named events, phones or fuel (the collectors' output,
 # CURITIBAI_DATA_DIR/events/, phones/ and fuel/; fuel/ holds rows of ANP's survey, never committed to main),
 # or an HTML capture (.html, .htm, .mhtml, .har) outside test/fixtures/: real pages of the events site are never committed.
+# Also fails if git tracks a Clique Economia file (*Clique_Economia*.csv, any folder, any letter case): the user's download.
 # The fixture is exempt only as a regular file (mode 100644) whose staged content matches the pinned sha256,
 # and the work-tree file at the fixture path, when present, must match the pinned sha256 too.
 # Usage: scripts/check-no-catalog [repo-dir]   (default: this repo; must be the top of a git checkout)
@@ -39,10 +40,12 @@ name_re='/carta-servicos\.json$'
 urbs_re='/[0-9]{4}_[0-9]{2}_[0-9]{2}_[^/]*\.json(\.xz)?$'
 events_re='/(events|phones|fuel)/'
 capture_re='\.(html?|mhtml|har)$'
+clique_re='Clique_Economia[^/]*\.csv$'
 found=""
 urbs_found=""
 events_found=""
 capture_found=""
+clique_found=""
 while IFS= read -r -d '' entry; do
   path=${entry#*$'\t'}
   shopt -s nocasematch
@@ -50,9 +53,11 @@ while IFS= read -r -d '' entry; do
   if [[ "/$path" =~ $urbs_re ]]; then urbs=1; else urbs=0; fi
   if [[ "/$path" =~ $events_re ]]; then events=1; else events=0; fi
   if [[ "$path" =~ $capture_re && "$path" != test/fixtures/* ]]; then capture=1; else capture=0; fi
+  if [[ "$path" =~ $clique_re ]]; then clique=1; else clique=0; fi
   shopt -u nocasematch
   [[ $events == 1 ]] && events_found+="  $path"$'\n'
   [[ $capture == 1 ]] && capture_found+="  $path"$'\n'
+  [[ $clique == 1 ]] && clique_found+="  $path"$'\n'
   if [[ $urbs == 1 ]]; then
     urbs_found+="  $path"$'\n'
     continue
@@ -96,6 +101,14 @@ if [[ -n "$capture_found" ]]; then
   {
     echo "check-no-catalog: FAIL: git tracks an HTML capture outside test/fixtures/ (real pages are never committed):"
     printf '%s' "$capture_found"
+    echo "Fix: git rm --cached <path> (keeps your local copy), then commit."
+  } >&2
+  status=1
+fi
+if [[ -n "$clique_found" ]]; then
+  {
+    echo "check-no-catalog: FAIL: git tracks a Clique Economia file (*Clique_Economia*.csv; the user's download, never committed):"
+    printf '%s' "$clique_found"
     echo "Fix: git rm --cached <path> (keeps your local copy), then commit."
   } >&2
   status=1
