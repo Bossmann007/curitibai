@@ -32,7 +32,7 @@ taken); the first two are in 0.95.0 (PR 134) and 0.100.0 (PR 140). Only this bat
    the layer's own name read from its metadata.
 2. Where the live layers (read 2026-12-09) differ from the spec:
    - The spec's `centro-dia` alias is left out: `resolveType` folds "centro-dia" to "centro dia", the id itself.
-   - Layer 65: one record is marked temporarily closed (the spec said "some"); four of ten are documentation or
+   - Layer 65: one record is marked temporarily closed (the spec said "some"); five of ten are documentation or
      research centres and two e-mails are on `ippuc.org.br` and `icac.org.br`, so the note does not say "the
      Prefeitura's"; not every record states a subject ("for most").
    - Layer 31 publishes no `telefone`; its protocolo phone is inside `hours` and masked, so the answer has no phone and

@@ -22,7 +22,7 @@ needed.)
   filter of `administracao regional`); `biblioteca especializada` has no line filter, since the person filter hides
   one record's "Atendimento Secretaria:" label and its hours. No filter function changed.
 - Where the live layers differ from the spec: the spec's `centro-dia` alias is left out (it folds to the id, so
-  "Centro-Dia" resolves without it); layer 65 has one record marked temporarily closed, not "some", four of its ten
+  "Centro-Dia" resolves without it); layer 65 has one record marked temporarily closed, not "some", five of its ten
   records are documentation or research centres and two of its e-mails are not on a city domain, so its note does not
   say "the Prefeitura's"; the FAS head office publishes no `telefone`, only a protocolo phone inside its hours, which the
   server masks, so its note says to use the e-mail or the 156; the Centro-Dia publishes no hours but does set the morning

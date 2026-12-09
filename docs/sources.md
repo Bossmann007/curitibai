@@ -1861,15 +1861,16 @@ changes (owner request, 2026-11-23: monthly and automatic).
   Especializada" and 66 "Biblioteca Temática": the third batch of the plan to cover the unused Equipamentos Urbanos
   layers as more `type` values of this tool (no new tool, host or parser,
   [ADR 0005](adr/0005-extend-a-tool-before-adding-one.md)). Read on 2026-12-09 (UTC) with curl and User-Agent
-  `curitibai-mcp/0.7 (+https://github.com/Bossmann007/curitibai)`, one GET at a time, at least 6 s apart: the six
+  `curitibai-mcp/0.7 (+https://github.com/Bossmann007/curitibai)`, one GET at a time, at least 6 s apart (a first
+  round of six, 05:41:05 to 05:41:37, used a wrong service path and got "Service not found"): the six
   layers whole with every field (`outFields=*`, `returnGeometry=false`, only to check what the filters face), 05:41:48
   to 05:42:21, all 200 (6,647 to 20,995 bytes, no `exceededTransferLimit`); `/robots.txt` at 05:44:58 (404,
   `text/html; charset=utf-8`, 4,857 bytes: no rules, RFC 9309); the metadata (`<layer>?f=json`) of the six layers,
   05:45:04 to 05:45:36, all 200 and about 10 KB: Feature Layers, `maxRecordCount` 2,000, `copyrightText` and
   `description` empty, so **no licence found** (facts only, IPPUC cited). Then through the built server itself (its
   own query, `outSR=4326`, its host gate), one call per type issued from 05:46:21 to 05:46:41, all answered with
-  every record and no skipped record; the tool answers were 1,884, 1,837, 1,634, 1,841, 8,137 and 2,410 bytes. After the last note change the same six
-  calls were made again on the final build, issued from 05:51:10 to 05:51:30: the same counts and bytes, except 8,086
+  every record and no skipped record; the tool answers were 1,884, 1,837, 1,634, 1,841, 8,137 and 2,410 bytes. After the last source change the same six
+  calls were made again on the final build, issued from 05:56:37 to 05:56:57: the same counts and bytes, except 8,086
   for layer 65 (its note). The
   reads were inspected offline and kept out of the repository; the test fixtures are synthetic. The `label` of each
   type is the layer's own name from that metadata.
@@ -1877,7 +1878,7 @@ changes (owner request, 2026-11-23: monthly and automatic).
     `telefone`: its only phone is inside the protocolo hours and is masked, so the answer has its e-mail and no phone);
     35: 1 (2026-04-29; hours and two lines saying it is linked to a CRAS and was a CRAS before); 41: 1 (2025-05-21; no
     `observacao`, only the morning and afternoon flags); 48: 1 (2025-01-03; general and protocolo hours, the protocolo
-    phone masked, a previous-address line); 65: 10 (2024-12 to 2026-10; four are documentation or research centres,
+    phone masked, a previous-address line); 65: 10 (2024-12 to 2026-10; five are documentation or research centres,
     two records share one address, one is marked "Temporariamente fechada", most state their subject); 66: 2
     (2025-06-12; one publishes only storytelling sessions, on weekdays by school booking).
   - Contacts kept: landlines 0, 2, 1, 1, 10 and 2 and city e-mail addresses 1, 1, 1, 1, 7 and 2 (layers 31, 35, 41,
