@@ -10,10 +10,11 @@ import { STATIONS, stationDataUrl } from "../../src/sources/ana.js";
 import { censusBairroUrl, layerQueryUrl, pointQueryUrl, resolveType, roundPoint, type PointLayer } from "../../src/sources/geocuritiba.js";
 import { listingPageUrl, ROBOTS_URL } from "../../src/sources/guaira.js";
 import { VACCINATION_URL } from "../../src/sources/imunizaja.js";
+import type { Topic } from "../../src/sources/ibge.js";
 import { pcaCategoriesUrl, pcaUnitsUrl } from "../../src/sources/pncp.js";
 import { ALIQUOTA_MUNICIPIO_URL, ALIQUOTA_UF_URL, ALIQUOTA_UNIAO_URL, CLASS_TRIB_URL, NBS_URL, NCM_URL, VERSAO_URL } from "../../src/sources/receita.js";
 import { PHONES_SOURCE_URL } from "../../src/tools/usefulPhones.js";
-import { fixture, happyRoutes, pncpSearchRoutes, type Route } from "../helpers.js";
+import { fixture, happyRoutes, ibgeRoutes, pncpSearchRoutes, type Route } from "../helpers.js";
 
 /** The eval's one clock: 02:50 on 2026-11-22 in Curitiba, 50 minutes after the ANA fixtures' latest reading. */
 export const NOW = Date.parse("2026-11-22T05:50:00Z");
@@ -217,6 +218,8 @@ export function routesFor(tool: string, args: Args): Record<string, Route> {
       return guairaRoutes();
     case "tax_reform_curitiba":
       return receitaRoutes(args);
+    case "city_statistics":
+      return ibgeRoutes(args.topic as Topic);
     case "place_at_point":
       return pointRoutes(args.lat as number, args.lon as number);
     default:

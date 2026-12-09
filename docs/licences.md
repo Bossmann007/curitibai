@@ -30,6 +30,16 @@
   SGB's repository marks the Curitiba map "open" (an access flag, not a licence), its "Dados Abertos" page declares no
   plan or licence and its footer reserves all rights; nothing found forbids reuse. Facts only (class, year), with SGB,
   IPT and IPPUC cited and the layer URL in every result (ADR 0001).
+- **IBGE indicators** (`city_statistics`, 0.98.0): no terms of use specific to the API were found (2026-12-09; the
+  host's robots.txt is 404 and it publishes no rate limit). The rules followed: Decreto 8.777/2016, art. 2º, III (open
+  data needs only credit to the author or source), the IBGE Plano de Dados Abertos 2024-2025 (which lists the API as an
+  open-data channel) and, by analogy, the Biblioteca IBGE rule "citar o IBGE como fonte". So: values are passed on as
+  IBGE publishes them (text, "-" and "..." included; nothing computed), only selected indicators for Curitiba are
+  returned, where IBGE's label is only a fragment of its indicator tree the answer carries a label this project wrote from
+  IBGE's own words next to IBGE's (`ibge_label`) and IBGE's dated note, no name of a natural person is returned, and every result cites "IBGE (Instituto Brasileiro de Geografia e Estatística), API de indicadores", the
+  results URL and the extraction date. No copy of IBGE data is in this repository: `test/fixtures/ibge/` holds the
+  real shape with invented figures. Unofficial; not affiliated with IBGE. See
+  [sources.md](sources.md#city_statistics-ibge-indicators-api-since-0980).
 - **SMS Curitiba medicine list** (`sus_medicines`, 0.97.0): no licence found (checked 2026-12-09; the host's robots.txt
   is 404); facts only (names, strengths, forms and the conditions printed next to them), with the Secretaria Municipal da
   Saúde cited and the PDF URL in every result (ADR 0001). The PDF's front matter, which names municipal staff, is not

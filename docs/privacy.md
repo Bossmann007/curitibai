@@ -71,7 +71,9 @@ behind it.
   any other host or outside `/Bossmann007/curitibai/data` are refused; `CURITIBAI_REMOTE_DATA=0` turns it off) and
   `https://piloto-cbs.tributos.gov.br` (fixed `GET` routes under `/servico/calculadora-consumo/api/calculadora/dados-abertos`
   with only a validated date and the fixed Curitiba and Paraná codes; the user's search text is matched locally and never
-  sent; redirects to any other host or outside that path are refused), on the
+  sent; redirects to any other host or outside that path are refused) and `https://servicodados.ibge.gov.br` (`city_statistics`: two fixed
+  `GET` routes under `/api/v1/pesquisas/indicadores` with fixed indicator ids and Curitiba's code; no user text is sent;
+  redirects to any other host or outside that path are refused), on the
   default port and without credentials. Every redirect hop is checked
   against them (the redirect body is discarded first), and inputs are search terms, codes and a dataset GUID, never a URL.
   No user text ever enters an Overpass query: the query is built from the category allowlist, and name filters are

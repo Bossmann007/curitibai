@@ -148,5 +148,7 @@
   {"id":"q147","question":"Qual ônibus eu pego da Rodoferroviária até o Parque Barigui, mesmo com baldeação?","tool":"bus_route_between","args":{"from":{"lat":-25.437,"lon":-49.257},"to":{"lat":-25.422,"lon":-49.308},"max_transfers":1},"expect":{"status":"ok","fields":["data.transfers.0.first.line_code","data.transfers.0.change.kind","data.transfers.0.second.line_code"]}},
   {"id":"q148","question":"O posto de saúde dá amoxicilina de graça?","tool":"sus_medicines","args":{"query":"amoxicilina"},"expect":{"status":"ok","fields":["data.items.0.name","data.list_date","data.pickup","note"]}},
   {"id":"q149","question":"Quais remédios a Farmácia Curitibana fornece?","tool":"sus_medicines","args":{"limit":10},"expect":{"status":"ok","fields":["data.items","data.total","data.list_version"]}},
-  {"id":"q150","question":"A Farmácia Curitibana tem o remédio Xyzzyfarma?","tool":"sus_medicines","args":{"query":"xyzzyfarma"},"expect":{"status":"not_found","fields":["note"]}}
+  {"id":"q150","question":"A Farmácia Curitibana tem o remédio Xyzzyfarma?","tool":"sus_medicines","args":{"query":"xyzzyfarma"},"expect":{"status":"not_found","fields":["note"]}},
+  {"id":"q151","question":"Qual é a população estimada de Curitiba hoje?","tool":"city_statistics","args":{"topic":"population"},"expect":{"status":"ok","fields":["data.indicators.0.label","data.indicators.0.values.0.value","data.note"]}},
+  {"id":"q152","question":"Quanto ganha em média um trabalhador de Curitiba, em salários mínimos?","tool":"city_statistics","args":{"topic":"work_income"},"expect":{"status":"ok","fields":["data.indicators.1.label","data.indicators.1.unit","data.indicators.1.values.0.value","data.note"]}}
 ]
