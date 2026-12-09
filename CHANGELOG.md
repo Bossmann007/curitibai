@@ -2,6 +2,16 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.114.0 - 2026-12-09
+
+Tests only, no change in `src`: the "input validation" table in `test/tools.test.ts` now has a bad-input case for the two
+tools merged without one (principles audit, Part A). `school_ideb`: `inep_code` with 7 digits, `query` of 1 character,
+`stage` "medio", `limit` 0 and 51. `fuel_prices`: no `product`, `product` "querosene", `bairro` of 1 character, `limit`
+101. The nine cases sit in their own `input schema` table, and each must fail with the MCP input validation error
+(`MCP error -32602: Input validation error: Invalid arguments for tool <name>`), not only with `isError` and no request:
+the INEP transport is fail-closed in `test/setup.ts`, so a loosened schema would otherwise still give an error. Checked by
+loosening `limit` to 500 once: the `limit: 51` case fails. Version: main is 0.113.0 (PR 148); this PR takes 0.114.0.
+
 ## 0.113.0 - 2026-12-09
 
 Fix of the `school_ideb` download lock (principles Part A audit of PR 139). Same tool and answers. 31 tools. Publishes

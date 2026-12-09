@@ -1,34 +1,30 @@
-# SPEC: v0.113.0 The `school_ideb` download lock stays fresh and is released only by its owner
+# SPEC: v0.114.0 Bad-input tests for `school_ideb` and `fuel_prices`
 
-Asked by the principles Part A audit of PR 139 (`school_ideb`, 0.105.0), a FAIL at `src/sources/ideb.ts` lines 59, 626
-and 639. **This change publishes nothing**: no workflow run, no tag, no merge. It is merged with main at a5f13c8
-(0.112.0); PR 145 holds 0.114.0.
+Asked by the principles Part A audit of merged PRs 139 and 141 (FAIL): the rejects table in `test/tools.test.ts` had no
+bad-input case for `school_ideb` or `fuel_prices`. **This change publishes nothing**: no `src` change, no workflow run,
+no tag. Main is at 0.113.0 (PR 148); this PR is 0.114.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-A second process must not take a live job's download lock nor delete its `.part` file, and a job must not remove a lock
-another process holds. `LOCK_STALE_MS` was 22 minutes, but one job can run longer (up to four downloads of up to 10
-minutes each), the lock was stamped only when taken, and the job removed it at its end without checking its pid.
+Every input rule of the two tools is pinned by a test that fails when the rule is loosened.
 
 ## Changes
 
-1. `src/sources/ideb.ts`: the lock is stamped with the module clock when taken and before each download, only while it
-   still holds our pid; the job's end removes it only when it still holds our pid. `LOCK_STALE_MS` is unchanged.
-2. A tests-only `pid` field in `setIdebTestHooks`, so a test can act as a second live process.
-3. `test/no-writes.test.ts` allows `futimesSync` in `src/sources/ideb.ts`; `test/inepTls.test.ts` pins that a stalled
-   body ends at the request's timeout.
-4. Version 0.113.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.113.0.
+1. `test/tools.test.ts`, new table `input schema`, nine cases, each one field wrong and the rest valid:
+   `school_ideb` `inep_code` "1234567", `query` "a", `stage` "medio", `limit` 0 and 51; `fuel_prices` `{}`,
+   `product` "querosene", `bairro` "a", `limit` 101. Each asserts `isError`, the text starting
+   `MCP error -32602: Input validation error: Invalid arguments for tool <name>:`, and no outgoing request.
+2. Version 0.114.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.114.0.
 
 ## Out of scope
 
-Two processes taking over the same dead lock at the same moment (as on main), the value of `LOCK_STALE_MS`, the tool's
-answers and descriptions.
+No change to `src/`, the tools or their schemas. A case that the schema accepts would be reported as a bug, not fixed
+here (none was found).
 
 ## Check
 
-- `scripts/verify` exit 0.
-- The test commit fails before the fix: a job whose two downloads take 12 minutes each loses its `.part` to a second
-  live process, and a lock another live process took over mid-job is removed at the job's end. Both pass after it.
+`scripts/verify` exits 0. Mutation check: `limit` of `school_ideb` loosened to `max(500)` makes the `limit: 51` case
+fail; `src` restored.
