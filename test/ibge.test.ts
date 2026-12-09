@@ -29,7 +29,7 @@ const rowOf = (localidade: string | number, year: Record<string, unknown>, notas
 
 describe("topics", () => {
   // 20 at most: territory holds 19 since 0.98.1 (every Panorama, Sinopse and Frota indicator with a Curitiba figure); its
-  // answer is about 10 KB as a tool result, measured live (CHANGELOG 0.98.1).
+  // answer is about 19 KB as a whole tools/call result, measured live (CHANGELOG 0.98.1).
   it("map six topics to at most 20 distinct indicator ids each", () => {
     expect([...TOPICS]).toEqual(["population", "work_income", "economy", "education", "health", "territory"]);
     const all = TOPICS.flatMap((t) => TOPIC_INDICATORS[t]);
