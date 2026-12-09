@@ -1050,6 +1050,7 @@ describe("a redirect records which request got it and where it pointed", () => {
     ["query and fragment dropped", "/captcha?token=abc&next=/x#frag", "https://turismo.curitiba.pr.gov.br/captcha"],
     ["userinfo and port", "http://u:p@h.example:8080/p", "http://h.example:8080/p"],
     ["quotes and angle brackets", `/a"'<b>c`, "https://turismo.curitiba.pr.gov.br/a%22%3Cb%3Ec"],
+    ["square brackets in a path", "/a[b]", "https://turismo.curitiba.pr.gov.br/a[b]"],
     ["overlong", `/${"a".repeat(500)}`, `https://turismo.curitiba.pr.gov.br/${"a".repeat(200 - 35)}`],
     ["javascript:", "javascript:alert(1)", null],
     ["data:", "data:text/html,x", null],
