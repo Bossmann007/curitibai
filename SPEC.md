@@ -28,7 +28,7 @@ downloading ANP's 8 MB files.
    added to `PUBLISHED_FILES`, ANP in the server instructions. No change to `ALLOWED_HOSTS`, `MAX_RESPONSE_BYTES` or
    `src/http.ts`.
 4. Tests: `test/fetchFuelPrices.test.ts`, `test/fuelPrices.test.ts`, synthetic `test/fixtures/anp/synthetic.csv`,
-   workflow tests, eval questions q153-q154, structured-output samples, contracts fixture, smoke list,
+   workflow tests, eval questions q158-q159, structured-output samples, contracts fixture, smoke list,
    `scripts/check-no-catalog` and `.gitignore` cover `fuel/`.
 5. Docs: README, `docs/tools.md`, `docs/sources.md` (section, Gate 0 log, `www.gov.br` robots row), `docs/licences.md`,
    `docs/privacy.md`, `docs/local-data.md`, `docs/development.md`, ADR 0007, CHANGELOG 0.106.0; version in
