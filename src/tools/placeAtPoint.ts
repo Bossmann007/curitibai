@@ -452,8 +452,8 @@ export const placeAtPoint: ToolDef<typeof placeAtPointInput, typeof placeAtPoint
   title: "Place, service areas, census and risk of a point in Curitiba (IPPUC GeoCuritiba)",
   description:
     "Where is a point in Curitiba, who serves it, who lives there? `include`: place (bairro, regional, zoning, " +
-    "street, IPTU PGV micro-region), service_areas (`areas`: care, safety, registry, civic, all), census (IBGE 2022; " +
-    `sectors under ${MIN_HOUSEHOLDS} households withheld), risk (SGB flood, landslide; on request). Live ` +
+    "street, IPTU PGV micro-region), service_areas (care, safety, registry, civic), census (IBGE 2022; " +
+    `sectors under ${MIN_HOUSEHOLDS} households withheld), risk (SGB flood, landslide). Live ` +
     "from IPPUC (not affiliated); only the rounded point is sent. If partial, call again. Read-only.",
   inputSchema: placeAtPointInput,
   outputSchema: placeAtPointOutput,

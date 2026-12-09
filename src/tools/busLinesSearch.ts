@@ -94,8 +94,8 @@ export const busLinesSearch: ToolDef<typeof busLinesSearchInput, typeof busLines
   title: "Curitiba bus lines (URBS, local file)",
   description:
     "Search Curitiba's bus lines (URBS): code, name, service category, colour and whether only the transport card is " +
-    "accepted. Filter by words in the name or code and by category; call with no arguments to list the categories. " +
-    "Reads the newest YYYY_MM_DD_linhas.json the user downloaded into CURITIBAI_DATA_DIR/urbs/; no network call. Read-only.",
+    "accepted. Needs the URBS file the user downloaded into " +
+    "CURITIBAI_DATA_DIR/urbs/; no network call. Read-only.",
   inputSchema: busLinesSearchInput,
   outputSchema: busLinesSearchOutput,
   annotations: { openWorldHint: false },
