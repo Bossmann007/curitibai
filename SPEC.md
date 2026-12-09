@@ -5,8 +5,8 @@ the big-file path for the INEP URLs only, the TLS extra CA for `download.inep.go
 Reviewer's approval of the exact head), gate 0 and the fallback.
 **This change publishes nothing**: no workflow run, no tag, no merge. Built on main `59bfcaf` (v0.95.0), then merged
 with main `7333a7a` (v0.98.0: `bus_route_between` transfers, `sus_medicines`, `city_statistics`), main `20b3aeb`
-(v0.98.1: `city_statistics` municipal IDH and Panorama indicators) and main `cc33470` (v0.100.0: six more
-`city_facilities_search` types); 30 tools. Numbered 0.105.0 at Boss's request (0.103.0 and 0.104.0 land first) so the npm version never goes backwards.
+(v0.98.1: `city_statistics` municipal IDH and Panorama indicators) main `cc33470` (v0.100.0: six more
+`city_facilities_search` types) and main `a136633` (v0.103.0: more `city_facilities_search` types); 30 tools. Numbered 0.105.0 at Boss's request (0.103.0 and 0.104.0 land first) so the npm version never goes backwards.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`. Source: section 3.2 of the
@@ -92,18 +92,18 @@ Measured 2026-12-09 on this laptop (line about 38 Mbit/s to a reference host):
    with the fs names pinned; no source may turn certificate checks off.
 6. Version 0.105.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.105.0; README, `docs/tools.md`,
    `docs/sources.md`, `docs/licences.md`, `docs/privacy.md`; server instructions; smoke, contracts snapshot, output
-   samples and citizen eval (q154, q155).
+   samples and citizen eval (q156, q157).
 
 ## Ceilings (none changed)
 
-Measured on a rebuilt `dist` over stdio; main 0.100.0 (`cc33470`) before, this version after:
+Measured on a rebuilt `dist` over stdio; main 0.103.0 (`a136633`) before, this version after:
 
 | Measure | Before | After | Ceiling |
 |---|---|---|---|
 | Descriptions sum (`MAX_DESCRIPTIONS_SUM`) | 8,886 | 9,150 | 9,600 |
 | name + description + inputSchema (ADR 0005) | 36,416 | 37,257 | 50,000 |
 | Whole tools/list (ADR 0005) | 121,656 | 124,025 | 160,000 |
-| Packed (`MAX_PACKED_BYTES`) | 194,584 | 209,682 | 252,000 |
+| Packed (`MAX_PACKED_BYTES`) | 195,215 | 210,388 | 252,000 |
 
 ## Fallback (not taken; Enzo's decision)
 
