@@ -10,7 +10,7 @@ Publishes nothing.
 - Decision (owner approval 2026-12-08 of the new-tools SPEC, section 3.1; decision 3 = hand-transcribe the annex with a
   second check; the batch is built one tool at a time, so this is the first of them): bundled, no network call,
   `openWorldHint: false`. Version note: the SPEC's label 0.94.0 is taken by the description slim; 0.95.0 and 0.96.0 are
-  taken by open work, so this is 0.97.0.
+  merged (facility types, bus transfer), so this is 0.97.0.
 - Input: optional `query` (2 to 60 characters, accents and case ignored, matched against the name and the strength text, so a
   second ingredient of a combined product is found) and `limit` (1 to 150, default 30). Output: `list_version`, `list_date`,
   `total` (the match count before `limit`), `items` (`name`, `strength`, `form`, `condition`, each null when the list prints
