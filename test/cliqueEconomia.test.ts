@@ -1,0 +1,94 @@
+import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { DATA_DIR_ENV, LocalFileError } from "../src/localfs.js";
+import { CliqueDataError, CliqueMissingError, filesInWindow, loadClique, parsePrice } from "../src/sources/cliqueEconomia.js";
+
+// Invented chains, addresses and barcodes (test/fixtures/clique_economia), copied under the dated names the reader lists.
+const FIXTURES = new URL("./fixtures/clique_economia/", import.meta.url);
+const cliqueName = (date: string) => `${date}_Clique_Economia_-_Cotacoes_-_Base_de_Dados.csv`;
+let root: string;
+
+beforeAll(() => {
+  root = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-clique-")));
+  const dir = join(root, "ok", "clique_economia");
+  mkdirSync(dir, { recursive: true });
+  copyFileSync(new URL("day_a_semicolon_utf8.csv", FIXTURES), join(dir, cliqueName("2026-12-08")));
+  copyFileSync(new URL("day_b_comma_latin1.csv", FIXTURES), join(dir, cliqueName("2026-12-05")));
+  copyFileSync(new URL("day_c_older.csv", FIXTURES), join(dir, cliqueName("2026-11-28")));
+  writeFileSync(join(dir, "2026-12-09_Outro_arquivo.csv"), "x;y\n1;2\n");
+  mkdirSync(join(root, "empty", "clique_economia"), { recursive: true });
+  mkdirSync(join(root, "nofolder"));
+  mkdirSync(join(root, "wrong", "clique_economia"), { recursive: true });
+  writeFileSync(join(root, "wrong", "clique_economia", cliqueName("2026-12-08")), "PROTOCOLO;ASSUNTO;BAIRRO\n1;Iluminação;Centro\n");
+});
+
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+beforeEach(() => {
+  vi.stubEnv(DATA_DIR_ENV, join(root, "ok"));
+});
+
+const find = (offers: Awaited<ReturnType<typeof loadClique>>["offers"], chain: string, id: string) =>
+  offers.filter((o) => o.chain === chain && o.product_id === id).map((o) => [o.address.slice(0, 20), o.lowest, o.lowest_kind, o.survey_date]);
+
+describe("parsePrice and filesInWindow", () => {
+  it("reads dot and comma decimals; empty, zero, negative and text are no price", () => {
+    expect([parsePrice("19.98"), parsePrice("19,98"), parsePrice("1.234,56"), parsePrice(" 7 "), parsePrice("4.599")]).toEqual([19.98, 19.98, 1234.56, 7, 4.6]);
+    expect(["", "0.00", "0", "-1.00", "abc", "1.2.3"].map(parsePrice)).toEqual([null, null, null, null, null, null]);
+  });
+
+  it("keeps dated Clique Economia names inside the window ending at the newest date, newest first", () => {
+    const names = [cliqueName("2026-12-08"), cliqueName("2026-12-02"), cliqueName("2026-12-01"), cliqueName("2026-02-30"), "2026-12-09_Outro.csv", "notes.csv"];
+    expect(filesInWindow(names, 7).map((f) => f.date)).toEqual(["2026-12-08", "2026-12-02"]);
+    expect(filesInWindow(names, 1).map((f) => f.date)).toEqual(["2026-12-08"]);
+    expect(filesInWindow(["notes.csv"], 7)).toEqual([]);
+  });
+});
+
+describe("loadClique", () => {
+  it("reads the 7-day window newest first, skipping rows with a wrong cell count, a bad date or no positive price", async () => {
+    const { files, offers } = await loadClique(7);
+    expect(files).toEqual([
+      { file: cliqueName("2026-12-08"), date: "2026-12-08", rows: 8, skipped: 4 },
+      { file: cliqueName("2026-12-05"), date: "2026-12-05", rows: 2, skipped: 0 },
+    ]);
+    expect(find(offers, "Rede Alfa", "7890000000017")).toEqual([
+      ["Rua Inventada, 100 -", 22.9, "promotion", "2026-12-08"],
+      ["Rua Inventada, 200 -", 24.5, "loyalty", "2026-12-08"],
+    ]);
+    expect(offers.find((o) => o.chain === "Rede Alfa" && o.address.includes("200"))).toMatchObject({ regular: 25.9, promotion: null });
+    expect(offers.find((o) => o.chain === "Rede Beta" && o.product_id === "7890000000017")).toMatchObject({
+      lowest: 23,
+      lowest_kind: "wholesale",
+      wholesale_min_qty: 3,
+      regular: null,
+    });
+  });
+
+  it("keeps the newest survey per store and product; an older Latin-1, comma-separated file fills what the newer lack", async () => {
+    const { offers } = await loadClique(7);
+    expect(find(offers, "Mercado Gama", "111114")).toEqual([["Travessa Exemplo, 5 ", 15.49, "regular", "2026-12-05"]]);
+    expect(offers.find((o) => o.product_id === "111114")!.description).toBe("CAFÉ A VÁCUO -MARCA FICTICIA -500 GR");
+    expect(find(offers, "Mercado Gama", "7890000000017")).toEqual([]);
+  });
+
+  it("days 14 adds the older file", async () => {
+    const { files, offers } = await loadClique(14);
+    expect(files.map((f) => f.date)).toEqual(["2026-12-08", "2026-12-05", "2026-11-28"]);
+    expect(find(offers, "Rede Delta", "7890000000017")).toEqual([["Rua Modelo, 1 - Cent", 19.9, "regular", "2026-11-28"]]);
+  });
+
+  it("errors: no folder, no dated file, a header without the required columns, no data folder", async () => {
+    vi.stubEnv(DATA_DIR_ENV, join(root, "nofolder"));
+    await expect(loadClique(7)).rejects.toMatchObject({ code: "file_not_found" });
+    vi.stubEnv(DATA_DIR_ENV, join(root, "empty"));
+    await expect(loadClique(7)).rejects.toBeInstanceOf(CliqueMissingError);
+    vi.stubEnv(DATA_DIR_ENV, join(root, "wrong"));
+    await expect(loadClique(7)).rejects.toThrow(CliqueDataError);
+    await expect(loadClique(7)).rejects.toThrow(/preco_regular/);
+    vi.stubEnv(DATA_DIR_ENV, "");
+    await expect(loadClique(7)).rejects.toBeInstanceOf(LocalFileError);
+  });
+});
