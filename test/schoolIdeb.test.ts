@@ -597,6 +597,97 @@ describe("school_ideb tool", () => {
     expect(existsSync(join(idebDir(), "download.lock"))).toBe(false);
   });
 
+  /** Runs `body` with node:fs's `name` replaced by `fake` (ideb.ts holds the named exports: patch and sync them). */
+  async function withFs<K extends "openSync" | "renameSync">(name: K, fake: (real: (typeof fs)[K]) => (typeof fs)[K], body: () => Promise<void>) {
+    const real = fs[name];
+    fs[name] = fake(real);
+    syncBuiltinESMExports();
+    try {
+      await body();
+    } finally {
+      fs[name] = real;
+      syncBuiltinESMExports();
+    }
+  }
+
+  /** After the first rename onto `target`, another process takes the lock and writes `others` (name -> text). */
+  function lockTakenAfterRename(target: string, others: Record<string, string>) {
+    let done = false;
+    return (real: typeof fs.renameSync): typeof fs.renameSync =>
+      (from, to) => {
+        real(from, to);
+        if (done || String(to) !== join(idebDir(), target)) return;
+        done = true;
+        writeFileSync(join(idebDir(), "download.lock"), String(OTHER_LIVE_PID));
+        for (const [name, text] of Object.entries(others)) writeFileSync(join(idebDir(), name), text);
+      };
+  }
+
+  it("releasing the lock leaves one another process took after the pid was read", async () => {
+    fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 } });
+    const lock = join(idebDir(), "download.lock");
+    let swapped = false;
+    await withFs(
+      "openSync",
+      (real) =>
+        ((path: fs.PathLike, flags?: fs.OpenMode, mode?: fs.Mode) => {
+          const fd = real(path, flags, mode);
+          if (!swapped && String(path) === lock && flags === (fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0))) {
+            swapped = true;
+            rmSync(lock);
+            writeFileSync(lock, String(OTHER_LIVE_PID));
+          }
+          return fd;
+        }) as typeof fs.openSync,
+      async () => {
+        await ready({ stage: "anos_iniciais" });
+      },
+    );
+    expect(swapped).toBe(true);
+    expect(readFileSync(lock, "utf8")).toBe(String(OTHER_LIVE_PID));
+  });
+
+  it("a job that lost its lock right after extracting leaves the other process's zip", async () => {
+    fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 } });
+    await withFs("renameSync", lockTakenAfterRename("ideb-anos_iniciais-2025.xlsx", { "ideb-anos_iniciais-2025.zip": "other" }), async () => {
+      await call({ stage: "anos_iniciais" });
+      await idebJobDone();
+    });
+    expect(readFileSync(join(idebDir(), "ideb-anos_iniciais-2025.zip"), "utf8")).toBe("other");
+    expect(readFileSync(join(idebDir(), "download.lock"), "utf8")).toBe(String(OTHER_LIVE_PID));
+  });
+
+  it("a job that lost its lock right after writing the cache leaves older editions' files", async () => {
+    fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 } });
+    await withFs("renameSync", lockTakenAfterRename("ideb-anos_iniciais-2025.json", { "ideb-anos_iniciais-2023.json": "other" }), async () => {
+      await call({ stage: "anos_iniciais" });
+      await idebJobDone();
+    });
+    expect(readFileSync(join(idebDir(), "ideb-anos_iniciais-2023.json"), "utf8")).toBe("other");
+    expect(readFileSync(join(idebDir(), "download.lock"), "utf8")).toBe(String(OTHER_LIVE_PID));
+  });
+
+  it("a lock side file a crashed process with this pid left does not stop the take: the next name is used", async () => {
+    fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 } });
+    let planted = "";
+    await withFs(
+      "openSync",
+      (real) =>
+        ((path: fs.PathLike, flags?: fs.OpenMode, mode?: fs.Mode) => {
+          if (!planted && /download\.lock\.\d+\.\d+$/.test(String(path)) && typeof flags === "number" && flags & fs.constants.O_EXCL) {
+            planted = String(path);
+            writeFileSync(planted, "1");
+          }
+          return real(path, flags, mode);
+        }) as typeof fs.openSync,
+      async () => {
+        expect((await ready({ stage: "anos_iniciais" })).data.status).toBe("ready");
+      },
+    );
+    expect(planted).not.toBe("");
+    expect(existsSync(join(idebDir(), "download.lock"))).toBe(false);
+  });
+
   it("refuses a temp folder that others can write to, and writes nothing there", async () => {
     const root = mkdtempSync(join(tmpdir(), "curitibai-test-unsafe-"));
     const dir = join(root, "ideb");
