@@ -1,4 +1,4 @@
-# 0017. The Carta copy may be saved by an agent the owner runs in an ordinary browser session
+# 0018. The Carta copy may be saved by an agent the owner runs in an ordinary browser session
 
 Status: Accepted (owner decision, Enzo Bossmann, 2026-12-09). Amends the rule for who provides the Carta copy in
 [ADR 0004](0004-user-downloads-for-blocked-hosts.md) and [`docs/sources.md`](../sources.md) (`city_services_search`);

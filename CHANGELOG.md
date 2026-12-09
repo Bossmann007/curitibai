@@ -8,7 +8,7 @@ Docs only: records the owner's decision (Enzo Bossmann, 2026-12-09) that his ass
 `carta-servicos.json`, and the figures of the copy it saved. No code, tool, test or fixture changes; 31 tools. Publishes
 nothing. Version 0.129.0 because open pull requests already claim 0.122.0 to 0.128.0.
 
-- [ADR 0017](docs/adr/0017-carta-copy-by-owner-agent.md): the copy may be saved by the user or by an agent the user runs
+- [ADR 0018](docs/adr/0018-carta-copy-by-owner-agent.md): the copy may be saved by the user or by an agent the user runs
   in an ordinary browser session, reading only the public listing pages of `www.curitiba.pr.gov.br/servicos/` at a polite
   pace (about 2 s between pages). The detail pages on `servicos.curitiba.pr.gov.br` (robots `Disallow: /`) were never
   opened. No capture code, script or scheduler was added to this repository and none may be; the copy stays outside it

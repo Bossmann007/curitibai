@@ -14,7 +14,7 @@ any capture code to this project.
 
 ## Changes
 
-1. New [ADR 0017](docs/adr/0017-carta-copy-by-owner-agent.md) (Context, Decision, Consequences); ADR 0004 and
+1. New [ADR 0018](docs/adr/0018-carta-copy-by-owner-agent.md) (Context, Decision, Consequences); ADR 0004 and
    `docs/adr/README.md` note the amendment.
 2. `docs/sources.md` (`city_services_search`): the rule for whoever provides the copy allows the user or an agent the user
    runs, in an ordinary browser session, reading only the public listing pages at a polite pace; still no script,
