@@ -296,10 +296,9 @@ export const nextBusesNear: ToolDef<typeof nextBusesNearInput, typeof nextBusesN
   name: "next_buses_near",
   title: "Next Curitiba buses near a position (URBS timetable, local files)",
   description:
-    "\"Next buses near me\": published departures in the next window_min minutes (default 60) at the URBS stops " +
-    "within radius_m (default 400 m), soonest first, with line, directions, stop and distance. Day code from " +
-    "today's weekday (holidays not detected). Not real-time. Needs the URBS files the user downloaded into " +
-    "CURITIBAI_DATA_DIR/urbs/; no network call. Read-only.",
+    "\"Next buses near me\": published departures in the next window_min minutes at the URBS stops within " +
+    "radius_m, soonest first, with line, directions, stop and distance. Not real-time. Needs the URBS files the " +
+    "user downloaded into CURITIBAI_DATA_DIR/urbs/; no network call. Read-only.",
   inputSchema: nextBusesNearInput,
   outputSchema: nextBusesNearOutput,
   annotations: { openWorldHint: false },

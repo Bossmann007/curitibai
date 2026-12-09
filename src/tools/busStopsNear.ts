@@ -261,7 +261,7 @@ export const busStopsNear: ToolDef<typeof busStopsNearInput, typeof busStopsNear
   name: "bus_stops_near",
   title: "Curitiba bus stops near a position (URBS export or GeoCuritiba)",
   description:
-    "Bus stops near a position in Curitiba (URBS): those within radius_m (default 400 m, at most 2000), nearest " +
+    "Bus stops near a position in Curitiba (URBS): those within radius_m, nearest " +
     "first. With the URBS files in CURITIBAI_DATA_DIR/urbs/: the lines and directions serving each, and line_code. " +
     "Without them: stops only, from IPPUC's GeoCuritiba layer (no update date). Not real-time; for times call " +
     "bus_departures with the stop_number. Read-only.",

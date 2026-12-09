@@ -1,7 +1,7 @@
 # SPEC: v0.95.0 Administrative offices as `city_facilities_search` types
 
 Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas"; Enzo's choices: PM and Bombeiros in `city_facilities_search`, 19 ICS included as `ics`, 24 left out, 42 left out, `tribunal` becomes a type; versions: next free minor on main at implementation time)
-**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.93.0 (PR 132, merged as e91f669). 0.94.0 is an open pull request (#133, description slimming) on another branch; whichever merges second must merge the other's `CHANGELOG.md`, `SPEC.md` and version files.
+**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.94.0 (PR 133, merged as bd49d45).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
@@ -31,8 +31,8 @@ numbers were taken); only this batch is in this version.
 
    No bare `secretaria` or `nucleo` alias.
 2. **No description changes.** `type` is a free string; the `type` description keeps its "e.g." list. The descriptions
-   sum stays 9,595 of `MAX_DESCRIPTIONS_SUM` 9,600 (`test/contracts.test.ts`), name + description + `inputSchema` 36,228
-   of 50,000, the whole list 116,786 of 160,000. No ceiling is raised.
+   sum stays 8,259 of `MAX_DESCRIPTIONS_SUM` 9,600 (`test/contracts.test.ts`), name + description + `inputSchema` 34,891
+   of 50,000, the whole list 115,449 of 160,000. No ceiling is raised.
 3. **Left out** (decided in the spec): layers 17, 20, 26 and 27 (duplicates, contracted bodies, no public service) and 24
    (Enzo). Layer 19 (`ics`, approved) is for a later batch: the spec gives it no batch, aliases or note.
 4. Version 0.95.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.95.0; `docs/tools.md`,

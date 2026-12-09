@@ -148,9 +148,9 @@ export const busDepartures: ToolDef<typeof busDeparturesInput, typeof busDepartu
   name: "bus_departures",
   title: "Curitiba bus timetables (URBS, local file)",
   description:
-    "Published departure times of Curitiba buses (URBS) by line code and/or stop number, optionally for one day type " +
-    "and a time window: time, day code, stop, schedule table and accessibility equipment. Not real-time. Reads the " +
-    "newest YYYY_MM_DD_tabelaLinha.json the user downloaded into CURITIBAI_DATA_DIR/urbs/; no network call. Read-only.",
+    "Published departure times of Curitiba buses (URBS) by line code and/or stop number: time, day code, stop, " +
+    "schedule table and accessibility equipment. Not real-time. Needs the URBS file the user downloaded into " +
+    "CURITIBAI_DATA_DIR/urbs/; no network call. Read-only.",
   inputSchema: busDeparturesInput,
   outputSchema: busDeparturesOutput,
   annotations: { openWorldHint: false },

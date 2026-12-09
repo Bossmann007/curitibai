@@ -12,7 +12,7 @@ tools. Publishes nothing.
 - Decision (Enzo, 2026-12-08, OpenBot card `curitibai-specs-2026-12-08`, "Aprovar com essas escolhas"): cover the
   unused GeoCuritiba Equipamentos Urbanos layers in batches, as more `type` values
   ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)). This is the first batch, the spec's 0.93.0 row
-  renumbered 0.95.0 (0.93.0 is released; 0.94.0 is the open pull request #133, description slimming). Later batches come in later pull requests.
+  renumbered 0.95.0 (0.93.0 and 0.94.0, PR 133, are released). Later batches come in later pull requests.
 - New types, one per layer (read live on 2026-12-09, record counts as the spec's): `prefeitura` (layer 12, 1 record),
   `secretaria municipal` (13, 17), `autarquia municipal` (16, 4), `empresa municipal` (18, 4),
   `procuradoria geral do municipio` (22, 1), `arquivo publico` (23, 1) and `conselho municipal de educacao` (82, 1),
@@ -23,15 +23,43 @@ tools. Publishes nothing.
   Social, 24 Núcleo Regional de Planejamento, Finanças e Orçamento (Enzo's decision), 26 Distrito de Manutenção Urbana
   and 27 Usina de Asfalto (the layers say they do not serve the public). Layer 19 (Instituto Curitiba de Saúde, approved
   as `ics`) is not in this batch: the spec gives it no batch, aliases or note.
-- Measured on a rebuilt `dist` over stdio: descriptions sum 9,595 of 9,600 (unchanged), name + description +
-  `inputSchema` 36,228 of 50,000 (unchanged), whole list 116,786 of 160,000 (unchanged); 96 types to 103; the "list
-  types" answer 25,516 to 27,444 bytes (a tool result, not the tool list). No ceiling changed.
+- Measured on a rebuilt `dist` over stdio, main at 0.94.0 before and this version after: descriptions sum 8,259 of
+  9,600 (unchanged), name + description + `inputSchema` 34,891 of 50,000 (unchanged), whole list 115,449 of 160,000
+  (unchanged); 96 types to 103; the "list types" answer 25,516 to 27,444 bytes (a tool result, not the tool list). No
+  ceiling changed.
 - Tests: each new type and alias resolves to its layer, no type points at the layers left out, the person filter and
   `wrapLines` flags are pinned, each note is checked against what the layer publishes, and a synthetic answer per type
   keeps an address, hours and a landline and drops a mobile, a non-city e-mail and a named person. Citizen eval q146
   ("Onde fica a Procuradoria do Município e qual o horário da Dívida Ativa?").
 - Docs: `docs/tools.md` (type list and a question row), `docs/sources.md` (a v0.95.0 block and the "layers left out"
   sentence), the README City row, `docs/roadmap-1.0.md`. ADR 0005 does not change.
+
+## 0.94.0 - 2026-12-09
+
+Shorter tool descriptions, so the tool list has room for new tools. No tool, input, output or answer changes. 27 tools.
+Publishes nothing.
+
+- Decision (task brief from Boss, 2026-12-08, not reviewed by Enzo): free 1,300 or more characters under the 9,600 guard
+  on the sum of the descriptions (`MAX_DESCRIPTIONS_SUM`), the v0.25.0 method: notes move to
+  [docs/tools.md](docs/tools.md#moved-out-in-0940), each description keeps what the tool does, when to use it instead of
+  its siblings, the required inputs, what is sent where and the privacy and precision promises. The guard is not raised
+  or lowered; no other ceiling changes.
+- Result, measured over stdio from a rebuilt `dist/`: descriptions sum 9,595 to 8,259 of 9,600 (-1,336, so 1,341 free).
+  Name, description and `inputSchema` 36,228 to 34,891 of 50,000. Whole list 116,786 to 115,449 of 160,000.
+- What went: sentences the model still reads in the tool's own `inputSchema` (defaults and maximums of `radius_m`,
+  `window_min` and the date ranges, what `when` and `near` do, "no arguments lists the categories", the retry of
+  `open_datasets_search`), in the `note` or error of the result (`stale` after 3 days, the file name of the URBS error,
+  Decreto 2.385/2025), or in the server instructions (the INMET expansion). 22 of 27 descriptions changed; the list per
+  tool is in `docs/tools.md`.
+- What stays: "Read-only", "(not affiliated)", every statement of what is sent to a source or never sent, the
+  untrusted-text warnings, the emergency lines, "not real-time", the local file a tool needs, and the sibling pointers
+  that choose between tools.
+- Moved, not dropped, four caveats and one pointer that are now read only in an input description or in the answer, not
+  before choosing the tool: `next_buses_near` "holidays not detected" (the `day` input), `tax_reform_curitiba` "from 2027
+  simulated: true" (the `date` input and the answer), `events_search` and `useful_phones` "stale after 3 days" (the
+  `stale` flag and the `note` of a stale answer), and `city_service_guide` "carta_id from city_services_search" (the
+  `carta_id` input).
+- Contract: `test/fixtures/tool-contracts.json` is unchanged (it holds inputSchema and outputSchema only).
 
 ## 0.93.0 - 2026-12-09
 

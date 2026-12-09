@@ -162,8 +162,8 @@ export const riverLevels: ToolDef<typeof riverLevelsInput, typeof riverLevelsOut
   title: "River levels and rain around Curitiba (ANA telemetry)",
   description:
     "Latest river level, flow and rain at 25 ANA telemetry stations operated by IAT-PR around Curitiba (not " +
-    "affiliated). Filter by `station` (code, name, river or municipality); the stations nearest to `near` (default " +
-    "the centre) are read, at most 3 per call; your position and text are never sent. `stale` and `quality` flag old " +
+    "affiliated). Filter by `station`; the stations nearest to `near` " +
+    "are read, at most 3 per call; your position and text are never sent. `stale` and `quality` flag old " +
     "or suspect readings. Not for emergencies: Defesa Civil 199. Read-only.",
   inputSchema: riverLevelsInput,
   outputSchema: riverLevelsOutput,

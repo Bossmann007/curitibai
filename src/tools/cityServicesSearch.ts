@@ -294,8 +294,8 @@ export const cityServicesSearch: ToolDef<typeof cityServicesSearchInput, typeof 
   title: "Curitiba city services catalog (Carta de Serviços)",
   description:
     "Search the Prefeitura de Curitiba service catalog (Carta de Serviços): what each city service is, its category, " +
-    "the official page and the online link when there is one. Filter by words, by category or to online services. " +
-    `Call with no arguments to list the categories. Reads a local copy (${CATALOG_FILE} in CURITIBAI_DATA_DIR) that ` +
+    "the official page and the online link when there is one. Filter by words, category or online. " +
+    `Reads a local copy (${CATALOG_FILE} in CURITIBAI_DATA_DIR) that ` +
     "the user provides; no network call. Read-only.",
   inputSchema: cityServicesSearchInput,
   outputSchema: cityServicesSearchOutput,

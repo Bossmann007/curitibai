@@ -54,9 +54,8 @@ export const weatherAlerts: ToolDef<typeof weatherAlertsInput, typeof weatherAle
   name: "weather_alerts",
   title: "Curitiba weather warnings (INMET)",
   description:
-    "Active INMET (Instituto Nacional de Meteorologia) weather warnings that cover Curitiba: description, severity, " +
-    "start, end, risks and instructions, as published. 'when' picks INMET's today list, its upcoming list, or both. " +
-    "Says so when no warning covers Curitiba. Read-only.",
+    "Active INMET weather warnings that cover Curitiba: description, severity, start, end, risks and instructions, " +
+    "as published. Says so when no warning covers Curitiba. Read-only.",
   inputSchema: weatherAlertsInput,
   outputSchema: weatherAlertsOutput,
   handler: async ({ when }) => {
