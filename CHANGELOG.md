@@ -2,12 +2,12 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.114.0 - 2026-12-09
+## 0.112.0 - 2026-12-09
 
 Diagnosis for the nightly events collector, which has stopped with `redirect` (HTTP 302) since 2026-11-23 without saying
 where it pointed. Nothing is followed and no guard changes; the stop now records its source and target. 31 tools, no
-description change. Publishes nothing. (Built on main at 0.110.0; 0.111.0 and 0.112.0 are held by open PRs 146 and
-148 and by `fix/clean-field-utf16`, so this takes 0.114.0.)
+description change. Publishes nothing. (Merged with main at 0.111.0, PR 146; this takes
+0.112.0.)
 
 - `scripts/fetch-events.mjs`: on a 3xx, `events/status.json` and `phones/status.json` gain `redirect_from` (the request
   path, e.g. `/robots.txt`) and `redirect_to` (the Location resolved against the request, scheme + host + path only, no
@@ -17,6 +17,23 @@ description change. Publishes nothing. (Built on main at 0.110.0; 0.111.0 and 0.
 - Tests: the sanitizer on absolute, relative, query, fragment, userinfo, quoted, overlong, newline, `javascript:`,
   `data:`, empty and missing Locations; a redirect on `/robots.txt`, a list page, the longest detail path (218
   characters) and the phones page end to end.
+
+## 0.111.0 - 2026-12-09
+
+Fix (repository tooling only, no server or tool change): the PR-size guard (`scripts/pr-size.mjs`) now counts `test/`
+and no longer accepts any "Large PR because:" reason. Found by the principles Part A audit: PR 139 (2671 lines) and
+PR 141 (1720) passed through that escape, and PR 140's body said 211 lines while the real size was 397 because `test/`
+was ignored. Version: main moved to 0.107.0 (PR 144); the brief reserves 0.108.0 to 0.110.0 (open PR 145 is 0.109.0), so this takes 0.111.0.
+
+- `test/` lines count. Still not counted: `package-lock.json`, `*.lock` and the generated snapshots
+  `test/fixtures/tool-contracts.json` and `test/fixtures/structured-outputs.json`.
+- Over 400 lines, the PR body line must be `Large PR because: generated: <path>[, <path>]` (the named files of the diff
+  that carry `@generated` or `DO NOT EDIT` (upper case) in their first 10 lines stop counting; the rest must be 400
+  or less) or `Large PR because: mechanical rename OLD -> NEW` (two literal identifiers: in every counted file each
+  deleted line with OLD replaced by NEW equals its paired added line, and no other line changes; checked against
+  `git diff -U0`). A comment such as "NOT auto-generated" is no marker. Any other reason is refused and the script says what the line must be.
+- `test/prSize.test.ts`: a blocked and an allowed case for each kind, plus PR 140's 397 lines. Already merged PRs are
+  not touched. CONTRIBUTING.md updated.
 
 ## 0.110.0 - 2026-12-09
 

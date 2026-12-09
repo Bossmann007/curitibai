@@ -849,7 +849,7 @@ in the city's own categories. Built.
   nothing. Since v0.19.4, with the same switch, a refusal (`http_error` 401, 403 or 429, or `robots_changed`) recorded in either status file on the UTC date ends the night:
   later runs stop with `refused_tonight`, make no request, write nothing and exit as `window_closed` does; the next
   night tries again. `status.json` records `attempt`, `success` (the last successful run) and
-  `code` (and `http_status` when one stopped the run). Since v0.114.0 a `redirect` also records `redirect_from`, the
+  `code` (and `http_status` when one stopped the run). Since v0.112.0 a `redirect` also records `redirect_from`, the
   path of the request that got it, and `redirect_to`, its Location resolved against that request as scheme + host +
   path only (no query or fragment, URL-safe characters, at most 200; null when absent or not http/https), in the status
   file and the log line; nothing is followed. Output is limited to fixed status lines.
