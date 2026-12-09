@@ -2,6 +2,31 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.120.0 - 2026-12-09
+
+The Real-time buses row of the Curitiba App comparison is covered by a guide: `city_service_guide` gets the `itibus`
+service, with the official no-login URBS ItiBus link for the citizen to open. No network call is added: CuritibAI never
+calls ItiBus, the URBS site or the URBS WebService (owner's decision of 2026-12-09 in issue 122, map 118; ADR 0015). 31
+tools. Publishes nothing. (0.119.0 is the Receita check, PR 154, open when this was written.)
+
+- `src/tools/cityServiceGuide.ts`: guide `itibus` (3 steps: the usual first step, the ItiBus link as a consent step, a
+  pointer to `next_buses_near`, `bus_departures` and the other bus tools for timetables). `what` says positions come
+  from URBS and, per the URBS WebService documentation (2024), vehicles report every 2 minutes; the figure is not given as
+  ItiBus's refresh rate (a 2024 third-party post measured about 60 s on the page). The note says the page was not read
+  here. The Carta word is `itibus` only. Tool description: names the ItiBus link and drops "2024 guide:" to stay under 400
+  characters; `test/fixtures/tool-contracts.json` regenerated (the `service` enum). tools/list: 38,129 of 50,000 bytes
+  (name, description, inputSchema) and 126,275 of 160,000 (whole list), from the smoke test.
+- Rule 1 of `docs/roadmap-1.0.md`: a guide also counts as covered for an official live page that needs no login but has
+  no open feed or terms for third-party reuse. `docs/tools.md`: the Real-time buses row moves from none to guide, and
+  the old "1 query every 2 minutes" is dropped (issue 119: our reading, not a written limit). `scripts/coverage-report.mjs`
+  prints 17 gated rows, 17 covered (100%; 94.4% over all 18); only `GUIDE_TERMS` changed in the script.
+- ADR 0015 (options not chosen: a data tool with each user's own URBS code, the row staying none, out of scope); ADR 0010
+  marked amended.
+- Citizen eval: q106 and q107 answer with the guide; the bank answers 156 of 158 questions, the 2 gaps are other cities.
+- Tests (written first, failing on 44f6a2b): the guide's link, consent and no-login text, the attributed 2-minute
+  figure, the timetable pointer, the licence note, the narrow Carta word; the real table's Real-time buses row is a guide
+  and every gated row is covered.
+
 ## 0.118.0 - 2026-12-09
 
 Closes the three low residuals the Change Reviewer and the Security Reviewer left on the `school_ideb` download lock

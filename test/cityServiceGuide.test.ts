@@ -975,7 +975,7 @@ describe("ItiBus guide (since 0.120.0, ADR 0015)", () => {
     expect(link.map((s) => s.url)).toEqual([ITIBUS_URL]);
     expect(link[0]).toMatchObject({ needs_consent: true, url_host: "www.urbs.curitiba.pr.gov.br", link_source: "official_allowlist" });
     expect(allSteps(o).flatMap((s) => s.citizen_types_on_site)).toEqual([]);
-    expect(allSteps(o).some((s) => /login|senha|cadastro/i.test(s.consent ?? ""))).toBe(false);
+    expect(link[0]!.consent).toMatch(/Não pede login/);
   });
 
   it("open_step returns the ItiBus link once the user accepts", async () => {

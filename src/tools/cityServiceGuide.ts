@@ -180,6 +180,11 @@ export const CURITIBA_OUVE_URL = "https://www.curitiba.pr.gov.br/lei13460/";
 /** The CGM's e-mail for denúncias, as the 2024 CGM guide gives it (an institutional address, not a person's). */
 export const CGM_EMAIL = "falecomacgm@curitiba.pr.gov.br";
 
+/** Date of the research (issues 119 to 121) the ItiBus guide was written from (since 0.120.0, docs/adr/0015). */
+export const GUIDES_0_120_CHECKED_AT = "2026-12-08";
+/** URBS's ItiBus, the official page with the buses' live positions and no login; never opened by this project. */
+export const ITIBUS_URL = "https://www.urbs.curitiba.pr.gov.br/itibus";
+
 const OPEN_156: StepDef = {
   action: "Abrir o site oficial da Central 156.",
   consent: "Abrir 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
@@ -713,6 +718,41 @@ export const GUIDES = {
         action: "Abrir o guia de uso da Ouvidoria da CGM (PDF de 2024 da Prefeitura).",
         consent: "Abrir o PDF em mid.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
         link: { fixed: OUVIDORIA_GUIDE_URL },
+      },
+    ],
+  },
+  itibus: {
+    title: "ItiBus: onde está o ônibus agora (página oficial da URBS)",
+    what:
+      "O ItiBus, página oficial da URBS, mostra os ônibus no mapa, sem login; o cidadão abre o link no navegador dele. " +
+      "O CuritibAI não consulta o ItiBus nem a URBS e não tem a posição dos ônibus. As posições vêm da URBS e, segundo a " +
+      "documentação do WebService da URBS (2024), os veículos informam a posição a cada 2 minutos.",
+    // Narrow on purpose: no Carta title is known for this page, and a broader word would pull other services here.
+    carta: [["itibus"]],
+    fromDocument: {
+      checkedAt: GUIDES_0_120_CHECKED_AT,
+      licenseNote:
+        "Guide written by this project on 2026-12-09 from the research of " + GUIDES_0_120_CHECKED_AT +
+        " in issues 119 to 121 (docs/adr/0015), in this project's own words; the ItiBus page was not read here. ",
+    },
+    note:
+      "Guide note (itibus): this server never calls ItiBus, the URBS site or the URBS WebService (its login is personal " +
+      "and non-transferable, and the URBS site refuses non-browser clients), and the ItiBus page was not read here. The " +
+      "2-minute figure is the WebService documentation's (2024-11-26) for how often vehicles report, not a stated " +
+      "refresh rate of ItiBus (a 2024 third-party post measured about 60 s on the page). Not verified: whether the " +
+      "Curitiba App shows live positions without a login. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action: "Abrir o ItiBus, a página oficial da URBS com a posição dos ônibus, e procurar ali a linha.",
+        consent: "Abrir www.urbs.curitiba.pr.gov.br/itibus no navegador do cidadão. Não pede login. Nada é digitado.",
+        link: { fixed: ITIBUS_URL },
+      },
+      {
+        action:
+          "Para horários programados, não em tempo real, usar as ferramentas next_buses_near (próximos ônibus perto de um " +
+          "ponto), bus_departures (horários de uma linha ou de um ponto) e bus_stops_near; para itinerários, " +
+          "bus_line_stops e bus_route_between. Não prometer posição nem hora de chegada.",
       },
     ],
   },
@@ -1323,7 +1363,7 @@ export const cityServiceGuide: ToolDef<typeof cityServiceGuideInput, typeof city
   title: "Guide to a Curitiba service (login, sign-up or phone alerts)",
   description:
     "Steps and official links for a city service with login or sign-up, Defesa Civil phone alerts, the " +
-    "Vale-Creche rules (no value, no promise) or the Ouvidoria's channels (2024 guide: no phone): " +
+    "Vale-Creche rules (no value, no promise), the Ouvidoria's channels (no phone) or the ItiBus link for live buses: " +
     "hand-written (service) or generated from the user's Carta copy (carta_id). Never logs in, submits " +
     "or sends. Ask before each needs_consent step; never type passwords or payment data.",
   inputSchema: cityServiceGuideInput,

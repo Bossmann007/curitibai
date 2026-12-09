@@ -11,8 +11,10 @@ means a guide with the official link, and the citizen acts ([ADR 0010](adr/0010-
 
 1. **Every gated Curitiba App row is covered.** Each row of the table in
    [Compared with the Curitiba App](tools.md#compared-with-the-curitiba-app) has the status ✓ (a data tool answers it)
-   or "guide + official link, citizen acts" (`city_service_guide`, for a service that needs a login). A row marked
-   `partial` or `—` is not covered. A row can also leave the table only when the app no longer offers it, with the
+   or "guide + official link, citizen acts" (`city_service_guide`, for a service that needs a login, and, since the
+   owner's decision of 2026-12-09 ([ADR 0015](adr/0015-realtime-buses-guide-to-itibus.md)), for an official live page
+   that needs no login but has no open feed or terms for third-party reuse: the citizen acts on the official page, as in
+   ADR 0010). A row marked `partial` or `—` is not covered. A row can also leave the table only when the app no longer offers it, with the
    source that says so. A row can leave the count, and stay in the table, in one narrow case: it is how the app
    works, not a service of the city, and it is marked `out of scope`. Today that is one row, the AI assistant,
    by Enzo's decision of 2026-12-08: CuritibAI is an MCP server that gives tools to the assistant the user picks, so
@@ -100,7 +102,7 @@ Shape only, never exact text. `test/eval/citizenEval.test.ts` runs every questio
 (synthetic fixtures, one fixed clock, every request stubbed): the tool exists, the arguments pass its input schema
 with no unknown key, and the answer has the shape. A question no tool answers yet has `tool: null` and a `gap` label
 (`realtime_bus` for the Curitiba App rows not covered, and others;
-`le_digital` and `estar` until v0.38.0, `defesa_civil` until v0.39.0, `cultural_spaces` until v0.40.0, `route_planning` until v0.41.0, `vale_creche` until v0.42.0, `useful_phones` until v0.43.0); gaps are counted, not failed. A question tagged
+`realtime_bus` until v0.120.0, `le_digital` and `estar` until v0.38.0, `defesa_civil` until v0.39.0, `cultural_spaces` until v0.40.0, `route_planning` until v0.41.0, `vale_creche` until v0.42.0, `useful_phones` until v0.43.0); gaps are counted, not failed. A question tagged
 `outside_curitiba` to a tool with no city check of its own (a bus stop or a feira near a point in São Paulo) expects
 `not_found`; `place_at_point` refuses such a point and expects `outside_curitiba`. `node scripts/eval-summary.mjs` prints the one-line count
 that `scripts/verify` shows. Closing a gap means a tool, its fixture and the question moved from `tool: null` to that
@@ -452,3 +454,9 @@ Social and the Fundação Cultural de Curitiba, the Unidade de Atendimento Socia
 themed libraries. No Curitiba App row changes status: 18 rows, 17 gated, 16 covered (94.1%; 88.9% over all 18);
 real-time buses stays not covered; the Carta part was not run (no local copy). The citizen eval answers 150 of 154
 questions (q154); 4 are gaps (real-time buses 2, other cities 2).
+
+At v0.120.0 (phase B) the Real-time buses row is covered by a guide: `city_service_guide` (`itibus`) gives the official
+no-login URBS ItiBus link for the citizen to open, and CuritibAI calls neither ItiBus nor the URBS WebService (decision of
+2026-12-09, [ADR 0015](adr/0015-realtime-buses-guide-to-itibus.md); rule 1 now counts a guide for such a live page).
+The scoreboard prints 18 rows, 17 gated, 17 covered (100%; 94.4% over all 18). The citizen eval answers 156 of 158
+questions (q106 and q107 moved from the gap); 2 are gaps (other cities 2).
