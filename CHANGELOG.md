@@ -2,6 +2,28 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.94.0 - 2026-12-09
+
+Shorter tool descriptions, so the tool list has room for new tools. No tool, input, output or answer changes. 27 tools.
+Publishes nothing.
+
+- Decision (task brief from Boss, 2026-12-08, not reviewed by Enzo): free 1,300 or more characters under the 9,600 guard
+  on the sum of the descriptions (`MAX_DESCRIPTIONS_SUM`), the v0.25.0 method: notes move to
+  [docs/tools.md](docs/tools.md#moved-out-in-0940), each description keeps what the tool does, when to use it instead of
+  its siblings, the required inputs, what is sent where and the privacy and precision promises. The guard is not raised
+  or lowered; no other ceiling changes.
+- Result, measured over stdio from a rebuilt `dist/`: descriptions sum 9,595 to 8,259 of 9,600 (-1,336, so 1,341 free).
+  Name, description and `inputSchema` 36,228 to 34,891 of 50,000. Whole list 116,786 to 115,449 of 160,000.
+- What went: sentences the model still reads in the tool's own `inputSchema` (defaults and maximums of `radius_m`,
+  `window_min` and the date ranges, what `when` and `near` do, "no arguments lists the categories", the retry of
+  `open_datasets_search`), in the `note` or error of the result (`stale` after 3 days, the file name of the URBS error,
+  Decreto 2.385/2025), or in the server instructions (the INMET expansion). 22 of 27 descriptions changed; the list per
+  tool is in `docs/tools.md`.
+- What stays: "Read-only", "(not affiliated)", every statement of what is sent to a source or never sent, the
+  untrusted-text warnings, the emergency lines, "not real-time", the local file a tool needs, and every sibling pointer.
+  Nothing of that was moved.
+- Contract: `test/fixtures/tool-contracts.json` is unchanged (it holds inputSchema and outputSchema only).
+
 ## 0.93.0 - 2026-12-09
 
 The `outputSchema` of the 27 tools is smaller, so the tool list has room to grow. No tool, input, description or answer

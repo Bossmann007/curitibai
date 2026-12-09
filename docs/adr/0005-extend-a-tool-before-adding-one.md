@@ -43,6 +43,10 @@ wait. `outputSchema` went from 94,086 to 72,754 bytes and the whole list from 13
 with no change to any answer or input; the model-read part stays 36,228 of 50,000. Both ceilings are unchanged. Enzo to
 confirm that trimming ahead of the ceiling is accepted.
 
+Note 2026-12-09 (0.94.0, task brief from Boss, not reviewed by Enzo): the descriptions were trimmed to make room for new
+tools under the 9,600-character descriptions guard (9,595 to 8,259). The model-read part went from 36,228 to 34,891
+bytes and the whole list from 116,786 to 115,449. Both ceilings are unchanged.
+
 ## Consequences
 
 - Tool descriptions grow (the selector values and their notes); `docs/tools.md` lists them in the tool's row.

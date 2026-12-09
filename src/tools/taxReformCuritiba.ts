@@ -153,7 +153,7 @@ export const taxReformCuritiba: ToolDef<typeof taxReformCuritibaInput, typeof ta
   title: "Tax reform (CBS/IBS) rates and codes for Curitiba (Receita pilot API)",
   description:
     "Tax reform (CBS/IBS) for Curitiba only, from the Receita Federal pilot calculator's open data: the reference " +
-    "rates on a date (from 2027 simulated: true), a search of NBS, NCM or cClassTrib codes by code or words, or a " +
+    "rates on a date, a search of NBS, NCM or cClassTrib codes by code or words, or a " +
     "fixed note on NFS-e. Not tax advice; no calculation, no invoice. Read-only.",
   inputSchema: taxReformCuritibaInput,
   outputSchema: taxReformCuritibaOutput,

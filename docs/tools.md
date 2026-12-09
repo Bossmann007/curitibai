@@ -259,6 +259,36 @@ listed here because the description no longer says them, and the table above doe
 - `tax_reform_curitiba`: Curitiba is IBGE 4106902 (PR); the rates come with the Receita app and base versions, and
   cClassTrib results with their reduction percentages.
 
+### Moved out in 0.94.0
+
+In 0.94.0 the descriptions were cut again, from 9,595 to 8,259 characters, to make room under the 9,600 guard
+(`MAX_DESCRIPTIONS_SUM` in `test/contracts.test.ts`, unchanged) for new tools. Only description text changed: no
+input, output, schema or handler. Each sentence below was removed because the same fact is still read by the model in
+the tool's own `inputSchema`, in the `note` or error of the result, or in the server `instructions`, so it did not help
+choose or call the tool. What each description still says: what the tool does, when to use it instead of its
+siblings, the required inputs, what is sent where, "not for emergencies", "not real-time", "Read-only" and
+"(not affiliated)", the untrusted-text warnings, the local file needed, the cold-call time of the Guaíra tool.
+
+| Tool | No longer in the description | Still stated in |
+|---|---|---|
+| `open_datasets_search` | The retry without accents, then with a synonym | `query` input; `note` says which query matched |
+| `weather_alerts` | What `when` picks; "Instituto Nacional de Meteorologia" | `when` input; "INMET" in the server instructions |
+| `weather_forecast` | "Instituto Nacional de Meteorologia"; the units and "direction and intensity" | `outputSchema` fields; the reference row above |
+| `procurement_search` | One modality per call (default 6); at most 365 days (default 30) | `modality`, `from` and `to` inputs |
+| `events_search` | The default range (today to 7 days); the filter list; `stale` after 3 days | `from` and `to` inputs; the `note` of a stale answer |
+| `useful_phones` | `stale` after 3 days | The `note` of a stale answer |
+| `guaira_events` | The default range (30 days) and default city; the filter list | `from`, `to` and `city` inputs |
+| `bus_stops_near`, `next_buses_near`, `bus_route_between` | `radius_m` and `window_min` defaults and maximums; for `next_buses_near`, the day code from today's weekday and "holidays not detected" | `radius_m`, `window_min` and `day` inputs |
+| `bus_lines_search`, `bus_line_stops`, `bus_departures` | The file name `YYYY_MM_DD_<kind>.json` and "newest"; the filter list; "no arguments lists the categories" | The `data_not_available` message names the file; [local data](local-data.md); `query`, `category`, `line_code`, `stop_number`, `day`, `from` and `to` inputs |
+| `city_services_search`, `city_points_search` | "No arguments lists the categories"; for `city_points_search` the second copy of its category list and the filter list | `category` input |
+| `river_levels` | The parenthesis after `station`; "default the centre" | `station` and `near` inputs |
+| `place_at_point` | `areas` as a value list with "all"; "on request" for `risk` | `areas` and `include` inputs |
+| `city_calendar` | Decreto 2.385/2025; "`date` says if there is class" | The `note` of the holidays answer; `date` input |
+| `tax_reform_curitiba` | "from 2027 simulated: true" | `date` input; `simulated` and `note` in the answer |
+| `vaccination_sites_search` | "`near` orders by distance" | `near` input |
+| `health_units_search` | Neighbourhood and CEP in the field list | The reference row above |
+| `city_service_guide` | "from city_services_search" after `carta_id` | `carta_id` input |
+
 <a id="city_service_guide-consent-and-links"></a>
 
 ## `city_service_guide` consent and links

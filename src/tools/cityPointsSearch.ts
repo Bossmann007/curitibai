@@ -293,9 +293,8 @@ export const cityPointsSearch: ToolDef<typeof cityPointsSearchInput, typeof city
   description:
     "Find public points in Curitiba in the URBS file in " +
     "CURITIBAI_DATA_DIR/urbs/ (no network): CMEIs, schools, terminals, regional offices and more; " +
-    "no hours. Filter by category, name or position; no arguments lists the categories. Prefer this for " +
-    "CMEIs, schools, terminals, regional offices, or any point near a position, health units too. Not for " +
-    "emergencies. Read-only.",
+    "no hours. Prefer this for those and for any point near a position, " +
+    "health units too. Not for emergencies. Read-only.",
   inputSchema: cityPointsSearchInput,
   outputSchema: cityPointsSearchOutput,
   annotations: { openWorldHint: false },

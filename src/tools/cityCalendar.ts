@@ -277,10 +277,9 @@ export const cityCalendar: ToolDef<typeof cityCalendarInput, typeof cityCalendar
   name: "city_calendar",
   title: "Curitiba 2026 municipal holidays, school calendar and IPTU rule (dated notes, no network)",
   description:
-    "Dated 2026 notes, no network call. `topic` \"holidays\": the Prefeitura's holidays and closures (Decreto " +
-    "2.385/2025). \"school\": municipal school calendars (escolas, CMEIs, CMAEEs): first and last day, vacations, " +
-    "recesses, school days; `date` says if there is class. \"iptu\": IPTU 2026 general rule, secondary source. Says " +
-    "`expired` after 2026. Read-only.",
+    "Dated 2026 notes, no network call. `topic` \"holidays\": the Prefeitura's holidays and closures. " +
+    "\"school\": municipal school calendars (escolas, CMEIs, CMAEEs): first and last day, vacations, " +
+    "recesses, school days. \"iptu\": IPTU 2026 general rule, secondary source. Says `expired` after 2026. Read-only.",
   inputSchema: cityCalendarInput,
   outputSchema: cityCalendarOutput,
   handler: async (args) => {
