@@ -1888,9 +1888,17 @@ changes (owner request, 2026-11-23: monthly and automatic).
     Person names appear only as the names of public equipment (libraries and documentation centres named in homage,
     and in two address complements the building next door), as in the health units and schools. Layers 31, 35 and 41
     carry the shelter filter (`HIDE_SHELTER`, as the CRAS), 48 and 66 the person filter of `administracao regional`;
-    65 carries no line filter because, read with the person filter, one record's "Atendimento Secretaria:" label and
+    65 carried no line filter because, read with the person filter, one record's "Atendimento Secretaria:" label and
     its hours were replaced by the marker (as `auditorio`, layer 52, it has none). No bare `fundacao` alias;
     `biblioteca` stays layer 64.
+  - **v0.104.0** (defense in depth, the Security Reviewer's G1 on 0.103.0): layers 31, 35 and 41 also hide a line naming
+    who is in charge (the person filter of `administracao regional`, with its label and split-name rules), besides a
+    shelter line, under one marker that names both reasons; the shelter flag still skips a record naming a shelter and
+    drops shelter e-mails. Layer 65 gets the same person filter, read with "Atendimento Secretaria:" taken as a service
+    desk label when nothing or hours starting with a digit (a dash before it allowed) follow the colon, so its hours stay; "Secretaria: <name>",
+    "Atendimento Secretária: <name>" and "Atendimento Secretaria: <name>" are still hidden. The six layers as read live
+    for 0.103.0 (2026-12-09, kept out of the repository; no new request), run through the new filters give exactly the hours of 0.103.0 for all six
+    layers, with no marker. The filter functions themselves did not change.
   - Left out: 17 Fundação (two of its three records repeat layers 31 and 48), 42 Unidade População em Situação de Rua
     and 43 Unidade de Atendimento ao Migrante e Itinerante (a transit house in substance), as the approved spec says.
 - **Query:** one fixed URL per layer: `where=1=1` (since v0.60 `horta comunitaria` sends a fixed `tipo_equi` filter instead), a fixed `outFields` list (`indfiscal`, `dep_admin`, `site`,

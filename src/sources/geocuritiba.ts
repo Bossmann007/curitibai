@@ -182,6 +182,8 @@ const COURTHOUSE_NOTE =
 const NO_SHELTERS = "Shelters and transit houses are not listed by this tool.";
 export const HIDDEN_SHELTER_LINE =
   "[a line that may point at a shelter, transit house or confidential unit is not shown; ask the 156]";
+export const HIDDEN_SHELTER_OR_PERSON_LINE =
+  "[a line that may point at a shelter, transit house or confidential unit, or name who is in charge, is not shown; ask the 156]";
 export const PRIVATE_ADDRESS_LINE =
   "[the address of this place is not published: call its phone if one is shown, or the 180 or the 156]";
 const CREAS_NOTE =
@@ -484,6 +486,17 @@ const SOCIAL_CULTURE_NOTES = {
 const HIDE_SHELTER = { hideLine: isShelterLine, hiddenLineMarker: HIDDEN_SHELTER_LINE, shelter: true } as const;
 const HIDE_PERSON = { hideLine: isPersonInChargeLine, hiddenLineMarker: HIDDEN_PERSON_LINE, nameLines: "person" } as const;
 const HIDE_WORK_PERSON = { ...HIDE_PERSON, hideLine: isWorkPersonLine } as const;
+const HIDE_SHELTER_PERSON = {
+  hideLine: (line: string) => isShelterLine(line) || isPersonInChargeLine(line),
+  hiddenLineMarker: HIDDEN_SHELTER_OR_PERSON_LINE,
+  nameLines: "person",
+  shelter: true,
+} as const;
+const SERVICE_DESK_LABEL = /\batendimento secretaria\s*:(?=\s*(?:$|-?\s*\d))/giu;
+const HIDE_PERSON_KEEP_DESK = {
+  ...HIDE_PERSON,
+  hideLine: (line: string) => isPersonInChargeLine(line.replace(SERVICE_DESK_LABEL, "Atendimento:")),
+} as const;
 
 const social = (id: string, layer: number, label: string, aliases: string[], note: string): FacilityType =>
   equipment(id, layer, label, aliases, { note, ...HIDE_SHELTER });
@@ -763,14 +776,18 @@ export const FACILITY_TYPES: readonly FacilityType[] = [
   }),
   // Social and culture head offices and specialised libraries, added in v0.103.0 (layers 31, 35, 41, 48, 65 and 66). No
   // bare "fundacao" or "biblioteca" alias (`biblioteca` is layer 64); layers 17, 42 and 43 stay out.
-  social("fas", 31, "Fundação de Ação Social", ["fundacao de acao social", "sede da fas"], SOCIAL_CULTURE_NOTES.fas),
-  social("unidade de atendimento social", 35, "Unidade de Atendimento Social", ["unidades de atendimento social"], SOCIAL_CULTURE_NOTES.unidadeAtendimento),
-  social("centro dia", 41, "Centro-Dia", ["centros dia"], SOCIAL_CULTURE_NOTES.centroDia),
+  equipment("fas", 31, "Fundação de Ação Social", ["fundacao de acao social", "sede da fas"], {
+    note: SOCIAL_CULTURE_NOTES.fas, ...HIDE_SHELTER_PERSON,
+  }),
+  equipment("unidade de atendimento social", 35, "Unidade de Atendimento Social", ["unidades de atendimento social"], {
+    note: SOCIAL_CULTURE_NOTES.unidadeAtendimento, ...HIDE_SHELTER_PERSON,
+  }),
+  equipment("centro dia", 41, "Centro-Dia", ["centros dia"], { note: SOCIAL_CULTURE_NOTES.centroDia, ...HIDE_SHELTER_PERSON }),
   equipment("fundacao cultural de curitiba", 48, "Fundação Cultural de Curitiba", [
     "fcc", "fundacao cultural", "sede da fundacao cultural",
   ], { note: SOCIAL_CULTURE_NOTES.fcc, ...HIDE_PERSON }),
   equipment("biblioteca especializada", 65, "Biblioteca Especializada", ["bibliotecas especializadas"], {
-    note: SOCIAL_CULTURE_NOTES.bibliotecaEspecializada,
+    note: SOCIAL_CULTURE_NOTES.bibliotecaEspecializada, ...HIDE_PERSON_KEEP_DESK,
   }),
   equipment("biblioteca tematica", 66, "Biblioteca Temática", ["bibliotecas tematicas"], {
     note: SOCIAL_CULTURE_NOTES.bibliotecaTematica, ...HIDE_PERSON,
