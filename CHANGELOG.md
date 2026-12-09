@@ -7,7 +7,7 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 Defense in depth for four types of 0.103.0 (the Security Reviewer's G1): `fas`, `unidade de atendimento social` and
 `centro dia` (layers 31, 35 and 41) also hide a line naming who is in charge, besides a shelter line, and
 `biblioteca especializada` (layer 65) gets the person filter it lacked. Same tool, no new filter function, no
-description change. 29 tools. Publishes nothing. (Based on the 0.103.0 pull request; 0.101.0 and 0.102.0 are taken by
+description change. 29 tools. Publishes nothing. (0.101.0 and 0.102.0 are taken by
 the `school_ideb` and `fuel_prices` work; renumber at merge if needed.)
 
 - Layers 31, 35 and 41: one preset, `HIDE_SHELTER_PERSON`, hides a line that `isShelterLine` or `isPersonInChargeLine`

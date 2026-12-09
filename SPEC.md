@@ -1,7 +1,7 @@
 # SPEC: v0.104.0 Person-in-charge lines hidden on four `city_facilities_search` types of 0.103.0
 
 Asked by the Security Reviewer (G1 on 0.103.0, defense in depth). **This change publishes nothing**: no workflow run, no
-tag, no merge. It is based on the 0.103.0 pull request (PR 142, 96a4079), which is not merged yet; 0.101.0 is taken by
+tag, no merge. It is based on main at a136633 (0.103.0, PR 142 merged); 0.101.0 is taken by
 the `school_ideb` pull request and 0.102.0 by the `fuel_prices` work; renumber at merge if needed.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
@@ -39,7 +39,7 @@ same shape on `cras`, `nucleo regional da fas`, the v0.52.0 social types and `au
 
 ## Check
 
-- `scripts/verify` exit 0 (its tag check needs `v0.103.0`, which exists only after PR 142 is merged and tagged).
+- `scripts/verify` exit 0.
 - On 31, 35, 41 and 65: "Responsável: <name>", "Coordenadora <name>" and "Coordenadora: <name>" are hidden; hours and a
   landline stay; 65 keeps "Atendimento Secretaria:" and its hours and hides "Secretaria: <name>", "Atendimento
   Secretária: <name>", "Atendimento Secretaria: <name>", a name on the line after the label and a name after a dash; the social types still
