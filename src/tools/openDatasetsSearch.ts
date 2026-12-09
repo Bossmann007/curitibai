@@ -47,7 +47,7 @@ export const openDatasetsSearch: ToolDef<typeof openDatasetsSearchInput, typeof 
   title: "Search Curitiba open datasets",
   description:
     "Search the Portal de Dados Abertos de Curitiba catalogue. Returns dataset ids, titles, publishers and detail-page URLs; pass an id to dataset_files. " +
-    "A query with no results is retried without accents and then with a synonym; `note` says which query matched. Read-only (the portal search is a form POST).",
+    "Read-only (the portal search is a form POST).",
   inputSchema: openDatasetsSearchInput,
   outputSchema: openDatasetsSearchOutput,
   handler: async ({ query, limit }) => {

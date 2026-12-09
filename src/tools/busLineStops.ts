@@ -108,8 +108,8 @@ export const busLineStops: ToolDef<typeof busLineStopsInput, typeof busLineStops
   title: "Stops of a Curitiba bus line (URBS, local file)",
   description:
     "The stops of one Curitiba bus line (URBS) in order, for each direction: stop number, name, latitude/longitude " +
-    "and shelter type. Get the line code from bus_lines_search. Reads the newest YYYY_MM_DD_pontosLinha.json the " +
-    "user downloaded into CURITIBAI_DATA_DIR/urbs/; no network call. Read-only.",
+    "and shelter type. Get the line code from bus_lines_search. Needs the URBS file the user downloaded into " +
+    "CURITIBAI_DATA_DIR/urbs/; no network call. Read-only.",
   inputSchema: busLineStopsInput,
   outputSchema: busLineStopsOutput,
   annotations: { openWorldHint: false },

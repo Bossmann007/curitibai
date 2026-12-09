@@ -480,7 +480,7 @@ export const busRouteBetween: ToolDef<typeof busRouteBetweenInput, typeof busRou
   name: "bus_route_between",
   title: "Curitiba bus lines between two positions, direct or with one transfer (URBS export, local files)",
   description:
-    "\"Which bus goes from A to B\": URBS lines passing a stop within radius_m (default 500 m) of `from`, then one near " +
+    "\"Which bus goes from A to B\": URBS lines passing a stop within radius_m of `from`, then one near " +
     "`to`, least walking first; max_transfers 1 adds two-bus options with one change. No times or fares, not " +
     "real-time, straight-line distances. Needs the URBS files the user downloaded into CURITIBAI_DATA_DIR/urbs/; no " +
     "network call. Read-only.",

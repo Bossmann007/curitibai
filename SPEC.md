@@ -1,7 +1,7 @@
 # SPEC: v0.96.0 `bus_route_between` with one transfer
 
 Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas"). Choices: the 3 decisions as written (extend with max_transfers 0|1, default 0; 200 m transfer rule).
-Base: drafted on origin/main 5edace8 (v0.91.0), built on e91f669 (v0.93.0). Version 0.96.0 (0.94.0 and 0.95.0 are taken
+Base: drafted on origin/main 5edace8 (v0.91.0), built on e91f669 (v0.93.0) and merged with 6302cb8 (v0.94.0). Version 0.96.0 (0.94.0 and 0.95.0 are taken
 by work in flight).
 Issue #128, item 2 ("bus routes with one transfer, plus URBS bulletins"): this version covers **one transfer only**.
 Bulletins are split off (last section before the record of what was verified).
@@ -325,6 +325,8 @@ to check, in order, each by reading its robots.txt and terms first, none checked
 - `test/fixtures/structured-outputs.json` (added at 0.93.0, after this draft) gets the three new fields on its
   `bus_route_between` samples and one sample with a transfer.
 - The perf script plants 4 rows (17,500 in all) for the transfer pair.
+- The description drops "(default 500 m)" from the proposed text (336 characters): 0.94.0, merged after the draft,
+  moved `radius_m` defaults out of descriptions into the `inputSchema`.
 - The prototype appendix of the draft (a throwaway script outside the repository) is not copied here.
 
 ## What was verified for this draft

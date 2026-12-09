@@ -32,7 +32,7 @@ Where it is written: `src/tools/busRouteBetween.ts`, `test/busRouteBetween.test.
 
 ## Consequences
 
-- 27 tools, unchanged; tools/list grows by 157 bytes (model-read, 36,228 to 36,385 of 50,000) and 2,453 (whole list,
-  116,786 to 119,239 of 160,000), measured by the stdio smoke test.
+- 27 tools, unchanged; tools/list grows by 157 bytes (model-read, 34,891 to 35,048 of 50,000) and 2,453 (whole list,
+  115,449 to 117,902 of 160,000), measured by the stdio smoke test against 0.94.0.
 - The answer can propose a change that does not work in time or on the street; the note says what is not checked.
 - Two transfers, times or fares would need a planner: ADR 0013's objection applies to them unchanged.

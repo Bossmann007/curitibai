@@ -157,9 +157,8 @@ export const procurementSearch: ToolDef<typeof procurementSearchInput, typeof pr
   title: "Search procurement of Curitiba municipal bodies (PNCP)",
   description:
     "Procurement of Curitiba municipal bodies in PNCP. Default: what they published (licitações, dispensas...): body, " +
-    "modality, object, value, status, dates, link; one modality per call (default 6), up to 365 days (default the last " +
-    "30); a query is sent to PNCP. mode 'plan': a body's yearly plan (PCA), totals by category and unit. No suppliers; " +
-    "objects withheld or masked, may name a person. Read-only.",
+    "modality, object, value, status, dates, link; a query is sent to PNCP. mode 'plan': a body's yearly plan (PCA), " +
+    "totals by category and unit. No suppliers; objects withheld or masked, may name a person. Read-only.",
   inputSchema: procurementSearchInput,
   outputSchema: procurementSearchOutput,
   handler: async ({ mode, year, body_cnpj, query, from, to, modality, limit, page, page_source, skip }) => {

@@ -43,9 +43,8 @@ export const weatherForecast: ToolDef<typeof weatherForecastInput, typeof weathe
   name: "weather_forecast",
   title: "Curitiba weather forecast (INMET)",
   description:
-    "Weather forecast for Curitiba from INMET (Instituto Nacional de Meteorologia), up to 5 days: per day and period " +
-    "(morning, afternoon, night, or whole day for later days) the summary, min/max temperature (°C), min/max humidity " +
-    "(%), wind direction and intensity, sunrise and sunset. Read-only.",
+    "Weather forecast for Curitiba from INMET, up to 5 days: per day and period (morning, afternoon, night, or whole " +
+    "day for later days) the summary, min/max temperature and humidity, wind, sunrise and sunset. Read-only.",
   inputSchema: weatherForecastInput,
   outputSchema: weatherForecastOutput,
   handler: async ({ days }) => {
