@@ -3630,12 +3630,41 @@ describe("v0.103.0: social and culture head offices and specialised libraries (l
       ["Atendimento Secretaria:\r\n-Fulana de Tal"],
       ["Atendimento Secretaria: - Fulana de Tal"],
       ["Atendimento Secretaria: -Fulana de Tal"],
-    ])("biblioteca especializada: the desk label is kept only with hours after it, never a name (%j)", async (tail) => {
+      ["Atendimento Secretaria: 9h Fulana de Tal"],
+      ["Atendimento Secretaria: 9h às 12h - Fulana"],
+      ["Atendimento Secretaria: 9h às 12h com a Fulana"],
+      ["Atendimento Secretaria: 2ª a 6ª feira Fulana"],
+    ])("biblioteca especializada: a name on the desk label's line or on the line right after it is hidden (%j)", async (tail) => {
       const id = "biblioteca especializada";
       stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao: `Atendimento Recepção:\r\n-2ª a 6ª feira, das 9h às 12h\r\n${tail}` })), contentType: JSON_TYPE } });
       const out = await search({ type: id });
       expect(out.data.items[0]!.hours).toContain(HIDDEN_PERSON_LINE);
       expect(JSON.stringify(out)).not.toMatch(/Fulana/);
+    });
+
+    it.each([
+      ["Atendimento Secretaria: 9h"],
+      ["Atendimento Secretaria: 9h às 12h"],
+      ["Atendimento Secretaria: 8h30 às 12h e das 13h às 17h"],
+      ["Atendimento Secretaria: - 9h"],
+      ["Atendimento Secretaria:-9h"],
+      ["Atendimento Secretaria:\r\n-2ª a 6ª feira, das 14h às 18h"],
+      ["Atendimento Secretaria: 2ª a 6ª, 9h às 18h"],
+      ["Atendimento Secretaria: 2ª a 6ª feira, 9h às 18h"],
+    ])("biblioteca especializada: a desk label followed by hours and nothing else is kept (%j)", async (tail) => {
+      const id = "biblioteca especializada";
+      const head = "Atendimento Recepção:\r\n-2ª a 6ª feira, das 9h às 12h";
+      stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao: `${head}\r\n${tail}` })), contentType: JSON_TYPE } });
+      expect((await search({ type: id })).data.items[0]!.hours).toEqual(`${head}\r\n${tail}`.split("\r\n"));
+    });
+
+    it("biblioteca especializada: known per-line limit, a name alone two lines after a desk label passes once another line was hidden", async () => {
+      const id = "biblioteca especializada";
+      const observacao = "Responsável: Fulano Inventado\r\nAtendimento Secretaria:\r\n-2ª a 6ª, 9h\r\n-3ª, 9h\r\nFulana de Tal";
+      stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao })), contentType: JSON_TYPE } });
+      expect((await search({ type: id })).data.items[0]!.hours).toEqual([HIDDEN_PERSON_LINE, "Atendimento Secretaria:", "-2ª a 6ª, 9h", "-3ª, 9h", "Fulana de Tal"]);
+      const office = type("administracao regional");
+      expect(hourLines(observacao.replace("Atendimento Secretaria:", "Atendimento:"), 30, false, office.hideLine, office.hiddenLineMarker, office.nameLines)).toContain("Fulana de Tal");
     });
 
     it("biblioteca especializada: a desk label followed by weekday-first hours fails closed to one marker (known limit)", async () => {

@@ -492,10 +492,18 @@ const HIDE_SHELTER_PERSON = {
   nameLines: "person",
   shelter: true,
 } as const;
-const SERVICE_DESK_LABEL = /\batendimento secretaria\s*:(?=\s*(?:$|-?\s*\d))/giu;
+const SERVICE_DESK_LABEL = /\batendimento secretaria\s*:/giu;
+const DESK_HOURS_WORD = /^(?:\d+(?:ª|h\d*)?|às|as|à|a|e|das|de|feira)$/iu;
+const onlyDeskHours = (rest: string): boolean => {
+  const words = rest.split(/[\s,.;:–-]+/u).filter((w) => w !== "");
+  return words.length === 0 || (/^\s*-?\s*\d/u.test(rest) && words.every((w) => DESK_HOURS_WORD.test(w)));
+};
 const HIDE_PERSON_KEEP_DESK = {
   ...HIDE_PERSON,
-  hideLine: (line: string) => isPersonInChargeLine(line.replace(SERVICE_DESK_LABEL, "Atendimento:")),
+  hideLine: (line: string) =>
+    isPersonInChargeLine(
+      line.replace(SERVICE_DESK_LABEL, (label: string, at: number) => (onlyDeskHours(line.slice(at + label.length)) ? "Atendimento:" : label)),
+    ),
 } as const;
 
 const social = (id: string, layer: number, label: string, aliases: string[], note: string): FacilityType =>
