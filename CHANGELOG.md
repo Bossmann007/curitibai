@@ -34,7 +34,7 @@ user's own computer. 30 tools. Publishes nothing.
 - `test/no-writes.test.ts` now allows file writes and `node:https` in `src/sources/ideb.ts` only, with the exact fs
   names pinned, and checks that no source turns certificate checks off. The README and `docs/privacy.md` say the server
   writes no files except this one.
-- Gate 0 (2026-12-09, this laptop, line about 38 Mbit/s): peak RSS of the server 210,223,104 and 236,765,184 bytes in two runs (stop line 300 MB);
+- Gate 0 (2026-12-09, this laptop, line about 38 Mbit/s): peak RSS of the server 210,223,104 to 242,401,280 bytes over three runs (stop line 300 MB);
   largest unpacked entry 367,362,133 bytes (stop line 600 MB); first call to `ready` in 35 to 60 s through the server,
   worst download seen 194 s (curl, anos iniciais, INEP sending 0.58 MB/s on a line that does about 4.8 MB/s), plus about 3 s
   to filter (stop line 5 minutes).

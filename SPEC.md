@@ -41,7 +41,7 @@ Measured 2026-12-09 on this laptop (line about 38 Mbit/s to a reference host):
 | Entries (each zip) | folder, `.ods`, `.xlsx`, md5 `.txt` (4 entries) | |
 | Unpacked, anos iniciais | zip entries 112,654,190; xlsx 55,951,332, its `sheet1.xml` 367,362,133, `sharedStrings.xml` 3,448,922 | 600 MB |
 | Unpacked, anos finais | zip entries 80,301,125; xlsx 38,492,355, its `sheet1.xml` 244,371,904 | 600 MB |
-| Peak RSS, built server, anos iniciais | 210,223,104 and 236,765,184 bytes in two runs (`/usr/bin/time -l`; 285,589,504 before the xlsx went to disk instead of memory) | 300 MB |
+| Peak RSS, built server, anos iniciais | 210,223,104 to 242,401,280 bytes over three runs (`/usr/bin/time -l`; 285,589,504 before the xlsx went to disk instead of memory) | 300 MB |
 | First call to `ready`, anos iniciais | 35-60 s through the server; worst download seen 194 s (curl, INEP sending 0.58 MB/s on a line that does about 4.8 MB/s to a reference host); filter alone about 3 s | 5 min at 50 Mbit/s |
 | 2023 names | `/ideb/resultados/divulgacao_anos_iniciais_escolas_2023.zip` (102,211,467) and `..._anos_finais_escolas_2023.zip` (73,693,439): 200; the same names under `/ideb/`: 404 | |
 

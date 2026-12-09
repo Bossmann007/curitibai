@@ -2908,7 +2908,7 @@ cited, the approach the owner approved for no-licence sources).
   `MAX_RESPONSE_BYTES` are unchanged for every other request, INEP's host included.
 - **Requests from this project while building 0.99.0** (2026-12-09, verification on): one plain-Node HEAD of each 2025
   zip (failed TLS, as expected), HEADs of the 2023 and 2025 names under `/ideb/` and `/ideb/resultados/` with the
-  intermediate, two full downloads with curl for gate 0, one with the new path alone, and seven of the anos iniciais
+  intermediate, two full downloads with curl for gate 0, one with the new path alone, and eight of the anos iniciais
   zip through the built server for the end-to-end check (two of them hit a bug fixed before the commit), each server
   run after a HEAD of the 2027 name (404); then four HEADs for the TLS checks of the PR.
 - **Licence.** See [licences.md](licences.md): dataset CC BY (dados.gov.br), site footer CC BY-ND 3.0; built to fit
