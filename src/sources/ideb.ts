@@ -55,7 +55,10 @@ export const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 export const HEAD_TIMEOUT_MS = 30_000;
 /** Cache older than this is revalidated by HEAD (Last-Modified or ETag). */
 export const REVALIDATE_MS = 30 * 24 * 60 * 60 * 1000;
-/** The job stamps the lock with now() when it takes it and before each download: a lock not stamped for this long belongs to a dead process. */
+/**
+ * A lock not stamped for this long belongs to a dead process. The job stamps it when taken and before each download, so
+ * a live job's stamp is at most one download (DOWNLOAD_TIMEOUT_MS, a total deadline) plus extraction old.
+ */
 export const LOCK_STALE_MS = STAGES.length * (DOWNLOAD_TIMEOUT_MS + 60_000);
 /** After a failed download the next call answers the failure for this long, then tries again. */
 export const FAILURE_BACKOFF_MS = 10 * 60 * 1000;
@@ -196,6 +199,8 @@ export function inDir(dir: string, name: string): string {
 
 const EXCLUSIVE = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0);
 const READ = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0);
+/** The lock only: read its pid and set its mtime (Windows needs write access for that); never creates or truncates. */
+const LOCK_RW = constants.O_RDWR | (constants.O_NOFOLLOW ?? 0);
 
 function removeQuietly(path: string): void {
   try {
@@ -345,18 +350,29 @@ function lockPid(path: string): number | null {
   }
 }
 
-/** Stamps the lock's mtime with now(), only while it still holds `owner`; never throws. */
-function touchLock(dir: string, owner: number): void {
+function stampLock(fd: number): void {
+  const t = new Date(now());
+  futimesSync(fd, t, t);
+}
+
+/** Stamps the lock with now() while it still holds `owner`; a lock gone, unreadable or another's is left as it is. */
+function stampOwnLock(dir: string, owner: number): void {
   try {
-    const fd = openSync(inDir(dir, "download.lock"), READ);
+    const fd = openSync(inDir(dir, "download.lock"), LOCK_RW);
     try {
-      if (pidIn(fd) === owner) futimesSync(fd, new Date(now()), new Date(now()));
+      if (pidIn(fd) === owner) stampLock(fd);
     } finally {
       closeSync(fd);
     }
   } catch {
-    // A lock gone or unreadable is not refreshed.
+    return;
   }
+}
+
+/** Removes the lock only while it holds `owner`: another process may have taken a lock it judged stale. */
+function releaseOwnLock(dir: string, owner: number): void {
+  const path = inDir(dir, "download.lock");
+  if (lockPid(path) === owner) removeQuietly(path);
 }
 
 /** False only when no process has this pid (ESRCH); signal 0 sends nothing. */
@@ -381,7 +397,7 @@ function takeLock(dir: string): number | null {
       const fd = createExclusive(path);
       try {
         writeSync(fd, String(me));
-        futimesSync(fd, new Date(now()), new Date(now()));
+        stampLock(fd);
       } finally {
         closeSync(fd);
       }
@@ -496,7 +512,7 @@ async function extractXlsx(zipPath: string, stage: Stage, edition: number, name:
 
 /** Download, filter, cache, delete the zip and the xlsx. Under the caller's lock (`owner`), stamped first. */
 async function fetchEdition(dir: string, stage: Stage, edition: number, owner: number): Promise<IdebCache> {
-  touchLock(dir, owner);
+  stampOwnLock(dir, owner);
   const zipName = `ideb-${stage}-${edition}.zip`;
   const xlsxName = `ideb-${stage}-${edition}.xlsx`;
   const zipPath = inDir(dir, zipName);
@@ -659,9 +675,7 @@ function startJob(dir: string, stage: Stage): void {
         }
       }
     } finally {
-      // Another process may have taken a lock it judged stale: only our own is removed.
-      const lock = inDir(dir, "download.lock");
-      if (lockPid(lock) === owner) removeQuietly(lock);
+      releaseOwnLock(dir, owner);
     }
   })()
     .catch(() => undefined)
