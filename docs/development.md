@@ -123,7 +123,7 @@ Every later release:
 All three also run by hand (Actions, "Run workflow", or `gh workflow run <file>`) and only on `Bossmann007/curitibai`
 `main`.
 
-What to expect in the job log of `scripts/publish-fuel-prices.sh` (since 0.106.0): one `fetch-fuel-prices: file=...`
+What to expect in the job log of `scripts/publish-data-file.sh` (since 0.110.0; `scripts/publish-fuel-prices.sh` in 0.106.0-0.109.0): one `fetch-fuel-prices: file=...`
 line per ANP file (bytes, records, Curitiba rows kept, skipped), then `code=ok exit=0` and `pushed to 'data'`; with no
 new survey week since the last run, `code=unchanged exit=0` and `nothing changed; no commit`. A refusal by `www.gov.br`
 (`code=refused detail=HTTP 403`), a robots.txt change (`robots_disallowed`), a changed header (`layout_changed`) or any
@@ -131,7 +131,7 @@ other failure exits 1 (red run) and leaves the published copy as it was; the too
 newest collection is more than 14 days old. Never work around a refusal: turn the workflow off and look first.
 
 Manual run of the Receita check: `gh workflow run receita-version.yml --ref main` (or Actions, `receita-version`,
-"Run workflow" on `main`), then `gh run watch`. What to expect, in the job log of `scripts/publish-receita-version.sh`:
+"Run workflow" on `main`), then `gh run watch`. What to expect, in the job log of `scripts/publish-data-file.sh` (`scripts/publish-receita-version.sh` before 0.110.0):
 
 - First run (no `receita/version.json` on `data` yet): `code=baseline exit=0`, then `pushed to 'data'`; the `data`
   branch gets one commit with only `receita/version.json`; no issue.

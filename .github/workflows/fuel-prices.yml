@@ -3,7 +3,7 @@ name: fuel-prices
 # Weekly run of scripts/fetch-fuel-prices.mjs: three GET requests (never HEAD: these URLs answer HEAD with 403) for ANP's
 # "Levantamento de Preços de Combustíveis" files of the last 4 weeks on www.gov.br, plus its robots.txt. The Curitiba rows,
 # without the station's company name, CNPJ, CEP or purchase price, go to fuel/curitiba.json on the orphan branch `data`
-# (never main), by scripts/publish-fuel-prices.sh. Unchanged rows: no commit. docs/development.md "Scheduled workflows"
+# (never main), by scripts/publish-data-file.sh. Unchanged rows: no commit. docs/development.md "Scheduled workflows"
 # says how to turn it off.
 on:
   schedule:
@@ -43,6 +43,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       # No npm ci: the collector uses Node built-ins only, so no dependency code runs with contents: write.
-      - run: scripts/publish-fuel-prices.sh
+      # env -u GH_TOKEN: the token goes to git only, never to the collector.
+      - run: scripts/publish-data-file.sh fuel/curitiba.json "ANP fuel prices for Curitiba" env -u GH_TOKEN node scripts/fetch-fuel-prices.mjs
         env:
           GH_TOKEN: ${{ github.token }}

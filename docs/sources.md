@@ -980,7 +980,7 @@ changes (owner request, 2026-11-23: monthly and automatic).
   `workflow_dispatch`, `ubuntu-latest`, timeout 5 minutes, concurrency group `data-branch` (shared with `collect.yml` since 0.21.1), job permissions
   `contents: write` (push to `data`) and `issues: write` (workflow default `contents: read`), actions pinned by full
   commit SHA, only on `Bossmann007/curitibai` `main`. No `npm ci`: Node built-ins only. The job runs
-  `scripts/publish-receita-version.sh`, which runs `scripts/check-receita-version.mjs` once.
+  `scripts/publish-data-file.sh` (since 0.110.0; before, `scripts/publish-receita-version.sh`), which runs `scripts/check-receita-version.mjs` once.
 - **Requests (3 per run):** one GET to
   `https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/dados-abertos/versao` (answer on
   2026-11-23: `versaoApp` `1.7.2-0d9b30c1`, `versaoDb` `V0073`, `dataVersaoDb` `2026-11-09`; its `/robots.txt` was 404,

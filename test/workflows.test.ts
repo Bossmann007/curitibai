@@ -1,4 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { NIGHTLY_RUN_UTC } from "../src/sources/publishedData.js";
 import { FUEL_RUN_UTC } from "../src/tools/fuelPrices.js";
@@ -9,6 +13,40 @@ const workflows = readdirSync(DIR)
   .map((f) => ({ name: f, text: readFileSync(new URL(f, DIR), "utf8") }));
 const collect = readFileSync(new URL("collect.yml", DIR), "utf8");
 const publish = readFileSync(new URL("../scripts/publish-data.sh", import.meta.url), "utf8");
+const publishFile = readFileSync(new URL("../scripts/publish-data-file.sh", import.meta.url), "utf8");
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+/** The `- run:` line of a workflow, without the prefix. */
+const runLine = (name: string) => {
+  const runs = code(readFileSync(new URL(name, DIR), "utf8")).filter((l) => /^\s*- run: /.test(l));
+  expect(runs, name).toHaveLength(1);
+  return runs[0].replace(/^\s*- run: /, "").trimEnd();
+};
+const FUEL_RUN = 'scripts/publish-data-file.sh fuel/curitiba.json "ANP fuel prices for Curitiba" env -u GH_TOKEN node scripts/fetch-fuel-prices.mjs';
+const RECEITA_RUN = 'scripts/publish-data-file.sh receita/version.json "Receita calculator version" node scripts/check-receita-version.mjs';
+
+/**
+ * Runs a command line from the repository root with `git` and `node` replaced by stubs: git answers `ls-remote` with 2
+ * (no `data` branch) and does nothing else; node records whether it saw GH_TOKEN and exits 7.
+ */
+function runStubbed(line: string) {
+  const dir = mkdtempSync(join(tmpdir(), "curitibai-publish-test-"));
+  try {
+    const log = join(dir, "calls.log");
+    writeFileSync(join(dir, "git"), `#!/usr/bin/env bash\necho "git $*" >> "${log}"\n[[ " $* " == *" ls-remote "* ]] && exit 2\nexit 0\n`);
+    writeFileSync(join(dir, "node"), `#!/usr/bin/env bash\necho "node $* GH_TOKEN=\${GH_TOKEN-<unset>} DATA_DIR=\${CURITIBAI_DATA_DIR:+set}" >> "${log}"\nexit 7\n`);
+    chmodSync(join(dir, "git"), 0o755);
+    chmodSync(join(dir, "node"), 0o755);
+    writeFileSync(log, "");
+    const r = spawnSync("bash", ["-c", line], {
+      cwd: ROOT,
+      encoding: "utf8",
+      env: { PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY: "owner/repo", GH_TOKEN: "fake-token", RUNNER_TEMP: dir },
+    });
+    return { status: r.status, stdout: r.stdout, stderr: r.stderr, calls: readFileSync(log, "utf8").trim().split("\n").filter(Boolean) };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 /** Lines without their trailing comment. */
 const code = (text: string) => text.split("\n").map((l) => l.replace(/\s#.*$/, ""));
 
@@ -180,21 +218,40 @@ describe("GitHub Actions workflows", () => {
     expect(wf).toContain("if: github.repository == 'Bossmann007/curitibai' && github.ref == 'refs/heads/main'");
     expect(wf).toContain("persist-credentials: false");
     expect(lines.join("\n")).not.toMatch(/npm (ci|install)/);
-    expect(lines).toContain("      - run: scripts/publish-fuel-prices.sh");
+    expect(runLine("fuel-prices.yml")).toBe(FUEL_RUN);
   });
 
-  it("publish-fuel-prices.sh: pushes only fuel/curitiba.json to the data branch, never main, never forced; the collector runs without the token", () => {
-    const sh = readFileSync(new URL("../scripts/publish-fuel-prices.sh", import.meta.url), "utf8");
-    const body = code(sh).filter((l) => !/^\s*#/.test(l));
-    expect(sh).toContain("BRANCH=data");
-    expect(sh).toContain("FILE=fuel/curitiba.json");
+  it("publish-data-file.sh: pushes only the one allowed file to the data branch, never main, never forced; CMD runs once, as given", () => {
+    const body = code(publishFile).filter((l) => !/^\s*#/.test(l));
+    expect(publishFile).toContain("BRANCH=data");
+    expect(body).toContain("  receita/version.json | fuel/curitiba.json) ;;");
     expect(body.filter((l) => /\bpubgit push\b/.test(l))).toEqual(['  if pubgit push -q origin "HEAD:refs/heads/$BRANCH"; then']);
-    expect(body.join("\n")).not.toMatch(/--force|\+HEAD|refs\/heads\/main|add -A|add \.|events\/|phones\/|receita\//);
+    expect(body.join("\n")).not.toMatch(/--force|\+HEAD|refs\/heads\/main|add -A|add \.|events\/|phones\/|\beval\b|bash -c|set -x|export /);
     expect(body.filter((l) => /git -C "\$pub" add /.test(l))).toEqual(['    git -C "$pub" add -- "$FILE"']);
-    expect(body.filter((l) => l.includes("node scripts/fetch-fuel-prices.mjs"))).toEqual([
-      'env -u GH_TOKEN CURITIBAI_DATA_DIR="$data" node scripts/fetch-fuel-prices.mjs || code=$?',
-    ]);
+    expect(body.filter((l) => l.includes('"$@"') && !/pubgit\(\)/.test(l))).toEqual(['CURITIBAI_DATA_DIR="$data" "$@" || code=$?']);
     expect(body.filter((l) => /for attempt in 1 2/.test(l))).toHaveLength(1);
+  });
+
+  it("publish-data-file.sh: the fuel collector runs without GH_TOKEN, the Receita checker with it; CMD's exit code is the script's", () => {
+    const fuel = runStubbed(runLine("fuel-prices.yml"));
+    expect(fuel.calls.filter((c) => c.startsWith("node "))).toEqual(["node scripts/fetch-fuel-prices.mjs GH_TOKEN=<unset> DATA_DIR=set"]);
+    expect(fuel.stdout).toContain("publish-data-file: nothing changed; no commit");
+    expect(fuel.status).toBe(7);
+    const receita = runStubbed(runLine("receita-version.yml"));
+    expect(receita.calls.filter((c) => c.startsWith("node "))).toEqual(["node scripts/check-receita-version.mjs GH_TOKEN=fake-token DATA_DIR=set"]);
+    expect(receita.status).toBe(7);
+  });
+
+  it("publish-data-file.sh: refuses any other file, or fewer than three arguments, before any git command", () => {
+    for (const line of [
+      'scripts/publish-data-file.sh events/events.json "x" node scripts/check-receita-version.mjs',
+      'scripts/publish-data-file.sh ../fuel/curitiba.json "x" node scripts/check-receita-version.mjs',
+      'scripts/publish-data-file.sh fuel/curitiba.json "x"',
+    ]) {
+      const r = runStubbed(line);
+      expect(r.status, line).toBe(2);
+      expect(r.calls, line).toEqual([]);
+    }
   });
 
   it("publish-data.sh: pushes only the four public files to the data branch, never main, never forced", () => {
@@ -222,16 +279,6 @@ describe("GitHub Actions workflows", () => {
     expect(wf).toContain("if: github.repository == 'Bossmann007/curitibai' && github.ref == 'refs/heads/main'");
     expect(wf).toContain("persist-credentials: false");
     expect(lines.join("\n")).not.toMatch(/npm (ci|install)/);
-    expect(lines).toContain("      - run: scripts/publish-receita-version.sh");
-  });
-
-  it("publish-receita-version.sh: pushes only receita/version.json to the data branch, never main, never forced", () => {
-    const sh = readFileSync(new URL("../scripts/publish-receita-version.sh", import.meta.url), "utf8");
-    expect(sh).toContain("BRANCH=data");
-    expect(sh).toContain("FILE=receita/version.json");
-    const pushes = code(sh).filter((l) => /\bpubgit push\b/.test(l) && !/^\s*#/.test(l));
-    expect(pushes).toEqual(['  if pubgit push -q origin "HEAD:refs/heads/$BRANCH"; then']);
-    expect(code(sh).filter((l) => !/^\s*#/.test(l)).join("\n")).not.toMatch(/--force|\+HEAD|refs\/heads\/main|add -A|add \.|events\/|phones\//);
-    expect(code(sh).filter((l) => /git -C "\$pub" add /.test(l))).toEqual(['    git -C "$pub" add -- "$FILE"']);
+    expect(runLine("receita-version.yml")).toBe(RECEITA_RUN);
   });
 });

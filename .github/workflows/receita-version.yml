@@ -3,7 +3,7 @@ name: receita-version
 # Monthly check of the Receita Federal pilot calculator version (scripts/check-receita-version.mjs): one GET to the
 # Receita "versao" endpoint plus the latest release of the two ReceitaFederal calculator repositories. A change opens
 # one issue in this repository; receita/version.json on the orphan branch `data` (never main) keeps the last version
-# seen (scripts/publish-receita-version.sh). Nothing changed: no commit, no issue. docs/development.md "Scheduled
+# seen (scripts/publish-data-file.sh). Nothing changed: no commit, no issue. docs/development.md "Scheduled
 # workflows" says how to turn it off.
 on:
   schedule:
@@ -41,6 +41,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       # No npm ci: the checker uses Node built-ins only, so no dependency code runs with these permissions.
-      - run: scripts/publish-receita-version.sh
+      # The checker needs GH_TOKEN (issues: write), so it is not unset here; fuel-prices.yml unsets it.
+      - run: scripts/publish-data-file.sh receita/version.json "Receita calculator version" node scripts/check-receita-version.mjs
         env:
           GH_TOKEN: ${{ github.token }}
