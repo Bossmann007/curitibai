@@ -2,6 +2,36 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.97.0 - 2026-12-09
+
+New tool `sus_medicines`: the medicines on the Farmácia Curitibana standard list of the Secretaria Municipal da Saúde, with the condition printed next to each. 28 tools.
+Publishes nothing.
+
+- Decision (owner approval 2026-12-08 of the new-tools SPEC, section 3.1; decision 3 = hand-transcribe the annex with a
+  second check; the batch is built one tool at a time, so this is the first of them): bundled, no network call,
+  `openWorldHint: false`. Version note: the SPEC's label 0.94.0 is taken by the description slim; 0.95.0 and 0.96.0 are
+  merged (facility types, bus transfer), so this is 0.97.0.
+- Input: optional `query` (2 to 60 characters, accents and case ignored, matched against the name and the strength text, so a
+  second ingredient of a combined product is found) and `limit` (1 to 150, default 30). Output: `list_version`, `list_date`,
+  `total` (the match count before `limit`), `items` (`name`, `strength`, `form`, `condition`, each null when the list prints
+  none) and `pickup`; `source_url`, `checked_at` and `note`. No stock, price, dosage or medical advice.
+- **The list is dated 2024-02-28, not 2026** (deviation from the SPEC, which expected a 2026 list). The source is Anexo 3
+  of a 2026 SMS document (`mid.curitiba.pr.gov.br/2026/00464535.pdf`), but its list pages are images of an older leaflet,
+  each stamped "v.4 - 28.02.2024". `list_version` is `v.4` and `list_date` `2024-02-28`; the note warns that the list may be
+  outdated once more than 365 days have passed since that date, which is already the case, so every real answer says it.
+- Transcription: **128 items**, hand-transcribed and checked by a second independent reader that had not seen the first
+  list; **1 mismatch** (a missing form), settled on the page image; a third, independent reading of all five pages found one accent
+  both had missed ("distribuida" is printed without it, and is kept so). The SPEC expected 136 to 137 items (a city-news
+  figure); the annex has 128 and no printed line was skipped. Method, requests (robots.txt 404, one PDF, 2026-12-09) and
+  the split rule are in [docs/sources.md](docs/sources.md#sus_medicines-farmácia-curitibana-medicine-list-bundled-since-0970).
+- Facts only (ADR 0001): none of the PDF's prose or front matter (which names municipal staff) is copied; a test checks
+  that nothing shaped like a CPF, e-mail or phone number is in the data.
+- Result, measured over stdio from a rebuilt `dist/`: descriptions sum 8,240 to 8,542 of 9,600 (the new one is 300 characters, 302 as JSON).
+  Name, description and `inputSchema` 35,048 to 35,782 of 50,000. Whole list 117,902 to 119,778 of 160,000. Packed
+  189,729 of 252,000 bytes (was 185,641 on 0.96.0). No ceiling changed.
+- Also: `src/server.ts` instructions name the SMS; `README.md`, `docs/tools.md`, `docs/sources.md` and
+  `docs/licences.md` describe the tool; `test/fixtures/tool-contracts.json` regenerated (new tool only); two recorded
+  `structuredContent` samples; three citizen-eval questions (q148 to q150).
 ## 0.96.0 - 2026-12-09
 
 `bus_route_between` can answer with one transfer: `max_transfers` 1 adds two-bus options with one change, from the
