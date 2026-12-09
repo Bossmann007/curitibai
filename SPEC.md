@@ -20,8 +20,7 @@ on the store address.
    bad date or no positive price skipped and counted, newest survey per (chain, address, product).
 2. `src/tools/groceryPrices.ts` (`grocery_prices`): `query` and/or `product_id`, `chain`, `address`, `days`, `limit`, `offset`; `lowest` =
    smallest of regular, promotion, loyalty (wholesale only when alone); `products` when words match several products.
-3. `scripts/check-no-catalog` refuses a tracked `*Clique_Economia*.csv`; synthetic fixtures only.
-4. Docs, citizen eval, version 0.128.0 (`package.json`, `package-lock.json`, `server.json`, CHANGELOG).
+3. `scripts/check-no-catalog` and `.gitignore` keep real files out; synthetic fixtures; docs, eval, version 0.128.0.
 
 ## Out of scope
 
@@ -30,6 +29,5 @@ category names.
 
 ## Check
 
-`scripts/verify` exit 0 with both tools/list ceilings; `test/cliqueEconomia.test.ts` and `test/groceryPrices.test.ts`
-committed before the code and failing there. Manual check on a real file (owner): `grocery_prices` with
-`{"query": "arroz 5 kg"}`, offers sorted by `lowest`, `files[0].skipped` near 0.
+`scripts/verify` exit 0 with both tools/list ceilings; tests committed before the code. Owner, on a real file:
+`{"query": "arroz 5 kg"}` gives offers sorted by `lowest` and `files[0].skipped` near 0.
