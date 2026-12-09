@@ -18,4 +18,5 @@ export function checkPrSize(
   body: string | undefined,
   limit?: number,
   fullLines?: (path: string) => number,
+  headOf?: (path: string) => string,
 ): { total: number; counted: NumstatRow[]; ok: boolean; explained: boolean; note?: string };

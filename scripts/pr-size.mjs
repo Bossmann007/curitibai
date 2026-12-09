@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 // PR-size guard (CONTRIBUTING.md, "Tamanho do pull request"): fails when a pull request changes more than LIMIT lines
-// (added + deleted, against the base; test/ counts) unless its body has a line starting with "Large PR because:" and
-// one of two reasons the script can check: "generated: <path>[, <path>]" (those files stop counting; the rest must fit
-// in LIMIT) or "mechanical rename ..." (no counted file with more than RENAME_FILE_MAX changed lines).
+// (added + deleted, against the base) unless its body has a "Large PR because:" line with a reason the script checks.
 // Usage: scripts/pr-size.mjs <base> [head]   (default head: HEAD); the PR body comes from the PR_BODY variable.
 // Exit: 0 within the limit or explained, 1 over the limit with no explanation, 2 git failed.
 import { execFileSync } from "node:child_process";
@@ -11,13 +9,12 @@ import { fileURLToPath } from "node:url";
 
 export const LIMIT = 400;
 export const EXPLANATION = "Large PR because:";
-/** A mechanical rename touches many files a little: a counted file above this many changed lines is not one. */
+/** A mechanical rename edits many files a little; a counted file above this is a real change. */
 export const RENAME_FILE_MAX = 20;
+const GENERATED_MARKER = /@generated|DO NOT EDIT|auto-?generated/i;
 
-/** The generated snapshots under test/, which are rewritten whole whenever a tool changes. */
 const GENERATED = ["test/fixtures/tool-contracts.json", "test/fixtures/structured-outputs.json"];
 
-/** Paths that do not count: lockfiles (any folder) and the two generated snapshots. Everything else, test/ too, counts. */
 export function isExcluded(path) {
   return GENERATED.includes(path) || path === "package-lock.json" || path.endsWith("/package-lock.json") || path.endsWith(".lock");
 }
@@ -45,8 +42,7 @@ export function parseNumstat(text) {
 
 /**
  * The reason of the first visible line of the body that starts with EXPLANATION, or null when there is none or it is
- * empty. HTML comments and fenced code blocks are skipped: GitHub does not show them as text (a template placeholder
- * must not pass).
+ * empty. HTML comments and fenced code are not rendered by GitHub, so they are skipped.
  */
 export function explanationReason(body) {
   let fenced = false;
@@ -57,12 +53,11 @@ export function explanationReason(body) {
   return null;
 }
 
-/** The accepted kind of a reason: {kind: "generated", files} for "generated: a, b", {kind: "rename"}, else null. */
 export function explanationKind(reason) {
   if (reason === null) return null;
   const gen = /^generated\s*:\s*(\S.*)$/i.exec(reason);
   if (gen) {
-    const files = gen[1].split(/[\s,]+/).map((f) => f.replace(/^`|`$/g, "")).filter(Boolean);
+    const files = gen[1].split(/[\s,]+/).map((f) => f.replace(/^`|`$/g, "").replace(/^\.\//, "")).filter(Boolean);
     return files.length > 0 ? { kind: "generated", files } : null;
   }
   return /^mechanical rename(\s|$)/i.test(reason) ? { kind: "rename" } : null;
@@ -84,16 +79,17 @@ function countedLines(row, fullLines) {
  * of the diff stop counting and the rest must fit) or "mechanical rename" (every counted file within RENAME_FILE_MAX).
  * `note` says why a body line that is present was not accepted.
  */
-export function checkPrSize(rows, body, limit = LIMIT, fullLines = () => 0) {
+export function checkPrSize(rows, body, limit = LIMIT, fullLines = () => 0, headOf = () => "") {
   const counted = rows.filter((r) => !isExcluded(r.path)).map((r) => ({ path: r.path, lines: countedLines(r, fullLines) }));
   const total = counted.reduce((sum, r) => sum + r.lines, 0);
   if (total <= limit) return { total, counted, ok: true, explained: false };
   const reason = explanationReason(body);
   const kind = explanationKind(reason);
   if (kind?.kind === "generated") {
-    const rest = counted.filter((r) => !kind.files.includes(r.path)).reduce((sum, r) => sum + r.lines, 0);
+    const isGenerated = (r) => kind.files.includes(r.path) && GENERATED_MARKER.test(headOf(r.path));
+    const rest = counted.filter((r) => !isGenerated(r)).reduce((sum, r) => sum + r.lines, 0);
     if (rest <= limit) return { total, counted, ok: true, explained: true };
-    return { total, counted, ok: false, explained: false, note: `after the generated files named in the PR body, ${rest} lines still count (limit ${limit})` };
+    return { total, counted, ok: false, explained: false, note: `after the generated files named in the PR body (each needs "@generated" or "DO NOT EDIT" in its first 10 lines), ${rest} lines still count (limit ${limit})` };
   }
   if (kind?.kind === "rename") {
     const big = counted.find((r) => r.lines > RENAME_FILE_MAX);
@@ -126,9 +122,16 @@ function main(argv) {
     const text = execFileSync("git", ["show", `${head}:${path}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     return text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
   };
+  const headOf = (path) => {
+    try {
+      return execFileSync("git", ["show", `${head}:${path}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split("\n", 10).join("\n");
+    } catch {
+      return "";
+    }
+  };
   let r;
   try {
-    r = checkPrSize(parseNumstat(out), process.env.PR_BODY, LIMIT, fullLines);
+    r = checkPrSize(parseNumstat(out), process.env.PR_BODY, LIMIT, fullLines, headOf);
   } catch {
     console.error(`pr-size: FAIL: git show of a moved file at ${head} failed`);
     return 2;
