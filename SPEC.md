@@ -1,7 +1,7 @@
 # SPEC: v0.111.0 The PR-size guard counts tests and accepts only checkable reasons
 
 Asked by the principles Part A audit (FAIL, PR <= 400 lines). **This change publishes nothing**: no workflow run, no
-tag, no merge. Built on main at c36dc30 (0.106.0); open PRs take 0.107.0 to 0.110.0, so 0.111.0.
+tag, no merge. Merged with main at 0.107.0; 0.108.0 to 0.110.0 are taken by open PRs, so 0.111.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
