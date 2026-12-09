@@ -38,9 +38,9 @@ user's own computer. 30 tools. Publishes nothing.
   largest unpacked entry 367,362,133 bytes (stop line 600 MB); first call to `ready` in 35 to 60 s through the server,
   worst download seen 194 s (curl, anos iniciais, INEP sending 0.58 MB/s on a line that does about 4.8 MB/s), plus about 3 s
   to filter (stop line 5 minutes).
-- Measured on a rebuilt `dist` over stdio, main 0.103.0 (`a136633`) before and this version after: descriptions sum
+- Measured on a rebuilt `dist` over stdio, main 0.104.0 (`82398eb`) before and this version after: descriptions sum
   8,886 to 9,150 of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 36,416 to 37,257 of
-  50,000; whole list 121,656 to 124,025 of 160,000; packed 195,215 to 210,388 of 252,000. No ceiling changed.
+  50,000; whole list 121,656 to 124,025 of 160,000; packed 195,374 to 210,539 of 252,000. No ceiling changed.
 - Security review, round 1 (on `21a22f5`), fixed: the untrusted sheet XML is read with indexOf scans only, in linear
   time (the lazy `[\s\S]*?` regexes took 44.6 s on one hostile 1 MiB row), and an element arriving in many chunks is
   scanned once; a DTD or entity marker split over three or more chunks is still refused; the cache file is checked by
@@ -59,6 +59,38 @@ user's own computer. 30 tools. Publishes nothing.
 - Docs: README (row, count, not-affiliated list), `docs/tools.md` (reference row and a download section),
   `docs/sources.md` (robots row, files, sizes, certificate), `docs/licences.md` (INEP), `docs/privacy.md`, server
   instructions (INEP).
+
+## 0.104.0 - 2026-12-09
+
+Defense in depth for four types of 0.103.0 (the Security Reviewer's G1): `fas`, `unidade de atendimento social` and
+`centro dia` (layers 31, 35 and 41) also hide a line naming who is in charge, besides a shelter line, and
+`biblioteca especializada` (layer 65) gets the person filter it lacked. Same tool, no new filter function, no
+description change. 29 tools. Publishes nothing. (0.101.0 and 0.102.0 are taken by
+the `school_ideb` and `fuel_prices` work; renumber at merge if needed.)
+
+- Layers 31, 35 and 41: one preset, `HIDE_SHELTER_PERSON`, hides a line that `isShelterLine` or `isPersonInChargeLine`
+  flags, with the person label and split-name rules (`nameLines: "person"`) and one marker naming both reasons; the
+  shelter flag still skips a record naming a shelter and drops shelter e-mails. Other `social()` types (`creas`,
+  `centro pop` and the rest of v0.52.0), `cras` and `nucleo regional da fas` are unchanged.
+- Layer 65: the person filter of `administracao regional`, read with "Atendimento Secretaria:" taken as a service-desk
+  label (rewritten to "Atendimento:" before the check) only when nothing or hours starting with a digit (a dash before it allowed) follow the colon, so the
+  Conservatório record keeps its secretariat hours. "Secretaria: <name>", "Atendimento Secretária: <name>" (the accent
+  makes it the role) and "Atendimento Secretaria: <name>" stay hidden; a name on the line after the bare label is hidden
+  by the split-name rule. `isPersonInChargeLine`, `PERSON_LOCAL` and `src/sources/nameFilter.ts` are unchanged.
+- No false positive on the live text: the six layers as read for 0.103.0 (no new request) give, through the new
+  filters, exactly the hours of 0.103.0 and no marker.
+- Measured on a rebuilt `dist` over stdio: descriptions sum 8,886 of 9,600, name + description + `inputSchema` 36,416 of
+  50,000, whole list 121,656 of 160,000 (all unchanged); packed 195,215 to 195,374 of 252,000. No ceiling changed.
+- Tests: on 31, 35, 41 and 65 "Responsável: <name>", "Coordenadora <name>" and "Coordenadora: <name>" are hidden while
+  hours and a landline stay; layer 65 keeps "Atendimento Secretaria:" and its hours and hides the four name shapes
+  above and a name after a dash, on the label line or the next; the social types still skip a shelter record and keep their CRAS lines; the shelter-flag pin now checks that
+  every flagged type hides a shelter line instead of that it uses `isShelterLine` itself; the `nameLines` pin lists the
+  four types.
+- Known gap, unchanged and out of scope: "Contato: <name>, [masked]" passes the person filter on 48 and 66 (and on every
+  other type with it), as before.
+- Known limits of the layer 65 desk label: it is kept only before hours starting with a digit; before weekday-first
+  hours ("-Sábado, das 9h às 13h") the record's hours fail closed to one marker (tested). A bare "Atendimento:" followed
+  by "-<name>" passes the person filter on every type, as before.
 
 ## 0.103.0 - 2026-12-09
 
