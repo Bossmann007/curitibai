@@ -1,38 +1,40 @@
-# SPEC: v0.120.0 Real-time buses: a guide to the official ItiBus page, no network call
+# SPEC: v0.122.0 Cartão Transporte guide: balance, blocking, QR code
 
-Asked by the owner's decision of 2026-12-09 in issue 122 (map 118; research in 119, 120, 121): the Curitiba App row
-"Real-time buses" is covered by a guide that gives the official no-login URBS ItiBus link for the citizen to open.
-**This change publishes nothing**: no workflow run, no tag, no merge. It is merged with main at f4bfdd0
-(0.119.0, the Receita check, PR 154), so 0.120.0.
+Asked by the owner's acceptance of the whole backlog in issue 128 (item 4: "Cartão Transporte balance, blocking, QR";
+class: guide, extend `cartao_transporte`). **This change publishes nothing**: no workflow run, no tag, no merge. The
+version is 0.122.0 (0.121.0 is the Receita own-rate change on its own branch).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-A citizen who asks where a bus is now gets the ItiBus link, a one-line note on where positions come from, and a pointer to
-the timetable tools. CuritibAI calls neither ItiBus, the URBS site nor the URBS WebService (personal, non-transferable
-login; the site refuses non-browser clients). The 1.0 gate row moves from none to guide.
+A resident who asks where to check the card balance, how to block a lost or stolen card or whether they can use a QR code
+or digital ticket gets, from the existing `cartao_transporte` guide, one step for each, pointing to the official page that
+does it. The citizen acts ([ADR 0010](docs/adr/0010-service-guides-consent-at-every-step.md)): the assistant never types
+card data, a password, a CPF or PIX, and never calls the URBS site.
 
 ## Changes
 
-1. `city_service_guide` `service` `itibus` (`src/tools/cityServiceGuide.ts`), extending the tool per
-   [ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md): it already links `www.urbs.curitiba.pr.gov.br` through
-   the allowlist and is the tool the scoreboard counts as a guide. 31 tools, unchanged.
-2. [ADR 0015](docs/adr/0015-realtime-buses-guide-to-itibus.md) with the options not chosen; ADR 0010 marked amended.
-3. Rule 1 of `docs/roadmap-1.0.md` counts a guide for an official live page with no login and no open feed or terms.
-4. `docs/tools.md` row Real-time buses: guide. The count comes from `scripts/coverage-report.mjs` (`GUIDE_TERMS` gets
-   `itibus`), never by hand.
-5. Citizen eval q106, q107 answer with the guide; `APP_GAPS` is empty.
-6. Version 0.120.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.120.0.
+1. `src/tools/cityServiceGuide.ts`, the `cartao_transporte` entry and its own constants only: 9 steps (was 7). Richer
+   steps, not a new `topic` input: no schema change, so the tool-list byte ceilings do not move
+   ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)). The URBS Cartão Transporte page replaces the URBS root
+   link; new steps for the balance (the URBS SBE, then the login step), for blocking (no link: the citizen asks the channel
+   the URBS page names) and for QR code or digital ticket (the Prefeitura's Curitiba App news).
+2. Sources, said in the guide's `note` and in `docs/sources.md`: only the SBE login page was read (200). The URBS page and
+   the news answer 403 to non-browser clients and were found by web search; no page read or found confirms a QR code or
+   digital ticket, so the guide says it must not be claimed. No fee, deadline or refund is stated.
+3. Citizen eval q160 to q162 (balance, lost card, QR code); tests for the steps, the consent rule, the honesty of the
+   note and bad input (`open_step` on the step with no link or out of range, `topic` with this guide).
+4. `docs/tools.md` (fixed-link row, the Cartão Transporte row, the written-from line), `docs/sources.md`.
+5. Version 0.122.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.122.0.
 
 ## Out of scope
 
-A data tool, a call to ItiBus or the URBS WebService, a LAI request to URBS (open questions of 119 and 120), a position
-or arrival time of any bus, the Curitiba App in visitor mode (not verified).
+A `topic` input for this guide, any network call to URBS, a balance or a blocking done by CuritibAI, the Autorização
+Digital, the Curitiba App's in-app steps (not read), fees and refunds.
 
 ## Check
 
-- `scripts/verify` exit 0, with the tools/list byte ceilings of issue 127 still passing (smoke test).
-- The test commit fails before the code (guide missing, eval q106 and q107, the table row); all pass after it.
-- `node scripts/coverage-report.mjs --tools docs/tools.md` prints 17 gated rows, 17 covered.
+- `scripts/verify` exit 0, with the tools/list byte ceilings of issue 127 (smoke test) passing.
+- The new tests fail on the 0.120.0 guide (6 of 7; the seventh, `topic` refused, is existing behaviour) and pass after.
