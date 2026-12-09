@@ -75,6 +75,11 @@ describe("topics", () => {
     87529: 10058, 87530: 10058, 93371: 10058, 95335: 10058, 95336: 10058, 95337: 10058,
     329756: 10111, // Índice de Desenvolvimento Humano municipal
   };
+  // Curitiba's latest value of each id added in 0.98.1, read live 2026-12-09 (`/{ids}/resultados/4106902`):
+  // 329756 2010 0.823 | 60036 2022 66.90 | 60048 2025 40.46 | 29749 2025 14541135875.9 | 78195 2025 7.2 | 78200 2023 6.7
+  // (2025 "-") | 60032 2024 31.9 | 60029 2022 85.38 | 60030 2022 96.91 | 60031 2010 59.1 | 93371 2010 1288 | 95336 2019
+  // 332.69 | 95337 2019 0.00 | 87529, 87530 2018 (text) | 60409 2017 curitibano | 91245, 91247 2024 Curitiba | 28120 2025
+  // 2003699 | 28122 2025 1207523 | 28128 2025 310972 | 28130 2025 7936. No Curitiba row: 78190, 78191, 78196, 78201.
   const MUNICIPAL_PESQUISAS = new Set([13, 19, 21, 22, 23, 33, 38, 39, 40, 10058, 10111]);
 
   it("take every id from a pesquisa with municipal figures, never a country-level one (30255, pesquisa 37)", () => {

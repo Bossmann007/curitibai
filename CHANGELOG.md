@@ -11,8 +11,8 @@ Curitiba figure that 0.98.0 left out. Same tool, same six topics, same host, no 
   answer said IBGE had no IDH for Curitiba. Enzo found the IDH that answer said did not exist. The municipal IDH is
   329756 (pesquisa 10111 "Índice de Desenvolvimento Humano municipal"): 1991 0.640, 2000 0.750, 2010 0.823, read live
   on 2026-12-09. It replaces 30255 in `population`, in the same place in the list, labelled "Índice de Desenvolvimento
-  Humano Municipal (IDHM)". IBGE's Panorama page shows it under economy; `population` keeps it where 0.98.0's users and
-  docs looked for it. The no-figure note about the IDH and the Atlas Brasil is gone.
+  Humano Municipal (IDHM)". The brief allowed economy (where it says IBGE's Panorama page shows it); `population` keeps it
+  where 0.98.0's users and docs looked for it. The no-figure note about the IDH and the Atlas Brasil is gone.
 - Decision (Enzo, 2026-12-09, "traz todos os que ficaram de fora"): added, each with a Curitiba row read live on
   2026-12-09: `work_income` 60036 população ocupada (%); `economy` 60048 transferências correntes (% das receitas
   correntes) and 29749 despesas orçamentárias brutas empenhadas (R$); `education` the IDEB federal leaves 78195 (anos
@@ -22,7 +22,8 @@ Curitiba figure that 0.98.0 left out. Same tool, same six topics, same host, no 
   gentílico, 91245 and 91247 (regiões geográficas intermediária and imediata), and the vehicle fleet 28120 (total),
   28122, 28128 and 28130 (automóveis, motocicletas, ônibus). Not added: the IDEB leaves with no Curitiba row (78190,
   78191, 78196, 78201), the Panorama ids that repeat a fresher one already returned, and the mayor (29170, a natural
-  person). 49 ids in all (26 before). New ids are appended to each topic, so each topic's first indicator is unchanged.
+  person). 47 ids in all (26 before). Every indicator leaf of pesquisa 10058 "Panorama municipal" (its tree, read
+  2026-12-09) is now returned or skipped for one of these reasons. New ids are appended to each topic, so each topic's first indicator is unchanged.
 - Labels this project wrote, from IBGE's tree words (`OWN_LABELS`): 329756, 78195, 78200, 29749, 28120, 28122, 28128,
   28130, 95336, 95337 and 60036 ("População ocupada (% da população total do município)", from its note, so that it
   does not read as the count 29763). Details in [docs/sources.md](docs/sources.md#city_statistics-ibge-indicators-api-since-0980).
