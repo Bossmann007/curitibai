@@ -25,7 +25,7 @@ tools. Publishes nothing.
   as `ics`) is not in this batch: the spec gives it no batch, aliases or note.
 - Measured on a rebuilt `dist` over stdio, main at 0.94.0 before and this version after: descriptions sum 8,259 of
   9,600 (unchanged), name + description + `inputSchema` 34,891 of 50,000 (unchanged), whole list 115,449 of 160,000
-  (unchanged); 96 types to 103; the "list types" answer 25,516 to 27,444 bytes (a tool result, not the tool list). No
+  (unchanged); 96 types to 103; the "list types" answer 25,516 to 27,456 bytes (a tool result, not the tool list). No
   ceiling changed.
 - Tests: each new type and alias resolves to its layer, no type points at the layers left out, the person filter and
   `wrapLines` flags are pinned, each note is checked against what the layer publishes, and a synthetic answer per type
