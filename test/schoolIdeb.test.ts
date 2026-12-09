@@ -559,6 +559,23 @@ describe("school_ideb tool", () => {
     expect(readdirSync(idebDir()).sort()).toEqual(["download.lock", "ideb-anos_iniciais-2025.zip.part"]);
     expect(readFileSync(part, "utf8")).toBe("other");
     expect(readFileSync(lock, "utf8")).toBe(String(OTHER_LIVE_PID));
+    // Lost while waiting for the response: the other process's .part is not replaced.
+    rmSync(lock);
+    resetIdebState();
+    setIdebTestHooks({
+      dir: idebDir(),
+      transport: async (url, method) => {
+        if (method !== "GET") return transport(url, method, 0);
+        writeFileSync(lock, String(OTHER_LIVE_PID));
+        writeFileSync(part, "other");
+        return { status: 200, headers: { "content-length": String(ZIP_2025.length) }, body: Readable.from([ZIP_2025]), discard: () => undefined };
+      },
+    });
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(readdirSync(idebDir()).sort()).toEqual(["download.lock", "ideb-anos_iniciais-2025.zip.part"]);
+    expect(readFileSync(part, "utf8")).toBe("other");
+    expect(readFileSync(lock, "utf8")).toBe(String(OTHER_LIVE_PID));
     const again = schoolIdebOutput.parse((await call({ stage: "anos_iniciais" })).structuredContent);
     expect(again.data.status).toBe("downloading");
   });

@@ -78,7 +78,7 @@ describe("no tool writes", () => {
     const allowed: Record<string, string[]> = {
       "localfs.ts": ["closeSync", "constants", "fstatSync", "openSync", "read", "readdirSync", "realpathSync", "statSync"],
       "server.ts": ["readFileSync", "realpathSync"], // readFileSync: package.json, for the version
-      // school_ideb: the temp folder, the lock, the zip/xlsx .part files and the JSON cache (SPEC.md).
+      // school_ideb: the temp folder, the lock (hard-linked from a side file), the zip/xlsx .part files and the JSON cache (SPEC.md).
       "sources/ideb.ts": [
         "closeSync", "constants", "createReadStream", "createWriteStream", "fstatSync", "futimesSync", "linkSync", "lstatSync", "mkdirSync", "openSync",
         "readdirSync", "readSync", "renameSync", "unlinkSync", "writeSync",

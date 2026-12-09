@@ -18,7 +18,7 @@ names. R3: a failed `futimes` must not drop the lock.
 1. `src/sources/ideb.ts` `takeLock`: pid written to `download.lock.<pid>.<n>` and hard-linked (`linkSync`) as
    `download.lock`; a stale lock is renamed aside and taken over only when the moved file has the inode and device that
    were judged stale, else linked back and the take fails.
-2. `stampOwnLock` returns whether the lock holds our pid; `ownLockOrAbort` throws `LockLostError` before each rename
+2. `stampOwnLock` returns whether the lock holds our pid; `ownLockOrAbort` throws `LockLostError` once the zip response arrives and before each rename
    (zip, xlsx, cache JSON); removals of the `.part`, zip and xlsx run only while the lock is ours. `refreshStage`
    rethrows `LockLostError`; the job stops, clears its queue and records no failure.
 3. The stamp is best effort (`stampQuietly`): a failed `futimesSync` keeps the lock.
@@ -36,4 +36,4 @@ job's ownership check and its rename (no cross-process lock primitive in Node wi
 
 - `scripts/verify` exit 0.
 - The test commit fails before the fix: a second taker's fresh lock is removed by the first; a job that lost its lock
-  renames the other process's `.part`; with `futimesSync` failing no download starts. All three pass after it.
+  renames or replaces the other process's `.part`; with `futimesSync` failing no download starts. All three pass after it.

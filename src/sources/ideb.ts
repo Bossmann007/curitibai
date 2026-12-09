@@ -31,7 +31,7 @@ import { INEP_TLS_NOTE, inepIntermediateExpired, inepTrustedCas } from "./inepCa
  *
  * This is the server's only big-file path and its only file writes. It is used only for the INEP zip URLs
  * (isInepZipUrl); every other source goes through src/http.ts fetchText and its 8 MiB MAX_RESPONSE_BYTES, unchanged.
- * Every path written is a fixed name in that one folder (inDir); the folder must be a real directory of this user,
+ * Every path written is one of this module's names in that one folder (inDir); the folder must be a real directory of this user,
  * not writable by others. Files are created exclusive and no-follow, written as .part, then renamed.
  */
 
@@ -442,38 +442,38 @@ function takeLock(dir: string): number | null {
       } catch (err) {
         if ((err as { code?: unknown }).code !== "EEXIST") return null;
       }
-      let judged: { ino: number; dev: number };
+      let fd: number;
       try {
-        const fd = openSync(path, READ);
-        try {
-          const st = fstatSync(fd);
-          const pid = pidIn(fd);
-          const alive = pid !== null && pid !== me && processAlive(pid);
-          if (alive && now() - st.mtimeMs < LOCK_STALE_MS) return null;
-          judged = { ino: st.ino, dev: st.dev };
-        } finally {
-          closeSync(fd);
-        }
+        fd = openSync(path, READ);
       } catch {
         continue;
       }
-      const aside = lockSideName(dir);
+      // Held open through the rename and the compare, so the judged inode cannot be freed and reused meanwhile.
       try {
-        renameSync(path, aside);
-      } catch {
-        continue;
-      }
-      const moved = lstatSync(aside);
-      if (moved.ino !== judged.ino || moved.dev !== judged.dev) {
+        const judged = fstatSync(fd);
+        const pid = pidIn(fd);
+        const alive = pid !== null && pid !== me && processAlive(pid);
+        if (alive && now() - judged.mtimeMs < LOCK_STALE_MS) return null;
+        const aside = lockSideName(dir);
         try {
-          linkSync(aside, path);
+          renameSync(path, aside);
         } catch {
-          // a third process took it meanwhile; the one moved finds its lock lost (LockLostError)
+          continue;
+        }
+        const moved = lstatSync(aside);
+        if (moved.ino !== judged.ino || moved.dev !== judged.dev) {
+          try {
+            linkSync(aside, path);
+          } catch {
+            // a third process took it meanwhile; the one moved finds its lock lost (LockLostError)
+          }
+          removeQuietly(aside);
+          return null;
         }
         removeQuietly(aside);
-        return null;
+      } finally {
+        closeSync(fd);
       }
-      removeQuietly(aside);
     }
     return null;
   } catch {
@@ -511,6 +511,10 @@ async function downloadZip(dir: string, url: string, name: string, owner: number
   if (declared > MAX_ZIP_BYTES) {
     res.discard();
     throw new ResponseTooLargeError(MAX_ZIP_BYTES);
+  }
+  if (!stampOwnLock(dir, owner)) {
+    res.discard();
+    throw new LockLostError();
   }
   const part = inDir(dir, `${name}.part`);
   removeQuietly(part);
