@@ -212,6 +212,25 @@ const SEND_156_REQUEST: StepDef = {
   consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
 };
 
+export const GUIDES_ASSISTENCIA_CHECKED_AT = "2026-12-09";
+export const CADUNICO_SERVICE_URL =
+  "https://www.gov.br/pt-br/servicos/inscrever-se-no-cadastro-unico-para-programas-sociais-do-governo-federal";
+export const CADUNICO_APP_URL = "https://www.gov.br/mds/pt-br/acoes-e-programas/cadastro-unico/paginas/app-cadunico";
+export const BPC_IDOSO_URL = "https://www.gov.br/pt-br/servicos/solicitar-beneficio-assistencial-ao-idoso";
+export const BPC_PCD_URL = "https://www.gov.br/pt-br/servicos/solicitar-beneficio-assistencial-a-pessoa-com-deficiencia";
+export const FAS_BASICA_URL = "https://fas.curitiba.pr.gov.br/conteudo/protecao-social-basica/2635";
+export const FAS_PARA_ELAS_URL = "https://fas.curitiba.pr.gov.br/conteudo/fas-para-elas/2038";
+const openFixed = (action: string, url: string): StepDef => ({
+  action,
+  consent: `Abrir ${new URL(url).hostname} no navegador do cidadão. Nada é digitado.`,
+  link: { fixed: url },
+});
+
+const assistenciaLicense = (pages: string): string =>
+  `Guide written by this project on ${GUIDES_ASSISTENCIA_CHECKED_AT} from ${pages}, read that day, in this project's own ` +
+  "words; the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your local " +
+  "copy of the Prefeitura's Carta de Serviços. ";
+
 export const GUIDES = {
   "156": {
     title: "Central 156: pedido, informação, denúncia ou elogio",
@@ -753,6 +772,169 @@ export const GUIDES = {
           "Para horários programados, não em tempo real, usar as ferramentas next_buses_near (próximos ônibus perto de um " +
           "ponto), bus_departures (horários de uma linha ou de um ponto) e bus_stops_near; para itinerários, " +
           "bus_line_stops e bus_route_between. Não prometer posição nem hora de chegada.",
+      },
+    ],
+  },
+  cadunico: {
+    title: "CadÚnico: Cadastro Único para Programas Sociais (inscrição e atualização)",
+    what:
+      "O Cadastro Único é o registro federal das famílias de baixa renda, feito de graça pela prefeitura, em " +
+      "atendimento presencial. Pela página do serviço no gov.br, podem se cadastrar as famílias com renda mensal de até " +
+      "meio salário mínimo por pessoa; famílias com renda maior podem ser cadastradas para programas ou serviços " +
+      "específicos. Estar no CadÚnico não garante nenhum benefício: cada programa tem regras próprias.",
+    carta: [["cadunico"], ["cadastro", "unico"]],
+    fromDocument: {
+      checkedAt: GUIDES_ASSISTENCIA_CHECKED_AT,
+      licenseNote: assistenciaLicense("the gov.br service page \"Inscrever-se no Cadastro Único\" and the MDS page on the Cadastro Único app"),
+    },
+    note:
+      "Guide note (cadunico): written from the federal gov.br pages (steps 6 and 7), read 2026-12-09. Not verified: " +
+      "which Curitiba units do the Cadastro Único interview today, their hours, and whether they need an appointment; the " +
+      "gov.br page says to look for a CRAS when the place is not known. Never promise a benefit. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, pela página do gov.br: a inscrição é presencial, num posto do Cadastro Único ou num CRAS, " +
+          "e a entrevista leva cerca de uma hora. Uma pessoa da família com mais de 16 anos (de preferência mulher) " +
+          "responde por todos. Documentos do responsável: CPF (de preferência) ou título de eleitor, documento com foto " +
+          "e comprovante de residência (sem ele, uma declaração de onde mora). De cada outra pessoa da casa, um destes: " +
+          "CPF (de preferência), título de eleitor, certidão de nascimento ou casamento, carteira de identidade ou " +
+          "carteira de trabalho. Sem algum documento, a prefeitura faz o cadastro, mas ele fica incompleto e não dá " +
+          "acesso aos programas até a família levar o documento.",
+      },
+      {
+        action:
+          "Dizer ao cidadão que o cadastro deve ser atualizado a cada dois anos ou quando a família muda (nascimento ou " +
+          "morte, mudança de endereço ou de cidade, alguém que sai de casa, escola das crianças, renda). Programas que " +
+          "usam o CadÚnico, segundo o gov.br: Bolsa Família, Tarifa Social de Energia Elétrica, isenção de taxas em " +
+          "concursos, ID Jovem, Carteira do Idoso e Minha Casa Minha Vida; cada um tem sua regra. O BPC também exige o " +
+          "cadastro atualizado (guia city_service_guide com service \"bpc\").",
+      },
+      {
+        action:
+          "Achar o CRAS: use a ferramenta city_facilities_search com o tipo \"cras\" (o cidadão diz o bairro só se " +
+          "quiser). Confirme no CRAS ou na Central 156 (telefone 156) onde é feita a entrevista do Cadastro Único.",
+      },
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página oficial do serviço \"Inscrever-se no Cadastro Único\" no gov.br e ler os documentos pedidos.",
+        CADUNICO_SERVICE_URL,
+      ),
+      openFixed(
+        "Abrir a página do aplicativo Cadastro Único (MDS): nele a família emite o comprovante de cadastro, vê os " +
+          "integrantes e o NIS de cada um e se o cadastro está atualizado.",
+        CADUNICO_APP_URL,
+      ),
+      {
+        ...LOGIN_IF_ASKED,
+        action: "Entrar no aplicativo oficial Cadastro Único (loja do celular ou versão web), se o cidadão quiser consultar o cadastro e o aplicativo pedir login.",
+      },
+    ],
+  },
+  bpc: {
+    title: "BPC: Benefício de Prestação Continuada (pessoa idosa ou com deficiência), pedido no Meu INSS",
+    what:
+      "Benefício federal de um salário mínimo por mês para a pessoa idosa (65 anos ou mais) ou a pessoa com " +
+      "deficiência, de baixa renda, pedido ao INSS pela internet (Meu INSS); o telefone 135 serve se o sistema estiver fora do ar e para agendar atendimento presencial. Não exige ter " +
+      "contribuído para o INSS, não paga 13º e não deixa pensão por morte. O CuritibAI não diz se a pessoa tem direito " +
+      "e não promete o benefício.",
+    carta: [["bpc"], ["beneficio", "prestacao", "continuada"]],
+    fromDocument: {
+      checkedAt: GUIDES_ASSISTENCIA_CHECKED_AT,
+      licenseNote: assistenciaLicense("the two gov.br service pages for the BPC (pessoa idosa and pessoa com deficiência, both last modified 2026-08-12)"),
+    },
+    note:
+      "Guide note (bpc): written from the two gov.br service pages (steps 4 and 5), read 2026-12-09. The Meu INSS site " +
+      "(meu.inss.gov.br) is not on this server's link allowlist, so no step links it: the citizen opens it from the " +
+      "gov.br page or the official app. The Carta copy's online link for this service answered 404 on 2026-12-09. Not " +
+      "verified: the INSS's medical and social assessment of a disability. Never state that someone qualifies. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, pelas páginas do gov.br, quem pode pedir: pessoa idosa de 65 anos ou mais, ou pessoa com " +
+          "deficiência que comprove a deficiência; brasileira nata ou naturalizada, ou de nacionalidade portuguesa; com " +
+          "renda familiar de até um quarto do salário mínimo por pessoa, calculada com o Cadastro Único e os sistemas do " +
+          "INSS. O Cadastro Único deve estar atualizado há menos de dois anos e ter o CPF de todas as pessoas da " +
+          "família; se não estiver, o primeiro passo é o guia city_service_guide com service \"cadunico\".",
+      },
+      CARTA_PAGE,
+      openFixed("Abrir a página do gov.br \"Solicitar Benefício Assistencial ao Idoso\".", BPC_IDOSO_URL),
+      openFixed(
+        "Abrir a página do gov.br \"Solicitar Benefício Assistencial à Pessoa com Deficiência (BPC/LOAS)\".",
+        BPC_PCD_URL,
+      ),
+      {
+        action: "Entrar no Meu INSS (site ou aplicativo oficial indicado na página do gov.br) com CPF e senha.",
+        consent: "O cidadão entra no Meu INSS e digita ali o CPF e a senha. O assistente não digita a senha nem o CPF.",
+        types: ["CPF e senha do Meu INSS"],
+      },
+      {
+        action:
+          "Em \"Do que você precisa?\", escolher o benefício: \"Benefício assistencial ao idoso\" ou \"Benefício " +
+          "assistencial à pessoa\" (pessoa com deficiência).",
+        consent: "O cidadão escolhe o benefício no Meu INSS. Nada é enviado nesta etapa.",
+        types: ["nome do benefício, na busca do Meu INSS"],
+      },
+      {
+        action:
+          "Preencher o pedido no Meu INSS, seguindo as orientações do site. A página do gov.br pede, da pessoa e de " +
+          "todos que moram na mesma casa, documento de identificação (RG, CIN, CNH ou CTPS) e CPF.",
+        consent:
+          "O cidadão digita no Meu INSS os dados e documentos que o site pedir. Nada é enviado nesta etapa.",
+        types: ["dados e documentos da pessoa e da família que o Meu INSS pedir"],
+      },
+      {
+        action: "Enviar o pedido e anotar o número do protocolo.",
+        consent: "Enviar o pedido ao INSS. Só se o cidadão confirmar; ele anota o protocolo que o site mostrar.",
+      },
+      {
+        action:
+          "Dizer ao cidadão: a resposta aparece no Meu INSS, em \"Consultar Pedidos\" (o gov.br fala em cerca de 45 dias " +
+          "em média). Se o sistema estiver fora do ar, ou para atendimento presencial agendado, o telefone é o 135.",
+      },
+    ],
+  },
+  cras: {
+    title: "CRAS: Proteção Social Básica (PAIF, convivência, atendimento em casa, FAS para Elas)",
+    what:
+      "O CRAS (Centro de Referência de Assistência Social) é a porta de entrada da assistência social em Curitiba, " +
+      "segundo a FAS: o cidadão procura a unidade mais próxima. Por ele passam o PAIF (acompanhamento da família), o " +
+      "Serviço de Convivência e Fortalecimento de Vínculos (grupos de crianças, adolescentes, adultos e pessoas idosas), " +
+      "a Proteção Social Básica no Domicílio (para pessoas idosas e com deficiência com dificuldade de locomoção ou " +
+      "isoladas) e o FAS para Elas (mulheres de 16 a 59 anos atendidas pelos CRAS).",
+    carta: [["cras"], ["paif"], ["scfv"], ["protecao", "social", "basica"], ["fas", "para", "elas"]],
+    fromDocument: {
+      checkedAt: GUIDES_ASSISTENCIA_CHECKED_AT,
+      licenseNote: assistenciaLicense("the FAS pages \"Proteção Social Básica\" and \"FAS para Elas\""),
+    },
+    note:
+      "Guide note (cras): written from the FAS pages (steps 6 and 7), read 2026-12-09. Not verified: the hours of each " +
+      "CRAS, whether it needs an appointment, and which CRAS serves which street (the CRAS territory layer needs a map " +
+      "point, which is personal data here, so this guide does not use it). ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, pelas páginas da FAS: o atendimento começa no CRAS. O PAIF acompanha a família para " +
+          "fortalecer vínculos e prevenir riscos; a convivência são atividades em grupo; o atendimento no domicílio vai " +
+          "até pessoas idosas e com deficiência com dificuldade de locomoção ou isoladas. O FAS para Elas, para " +
+          "mulheres de 16 a 59 anos atendidas pelos CRAS, dá prioridade às famílias de programas de transferência de " +
+          "renda e às de maior vulnerabilidade, com oficinas e encaminhamento para cursos gratuitos.",
+      },
+      {
+        action:
+          "Achar o CRAS: use a ferramenta city_facilities_search com o tipo \"cras\" (o cidadão diz o bairro só se " +
+          "quiser). Não peça endereço.",
+      },
+      CARTA_PAGE,
+      OPEN_ONLINE,
+      openFixed("Abrir a página \"Proteção Social Básica\" da FAS.", FAS_BASICA_URL),
+      openFixed("Abrir a página do programa FAS para Elas.", FAS_PARA_ELAS_URL),
+      {
+        action:
+          "O cidadão vai ao CRAS por conta própria. Dúvidas: Central 156 (telefone 156).",
       },
     ],
   },
