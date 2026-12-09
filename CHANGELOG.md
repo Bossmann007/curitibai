@@ -17,7 +17,8 @@ may change at merge.
   xlsx entry of INEP's exact name, keeps Curitiba's rows (`CO_MUNICIPIO` 4106902) and the columns `ID_ESCOLA`,
   `NO_ESCOLA`, `REDE`, `VL_OBSERVADO_*`, `VL_PROJECAO_*` in a small JSON file, and deletes the zip and the xlsx. Later
   calls answer `ready` from that file. Every 30 days a HEAD checks the ETag or Last-Modified and the next edition
-  (`..._escolas_<edition+2>.zip`).
+  (`..._escolas_<edition+2>.zip`). A failed refresh keeps the copy with a note and waits 24 hours (kept in the cache
+  file); a newer edition this version cannot read is downloaded once, not on every call.
 - Output: schools sorted by folded name, then stage, never by score; `ideb` as published, `null` for INEP's `-` and
   `ND` markers (legend in `note`); `target` INEP's first-cycle goal, `null` after 2021; `edition`,
   `file_last_modified`; attribution "INEP, Ideb resultados por escola; filtered to Curitiba by CuritibAI" with the link.
@@ -35,12 +36,16 @@ may change at merge.
   names pinned, and checks that no source turns certificate checks off. The README and `docs/privacy.md` say the server
   writes no files except this one.
 - Gate 0 (2026-12-09, this laptop, line about 38 Mbit/s): peak RSS of the server 210,223,104 and 236,765,184 bytes in two runs (stop line 300 MB);
-  largest unpacked entry 367,362,133 bytes (stop line 600 MB); first call to `ready` in 35 to 60 s (stop line 5 minutes).
+  largest unpacked entry 367,362,133 bytes (stop line 600 MB); first call to `ready` in 35 to 60 s through the server,
+  worst download seen 194 s (curl, anos iniciais, INEP sending 0.58 MB/s on a line that does about 4.8 MB/s), plus about 3 s
+  to filter (stop line 5 minutes).
 - Measured on a rebuilt `dist` over stdio, main 0.95.0 before and this version after: descriptions sum 8,259 to 8,523
   of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 34,891 to 35,732 of 50,000; whole list
   115,449 to 117,818 of 160,000; packed 183,515 to 197,482 of 252,000. No ceiling changed.
 - Tests: synthetic zips only (no INEP row): filters, order independent of score, null markers, comma decimals,
-  `downloading`, cache reuse and revalidation by HEAD (same ETag, changed ETag, 5xx), next edition, zip and xlsx
+  `downloading`, both stages when `stage` is omitted, cache reuse and revalidation by HEAD (same ETag, changed ETag,
+  5xx, then no request for 24 hours even after a restart), next edition, an unreadable next edition downloaded once
+  (and, with no cache, the fallback to the known one), zip and xlsx
   deleted, cache under 200 KB, unexpected entry name, duplicate and encrypted entries, uncompressed cap, entity not
   expanded, layout change, lock held by a live process and taken over from a dead one, unsafe temp folder, 128 MiB cap,
   the bundled intermediate's fingerprint and its link to GlobalSign Root R46, and a local TLS server that sends only

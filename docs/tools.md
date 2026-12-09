@@ -220,7 +220,9 @@ para o usuario").
 - **When.** The first call answers `downloading` at once and the download runs in the background (one at a time, with a
   lock file shared by every CuritibAI process of the user); later calls answer `ready`. Every 30 days the tool asks INEP
   (HEAD) whether the file changed (ETag or Last-Modified) and whether the next edition (`..._escolas_<edition+2>.zip`)
-  exists, and downloads again only then; if INEP does not answer, the old copy is used with a note.
+  exists, and downloads again only then; if INEP does not answer, or the newer file cannot be read by this version,
+  the old copy is used with a note and INEP is asked again after 24 hours (a newer file found unreadable is not
+  downloaded again until a new release).
 - **Limits.** At most 128 MiB per zip, 10 minutes per download, 600 MB of sheet XML once unpacked (the 2025 anos
   iniciais sheet is 367 MB). Only the xlsx entry of INEP's exact name is read; a DTD or entity declaration is refused.
 - **Certificates.** INEP's server sends an incomplete certificate chain; the tool adds INEP's public intermediate to

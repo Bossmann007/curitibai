@@ -53,8 +53,8 @@ behind it.
 - **User position (`place_at_point` since 0.22.0; its service areas since 0.23.0 and census since 0.27.0, separate tools
   until 0.31.0).** It is the only tool that sends a position to a source, and every part, including `risk` (since 0.90.0: two more layer queries at the same point, same host), follows the same rules. The point is rounded to 4 decimals (about 11 m) before anything else; only the rounded point is sent to
   `geocuritiba.ippuc.org.br` (in the query URL), kept as the in-memory cache key (6 hours, at most 500 points) and
-  returned. The full-precision position is never sent, cached, logged or written anywhere (the server writes no
-  files and logs no request). A point outside the Curitiba box is refused before any request. Every other tool that
+  returned. The full-precision position is never sent, cached, logged or written anywhere (the only files the server
+  writes are `school_ideb`'s INEP files, which hold no position or query, and it logs no request). A point outside the Curitiba box is refused before any request. Every other tool that
   takes a position (`city_facilities_search`, `bus_stops_near`, `next_buses_near`, `bus_route_between` (both points), `city_points_search`,
   `vaccination_sites_search`, `river_levels`) filters in the server and never sends it (`bus_stops_near` without the
   URBS export reads the whole GeoCuritiba stop layer with fixed queries, since 0.29.0; `CURITIBAI_REMOTE_DATA=0` keeps

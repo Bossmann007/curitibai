@@ -2806,7 +2806,9 @@ cited, the approach the owner approved for no-licence sources).
   `VL_OBSERVADO_2005` to `VL_OBSERVADO_2025`, `VL_PROJECAO_2007` to `VL_PROJECAO_2021`); the tool finds them by name.
   Kept: rows with `CO_MUNICIPIO` 4106902 and the columns `ID_ESCOLA`, `NO_ESCOLA`, `REDE`, `VL_OBSERVADO_*`,
   `VL_PROJECAO_*`. 2025 counts: anos iniciais 247 schools (185 Municipal, 62 Estadual), anos finais 164 (12 Municipal,
-  151 Estadual, 1 Federal). Non-numeric values are `-` and `ND` (INEP's notes also list ND*, ND**, ND*** and (*)).
+  151 Estadual, 1 Federal). In the `VL_OBSERVADO_*` and `VL_PROJECAO_*` cells of Curitiba's rows the only non-numeric
+  value is `-` (724 cells in anos iniciais, 289 in anos finais); `ND` appears in other columns, and INEP's notes also
+  list ND*, ND**, ND*** and (*). Every non-numeric value becomes null.
 - **Certificate chain (TLS).** `download.inep.gov.br` sends only its leaf, `CN=*.inep.gov.br` (issuer
   `CN=RNP ICPEdu GR46 OV TLS CA 2025`, valid to 2027-04-08). Stock Node fails with `UNABLE_TO_VERIFY_LEAF_SIGNATURE`
   (checked 2026-12-09). The server bundles INEP's public intermediate in `src/sources/inepCa.ts` and adds it to the

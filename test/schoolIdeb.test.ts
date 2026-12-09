@@ -11,6 +11,8 @@ import {
   inepRequest,
   InepTlsError,
   isInepZipUrl,
+  REFRESH_RETRY_MS,
+  resetIdebState,
   REVALIDATE_MS,
   setIdebTestHooks,
   zipUrl,
@@ -218,6 +220,76 @@ describe("school_ideb tool", () => {
     expect(kept.data.status).toBe("ready");
     expect(kept.data.total).toBe(3);
     expect(kept.data.note).toMatch(/could not be asked whether the anos iniciais file changed/);
+    // The failure is kept in the cache file: no new request before REFRESH_RETRY_MS, even from a new server.
+    calls.length = 0;
+    clock += 60 * 60 * 1000;
+    resetIdebState();
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(calls).toEqual([]);
+    clock += REFRESH_RETRY_MS;
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(calls).toEqual([`HEAD ${zipUrl("anos_iniciais", 2027)}`, `HEAD ${url}`]);
+  });
+
+  it("a newer edition this version cannot read is downloaded once, never on every call; the old copy stays", async () => {
+    let clock = Date.parse("2026-12-09T00:00:00Z");
+    const url = zipUrl("anos_iniciais", 2025);
+    const routes: Record<string, Served | Error> = { [url]: { body: ZIP_2025, etag: '"a"' } };
+    const calls = fakeInep(routes, () => clock);
+    await ready({ stage: "anos_iniciais" });
+    const { sheet, sst } = makeSheet(SCHOOLS, YEARS.map((y, i) => (i === YEARS.length - 1 ? 2027 : y)));
+    const renamed = makeZip([
+      { name: "xl/worksheets/sheet1.xml", data: sheet.replaceAll("NO_ESCOLA", "NOME_ESCOLA") },
+      { name: "xl/sharedStrings.xml", data: sst.replace("NO_ESCOLA", "NOME_ESCOLA") },
+    ]);
+    routes[zipUrl("anos_iniciais", 2027)] = { body: makeInepZip("anos_iniciais", 2027, renamed) };
+    calls.length = 0;
+    clock += REVALIDATE_MS + 1;
+    for (let i = 0; i < 3; i++) {
+      await call({ stage: "anos_iniciais" });
+      await idebJobDone();
+    }
+    expect(calls.filter((c) => c.startsWith("GET"))).toEqual([`GET ${zipUrl("anos_iniciais", 2027)}`]);
+    const out = schoolIdebOutput.parse((await call({ stage: "anos_iniciais" })).structuredContent);
+    expect(out.data).toMatchObject({ status: "ready", edition: 2025, total: 3 });
+    expect(out.data.note).toMatch(/edition 2027, which this CuritibAI version cannot read/);
+    // A day later: the 2025 file is checked again, the unreadable 2027 one is not downloaded again.
+    calls.length = 0;
+    clock += REFRESH_RETRY_MS + 1;
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(calls).toEqual([`HEAD ${url}`]);
+  });
+
+  it("with no cache, an unreadable newer edition falls back to the known one, with a note", async () => {
+    const { sheet, sst } = makeSheet(SCHOOLS, YEARS.map((y, i) => (i === YEARS.length - 1 ? 2027 : y)));
+    const renamed = makeZip([
+      { name: "xl/worksheets/sheet1.xml", data: sheet.replaceAll("REDE", "TP_REDE") },
+      { name: "xl/sharedStrings.xml", data: sst.replace("REDE", "TP_REDE") },
+    ]);
+    fakeInep({ [zipUrl("anos_iniciais", 2027)]: { body: makeInepZip("anos_iniciais", 2027, renamed) }, [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 } });
+    const out = await ready({ stage: "anos_iniciais" });
+    expect(out.data).toMatchObject({ status: "ready", edition: 2025, total: 3 });
+    expect(out.data.note).toMatch(/edition 2027, which this CuritibAI version cannot read/);
+  });
+
+  it("with stage omitted and no cache, downloads both stages one after the other, then answers both", async () => {
+    const calls = fakeInep({
+      [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 },
+      [zipUrl("anos_finais", 2025)]: { body: makeInepZip("anos_finais", 2025, makeXlsx(SCHOOLS)) },
+    });
+    const first = schoolIdebOutput.parse((await call({})).structuredContent);
+    expect(first.data.status).toBe("downloading");
+    expect(first.data.note).toMatch(/anos iniciais, cerca de 112 MB; anos finais, cerca de 80 MB/);
+    expect(first.source_url).toMatch(/^https:\/\/www\.gov\.br\/inep\//);
+    await idebJobDone();
+    expect(calls.filter((c) => c.startsWith("GET"))).toEqual([`GET ${zipUrl("anos_iniciais", 2025)}`, `GET ${zipUrl("anos_finais", 2025)}`]);
+    const out = schoolIdebOutput.parse((await call({ limit: 50 })).structuredContent);
+    expect(out.data.status).toBe("ready");
+    expect(out.data.total).toBe(6);
+    expect(out.data.schools.slice(0, 2).map((x) => [x.inep_code, x.stage])).toEqual([["41000001", "anos_iniciais"], ["41000001", "anos_finais"]]);
   });
 
   it("moves to the next edition when INEP publishes it under the same name pattern", async () => {

@@ -42,7 +42,7 @@ Measured 2026-12-09 on this laptop (line about 38 Mbit/s to a reference host):
 | Unpacked, anos iniciais | zip entries 112,654,190; xlsx 55,951,332, its `sheet1.xml` 367,362,133, `sharedStrings.xml` 3,448,922 | 600 MB |
 | Unpacked, anos finais | zip entries 80,301,125; xlsx 38,492,355, its `sheet1.xml` 244,371,904 | 600 MB |
 | Peak RSS, built server, anos iniciais | 210,223,104 and 236,765,184 bytes in two runs (`/usr/bin/time -l`; 285,589,504 before the xlsx went to disk instead of memory) | 300 MB |
-| First call to `ready`, anos iniciais | 35-60 s through the server (INEP sent 0.6 to 2.8 MB/s); filter alone about 3 s | 5 min at 50 Mbit/s |
+| First call to `ready`, anos iniciais | 35-60 s through the server; worst download seen 194 s (curl, INEP sending 0.58 MB/s on a line that does about 4.8 MB/s to a reference host); filter alone about 3 s | 5 min at 50 Mbit/s |
 | 2023 names | `/ideb/resultados/divulgacao_anos_iniciais_escolas_2023.zip` (102,211,467) and `..._anos_finais_escolas_2023.zip` (73,693,439): 200; the same names under `/ideb/`: 404 | |
 
 ## Changes
@@ -58,7 +58,10 @@ Measured 2026-12-09 on this laptop (line about 38 Mbit/s to a reference host):
    link, another user's or writable by others), files created exclusive and no-follow as `.part` then renamed, one
    download at a time behind a lock file (pid inside; a dead or 11-minute-old lock is taken over). Cache: one JSON per
    stage, validated with zod on read (1 MiB cap). Revalidation by HEAD after 30 days (ETag, else Last-Modified); a 5xx
-   keeps the cache with a note. A failed download answers its error for 10 minutes, then is tried again.
+   keeps the cache with a note. Any failed refresh keeps the cache, records what failed and a retry time in the cache
+   file (24 hours), and a newer edition this version cannot read is not downloaded again (with no cache, the known
+   edition is used instead, with a note). A failed first download answers its error for 10 minutes, then is tried
+   again.
    `MAX_RESPONSE_BYTES` stays 8 MiB and `fetchText` is unchanged. `ALLOWED_HOSTS` gains `download.inep.gov.br`
    (robots.txt 404).
 3. **`src/sources/idebArchive.ts`**: the untrusted archive. Central directory read; ZIP64, multi-disk, encrypted and

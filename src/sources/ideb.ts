@@ -234,6 +234,12 @@ const CacheFile = z.object({
   size: z.number().int().nonnegative(),
   downloaded_at: z.iso.datetime(),
   checked_at: z.iso.datetime(),
+  /** After a failed refresh: no new attempt before this time (kept in the file: the server restarts per session). */
+  retry_at: z.iso.datetime().nullable().default(null),
+  /** What the last refresh met: INEP unreachable, a changed certificate chain, or a newer file this version cannot read. */
+  refresh_error: z.enum(["unreachable", "tls", "unreadable"]).nullable().default(null),
+  /** A newer edition INEP published that this version could not read (a release is needed), or null. */
+  newer_unreadable: z.number().int().min(2005).max(2100).nullable().default(null),
   years: z.array(z.number().int().min(2005).max(2100)).min(1).max(60),
   schools: z
     .array(
@@ -248,6 +254,10 @@ const CacheFile = z.object({
     .max(5000),
 });
 export type IdebCache = z.infer<typeof CacheFile>;
+export type RefreshError = NonNullable<IdebCache["refresh_error"]>;
+
+/** After a failed refresh the cache is used as it is and INEP is asked again only after this long. */
+export const REFRESH_RETRY_MS = 24 * 60 * 60 * 1000;
 
 /** The newest valid cache for the stage, or null. An unreadable or invalid file is removed and treated as missing. */
 function readCache(dir: string, stage: Stage): IdebCache | null {
@@ -469,6 +479,9 @@ async function fetchEdition(dir: string, stage: Stage, edition: number): Promise
     size: got.size,
     downloaded_at: at,
     checked_at: at,
+    retry_at: null,
+    refresh_error: null,
+    newer_unreadable: null,
     years: table.years,
     schools: table.schools,
   };
@@ -493,39 +506,62 @@ async function headOf(url: string): Promise<{ status: number; lastModified: stri
   }
 }
 
+function refreshCode(err: unknown): RefreshError {
+  if (err instanceof InepTlsError) return "tls";
+  if (err instanceof LayoutError || err instanceof ArchiveError) return "unreadable";
+  return "unreachable";
+}
+
+/** Rewrites the stage's cache with these fields changed (checked_at, retry and error marks). */
+async function updateCache(dir: string, cache: IdebCache, fields: Partial<IdebCache>): Promise<void> {
+  await writeAtomic(dir, `ideb-${cache.stage}-${cache.edition}.json`, JSON.stringify({ ...cache, ...fields }));
+}
+
 /**
- * One stage: probe the next edition; else, with a cache, compare Last-Modified/ETag and download again only on a change
- * (a 5xx or network error keeps the cache and adds a note); with no cache, download the newest known edition.
+ * One stage. Probe the next edition (HEAD on `..._escolas_<edition+2>.zip`) and download it when it exists; else, with a
+ * cache, compare ETag (or Last-Modified) and download again only on a change; with no cache, download the newest known
+ * edition. With a cache, any failure keeps it, records what failed and when to try again (REFRESH_RETRY_MS), and never
+ * throws. With no cache, a newer edition this version cannot read falls back to the known one, marked in the cache.
  */
 async function refreshStage(dir: string, stage: Stage, cached: IdebCache | null): Promise<void> {
   const base = cached?.edition ?? LATEST_EDITION;
-  const next = await headOf(zipUrl(stage, base + 2));
-  if (next?.status === 200) {
-    await fetchEdition(dir, stage, base + 2);
-    return;
-  }
-  if (!cached) {
-    await fetchEdition(dir, stage, base);
-    return;
-  }
-  const head = await headOf(cached.source_url);
-  if (head === null || head.status >= 500) {
-    state.revalidateFailed.set(stage, now());
-    return;
-  }
-  if (head.status !== 200) {
-    state.revalidateFailed.set(stage, now());
-    return;
-  }
-  const same =
-    (head.etag !== null && head.etag === cached.etag) || (head.etag === null && head.lastModified !== null && head.lastModified === cached.last_modified);
-  if (!same) {
+  let tryingNext = false;
+  try {
+    // A newer edition already found unreadable is not downloaded again: it needs a new release.
+    const next = cached?.newer_unreadable === base + 2 ? null : await headOf(zipUrl(stage, base + 2));
+    if (next?.status === 200) {
+      tryingNext = true;
+      await fetchEdition(dir, stage, base + 2);
+      return;
+    }
+    if (!cached) {
+      await fetchEdition(dir, stage, base);
+      return;
+    }
+    const head = await headOf(cached.source_url);
+    if (head === null || head.status !== 200) throw new SourceUnavailableError("revalidation failed");
+    const same =
+      (head.etag !== null && head.etag === cached.etag) ||
+      (head.etag === null && head.lastModified !== null && head.lastModified === cached.last_modified);
+    if (same) {
+      await updateCache(dir, cached, { checked_at: new Date(now()).toISOString(), retry_at: null, refresh_error: null });
+      return;
+    }
     await fetchEdition(dir, stage, cached.edition);
-    return;
+  } catch (err) {
+    const code = refreshCode(err);
+    if (!cached) {
+      if (!(tryingNext && code === "unreadable")) throw err;
+      const fallback = await fetchEdition(dir, stage, base);
+      await updateCache(dir, fallback, { refresh_error: "unreadable", newer_unreadable: base + 2, retry_at: new Date(now() + REFRESH_RETRY_MS).toISOString() });
+      return;
+    }
+    await updateCache(dir, cached, {
+      retry_at: new Date(now() + REFRESH_RETRY_MS).toISOString(),
+      refresh_error: code,
+      newer_unreadable: tryingNext && code === "unreadable" ? base + 2 : cached.newer_unreadable,
+    });
   }
-  state.revalidateFailed.delete(stage);
-  state.newestChecked.set(stage, now());
-  await writeAtomic(dir, `ideb-${stage}-${cached.edition}.json`, JSON.stringify({ ...cached, checked_at: new Date(now()).toISOString() }));
 }
 
 // ---- background job ------------------------------------------------------------------------------------------------
@@ -535,8 +571,6 @@ const state = {
   queue: new Set<Stage>(),
   failure: new Map<Stage, { at: number; error: SourceUnavailableError | ArchiveError | LayoutError }>(),
   bytes: new Map<Stage, number>(),
-  revalidateFailed: new Map<Stage, number>(),
-  newestChecked: new Map<Stage, number>(),
 };
 
 /** Tests only: forget the job, failures and notes (does not touch files). */
@@ -545,8 +579,6 @@ export function resetIdebState(): void {
   state.queue.clear();
   state.failure.clear();
   state.bytes.clear();
-  state.revalidateFailed.clear();
-  state.newestChecked.clear();
 }
 
 /** Tests only: resolves when the background job (if any) has finished. */
@@ -588,7 +620,7 @@ function startJob(dir: string, stage: Stage): void {
 // ---- what the tool asks --------------------------------------------------------------------------------------------
 
 export type StageAnswer =
-  | { status: "ready"; stage: Stage; cache: IdebCache; revalidateFailed: boolean; refreshing: boolean }
+  | { status: "ready"; stage: Stage; cache: IdebCache; refreshing: boolean }
   | { status: "downloading"; stage: Stage; bytes: number };
 
 /** A stage's recorded download failure, for the tool's error answer. */
@@ -607,15 +639,10 @@ export function idebStage(stage: Stage): StageAnswer {
   const dir = ensureDir();
   const cache = readCache(dir, stage);
   if (cache) {
-    const stale = now() - Date.parse(cache.checked_at) > REVALIDATE_MS;
-    if (stale && !state.running) startJob(dir, stage);
-    return {
-      status: "ready",
-      stage,
-      cache,
-      revalidateFailed: state.revalidateFailed.has(stage),
-      refreshing: state.running !== null && (state.queue.has(stage) || stale),
-    };
+    const due =
+      now() - Date.parse(cache.checked_at) > REVALIDATE_MS && (cache.retry_at === null || now() >= Date.parse(cache.retry_at));
+    if (due && !state.running) startJob(dir, stage);
+    return { status: "ready", stage, cache, refreshing: state.running !== null && (state.queue.has(stage) || due) };
   }
   const failed = state.failure.get(stage);
   if (failed && now() - failed.at < FAILURE_BACKOFF_MS && !state.running) throw new IdebFailedError(failed.error);

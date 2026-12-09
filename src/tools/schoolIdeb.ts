@@ -117,7 +117,16 @@ export const schoolIdeb: ToolDef<typeof schoolIdebInput, typeof schoolIdebOutput
       const lm = isoFromHttpDate(c.last_modified);
       if (lm && (!lastModified || lm > lastModified)) lastModified = lm;
       if (!fetchedAt || c.checked_at > fetchedAt) fetchedAt = c.checked_at;
-      if (a.revalidateFailed) notes.push(`INEP could not be asked whether the ${STAGE_PT[a.stage]} file changed; the copy of ${c.downloaded_at.slice(0, 10)} is used.`);
+      const copy = `the copy of ${c.downloaded_at.slice(0, 10)} (edition ${c.edition}) is used`;
+      if (c.newer_unreadable !== null) {
+        notes.push(`INEP published the ${STAGE_PT[a.stage]} file of edition ${c.newer_unreadable}, which this CuritibAI version cannot read; ${copy}. A new release is needed.`);
+      } else if (c.refresh_error === "tls") {
+        notes.push(`INEP's certificate chain changed, so whether the ${STAGE_PT[a.stage]} file changed could not be checked; ${copy}. A new release is needed.`);
+      } else if (c.refresh_error === "unreadable") {
+        notes.push(`INEP's new ${STAGE_PT[a.stage]} file could not be read by this version; ${copy}. A new release is needed.`);
+      } else if (c.refresh_error === "unreachable") {
+        notes.push(`INEP could not be asked whether the ${STAGE_PT[a.stage]} file changed; ${copy}.`);
+      }
       if (a.refreshing) notes.push(`A newer INEP file for ${STAGE_PT[a.stage]} is being checked; this answer uses the copy of ${c.downloaded_at.slice(0, 10)}.`);
       if (new Date().getUTCFullYear() - c.edition >= 2) {
         notes.push(`Edition ${c.edition} is the newest INEP file found; INEP publishes every two years and no newer file was found.`);
