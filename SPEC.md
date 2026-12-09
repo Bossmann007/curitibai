@@ -3,7 +3,7 @@
 Backlog item 11 of issue 128 (owner accepted the whole backlog): a guide for how a service provider in Curitiba gets the
 ISS payment slip and pays it, by PIX where the official channel offers it. **This change publishes nothing**: no workflow
 run, no tag, no merge. Versions 0.121.0 to 0.123.0 are other threads' work on the same backlog; this one is 0.124.0 and is
-merged with main at 823cfd8 (0.120.0).
+merged with main at 1a08b97 (0.121.0, the Receita own rate, PR 156) and keeps 0.124.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.

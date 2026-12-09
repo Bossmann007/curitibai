@@ -7,7 +7,7 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 Backlog item 11 of issue 128 (owner accepted the whole backlog): `city_service_guide` gets the `iss` service, a guide to how
 a service provider in Curitiba issues the ISS payment slip (DAM) in the official ISS Curitiba system and pays it. The
 citizen acts and pays (ADR 0010); no network call is added. 31 tools. Publishes nothing. (0.121.0 to 0.123.0 are other
-threads' versions of the same backlog; this one is on top of main at `823cfd8`, 0.120.0.)
+threads' versions of the same backlog; this one is merged with main at `1a08b97`, 0.121.0, and keeps 0.124.0.)
 
 - `src/tools/cityServiceGuide.ts`: guide `iss`, a new entry right after `iptu` (a new service, not iptu extended: another
   system, login and fields; ADR 0005). 7 steps: the usual first step; the Prefeitura's "Guia rápido - Aba Emissão de DAM's
@@ -30,6 +30,31 @@ threads' versions of the same backlog; this one is on top of main at `823cfd8`, 
   "pay only a DAM issued there" rule, `open_step` accept and decline, a bad-input case (a step with no link, an
   out-of-range step, an unknown service, `service` with `carta_id`), the licence envelope, the narrow Carta words, a Carta
   copy with no ISS service.
+
+## 0.121.0 - 2026-12-09
+
+`tax_reform_curitiba` `rates` returns the Receita's own CBS rate next to the reference rate, and warns when 2026 values
+differ from the test rates set by law (owner's choice of option A, 2026-12-09). The hosted Receita base now serves CBS
+`{"aliquotaPropria":11.2,"aliquotaReferencia":11.3,"formaAplicacao":"SUBSTITUICAO"}`, IBS UF (PR) 0.05 and IBS
+municipal (Curitiba) 0.05 for 2026-12-09 (re-checked live before coding); before this change the tool returned only
+`cbs_pct` 11.3 with `simulated: false` and no hint that the law sets 0.9. 31 tools. Publishes nothing.
+
+- `src/sources/receita.ts`: `parseRate` also reads `aliquotaPropria` and `formaAplicacao` (absent or JSON null: no own
+  rate; a present value of the wrong type: `source_unavailable`, as for `aliquotaReferencia`). `LAW_2026` and
+  `LAW_2026_WARNING`: CBS 0.9% (LC 214/2025, art. 346) and IBS estadual 0.1% (art. 343), read on planalto.gov.br on
+  2026-12-09.
+- `src/tools/taxReformCuritiba.ts`: `rates` gets `cbs_own_pct` and `cbs_own_kind` (nullable, as served); `cbs_pct` stays
+  the reference rate. For a 2026 date with an own CBS rate, a CBS rate other than 0.9 or an IBS UF rate other than 0.1,
+  `note` carries "Aviso: valores da API piloto da Receita Federal, diferentes das alíquotas de teste fixadas pela LC
+  214/2025 para 2026 (CBS 0,9%, art. 346; IBS estadual 0,1%, art. 343)." The municipal rate is not compared (the law text
+  read sets only the state rate). From 2027 the simulated note applies instead. The `topic` description names the own
+  rate; `test/fixtures/tool-contracts.json` regenerated; the two recorded `rates` samples in
+  `test/fixtures/structured-outputs.json` get the two null fields. tools/list: 38,180 of 50,000 bytes (name,
+  description, inputSchema) and 126,438 of 160,000 (whole list), from the smoke test.
+- `docs/tools.md`, `docs/sources.md` (the open owner's call of the 2026-12-09 check is now decided).
+- Tests (written first, failing on 659c50e): own rate and kind with the warning, an IBS UF-only difference warns, JSON
+  null is no own rate, a 2027 date gets only the simulated note, 0.9 / 0.1 / 0 carries no warning, a string
+  `aliquotaPropria` and a non-string `formaAplicacao` fail closed.
 
 ## 0.120.0 - 2026-12-09
 

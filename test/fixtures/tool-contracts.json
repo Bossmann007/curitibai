@@ -6833,7 +6833,7 @@
       "properties": {
         "topic": {
           "default": "rates",
-          "description": "rates: CBS, IBS UF (PR) and IBS municipal (Curitiba) reference rates on the date. nbs / ncm / class_trib: find a service code (NBS), product code (NCM) or tax classification (cClassTrib) by code or words. nfse: fixed note on NFS-e in Curitiba (no network).",
+          "description": "rates: CBS, IBS UF (PR) and IBS municipal (Curitiba) reference rates on the date, plus the Receita's own CBS rate when served. nbs / ncm / class_trib: find a service code (NBS), product code (NCM) or tax classification (cClassTrib) by code or words. nfse: fixed note on NFS-e in Curitiba (no network).",
           "type": "string",
           "enum": [
             "rates",
@@ -6945,6 +6945,18 @@
                         "null"
                       ]
                     },
+                    "cbs_own_pct": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "cbs_own_kind": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "ibs_uf_pct": {
                       "type": [
                         "number",
@@ -6960,6 +6972,8 @@
                   },
                   "required": [
                     "cbs_pct",
+                    "cbs_own_pct",
+                    "cbs_own_kind",
                     "ibs_uf_pct",
                     "ibs_municipal_pct"
                   ],

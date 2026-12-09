@@ -9,6 +9,8 @@ import {
   getRate,
   getVersion,
   isSimulatedDate,
+  LAW_2026,
+  LAW_2026_WARNING,
   LIST_URL,
   NFSE_CHECKED,
   NFSE_CHECKED_AT,
@@ -34,7 +36,7 @@ export const taxReformCuritibaInput = {
     .enum(["rates", "nbs", "ncm", "class_trib", "nfse"])
     .default("rates")
     .describe(
-      "rates: CBS, IBS UF (PR) and IBS municipal (Curitiba) reference rates on the date. nbs / ncm / class_trib: find a " +
+      "rates: CBS, IBS UF (PR) and IBS municipal (Curitiba) reference rates on the date, plus the Receita's own CBS rate when served. nbs / ncm / class_trib: find a " +
         "service code (NBS), product code (NCM) or tax classification (cClassTrib) by code or words. nfse: fixed note on " +
         "NFS-e in Curitiba (no network).",
     ),
@@ -81,6 +83,8 @@ export const taxReformCuritibaOutput = z.object({
     rates: z
       .object({
         cbs_pct: z.number().nullable(),
+        cbs_own_pct: z.number().nullable(),
+        cbs_own_kind: z.string().nullable(),
         ibs_uf_pct: z.number().nullable(),
         ibs_municipal_pct: z.number().nullable(),
       })
@@ -115,7 +119,8 @@ const EMPTY = { receita_version: null, rates: null, items: null, total: null, sk
 
 const RATES_NOTE =
   "Reference rates in percent, as the Receita base serves them (CBS = União, IBS UF = Paraná, IBS municipal = " +
-  "Curitiba). A cClassTrib may reduce them (topic class_trib); no effective rate is computed here. For NFS-e in " +
+  "Curitiba). cbs_own_pct and cbs_own_kind: the Receita's own CBS rate and how it applies (e.g. SUBSTITUICAO), as " +
+  "served; null when the answer has none. A cClassTrib may reduce them (topic class_trib); no effective rate is computed here. For NFS-e in " +
   "Curitiba use topic nfse.";
 
 /** Today in America/Sao_Paulo as YYYY-MM-DD. */
@@ -189,6 +194,12 @@ export const taxReformCuritiba: ToolDef<typeof taxReformCuritibaInput, typeof ta
         ]);
         const missing = [cbs, uf, mun].some((r) => r.value.pct === null);
         const simulated = isSimulatedDate(day) || [cbs, uf, mun].some((r) => r.value.marked);
+        // A 2026 value that is not the law's test rate (or an own rate at all) gets a plain warning.
+        const offLaw =
+          day.startsWith(LAW_2026.year) &&
+          (cbs.value.own_pct !== null ||
+            (cbs.value.pct !== null && cbs.value.pct !== LAW_2026.cbs_pct) ||
+            (uf.value.pct !== null && uf.value.pct !== LAW_2026.ibs_uf_pct));
         const ratesNote = missing ? `${RATES_NOTE} A null rate: the Receita base has no reference rate for that date.` : RATES_NOTE;
         const checkedAt = [version, cbs, uf, mun].map((r) => r.fetchedAt).reduce(older);
         return ok({
@@ -198,7 +209,13 @@ export const taxReformCuritiba: ToolDef<typeof taxReformCuritibaInput, typeof ta
             date: day,
             ...EMPTY,
             receita_version: version.value,
-            rates: { cbs_pct: cbs.value.pct, ibs_uf_pct: uf.value.pct, ibs_municipal_pct: mun.value.pct },
+            rates: {
+              cbs_pct: cbs.value.pct,
+              cbs_own_pct: cbs.value.own_pct,
+              cbs_own_kind: cbs.value.own_kind,
+              ibs_uf_pct: uf.value.pct,
+              ibs_municipal_pct: mun.value.pct,
+            },
             simulated,
           },
           source_url: `${RECEITA_BASE}/`,
@@ -207,7 +224,7 @@ export const taxReformCuritiba: ToolDef<typeof taxReformCuritibaInput, typeof ta
             [VERSAO_URL, ALIQUOTA_UNIAO_URL(day), ALIQUOTA_UF_URL(day), ALIQUOTA_MUNICIPIO_URL(day)].join(", "),
             checkedAt,
           ),
-          note: simulated ? `${SIMULATED_NOTE}. ${ratesNote}` : ratesNote,
+          note: [simulated ? `${SIMULATED_NOTE}.` : "", offLaw ? LAW_2026_WARNING : "", ratesNote].filter((n) => n !== "").join(" "),
         });
       }
       const [version, list] = await Promise.all([getVersion(), getList(topic, day)]);

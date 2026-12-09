@@ -37,6 +37,15 @@ export const SIMULATED_FROM = "2027-01-01";
 export const SIMULATED_HEADER = "x-warning-dados-simulados";
 export const SIMULATED_NOTE = "valores simulados pela Receita Federal; não são alíquotas definitivas";
 
+/**
+ * Test-year rates set by law for 2026: CBS 0.9% (LC 214/2025, art. 346) and IBS estadual 0.1% (art. 343), read on
+ * planalto.gov.br on 2026-12-09. No municipal rate is compared: the law text read sets only the state one.
+ */
+export const LAW_2026 = { year: "2026", cbs_pct: 0.9, ibs_uf_pct: 0.1 };
+export const LAW_2026_WARNING =
+  "Aviso: valores da API piloto da Receita Federal, diferentes das alíquotas de teste fixadas pela LC 214/2025 para 2026 " +
+  "(CBS 0,9%, art. 346; IBS estadual 0,1%, art. 343).";
+
 export function isSimulatedDate(date: string): boolean {
   return date >= SIMULATED_FROM;
 }
@@ -123,12 +132,32 @@ export function getVersion(): Promise<Cached<ReceitaVersion>> {
   return smallCache.getOrLoad(`GET ${VERSAO_URL}`, async () => parseVersion((await getJson(VERSAO_URL, SMALL_MAX_BYTES, false)).json));
 }
 
-/** The reference rate (percent, as served), or null when the base has none for the date (HTTP 404). */
-export function parseRate(json: unknown): number | null {
+export interface ParsedRate {
+  /** Reference rate (`aliquotaReferencia`), percent as served. */
+  pct: number;
+  /** The Receita's own rate (`aliquotaPropria`), percent as served; null when absent or JSON null. */
+  own_pct: number | null;
+  /** How the own rate applies (`formaAplicacao`, e.g. `SUBSTITUICAO`), as served; null when absent or JSON null. */
+  own_kind: string | null;
+}
+
+/**
+ * A rate answer, or null when the base has none for the date (HTTP 404). `aliquotaReferencia` is required; the federal
+ * route may also carry `aliquotaPropria` and `formaAplicacao` (live 2026-12-09). A present, non-null field of the wrong
+ * type is a format change (source_unavailable).
+ */
+export function parseRate(json: unknown): ParsedRate | null {
   if (json === null) return null;
-  const v = isObject(json) ? num(json.aliquotaReferencia) : null;
-  if (v === null) throw new SourceUnavailableError("unexpected aliquota");
-  return v;
+  if (!isObject(json)) throw new SourceUnavailableError("unexpected aliquota");
+  const pct = num(json.aliquotaReferencia);
+  const ownRaw = json.aliquotaPropria ?? null;
+  const kindRaw = json.formaAplicacao ?? null;
+  const own_pct = ownRaw === null ? null : num(ownRaw);
+  const own_kind = kindRaw === null ? null : str(kindRaw);
+  if (pct === null || (ownRaw !== null && own_pct === null) || (kindRaw !== null && own_kind === null)) {
+    throw new SourceUnavailableError("unexpected aliquota");
+  }
+  return { pct, own_pct, own_kind };
 }
 
 /** Thrown by a rate load on HTTP 404 so that the missing rate is not cached (the base may publish it later). */
@@ -137,6 +166,10 @@ class RateNotFound extends Error {}
 export interface Rate {
   /** Percent as served; null when the base has none for the date (HTTP 404). */
   pct: number | null;
+  /** `aliquotaPropria`, percent as served; null when absent. */
+  own_pct: number | null;
+  /** `formaAplicacao`, as served; null when absent. */
+  own_kind: string | null;
   /** The answer carried the Receita's simulated-data header. */
   marked: boolean;
 }
@@ -146,12 +179,12 @@ export async function getRate(url: string): Promise<Cached<Rate>> {
   try {
     return await smallCache.getOrLoad(`GET ${url}`, async () => {
       const res = await getJson(url, SMALL_MAX_BYTES, true);
-      const pct = parseRate(res.json);
-      if (pct === null) throw new RateNotFound();
-      return { pct, marked: res.marked };
+      const rate = parseRate(res.json);
+      if (rate === null) throw new RateNotFound();
+      return { ...rate, marked: res.marked };
     });
   } catch (err) {
-    if (err instanceof RateNotFound) return { value: { pct: null, marked: false }, fetchedAt: new Date().toISOString() };
+    if (err instanceof RateNotFound) return { value: { pct: null, own_pct: null, own_kind: null, marked: false }, fetchedAt: new Date().toISOString() };
     throw err;
   }
 }
