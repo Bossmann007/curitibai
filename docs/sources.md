@@ -2495,8 +2495,9 @@ server never contacts these hosts):
   Linked in the guide (step 3). Not logged into.
 - `https://mid.curitiba.pr.gov.br/2025/00461108.pdf` (cadastro guide): "Novo Usuário" asks the Inscrição Municipal and the
   CNPJ or CPF; the user and password are the system's own, not e-Cidadão.
-- PIX: the only mention found is the Curitiba App's App Store release note ("Pagamento da guia de recolhimento do ISS
-  via PIX!", 2024, versions 3.1.34/3.1.35; `https://apps.apple.com/br/app/curitiba-app/id1447887852`). It is a store page,
+- PIX: the only mention found is the Curitiba App's App Store release notes ("Pagamento da guia de recolhimento do ISS
+  via PIX!", 2024; in the two extracts the line sits under version 3.1.35 (2024-06-28) and under 3.1.34 (2024-05-13), so
+  its version is not settled), fetched as `https://apps.apple.com/ar/app/curitiba-app/id1447887852?l=en-GB`. It is a store page,
   about the app, and says nothing about the DAM of ISS Curitiba; not linked (host not on the allowlist), not checked in
   the app. No Prefeitura PDF read for this guide has the word PIX (`mid.curitiba.pr.gov.br/2025/` 00461105, 00461106, 00461108, 00460862, 00461111, 00461932; `/2024/00438999`; `/2023/00414861`; `/2021/00324832`).
 - Not read: the pages on `www.curitiba.pr.gov.br` (Carta ISS pages /313, /601, /621, /711, the ISS fixo news 81715) answer

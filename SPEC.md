@@ -41,5 +41,5 @@ emission (national portal), a PIX code or a link to the Curitiba App store page,
 ## Check
 
 - `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke: 38,186 of 50,000 and 126,456 of 160,000).
-- The test commit fails before the code (11 of the new tests); all pass after it.
+- The new tests were run before the code and 11 of them failed; all pass after it (tests and code are in one commit).
 - `node scripts/coverage-report.mjs --tools docs/tools.md` still prints 17 gated rows, 17 covered.

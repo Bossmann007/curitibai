@@ -189,7 +189,7 @@ export const ITIBUS_URL = "https://www.urbs.curitiba.pr.gov.br/itibus";
 export const GUIDES_0_124_CHECKED_AT = "2026-12-09";
 /** The Prefeitura's "Guia rápido - Aba Emissão de DAM's 2025" (PDF), read 2026-12-09: the DAM types and their fields. */
 export const ISS_DAM_QUICK_GUIDE_URL = "https://mid.curitiba.pr.gov.br/2025/00461106.pdf";
-/** Login page of the ISS Curitiba system, as the Prefeitura's NFS-e manual gives it; its own login, never opened by this project. */
+/** Login page of the ISS Curitiba system, as the Prefeitura's NFS-e manual gives it; its own login. Fetched once on 2026-12-09 (HTTP 200); never logged into. */
 export const ISS_CURITIBA_URL = "https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx";
 
 const OPEN_156: StepDef = {
@@ -298,7 +298,7 @@ export const GUIDES = {
     },
     note:
       "Guide note (iss): PIX is not confirmed. None of the Prefeitura's pages read says that the DAM issued in ISS Curitiba " +
-      "carries a PIX code; the only mention found is the Curitiba App's store release note (version 3.1.35, 2024) about " +
+      "carries a PIX code; the only mention found is the Curitiba App's store release note (2024) about " +
       "paying the ISS guia by PIX, which is a store page and was not checked in the app. So the guide says: if the DAM " +
       "or the app offers PIX, the citizen pays that way, else at the bank. The Prefeitura's service pages on " +
       "www.curitiba.pr.gov.br (the Carta pages, the ISS FAQ, the ISS fixo news) refused automated requests (403) and were " +
@@ -309,7 +309,7 @@ export const GUIDES = {
     steps: [
       FIRST_STEP,
       {
-        action: "Abrir o guia rápido da Prefeitura sobre a aba \"Emissão DAM's\" para ver qual DAM serve (NFS-e, normal, estimativa ou avulso).",
+        action: "Abrir o guia rápido da Prefeitura sobre a aba \"Emissão DAM's\" para ver qual DAM serve (NFS-e, NFS-e retenção na fonte, normal, estimativa ou avulso).",
         consent: "Abrir o PDF oficial em mid.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
         link: { fixed: ISS_DAM_QUICK_GUIDE_URL },
       },
