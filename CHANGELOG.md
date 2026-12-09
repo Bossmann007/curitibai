@@ -20,8 +20,13 @@ Publishes nothing.
   Decreto 2.385/2025), or in the server instructions (the INMET expansion). 22 of 27 descriptions changed; the list per
   tool is in `docs/tools.md`.
 - What stays: "Read-only", "(not affiliated)", every statement of what is sent to a source or never sent, the
-  untrusted-text warnings, the emergency lines, "not real-time", the local file a tool needs, and every sibling pointer.
-  Nothing of that was moved.
+  untrusted-text warnings, the emergency lines, "not real-time", the local file a tool needs, and the sibling pointers
+  that choose between tools.
+- Moved, not dropped, four caveats and one pointer that are now read only in an input description or in the answer, not
+  before choosing the tool: `next_buses_near` "holidays not detected" (the `day` input), `tax_reform_curitiba` "from 2027
+  simulated: true" (the `date` input and the answer), `events_search` and `useful_phones` "stale after 3 days" (the
+  `stale` flag and the `note` of a stale answer), and `city_service_guide` "carta_id from city_services_search" (the
+  `carta_id` input).
 - Contract: `test/fixtures/tool-contracts.json` is unchanged (it holds inputSchema and outputSchema only).
 
 ## 0.93.0 - 2026-12-09

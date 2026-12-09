@@ -19,9 +19,15 @@ Move explanatory notes out of tool descriptions, keep in each description what a
 call it correctly: what it does, when to use it instead of its siblings, the required inputs, what is sent where, the
 privacy and precision promises, "not for emergencies", "not real-time", the local file needed, "Read-only",
 "(not affiliated)", the untrusted-text warnings. A sentence is removed only when the same fact is still read by the
-model somewhere else: the tool's `inputSchema` field description, the `note` or error of the result, or the server
-`instructions`. The list per tool, with where each fact still is, is in
+model somewhere else: the tool's `inputSchema` field description, the `note` or error of the result, the result
+itself, or the server `instructions`. The list per tool, with where each fact still is, is in
 [docs/tools.md](docs/tools.md#moved-out-in-0940).
+
+Moved, not dropped, and said in the pull request: four caveats and one pointer that are now read only in an input
+description or in the answer, not before choosing the tool: `next_buses_near` "holidays not detected" (`day` input),
+`tax_reform_curitiba` "from 2027 simulated: true" (`date` input and answer), `events_search` and `useful_phones`
+"stale after 3 days" (`stale` flag and the `note` of a stale answer), `city_service_guide` "carta_id from
+city_services_search" (`carta_id` input).
 
 ## Changes
 

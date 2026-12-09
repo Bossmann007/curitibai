@@ -264,10 +264,14 @@ listed here because the description no longer says them, and the table above doe
 In 0.94.0 the descriptions were cut again, from 9,595 to 8,259 characters, to make room under the 9,600 guard
 (`MAX_DESCRIPTIONS_SUM` in `test/contracts.test.ts`, unchanged) for new tools. Only description text changed: no
 input, output, schema or handler. Each sentence below was removed because the same fact is still read by the model in
-the tool's own `inputSchema`, in the `note` or error of the result, or in the server `instructions`, so it did not help
+the tool's own `inputSchema`, in the `note`, error or fields of the result, or in the server `instructions`, so it did not help
 choose or call the tool. What each description still says: what the tool does, when to use it instead of its
 siblings, the required inputs, what is sent where, "not for emergencies", "not real-time", "Read-only" and
 "(not affiliated)", the untrusted-text warnings, the local file needed, the cold-call time of the Guaíra tool.
+
+Moved, not dropped: `next_buses_near` "holidays not detected", `tax_reform_curitiba` "from 2027 simulated: true",
+`events_search` and `useful_phones` "stale after 3 days", and `city_service_guide` "carta_id from city_services_search".
+They are now read in an input description or in the answer, not in the description.
 
 | Tool | No longer in the description | Still stated in |
 |---|---|---|
