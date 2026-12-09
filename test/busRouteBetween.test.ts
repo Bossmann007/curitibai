@@ -136,13 +136,14 @@ describe("bus_route_between", () => {
     expect(wide.data.other_lines.map((l) => l.line_code)).not.toContain("092");
   });
 
-  it("an empty list says transfers and integration terminals are not modelled", async () => {
+  it("an empty list points to max_transfers 1 and to the integration terminals", async () => {
     dataDir();
     const out = await route({ to: { lat: north(20_000), lon: FROM.lon } });
     expect(out.data.items).toEqual([]);
     expect(out.data.destination_stops).toBe(0);
     expect(out.note).toContain("No direct line");
     expect(out.note).toContain("terminal");
+    expect(out.note).toContain("call again with max_transfers 1");
   });
 
   it("citizen eval q111/q120 world: Rodoferroviária to Parque Barigui and back on the shared synthetic fixture", async () => {
@@ -156,6 +157,14 @@ describe("bus_route_between", () => {
       o.data.items.map((i) => `${i.line_code} ${i.direction}: ${i.board.stop_number}>${i.alight.stop_number}`);
     expect(brief(await route({ from: rodo, to: barigui }))).toEqual(["903 Parque Barigui: 990101>990103"]);
     expect(brief(await route({ from: barigui, to: rodo }))).toEqual(["903 Rodoferroviária: 990103>990101"]);
+    // q147: the same trip with one transfer, 904 then 905 at the same stop; 903 stays the only direct line.
+    const one = await route({ from: rodo, to: barigui, max_transfers: 1 });
+    expect(brief(one)).toEqual(["903 Parque Barigui: 990101>990103"]);
+    expect(one.data.transfers_total).toBe(1);
+    expect(one.data.transfers?.map((t) => `${t.first.line_code}>${t.second.line_code} ${t.change.kind} ${t.change.board.stop_number}`)).toEqual([
+      "904>905 same_stop 990105",
+    ]);
+    expect((await route({ from: barigui, to: rodo, max_transfers: 1 })).data.transfers).toEqual([]);
   });
 
   it("on a walking tie, or a stop passed twice, boards at the later stop (the shorter ride)", async () => {
@@ -192,7 +201,7 @@ describe("bus_route_between", () => {
     const far = { lat: north(20_000), lon: FROM.lon };
     expect((await route({ to: far })).note).toContain("Try a larger radius_m");
     const max = await route({ to: far, radius_m: 1000 });
-    expect(max.note).toContain("Try two buses through an integration terminal");
+    expect(max.note).toContain("Try two buses with one transfer");
     expect(max.note).not.toContain("Try a larger radius_m");
   });
 
@@ -218,5 +227,122 @@ describe("bus_route_between", () => {
     const noLines = errorOf(await call({ from: FROM, to: TO })) as { error: string; message: string };
     expect(noLines).toMatchObject({ error: "data_not_available" });
     expect(noLines.message).toContain("linhas");
+  });
+});
+
+/** A point `m` metres east of FROM's longitude, at latitude `lat`. */
+const east = (m: number, lat: number) => FROM.lon + m / (M_PER_DEG_LAT * Math.cos((lat * Math.PI) / 180));
+
+function at(num: string, cod: string, itinerary: string, seq: number, metresNorth: number, metresEast = 0, extra: Record<string, unknown> = {}) {
+  return stop(num, cod, itinerary, seq, `Sentido ${cod}`, metresNorth, { LON: coord(east(metresEast, north(metresNorth))), ...extra });
+}
+
+/** 911 from 100 m north to a change stop 1,500 m north; 912 from a change stop `changeEast` metres east of it to 2,950 m north. */
+function changeRows(changeEast: number, grupoA = "", grupoB = "", sameStop = false) {
+  return [
+    at("991001", "911", "9101", 1, 100),
+    at("991002", "911", "9101", 2, 1500, 0, { GRUPO: grupoA }),
+    at(sameStop ? "991002" : "991003", "912", "9201", 1, 1500, changeEast, { GRUPO: grupoB }),
+    at("991004", "912", "9201", 2, 2950),
+  ];
+}
+
+describe("bus_route_between with max_transfers 1", () => {
+  function write(rows: unknown[]) {
+    mkdirSync(join(tmp, "urbs"), { recursive: true });
+    writeFileSync(join(tmp, "urbs", "2026_11_20_pontosLinha.json"), JSON.stringify(rows));
+    copyFileSync(join(FIXTURES, "linhas.json"), join(tmp, "urbs", "2026_11_20_linhas.json"));
+  }
+  const one = async (rows: unknown[], args: Record<string, unknown> = {}) => {
+    write(rows);
+    return route({ max_transfers: 1, ...args });
+  };
+  const kinds = (o: { data: { transfers: { first: { line_code: string }; second: { line_code: string }; change: { kind: string; walk_m: number } }[] | null } }) =>
+    o.data.transfers?.map((t) => `${t.first.line_code}>${t.second.line_code} ${t.change.kind} ${t.change.walk_m}`);
+
+  it("max_transfers omitted or 0: the same answer, with transfers null and a pointer to max_transfers 1", async () => {
+    dataDir();
+    for (const args of [{}, { max_transfers: 0 }]) {
+      const out = await route(args);
+      expect(out.data).toMatchObject({ max_transfers: 0, transfers: null, transfers_total: null, total: 2 });
+      expect(out.note).toContain("for options with one transfer, call again with max_transfers 1");
+    }
+    expect((await call({ from: FROM, to: TO, max_transfers: 2 })).isError).toBe(true);
+  });
+
+  it("labels the change: same stop, same GRUPO 150 m apart, a 199 m walk; 201 m apart is no change, group or not", async () => {
+    const same = await one(changeRows(0, "", "", true));
+    expect(kinds(same)).toEqual(["911>912 same_stop 0"]);
+    const t = same.data.transfers![0]!;
+    expect(t).toMatchObject({
+      first: { line_code: "911", line_name: null, direction: "Sentido 911", itinerary_id: "9101", board: { stop_number: "991001", distance_m: 100 } },
+      change: { alight: { stop_number: "991002", stop_name: "Parada Fictícia 991002" }, board: { stop_number: "991002" } },
+      second: { line_code: "912", itinerary_id: "9201", alight: { stop_number: "991004", distance_m: 50 } },
+      walk_m: 150,
+      ride_m: 2850,
+    });
+    expect(same.data).toMatchObject({ max_transfers: 1, transfers_total: 1, items: [] });
+    expect(kinds(await one(changeRows(150, "G1", "G1")))).toEqual(["911>912 same_group 150"]);
+    expect(kinds(await one(changeRows(199)))).toEqual(["911>912 walk 199"]);
+    expect(kinds(await one(changeRows(199, "G1", "G2")))).toEqual(["911>912 walk 199"]);
+    expect((await one(changeRows(201))).data).toMatchObject({ transfers: [], transfers_total: 0 });
+    expect((await one(changeRows(201, "G1", "G1"))).data).toMatchObject({ transfers: [], transfers_total: 0 });
+  });
+
+  it("leg order: no pair when the first bus reaches the change only before boarding, or the second boards after alighting", async () => {
+    const rows = changeRows(0, "", "", true);
+    const firstBackwards = [{ ...rows[0]!, SEQ: "2" }, { ...rows[1]!, SEQ: "1" }, rows[2]!, rows[3]!];
+    expect((await one(firstBackwards)).data.transfers).toEqual([]);
+    const secondBackwards = [rows[0]!, rows[1]!, { ...rows[2]!, SEQ: "2" }, { ...rows[3]!, SEQ: "1" }];
+    expect((await one(secondBackwards)).data.transfers).toEqual([]);
+  });
+
+  it("never pairs a line with itself; a direct line with no more walking drops the pair, one with more keeps it", async () => {
+    const rows = changeRows(0, "", "", true);
+    const sameLine = [rows[0]!, rows[1]!, { ...rows[2]!, COD: "911", ITINERARY_ID: "9102" }, { ...rows[3]!, COD: "911", ITINERARY_ID: "9102" }];
+    expect((await one(sameLine)).data.transfers).toEqual([]);
+    // 912 also runs direct: 50 m + 50 m of walking (at most the pair's 150 m) drops the pair.
+    const shortDirect = [...rows, at("991005", "912", "9202", 1, 50), at("991004", "912", "9202", 2, 2950)];
+    const dropped = await one(shortDirect);
+    expect(dropped.data.items.map((i) => `${i.line_code} ${i.walk_m}`)).toEqual(["912 100"]);
+    expect(dropped.data.transfers).toEqual([]);
+    // 450 m + 50 m of walking direct: the pair with 150 m stays.
+    const longDirect = [...rows, at("991005", "912", "9202", 1, -450), at("991004", "912", "9202", 2, 2950)];
+    const kept = await one(longDirect);
+    expect(kept.data.items.map((i) => `${i.line_code} ${i.walk_m}`)).toEqual(["912 500"]);
+    expect(kinds(kept)).toEqual(["911>912 same_stop 0"]);
+  });
+
+  it("drops a pair whose ride is over 3x the straight-line trip", async () => {
+    // Change 5 km east: about 5.2 km out and 5.2 km back for a 3 km trip (cap 9 km).
+    const far = [at("991001", "911", "9101", 1, 100), at("991002", "911", "9101", 2, 1500, 5000), at("991002", "912", "9201", 1, 1500, 5000), at("991004", "912", "9201", 2, 2950)];
+    expect((await one(far)).data).toMatchObject({ transfers: [], transfers_total: 0 });
+    const near = [at("991001", "911", "9101", 1, 100), at("991002", "911", "9101", 2, 1500, 3000), at("991002", "912", "9201", 1, 1500, 3000), at("991004", "912", "9201", 2, 2950)];
+    expect((await one(near)).data.transfers_total).toBe(1);
+  });
+
+  it("12 pairs: the first 10 by walking, transfers_total 12, and the note says so", async () => {
+    const rows = [
+      ...["921", "922", "923", "924"].flatMap((cod, i) => [at(`99110${i}`, cod, `92${i}1`, 1, 10 + 20 * i), at("991200", cod, `92${i}1`, 2, 1500)]),
+      ...["931", "932", "933"].flatMap((cod, i) => [at("991200", cod, `93${i}1`, 1, 1500), at(`99130${i}`, cod, `93${i}1`, 2, 3000 - 10 - 40 * i)]),
+    ];
+    const out = await one(rows);
+    expect(out.data.transfers_total).toBe(12);
+    expect(out.data.transfers).toHaveLength(10);
+    // Walks 10/30/50/70 to the first bus and 10/50/90 from the second: 140 and 160 are cut.
+    expect(out.data.transfers!.map((t) => t.walk_m)).toEqual([20, 40, 60, 60, 80, 80, 100, 100, 120, 120]);
+    expect(out.data.transfers![0]).toMatchObject({ first: { line_code: "921" }, second: { line_code: "931" } });
+    expect(out.note).toContain("`transfers` shows the first 10 of 12.");
+  });
+
+  it("the note says what is not checked, and never that the change is free", async () => {
+    const out = await one(changeRows(0, "", "", true));
+    expect(out.note).toContain("Not a trip planner");
+    expect(out.note).toContain("bus_departures with change.board.stop_number");
+    expect(out.note).toContain("not claimed");
+    expect(out.note).toContain("straight-line");
+    expect(out.note).toContain("Your positions are not sent, stored or returned.");
+    expect(out.note).not.toMatch(/free|grátis|gratuit/i);
+    expect(out.note).not.toContain("call again with max_transfers 1");
   });
 });

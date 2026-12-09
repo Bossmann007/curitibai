@@ -26,12 +26,38 @@ Publishes nothing.
   the split rule are in [docs/sources.md](docs/sources.md#sus_medicines-farmácia-curitibana-medicine-list-bundled-since-0970).
 - Facts only (ADR 0001): none of the PDF's prose or front matter (which names municipal staff) is copied; a test checks
   that nothing shaped like a CPF, e-mail or phone number is in the data.
-- Result, measured over stdio from a rebuilt `dist/`: descriptions sum 8,259 to 8,561 of 9,600 (the new one is 300 characters, 302 as JSON).
-  Name, description and `inputSchema` 34,891 to 35,625 of 50,000. Whole list 115,449 to 117,325 of 160,000. Packed
-  187,595 of 252,000 bytes (was 183,515 on 0.95.0). No ceiling changed.
+- Result, measured over stdio from a rebuilt `dist/`: descriptions sum 8,240 to 8,542 of 9,600 (the new one is 300 characters, 302 as JSON).
+  Name, description and `inputSchema` 35,048 to 35,782 of 50,000. Whole list 117,902 to 119,778 of 160,000. Packed
+  189,729 of 252,000 bytes (was 185,641 on 0.96.0). No ceiling changed.
 - Also: `src/server.ts` instructions name the SMS; `README.md`, `docs/tools.md`, `docs/sources.md` and
   `docs/licences.md` describe the tool; `test/fixtures/tool-contracts.json` regenerated (new tool only); two recorded
-  `structuredContent` samples; three citizen-eval questions (q147 to q149).
+  `structuredContent` samples; three citizen-eval questions (q148 to q150).
+## 0.96.0 - 2026-12-09
+
+`bus_route_between` can answer with one transfer: `max_transfers` 1 adds two-bus options with one change, from the
+same local URBS itineraries. 27 tools. Publishes nothing.
+
+- Decision (issue #128 item 2, owner approval 2026-12-08, [ADR 0014](docs/adr/0014-bus-route-one-transfer.md), amends
+  ADR 0013): extend `bus_route_between` with an optional `max_transfers` (0 or 1, default 0), not a new tool. With 0
+  (or omitted) the answer is the same as before plus `max_transfers: 0`, `transfers: null`, `transfers_total: null`;
+  the note now points to `max_transfers` 1 instead of saying transfers are not modelled.
+- With 1: `transfers` (at most 10; `transfers_total` gives the count) joins a stop reached by a first line after
+  boarding near `from` to a stop where a second, different line boards before alighting near `to`, the two at most
+  200 m apart in a straight line. `change.kind` is `same_stop`, `same_group` (the stops share a `GRUPO` in the URBS file;
+  a label only) or `walk`. Dropped: a ride over 3x the straight-line trip, or a pair with a line that is itself a direct
+  line with no more walking. Per pair of lines the least walking (origin + change + destination), then the shorter ride.
+- Not a trip planner: no times, waits, connection check or fares; whether the second bus needs another fare is not
+  claimed. The note says so and points to `bus_departures` with `change.board.stop_number`.
+- Sizes (stdio smoke test, against 0.95.0, same as 0.94.0): name, description and `inputSchema` 34,891 to 35,048 of 50,000; whole list
+  115,449 to 117,902 of 160,000; descriptions sum 8,259 to 8,240 of 9,600 (description 355 to 336 characters; like
+  0.94.0 it leaves the `radius_m` default to the `inputSchema`).
+- Timing (`scripts/perf-bus-route-between.mjs`, 17,496 generated rows plus 4 planted for one transfer pair, 1 km):
+  medians 27 to 43 ms with `max_transfers` 0 and 34 to 55 ms with 1 over several runs on an Apple M4 (the join adds about
+  7 to 12 ms); both fail over 400 ms.
+- Tests: new cases for each rule in `test/busRouteBetween.test.ts`; the shared synthetic fixture gains two fictitious
+  lines (904, 905) that give one transfer from the Rodoferroviária to the Parque Barigui; citizen eval q147 asks that
+  trip with a transfer (answered 143 / 147). `test/fixtures/structured-outputs.json` gets the three new fields on its
+  recorded `bus_route_between` samples and one sample with a transfer.
 
 ## 0.95.0 - 2026-12-09
 

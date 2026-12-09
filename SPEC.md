@@ -3,7 +3,7 @@
 Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas"): build `sus_medicines`
 now; decision 3 = hand-transcribe the annex with a second check; no ceiling raised. Section 3.1 of the new-tools SPEC
 (OpenBot, not in this repository) is the brief. **This change publishes nothing**: no workflow run, no tag, no merge.
-It is based on v0.95.0 (PR 134, merged as 59bfcaf); 0.96.0 is taken by open work.
+It is based on v0.96.0 (PR 135, merged as 5f764e8).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
