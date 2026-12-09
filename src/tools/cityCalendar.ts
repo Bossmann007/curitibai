@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { dateInCuritiba } from "../sources/detran.js";
-import { fail, ok, type ToolDef } from "./common.js";
+import { fail, Int, IsoDate, ok, type ToolDef } from "./common.js";
 import { SCHOOL_CALENDAR_READ_AT, SCHOOL_CALENDARS } from "./schoolCalendarData.js";
 
 /** The only year bundled; after it ends (Curitiba time) the answer says `expired: true`. */
@@ -127,8 +127,8 @@ export const cityCalendarOutput = z.object({
       ...Common,
       days: z.array(
         z.object({
-          from: z.string().date(),
-          to: z.string().date().describe("Same as `from` for a single day."),
+          from: IsoDate,
+          to: IsoDate.describe("Same as `from` for a single day."),
           name: z.string(),
           kind: z.enum(KINDS).describe(
             "national_holiday, municipal_holiday (religious, municipal law), optional_day (ponto facultativo), no_office " +
@@ -145,30 +145,30 @@ export const cityCalendarOutput = z.object({
         z.object({
           unit: z.enum(SCHOOL_UNITS),
           name: z.string(),
-          first_day_with_students: z.string().date(),
-          last_day_with_students: z.string().date(),
+          first_day_with_students: IsoDate,
+          last_day_with_students: IsoDate,
           periods: z.array(
             z.object({
-              from: z.string().date(),
-              to: z.string().date(),
+              from: IsoDate,
+              to: IsoDate,
               kind: z.enum(SCHOOL_KINDS),
               label: z.string().describe("The PDF legend text of `kind`."),
               name: z.string().nullable().describe("Holiday name as printed; null for other kinds."),
             }),
           ),
-          school_days_per_month: z.array(z.number().int()).describe("Dias letivos per month, January first, as printed."),
-          total_school_days: z.number().int(),
+          school_days_per_month: z.array(Int).describe("Dias letivos per month, January first, as printed."),
+          total_school_days: Int,
           on_date: z
             .object({
-              date: z.string().date(),
+              date: IsoDate,
               school_day: z.boolean().nullable().describe("Null when the date is not in 2026."),
               kinds: z.array(z.enum(SCHOOL_KINDS)),
             })
             .nullable()
             .describe("Null when no `date` was given."),
           source_url: z.string().url(),
-          sha256: z.string().describe("sha256 of the PDF read."),
-          signed: z.string().date(),
+          sha256: z.string(),
+          signed: IsoDate,
         }),
       ),
     }),
@@ -176,10 +176,10 @@ export const cityCalendarOutput = z.object({
       topic: z.literal("iptu"),
       ...Common,
       cash_discount_pct: z.number(),
-      cash_due_date: z.string().date(),
-      max_instalments: z.number().int(),
+      cash_due_date: IsoDate,
+      max_instalments: Int,
       instalments: z.string(),
-      automatic_debit_first_date: z.string().date(),
+      automatic_debit_first_date: IsoDate,
       payment: z.array(z.string()),
       where_to_issue: z.string(),
       secondary_source: z.literal(true).describe("Legisweb notes mirroring Prefeitura releases, not the Prefeitura itself."),
@@ -187,7 +187,7 @@ export const cityCalendarOutput = z.object({
   ]),
   source_url: z.string().url(),
   source_urls: z.array(z.string().url()),
-  checked_at: z.string().date(),
+  checked_at: IsoDate,
   note: z.string(),
 });
 

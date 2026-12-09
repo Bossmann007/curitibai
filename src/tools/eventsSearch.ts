@@ -15,7 +15,7 @@ import {
 import { fold } from "../text.js";
 import { page, pagingInput } from "./busCommon.js";
 import { queryWords } from "./cityServicesSearch.js";
-import { fail, failFrom, ok, type ToolDef } from "./common.js";
+import { fail, failFrom, Int, IsoDate, IsoDateTime, ok, type ToolDef } from "./common.js";
 
 /** Written by scripts/fetch-events.mjs (locally or by the nightly workflow); this tool only reads it. */
 export const EVENTS_FILE = "events/events.json";
@@ -42,7 +42,7 @@ const isoDate = z
 
 const EventRow = z
   .object({
-    id: z.number().int().min(1).max(999_999_999),
+    id: Int.min(1).max(999_999_999),
     title: z.string().min(1).max(1000),
     start_date: isoDate,
     end_date: isoDate,
@@ -60,9 +60,9 @@ export const EventsFile = z
   .object({
     format: z.literal(1),
     source: z.string().max(500),
-    checked_at: z.string().datetime(),
+    checked_at: IsoDateTime,
     list_date: isoDate,
-    count: z.number().int().min(0),
+    count: Int.min(0),
     events: z.array(EventRow).max(5000),
   })
   .refine((f) => f.count === f.events.length, { message: "count does not match events" });
@@ -142,7 +142,7 @@ export const eventsSearchInput = {
 };
 
 const Item = z.object({
-  id: z.number().int(),
+  id: Int,
   title: z.string(),
   start_date: z.string(),
   end_date: z.string(),
@@ -155,15 +155,15 @@ const Item = z.object({
 
 export const eventsSearchOutput = z.object({
   data: z.object({
-    from: z.string().date(),
-    to: z.string().date(),
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
+    from: IsoDate,
+    to: IsoDate,
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
     items: z.array(Item),
   }),
   source_url: z.string().url(),
-  checked_at: z.string().datetime(),
+  checked_at: IsoDateTime,
   stale: z.boolean(),
   attribution: z.string(),
   license_note: z.string(),

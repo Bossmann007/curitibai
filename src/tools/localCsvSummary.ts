@@ -6,7 +6,7 @@ import { MASK, maskObject } from "../mask.js";
 import { PORTAL_DISCLAIMER } from "../sources/portal.js";
 import { fold } from "../text.js";
 import { guardedSummary } from "./cityServicesSearch.js";
-import { fail, ok, type ToolDef } from "./common.js";
+import { fail, Int, IsoDateTime, ok, type ToolDef } from "./common.js";
 
 /**
  * Groups with fewer rows than this are folded into `other_count`, and a filter matching fewer rows shows BELOW_MIN.
@@ -96,23 +96,23 @@ export const localCsvSummaryOutput = z.object({
     encoding: z.enum(["utf-8", "latin1"]),
     delimiter: z.enum([";", ","]),
     columns: z.array(z.string()),
-    row_count: z.number().int(),
-    malformed_rows: z.number().int(),
+    row_count: Int,
+    malformed_rows: Int,
     // matched_rows is BELOW_MIN when the filter matches fewer than MIN_GROUP_COUNT rows (0 included); other_count of 1 to
     // 4 is BELOW_MIN, for consistency only (row_count - malformed_rows - sum(top) gives it back; docs/adr/0008).
-    filter: z.object({ column: z.string(), value: z.string(), matched_rows: z.union([z.number().int(), z.literal(BELOW_MIN)]) }).nullable(),
+    filter: z.object({ column: z.string(), value: z.string(), matched_rows: z.union([Int, z.literal(BELOW_MIN)]) }).nullable(),
     group_by: z
       .object({
         column: z.string(),
-        distinct_values: z.number().int(),
+        distinct_values: Int,
         distinct_capped: z.boolean(),
-        top: z.array(z.object({ value: z.string(), count: z.number().int() })),
-        other_count: z.union([z.number().int(), z.literal(BELOW_MIN)]),
+        top: z.array(z.object({ value: z.string(), count: Int })),
+        other_count: z.union([Int, z.literal(BELOW_MIN)]),
       })
       .nullable(),
   }),
   source: z.literal("local_file"),
-  read_at: z.string().datetime(),
+  read_at: IsoDateTime,
   note: z.string(),
 });
 

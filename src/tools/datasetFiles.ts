@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { datasetUrl, getDatasetFiles, GUID_RE, PORTAL_LICENSE_NOTE } from "../sources/portal.js";
-import { envelope, failFrom, ok, type ToolDef } from "./common.js";
+import { envelope, failFrom, Int, ok, type ToolDef } from "./common.js";
 
 export const FILES_NOTE =
   "Links only: this server does not download these files. They are served from mid-dadosabertos.curitiba.pr.gov.br, " +
@@ -18,9 +18,9 @@ export const datasetFilesOutput = envelope(
   z.object({
     dataset_id: z.string(),
     title: z.string().nullable(),
-    page: z.number().int(),
-    total_pages: z.number().int(),
-    total_files: z.number().int(),
+    page: Int,
+    total_pages: Int,
+    total_files: Int,
     files: z.array(
       z.object({
         name: z.string(),

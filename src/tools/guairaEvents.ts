@@ -16,7 +16,7 @@ import {
 import { fold, foldKey } from "../text.js";
 import { page, pagingInput } from "./busCommon.js";
 import { queryWords } from "./cityServicesSearch.js";
-import { CALL_START_BUDGET_MS, callStartBy, fail, failFrom, ok, type ToolDef } from "./common.js";
+import { CALL_START_BUDGET_MS, callStartBy, fail, failFrom, Int, IsoDate, IsoDateTime, ok, type ToolDef } from "./common.js";
 import { addDays } from "./eventsSearch.js";
 
 export const GUAIRA_SOURCE = "Centro Cultural Teatro Guaíra / Governo do Paraná";
@@ -69,13 +69,13 @@ const Item = z.object({
 
 export const guairaEventsOutput = z.object({
   data: z.object({
-    from: z.string().date(),
-    to: z.string().date(),
+    from: IsoDate,
+    to: IsoDate,
     city: z.string().nullable().describe("The city filter; null for \"all\"."),
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
-    other_city_rows: z.number().int().describe("Rows in the date range left out because of `city`."),
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
+    other_city_rows: Int.describe("Rows in the date range left out because of `city`."),
     truncated: z.boolean().describe("The calendar had more pages than this server reads; later events are missing."),
     partial: z
       .boolean()
@@ -84,9 +84,7 @@ export const guairaEventsOutput = z.object({
           "true only when listing pages are missing. " +
           "The listing (title, dates, city, link) is the complete answer; missing event-page details are in details_pending.",
       ),
-    details_pending: z
-      .number()
-      .int()
+    details_pending: Int
       .describe(
         "Items on this page whose event page was not read yet (details: \"not_read\") or failed in this call (a removed " +
           "page is not counted): venue, age rating and price are an optional enrichment, filled by later calls.",
@@ -95,7 +93,7 @@ export const guairaEventsOutput = z.object({
   }),
   source: z.string(),
   source_url: z.string().url(),
-  checked_at: z.string().datetime().describe("When the server read the calendar (it is cached for up to 1 hour)."),
+  checked_at: IsoDateTime.describe("When the server read the calendar (it is cached for up to 1 hour)."),
   license_note: z.string(),
   note: z.string(),
 });

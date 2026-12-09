@@ -14,7 +14,7 @@ import {
 } from "../sources/publishedData.js";
 import { fold } from "../text.js";
 import { queryWords } from "./cityServicesSearch.js";
-import { fail, failFrom, ok, type ToolDef } from "./common.js";
+import { fail, failFrom, Int, IsoDateTime, ok, type ToolDef } from "./common.js";
 
 /** Written by scripts/fetch-events.mjs (the phones step, locally or by the nightly workflow); this tool only reads it. */
 export const PHONES_FILE = "phones/phones.json";
@@ -42,9 +42,9 @@ export const PhonesFile = z
   .object({
     format: z.literal(1),
     source: z.literal(PHONES_SOURCE_URL),
-    checked_at: z.string().datetime(),
-    count: z.number().int().min(0),
-    dropped: z.number().int().min(0),
+    checked_at: IsoDateTime,
+    count: Int.min(0),
+    dropped: Int.min(0),
     entries: z.array(PhoneRow).max(500),
   })
   .refine((f) => f.count === f.entries.length, { message: "count does not match entries" });
@@ -56,10 +56,10 @@ export const PHONES_STATUS_MAX_BYTES = 4 * 1024;
 /** The collector's status record. `code` goes into the note, so it is a closed shape: lower-case letters and "_". */
 export const PhonesStatus = z
   .object({
-    attempt: z.string().datetime(),
-    success: z.string().datetime().nullable(),
+    attempt: IsoDateTime,
+    success: IsoDateTime.nullable(),
     code: z.string().regex(/^[a-z_]{1,40}$/),
-    http_status: z.number().int().min(100).max(599).optional(),
+    http_status: Int.min(100).max(599).optional(),
   })
   .strict();
 export type PhonesStatusData = z.infer<typeof PhonesStatus>;
@@ -165,14 +165,14 @@ const Item = z.object({
 
 export const usefulPhonesOutput = z.object({
   data: z.object({
-    total: z.number().int(),
-    skipped_rows: z.number().int(),
+    total: Int,
+    skipped_rows: Int,
     items: z.array(Item),
   }),
   source_url: z.string().url(),
   /** The file's checked_at (when the page was read); `checked_at` repeats it under the events_search name. */
-  fetched_at: z.string().datetime(),
-  checked_at: z.string().datetime(),
+  fetched_at: IsoDateTime,
+  checked_at: IsoDateTime,
   stale: z.boolean(),
   attribution: z.string(),
   license_note: z.string(),

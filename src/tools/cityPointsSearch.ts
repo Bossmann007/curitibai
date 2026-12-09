@@ -14,7 +14,7 @@ import { PORTAL_DISCLAIMER } from "../sources/portal.js";
 import { fold } from "../text.js";
 import { busEnvelope, isFailure, loadUrbsOrFail, page, pagingInput, skippedRowsOutput } from "./busCommon.js";
 import { guardedSummary, queryWords } from "./cityServicesSearch.js";
-import { fail, ok, type ToolDef } from "./common.js";
+import { fail, Int, ok, type ToolDef } from "./common.js";
 
 /**
  * The only POI categories this tool returns: friendly id -> URBS category names as published in the 2026-11-20 export
@@ -73,9 +73,7 @@ export const cityPointsSearchInput = {
     .object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) })
     .optional()
     .describe("Only points within radius_m of this position, nearest first, with distance_m."),
-  radius_m: z
-    .number()
-    .int()
+  radius_m: z.number().int()
     .min(1)
     .max(RADIUS_MAX_M)
     .optional()
@@ -90,22 +88,22 @@ const Point = z.object({
   lat: z.number().nullable(),
   lon: z.number().nullable(),
   desc: z.string(),
-  distance_m: z.number().int().optional(),
+  distance_m: Int.optional(),
 });
 
 export const cityPointsSearchOutput = busEnvelope(
   z.object({
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
     skipped_rows: skippedRowsOutput,
     items: z.array(Point),
     categories: z
       .array(
         z.object({
           id: z.enum(CATEGORY_IDS),
-          source_categories: z.array(z.object({ name: z.string(), count: z.number().int() })),
-          count: z.number().int(),
+          source_categories: z.array(z.object({ name: z.string(), count: Int })),
+          count: Int,
         }),
       )
       .optional(),

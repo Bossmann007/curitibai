@@ -4,7 +4,7 @@ import { fold } from "../text.js";
 import { page, pagingInput } from "./busCommon.js";
 import { distanceM } from "./cityPointsSearch.js";
 import { queryWords } from "./cityServicesSearch.js";
-import { fail, failFrom, ok, type ToolDef } from "./common.js";
+import { fail, failFrom, Int, IsoDateTime, ok, type ToolDef } from "./common.js";
 
 export const VACCINATION_ATTRIBUTION = "Prefeitura Municipal de Curitiba, Secretaria Municipal da Saúde, \"Imuniza Já\" (not affiliated)";
 export const VACCINATION_LICENSE_NOTE =
@@ -38,19 +38,19 @@ const Site = z.object({
   vaccines: z.array(z.string()).describe("Vaccine lines as published, e.g. \"Vacinas (12 anos ou mais)\"."),
   lat: z.number().nullable(),
   lon: z.number().nullable(),
-  distance_m: z.number().int().nullable().describe("Straight-line distance from `near`, in metres; null without `near`."),
+  distance_m: Int.nullable().describe("Straight-line distance from `near`, in metres; null without `near`."),
 });
 
 export const vaccinationSitesSearchOutput = z.object({
   data: z.object({
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
-    skipped_units: z.number().int().describe("Units on the page that did not fit the known structure and were left out."),
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
+    skipped_units: Int.describe("Units on the page that did not fit the known structure and were left out."),
     items: z.array(Site),
   }),
   source_url: z.string().url(),
-  checked_at: z.string().datetime().describe("When the server read the page (it is cached for up to 6 hours)."),
+  checked_at: IsoDateTime.describe("When the server read the page (it is cached for up to 6 hours)."),
   attribution: z.string(),
   license_note: z.string(),
   note: z.string(),

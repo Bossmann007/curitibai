@@ -15,7 +15,7 @@ import {
 import { afterMidnightRows, NIGHT_END_MIN, TIME } from "./busDepartures.js";
 import { NEAR_RADIUS_DEFAULT_M, stopsWithin, type Stop } from "./busStopsNear.js";
 import { guardedSummary } from "./cityServicesSearch.js";
-import { fail, ok, type ToolDef } from "./common.js";
+import { fail, Int, ok, type ToolDef } from "./common.js";
 
 export const NEXT_RADIUS_MAX_M = 1000;
 export const WINDOW_DEFAULT_MIN = 60;
@@ -26,9 +26,7 @@ export const nextBusesNearInput = {
   near: z
     .object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) })
     .describe("The position to search around, in decimal degrees."),
-  radius_m: z
-    .number()
-    .int()
+  radius_m: z.number().int()
     .min(1)
     .max(NEXT_RADIUS_MAX_M)
     .default(NEAR_RADIUS_DEFAULT_M)
@@ -51,9 +49,7 @@ export const nextBusesNearInput = {
         "weekday in Curitiba. Holidays are not detected: on one, pass the code URBS announces. When given, it is read " +
         "as the service day: its own after-midnight trips are included, the next day's early trips are not.",
     ),
-  window_min: z
-    .number()
-    .int()
+  window_min: z.number().int()
     .min(1)
     .max(WINDOW_MAX_MIN)
     .default(WINDOW_DEFAULT_MIN)
@@ -75,13 +71,13 @@ const Window = z.object({
 const NextDeparture = z.object({
   time: z.string(),
   day: z.string(),
-  minutes_from_now: z.number().int(),
+  minutes_from_now: Int,
   line_code: z.string(),
   line_name: z.string().nullable(),
   directions: z.array(z.string()),
   stop_number: z.string(),
   stop_name: z.string(),
-  distance_m: z.number().int(),
+  distance_m: Int,
   adapt: z.string(),
   after_midnight: z
     .boolean()
@@ -103,12 +99,10 @@ export const nextBusesNearOutput = busEnvelope(
         "True when the window passes 24:00 but `day` was given: that day's after-midnight trips are read, the next " +
           "calendar day's early-morning trips are not (see note).",
       ),
-    stops_considered: z.number().int().describe("Stops with coordinates within radius_m (any line)."),
-    stops_with_times: z
-      .number()
-      .int()
+    stops_considered: Int.describe("Stops with coordinates within radius_m (any line)."),
+    stops_with_times: Int
       .describe("Of those, stops the timetable lists at any day and time (for line_code, when given)."),
-    total: z.number().int().describe("Departures in the windows, before `limit`."),
+    total: Int.describe("Departures in the windows, before `limit`."),
     skipped_rows: skippedRowsOutput,
     items: z.array(NextDeparture),
   }),

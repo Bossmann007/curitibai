@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CACHE_TTL_MS } from "../config.js";
 import { ALERTS_URL, CURITIBA_GEOCODE, getCuritibaAlerts, inmetLicenseNote } from "../sources/inmet.js";
-import { envelope, failFrom, ok, type ToolDef } from "./common.js";
+import { envelope, failFrom, Int, ok, type ToolDef } from "./common.js";
 
 export const weatherAlertsInput = {
   when: z
@@ -11,7 +11,7 @@ export const weatherAlertsInput = {
 };
 
 const alertSchema = z.object({
-  id: z.number().int().nullable(),
+  id: Int.nullable(),
   listed_in: z.array(z.enum(["today", "upcoming"])).describe("INMET's lists this warning is in; a warning can be in both."),
   description: z.string().nullable(),
   severity: z.string().nullable(),
@@ -26,7 +26,7 @@ export const weatherAlertsOutput = envelope(
     city: z.literal("Curitiba"),
     ibge_code: z.string(),
     when: z.enum(["today", "upcoming", "all"]),
-    count: z.number().int(),
+    count: Int,
     alerts: z.array(alertSchema),
     note: z.string(),
   }),

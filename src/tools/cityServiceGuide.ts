@@ -2,7 +2,7 @@ import { z } from "zod";
 import { FileTooLargeError, LocalFileError } from "../localfs.js";
 import { cleanField, OBJECT_MAX_CHARS } from "../mask.js";
 import { decodeEntities } from "../text.js";
-import { fail, ok, type ToolContext, type ToolDef } from "./common.js";
+import { fail, Int, IsoDate, ok, type ToolContext, type ToolDef } from "./common.js";
 import {
   CARTA_DETAIL_FIELDS,
   CATALOG_FILE,
@@ -744,9 +744,7 @@ export const cityServiceGuideInput = {
         "hand-written guide: the guide is generated from the user's local Carta copy. A hand-written guide whose " +
         "words match the service title is returned instead.",
     ),
-  open_step: z
-    .number()
-    .int()
+  open_step: z.number().int()
     .min(1)
     .max(10)
     .optional()
@@ -754,7 +752,7 @@ export const cityServiceGuideInput = {
 };
 
 const Step = z.object({
-  step: z.number().int(),
+  step: Int,
   action: z.string(),
   needs_consent: z.boolean(),
   consent: z.string().nullable(),
@@ -783,7 +781,7 @@ export const cityServiceGuideOutput = z.object({
     what: z.string(),
     steps: z.array(Step).optional(),
     generated: z
-      .object({ from: z.literal("carta_copy"), carta_id: z.number().int(), captured: z.string(), reviewed_by_hand: z.literal(false) })
+      .object({ from: z.literal("carta_copy"), carta_id: Int, captured: z.string(), reviewed_by_hand: z.literal(false) })
       .optional(),
     carta_text: CartaText.optional(),
     available_guides: z.array(z.object({ service: z.enum(GUIDE_IDS), title: z.string() })).optional(),
@@ -795,7 +793,7 @@ export const cityServiceGuideOutput = z.object({
     delegation: z.object({ text: z.string(), source_url: z.string().url() }),
     open_step: z
       .object({
-        step: z.number().int(),
+        step: Int,
         result: z.enum(["accepted", "declined", "cancelled", "no_answer", "not_supported"]),
         url: z.string().url().nullable(),
         url_host: z.string().nullable(),
@@ -803,7 +801,7 @@ export const cityServiceGuideOutput = z.object({
       .optional(),
   }),
   source_url: z.string().url(),
-  checked_at: z.string().date(),
+  checked_at: IsoDate,
   license_note: z.string(),
   note: z.string(),
 });

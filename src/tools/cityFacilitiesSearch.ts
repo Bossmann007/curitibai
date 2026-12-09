@@ -23,7 +23,7 @@ import {
 import { foldKey } from "../text.js";
 import { page, pagingInput } from "./busCommon.js";
 import { distanceM } from "./cityPointsSearch.js";
-import { fail, failFrom, ok, type ToolDef } from "./common.js";
+import { fail, failFrom, Int, IsoDateTime, ok, type ToolDef } from "./common.js";
 
 export const FACILITIES_SOURCE = "IPPUC / GeoCuritiba";
 export const FACILITIES_LICENSE_NOTE = "No licence found; facts only; IPPUC cited.";
@@ -73,9 +73,7 @@ export const cityFacilitiesSearchInput = {
     .object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) })
     .optional()
     .describe("Keep only facilities within `radius_m` of this position (decimal degrees), nearest first."),
-  radius_m: z
-    .number()
-    .int()
+  radius_m: z.number().int()
     .min(50)
     .max(MAX_RADIUS_M)
     .optional()
@@ -106,11 +104,11 @@ const Item = z.object({
   updated: z.string().nullable().describe("When IPPUC last updated the record (dt_atualiz), YYYY-MM-DD."),
   length_km: z.number().nullable(),
   area: z.string().nullable(),
-  sections: z.number().int().nullable().describe("Voting places only: número de seções as published; null for other types."),
+  sections: Int.nullable().describe("Voting places only: número de seções as published; null for other types."),
   electoral_zone: z.string().nullable().describe("Voting places only: zona eleitoral as published, e.g. \"1ª\"; null for other types."),
   lat: z.number().nullable(),
   lon: z.number().nullable(),
-  distance_m: z.number().int().nullable().describe("Straight-line distance from `near`, in metres; null without `near`."),
+  distance_m: Int.nullable().describe("Straight-line distance from `near`, in metres; null without `near`."),
   lookup: z
     .object({ type: z.string(), name: z.string() })
     .nullable()
@@ -128,16 +126,16 @@ export const cityFacilitiesSearchOutput = z.object({
     type: z.string().nullable(),
     label: z.string().nullable(),
     layer_url: z.string().url().nullable(),
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
-    skipped_records: z.number().int().describe("Records of the layer left out: no name, a bike lane not operational, or a social-assistance record whose name or address mentions a shelter."),
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
+    skipped_records: Int.describe("Records of the layer left out: no name, a bike lane not operational, or a social-assistance record whose name or address mentions a shelter."),
     items: z.array(Item),
     types: z.array(TypeInfo).optional().describe("Only for \"list types\": every accepted type."),
   }),
   source: z.string(),
   source_url: z.string().url(),
-  checked_at: z.string().datetime().describe("When the server read the layer (it is cached for up to 6 hours)."),
+  checked_at: IsoDateTime.describe("When the server read the layer (it is cached for up to 6 hours)."),
   license_note: z.string(),
   note: z.string(),
 });

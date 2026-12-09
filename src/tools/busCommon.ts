@@ -16,14 +16,14 @@ import {
   type UrbsKind,
 } from "../sources/urbs.js";
 import { PORTAL_DISCLAIMER } from "../sources/portal.js";
-import { fail } from "./common.js";
+import { fail, Int, IsoDate } from "./common.js";
 
 /** Shared by the three bus tools and city_points_search: `{data, source_url, checked_at, license_note, note}`. */
 export function busEnvelope<T extends z.ZodType>(data: T) {
   return z.object({
     data,
     source_url: z.string().url(),
-    checked_at: z.string().date(),
+    checked_at: IsoDate,
     license_note: z.string(),
     note: z.string(),
   });
@@ -70,11 +70,9 @@ export function urbsLicenseNote(...files: string[]): string {
 export type UrbsSource = Pick<UrbsFile<UrbsKind>, "file" | "date" | "skipped" | "emptyFields">;
 
 /** `skipped_rows` in each bus tool's data: rows of the file left out because they did not match the expected shape. */
-export const skippedRowsOutput = z
-  .number()
-  .int()
+export const skippedRowsOutput = Int
   .min(0)
-  .describe("Rows of the file left out because they did not match the expected shape (also stated in `note`).");
+  .describe("Rows left out: not the expected shape (see `note`).");
 
 export const ADAPT_MISSING_NOTE =
   "Every row of this file has an empty ADAPT (accessibility) field, which real URBS exports always fill: the field " +

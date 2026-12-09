@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Int, IsoDateTime } from "./common.js";
 import { cleanPointField, THEMATIC_SERVICE_URL, VOTING_CREDIT, type Point, type PointFeature, type PointReads } from "../sources/geocuritiba.js";
 import { FACILITIES_LICENSE_NOTE } from "./cityFacilitiesSearch.js";
 import { OutOfTimeError } from "../hostGate.js";
@@ -13,7 +14,7 @@ const referenceDate = z
   .string()
   .nullable()
   .describe("The area's reference date as published (`data`), e.g. \"março/2022\" or \"MAR-2019\"; the area may have changed since.");
-const sourceAgency = z.string().nullable().describe("Agency named by the area (`fonte`), e.g. \"SMS-PMC\" or \"Fundação de Ação Social - FAS\".");
+const sourceAgency = z.string().nullable().describe("Agency as published (`fonte`), e.g. \"SMS-PMC\".");
 const approximate = z.boolean().nullable().describe("`geometriaaproximada` as published: true when the area's outline is marked approximate; null when unset.");
 
 const HealthArea = z.object({
@@ -69,7 +70,7 @@ const CivilRegistryArea = z.object({
   legal_basis: legalBasis,
 });
 
-const count = z.number().int().nullable();
+const count = Int.nullable();
 const ElectoralZone = z.object({
   zone: z.string().nullable().describe("Electoral zone as published (`zona_eleitoral`), e.g. \"174ª\"."),
   polling_places: count.describe("Voting places in the zone as published (`num_locais`)."),
@@ -77,12 +78,11 @@ const ElectoralZone = z.object({
   reference_date: z.string().nullable().describe("`data_alteracao` as published, day/month/year, e.g. \"31/08/2026\"; the counts are as of that date."),
 });
 
-const UNREAD_FIRST = " Empty: none covers the point. Null: not read (its group not asked, or its layer not read; see `partial`).";
-const UNREAD = " Empty: none covers the point. Null: not read (its group not asked, its layer not asked outside Curitiba, or not read; see `partial`).";
+const UNREAD = " Empty: none covers it. Null: not asked or not read (see `partial`).";
 
 export const serviceAreasAtPointOutput = z.object({
   data: z.object({
-    lat: z.number().describe("The point rounded to 4 decimals (about 11 m): the only precision sent to the source."),
+    lat: z.number().describe("The point rounded to 4 decimals (about 11 m)."),
     lon: z.number(),
     areas: z.enum(["care", "safety", "registry", "civic", "all"]).describe("Which areas were asked (`all`: care and safety)."),
     inside_curitiba: z
@@ -92,19 +92,19 @@ export const serviceAreasAtPointOutput = z.object({
           "`registry`; electoral zone for `civic`) or, when it has none, a Curitiba neighbourhood contains the point; false otherwise (a " +
           "neighbouring city), and then no other layer is asked.",
       ),
-    health_units: z.array(HealthArea).nullable().describe(`\`care\`: health unit areas containing the point (distinct, by name, at most ${MAX_AREAS}).${UNREAD_FIRST}`),
+    health_units: z.array(HealthArea).nullable().describe(`\`care\`: health unit areas containing the point (distinct, by name, at most ${MAX_AREAS}).${UNREAD}`),
     cras: z.array(CrasArea).nullable().describe(`\`care\`: CRAS territories containing the point (distinct, by name, at most ${MAX_AREAS}).${UNREAD}`),
-    police_military: z.array(PoliceMilitaryArea).nullable().describe(`\`safety\`: Polícia Militar company areas containing the point (at most ${MAX_AREAS}).${UNREAD_FIRST}`),
+    police_military: z.array(PoliceMilitaryArea).nullable().describe(`\`safety\`: Polícia Militar company areas containing the point (at most ${MAX_AREAS}).${UNREAD}`),
     police_civil: z.array(PoliceCivilArea).nullable().describe(`\`safety\`: Polícia Civil district areas containing the point (at most ${MAX_AREAS}).${UNREAD}`),
     fire: z.array(FireArea).nullable().describe(`\`safety\`: fire platoon areas containing the point (at most ${MAX_AREAS}).${UNREAD}`),
-    property_registry: z.array(PropertyRegistryArea).nullable().describe(`\`registry\`: circunscrição imobiliária areas containing the point (at most ${MAX_AREAS}); null with \`all\` (ask \`registry\`).${UNREAD_FIRST}`),
+    property_registry: z.array(PropertyRegistryArea).nullable().describe(`\`registry\`: circunscrição imobiliária areas containing the point (at most ${MAX_AREAS}); null with \`all\` (ask \`registry\`).${UNREAD}`),
     civil_registry: z.array(CivilRegistryArea).nullable().describe(`\`registry\`: registro civil serviço areas containing the point (at most ${MAX_AREAS}); null with \`all\`.${UNREAD}`),
-    electoral_zones: z.array(ElectoralZone).nullable().describe(`\`civic\`: TRE-PR electoral zones containing the point (at most ${MAX_AREAS}); null with \`all\` (ask \`civic\`).${UNREAD_FIRST}`),
+    electoral_zones: z.array(ElectoralZone).nullable().describe(`\`civic\`: TRE-PR electoral zones containing the point (at most ${MAX_AREAS}); null with \`all\` (ask \`civic\`).${UNREAD}`),
     partial: z.boolean().describe("True when a layer of a group asked could not be read; its list is then null."),
   }),
   source: z.string(),
   source_url: z.string().url(),
-  checked_at: z.string().datetime().describe("When the server read the oldest layer used (cached for up to 6 hours)."),
+  checked_at: IsoDateTime.describe("When the server read the oldest layer used (cached for up to 6 hours)."),
   license_note: z.string(),
   note: z.string(),
 });

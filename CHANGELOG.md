@@ -2,6 +2,42 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.93.0 - 2026-12-09
+
+The `outputSchema` of the 27 tools is smaller, so the tool list has room to grow. No tool, input, description or answer
+changes. 27 tools. Publishes nothing.
+
+- Decision (task brief from Boss, Enzo's target of at least 35 tools, 2026-12-08, not reviewed by Enzo): free about
+  8 tools' worth of room under the 160,000-byte whole-list ceiling of ADR 0005 by trimming `outputSchema` text, with no
+  change to what any tool returns. The ceiling is not raised or lowered.
+- Result, measured by the stdio smoke test: whole list 138,118 to 116,786 bytes of 160,000 (-21,332); `outputSchema` of
+  all tools 94,086 to 72,754. Name, description and `inputSchema` stay at 36,228 of 50,000, byte for byte. Largest
+  gains: `place_at_point` 19,746 to 16,959, `city_calendar` 7,364 to 4,673, `procurement_search` 4,686 to 3,575,
+  `detran_pr_info` 4,053 to 2,361. Table per tool in the pull request.
+- How: three helpers in `src/tools/common.ts`, `IsoDate`, `IsoDateTime` and `Int`, used in output schemas only. zod's
+  `.date()`, `.datetime()` and `.int()` write a 259 to 423 byte leap-year `pattern` and a range of
+  -9007199254740991 to 9007199254740991 into the JSON Schema of every field (about 19,000 bytes). The helpers check
+  the same rule at run time (the same zod check, so the server still refuses what it did) and publish only `type` and
+  `format`. Plus a few descriptions shortened where one sentence was repeated (the "Empty ... Null ..." note of the service
+  areas, the lat note, the agency and skipped-rows notes) and one dropped that only repeated the field name.
+- Contract (`test/fixtures/tool-contracts.json`): every `inputSchema` is identical. In `outputSchema` the snapshot
+  changes in three ways only: the `pattern` of `format: date` and `format: date-time` fields is gone (`format` stays,
+  so a client with format checks refuses the same values); the `minimum` and `maximum` of plus or minus 9007199254740991
+  on integers are gone (a value outside the safe range could not come from the server); descriptions are shorter. A
+  nullable integer is `"type": ["integer", "null"]` instead of an `anyOf` of the two. This loosens what the schema
+  advertises for a client that validates with the pattern or the range alone; the values the server returns are the same.
+- Answers are the same: 758 `structuredContent` values recorded from the test suite on 0.92.0 and on this version,
+  all 27 tools, are identical (timestamps aside). New `test/outputSchemas.test.ts` checks 70 of the recorded outputs
+  (`test/fixtures/structured-outputs.json`) against the published JSON Schema (the SDK's Ajv, formats on) and the zod
+  schema, that the three helpers accept and refuse exactly what zod's own do, and that no `outputSchema` has the long
+  forms again.
+- Not used: `$ref` and `$defs`. The SDK converts each tool's schema alone with zod's default (inline), so a shared
+  definition could only save bytes inside one tool, and a client that does not resolve `$ref` would lose the whole
+  schema; the helpers gain more with no such risk.
+- Docs: ADR 0005 has a dated note with the new measurement; it says trimming did not wait until the ceiling was close, on
+  the brief above (for Enzo to confirm). `docs/development.md` names the helpers. `docs/tools.md`: the `city_service_guide` row listed the 14 `topic` slugs twice;
+  the second, older list is removed.
+
 ## 0.92.0 - 2026-12-09
 
 `city_service_guide` can narrow the 156 guide to one of 14 categories of the Central 156's service list (10 of them are its "Principais Serviços"). 27 tools.

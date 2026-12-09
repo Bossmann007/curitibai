@@ -3,7 +3,7 @@ import { closeFile, FileTooLargeError, LocalFileError, openDataFile, readAllCapp
 import { dateInCuritiba } from "../sources/detran.js";
 import { MASK, maskObject } from "../mask.js";
 import { fold } from "../text.js";
-import { fail, ok, type ToolDef } from "./common.js";
+import { fail, Int, IsoDate, ok, type ToolDef } from "./common.js";
 
 /** The catalog file the user keeps in CURITIBAI_DATA_DIR. This project does not ship or fetch it. */
 export const CATALOG_FILE = "carta-servicos.json";
@@ -35,7 +35,7 @@ const DetailText = z
 export const CatalogFile = z.object({
   source: z.string().max(500).optional(),
   captured: z.string().max(500),
-  count: z.number().int().min(0),
+  count: Int.min(0),
   items: z
     .array(
       z.object({
@@ -205,7 +205,7 @@ export const cityServicesSearchInput = {
 };
 
 const Service = z.object({
-  id: z.number().int(),
+  id: Int,
   title: z.string(),
   category: z.string(),
   summary: z.string(),
@@ -215,14 +215,14 @@ const Service = z.object({
 
 export const cityServicesSearchOutput = z.object({
   data: z.object({
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
     items: z.array(Service),
-    categories: z.array(z.object({ name: z.string(), count: z.number().int() })).optional(),
+    categories: z.array(z.object({ name: z.string(), count: Int })).optional(),
   }),
   source_url: z.string().url(),
-  checked_at: z.string().date(),
+  checked_at: IsoDate,
   license_note: z.string(),
   note: z.string(),
 });

@@ -10,7 +10,7 @@ import {
 } from "../sources/osm.js";
 import { dateInCuritiba } from "../sources/detran.js";
 import { fold } from "../text.js";
-import { envelope, failFrom, ok, type ToolDef } from "./common.js";
+import { envelope, failFrom, Int, ok, type ToolDef } from "./common.js";
 
 export const placesSearchInput = {
   category: z
@@ -34,7 +34,7 @@ export const placesSearchInput = {
 
 const placeSchema = z.object({
   osm_type: z.enum(["node", "way", "relation"]),
-  osm_id: z.number().int(),
+  osm_id: Int,
   name: z.string().nullable(),
   category: z.enum(PLACE_CATEGORY_NAMES),
   address: z
@@ -56,8 +56,8 @@ const placeSchema = z.object({
 export const placesSearchOutput = envelope(
   z.object({
     category: z.enum(PLACE_CATEGORY_NAMES),
-    total: z.number().int(),
-    next_offset: z.number().int().nullable(),
+    total: Int,
+    next_offset: Int.nullable(),
     places: z.array(placeSchema),
     attribution: z.literal(OSM_ATTRIBUTION),
     bundled: z.boolean().describe("True for police and fire_station: a list taken once from OSM, no network call."),

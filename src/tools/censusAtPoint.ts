@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Int, IsoDateTime } from "./common.js";
 import {
   cleanPointField,
   POINT_LAYERS,
@@ -21,8 +22,8 @@ export const MIN_HOUSEHOLDS = 20;
 
 const Sector = z.object({
   code: z.string().nullable().describe("IBGE census sector code (cd_setor, 15 digits)."),
-  persons: z.number().int().nullable().describe("Residents (v0001)."),
-  households: z.number().int().nullable().describe("Occupied private households (v0007)."),
+  persons: Int.nullable().describe("Residents (v0001)."),
+  households: Int.nullable().describe("Occupied private households (v0007)."),
   density_per_km2: z.number().nullable().describe("Residents per km² as published (dens_pop_km2), 1 decimal."),
   mean_income_brl: z
     .number()
@@ -35,16 +36,16 @@ const Sector = z.object({
 
 const Neighbourhood = z.object({
   name: z.string().describe("Neighbourhood as IBGE spells it (nm_bairro), e.g. \"Botiatuvinha\"."),
-  sectors: z.number().int().nullable().describe(`Sectors counted: those with ${MIN_HOUSEHOLDS} or more households.`),
-  persons: z.number().int().nullable(),
-  households: z.number().int().nullable(),
+  sectors: Int.nullable().describe(`Sectors counted: those with ${MIN_HOUSEHOLDS} or more households.`),
+  persons: Int.nullable(),
+  households: Int.nullable(),
   area_km2: z.number().nullable().describe("Sum of the counted sectors' areas (withheld sectors left out), 2 decimals."),
   density_per_km2: z.number().nullable().describe("persons / area_km2 of the counted sectors, 1 decimal."),
 });
 
 export const censusAtPointOutput = z.object({
   data: z.object({
-    lat: z.number().describe("The point rounded to 4 decimals (about 11 m): the only precision sent to the source."),
+    lat: z.number().describe("The point rounded to 4 decimals (about 11 m)."),
     lon: z.number(),
     census_year: z.literal(2022),
     inside_curitiba: z.boolean().describe("False when no Curitiba census sector contains the point."),
@@ -60,7 +61,7 @@ export const censusAtPointOutput = z.object({
   }),
   source: z.string(),
   source_url: z.string().url(),
-  checked_at: z.string().datetime().describe("When the server read the oldest answer used (cached for up to 6 hours)."),
+  checked_at: IsoDateTime.describe("When the server read the oldest answer used (cached for up to 6 hours)."),
   license_note: z.string(),
   note: z.string(),
 });
