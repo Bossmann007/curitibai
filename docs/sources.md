@@ -2482,6 +2482,28 @@ Used:
 - `https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde` (2024-10-02):
   a third-party post that measured about 60 s between updates on the page. Not used in the guide's text.
 
+ISS guide (`iss`, since 0.124.0, written 2026-12-09; backlog item 11 of issue 128). Read with `curl` on 2026-12-09 (the
+server never contacts these hosts):
+
+- `https://mid.curitiba.pr.gov.br/2025/00461106.pdf` ("Guia rápido - Aba Emissão de DAM's 2025", Secretaria Municipal de
+  Planejamento, Finanças e Orçamento): the DAM types (normal, NFS-e, NFS-e retenção na fonte, estimativa, avulso) and the
+  fields each asks (ano do exercício, mês, data de vencimento or de pagamento). Linked in the guide (step 2). No PIX in it.
+- `https://mid.curitiba.pr.gov.br/2025/00461932.pdf` (NFS-e Nacional manual) and `.../00460862.pdf` (NFS-e manual):
+  the ISS of the NFS-e is paid by the DAM NFS-e from ISS Curitiba, tab "Emissão DAM's"; the address
+  `https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx` and the e-mail for ISS Curitiba questions. No PIX in them.
+- `https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx`: HTTP 200, the system's own login page (usuário and senha).
+  Linked in the guide (step 3). Not logged into.
+- `https://mid.curitiba.pr.gov.br/2025/00461108.pdf` (cadastro guide): "Novo Usuário" asks the Inscrição Municipal and the
+  CNPJ or CPF; the user and password are the system's own, not e-Cidadão.
+- PIX: the only mention found is the Curitiba App's App Store release note ("Pagamento da guia de recolhimento do ISS
+  via PIX!", 2024, versions 3.1.34/3.1.35; `https://apps.apple.com/br/app/curitiba-app/id1447887852`). It is a store page,
+  about the app, and says nothing about the DAM of ISS Curitiba; not linked (host not on the allowlist), not checked in
+  the app. No Prefeitura PDF read for this guide has the word PIX (`mid.curitiba.pr.gov.br/2025/` 00461105, 00461106, 00461108, 00460862, 00461111, 00461932; `/2024/00438999`; `/2023/00414861`; `/2021/00324832`).
+- Not read: the pages on `www.curitiba.pr.gov.br` (Carta ISS pages /313, /601, /621, /711, the ISS fixo news 81715) answer
+  403 to non-browser clients; `servicos.curitiba.pr.gov.br` answers 200 with an empty script shell for any path;
+  `damissfixo.curitiba.pr.gov.br` (http only) did not connect. The guide therefore does not link them and does not cover
+  ISS fixo.
+
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
 
