@@ -168,7 +168,8 @@ async function readCapped(res: Response, maxBytes: number): Promise<string> {
 }
 
 /**
- * The only network entry point. Checks the allowlist on the first URL and on every redirect hop,
+ * The network entry point of every source except school_ideb's INEP zips (src/sources/ideb.ts: its own capped
+ * big-file path, same allowlist). Checks the allowlist on the first URL and on every redirect hop,
  * follows at most MAX_REDIRECTS redirects by hand, times out each hop, caps the body size.
  */
 export async function fetchText(startUrl: string, options: FetchOptions = {}): Promise<FetchResult> {
