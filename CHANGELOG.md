@@ -4,8 +4,8 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 
 ## 0.123.0 - 2026-12-09
 
-`city_service_guide` gets two services, backlog items 7 and 8 of issue 128 (accepted by the owner on 2026-12-08):
-`emprega_curitiba` (how a resident looks for jobs and vocational courses through the Prefeitura's portal) and
+`city_service_guide` gets two services, backlog items 7 and 8 of issue 128 (accepted by the owner):
+`emprega_curitiba` (how a resident looks for jobs through the Prefeitura's portal, and the in-person course programs it lists) and
 `frequencia_escolar` (how a parent or student checks school attendance; the citizen types the student's login).
 Class guide ([ADR 0010](docs/adr/0010-service-guides-consent-at-every-step.md)): the citizen acts and the assistant
 never types a login, password or personal data; extends the tool per ADR 0005. 31 tools. Publishes nothing. (0.121.0 and
@@ -14,8 +14,9 @@ never types a login, password or personal data; extends the tool per ADR 0005. 3
 - `src/tools/cityServiceGuide.ts`: both entries sit right after `creche` in `GUIDES`; two links only.
   `emprega_curitiba` (7 steps): the usual first step, `https://emprega.curitiba.pr.gov.br/` (read 2026-12-09, HTTP 200; the
   page runs in the browser, so its title, description and script text were read, not the citizen's screens), the Carta
-  page, account and résumé (citizen types, assistant does not), search for vacancies and courses, apply (only on the
-  citizen's yes), and a pointer to `city_facilities_search` for the Sine units. `frequencia_escolar` (6 steps): the first
+  page, account and résumé (citizen types, assistant does not), search for vacancies, apply (only on the citizen's yes),
+  and a pointer to `city_facilities_search` for the Sine and the Liceu de Ofícios, whose cards on the portal are the source
+  of the course and unemployment-insurance statements (they are not about the vacancy search, and the note says so). `frequencia_escolar` (6 steps): the first
   step, the Carta page, the Educação portal `https://educacao.curitiba.pr.gov.br/` (HTTP 200, no attendance page),
   where attendance usually appears (stated as unverified), the student or guardian login typed only on the official
   site, and the school as the channel for a wrong count. Both are written from web search results (`fromWebSearchAt`

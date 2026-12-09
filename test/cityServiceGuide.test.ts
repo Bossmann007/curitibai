@@ -1039,13 +1039,17 @@ describe("Emprega Curitiba and Frequência escolar guides (since 0.123.0)", () =
     expect(steps.find((s) => /Candidatar-se/.test(s.action))!.consent).toMatch(/Só se o cidadão confirmar/);
     expect(steps[0]!.action).toMatch(/Não peça nesta conversa CPF, senha/);
     expect(o.data.what).toMatch(/não faz o cadastro nem a candidatura/);
+    expect(account.action).toMatch(/Segundo notícias da Prefeitura, vistas só em resultado de busca/);
   });
 
   it("Emprega: promises no vacancy, names what was and was not read, and the Sine pointer is a tool that exists", async () => {
     const o = await guide("emprega_curitiba");
     const sine = allSteps(o).find((s) => /Sine Municipal/.test(s.action))!;
     expect(sine).toMatchObject({ needs_consent: false, url: null });
-    expect(sine.action).toMatch(/city_facilities_search/);
+    expect(sine.action).toMatch(/city_facilities_search.*"sine" ou "liceu de oficios"/);
+    expect(o.data.what).toMatch(/cursos gratuitos, segundo o portal/);
+    expect(allSteps(o).filter((s) => /Procurar vagas/.test(s.action)).every((s) => !/curso/.test(s.action + (s.consent ?? "")))).toBe(true);
+    expect(o.note).toMatch(/the portal's own cards about the Sine and the Liceu/);
     expect(sine.action).toMatch(/Não prometa vaga/);
     expect(o.note).toMatch(/answer 403 to non-browser clients and were not read here/);
     expect(o.note).toMatch(/Aprendere course portal.*is not linked/);
@@ -1068,6 +1072,10 @@ describe("Emprega Curitiba and Frequência escolar guides (since 0.123.0)", () =
     expect(login.citizen_types_on_site).toEqual(["login do aluno ou do responsável que o app ou o site pedir"]);
     expect(o.data.what).toMatch(/não tem dados de frequência/);
     expect(o.data.what).toMatch(/Não foi achada uma página oficial/);
+    expect(o.data.what).toMatch(/se a consulta pedir o login .* \(não conferido aqui\)/);
+    const where = allSteps(o).find((s) => /Curitiba App/.test(s.action))!;
+    expect(where.action).toMatch(/nada disto foi conferido aqui/);
+    expect(where.action).toMatch(/vistas só em resultado de busca/);
   });
 
   it("Frequência: says what was not verified and sends corrections to the school", async () => {

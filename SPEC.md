@@ -1,6 +1,6 @@
 # SPEC: v0.123.0 Emprega Curitiba and Frequência escolar guides
 
-Asked by issue 128 (backlog items 7 and 8, accepted whole by the owner on 2026-12-08): two services a resident asks
+Asked by issue 128 (backlog items 7 and 8, accepted whole by the owner): two services a resident asks
 about, both handled as guides ([ADR 0010](docs/adr/0010-service-guides-consent-at-every-step.md)): the citizen acts,
 the assistant never types a login, password or personal data. **This change publishes nothing**: no workflow run, no
 tag, no merge. Numbered 0.123.0 on the owner's instruction (0.121.0 and 0.122.0 belong to other threads).
@@ -10,9 +10,10 @@ versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/ad
 
 ## Goal
 
-A resident who asks where to look for a job or a course gets the Prefeitura's Emprega Curitiba portal and the steps to use
-it. A parent or student who asks how to check school attendance gets the honest answer: no official page was found that
-describes it, the citizen's own login is needed, the Educação portal and the school are the nearest official channels.
+A resident who asks where to look for a job gets the Prefeitura's Emprega Curitiba portal and the steps to use it, and, for
+courses, a pointer to the Sine and the Liceu de Ofícios that the portal names. A parent or student who asks how to check
+school attendance gets the honest answer: no official page was found that describes it, the citizen's own login may
+be needed, and the Educação portal and the school are the nearest official channels.
 
 ## Changes
 

@@ -356,24 +356,27 @@ export const GUIDES = {
     ],
   },
   emprega_curitiba: {
-    title: "Emprega Curitiba: vagas de emprego e cursos profissionalizantes (portal da Prefeitura)",
+    title: "Emprega Curitiba: vagas de emprego e programas de qualificação (portal da Prefeitura)",
     what:
-      "Portal oficial da Prefeitura para procurar vagas de emprego e cursos profissionalizantes e se candidatar online. " +
-      "Segundo o texto do próprio portal (lido em 2026-12-09), ele conecta trabalhadores e empresas, encaminha para " +
-      "entrevistas e para os Centros de Formação Profissional parceiros e dá suporte ao seguro-desemprego. O CuritibAI " +
-      "não lista vagas nem cursos, não faz o cadastro nem a candidatura: o cidadão faz tudo no portal.",
+      "Portal oficial da Prefeitura para procurar vagas de emprego e se candidatar online. Segundo o texto do próprio " +
+      "portal (lido em 2026-12-09), ele é da Secretaria Municipal de Desenvolvimento Econômico e Inovação e liga quem " +
+      "procura emprego às empresas com vaga; o portal também lista programas presenciais, como o Sine Municipal (vagas, " +
+      "cursos profissionalizantes e seguro-desemprego) e o Liceu de Ofícios (cursos gratuitos, segundo o portal). O " +
+      "CuritibAI não lista vagas nem cursos, não faz o cadastro nem a candidatura: o cidadão faz tudo no portal.",
     // Narrow on purpose: "Sine" and "Liceu de Ofícios" are other Carta services, and a bare "emprego" would pull them here.
     carta: [["emprega", "curitiba"]],
     fromWebSearchAt: GUIDES_0_123_CHECKED_AT,
     note:
       "Guide note (emprega_curitiba): the portal (step 2) is a page that runs in the browser; on 2026-12-09 only its " +
       "title, its description (\"Confira as vagas de emprego abertas ... Candidate-se online\") and the text inside its " +
-      "script (vacancies, vocational courses, referral to interviews and to partner training centres, unemployment-" +
-      "insurance support, the \"Candidatar-se\" button) were read, not the screens a citizen sees. The sign-up and " +
-      "application steps (create an account and a résumé, filter vacancies, apply, follow the selection) come from the " +
-      "Prefeitura's news pages as listed by web search; those pages answer 403 to non-browser clients and were not " +
-      "read here, so the data the portal asks for is not known. Not verified: that every course is free, deadlines, and " +
-      "whether a course needs another sign-up. The Aprendere course portal (aprendere.curitiba.pr.gov.br, linked by " +
+      "script (its intro, its \"Candidatar-se\" button and its cards of in-person programs: Sine Municipal, Sine Móvel, " +
+      "Liceu de Ofícios and others) were read, not the screens a citizen sees. The sign-up and application steps " +
+      "(create an account and a résumé, filter vacancies by bairro or regional, apply, follow the selection) come from " +
+      "the Prefeitura's news pages as listed by web search; those pages answer 403 to non-browser clients and were not " +
+      "read here, so what the portal asks for and shows is not known. The course and unemployment-insurance statements " +
+      "are the portal's own cards about the Sine and the Liceu, not about the portal's vacancy search. Not verified: " +
+      "deadlines, and what a course asks. The servicos.curitiba.pr.gov.br pages those cards link return an empty shell " +
+      "to a plain client and are not linked. The Aprendere course portal (aprendere.curitiba.pr.gov.br, linked by " +
       "the Educação portal) answers 403 to non-browser clients and is not linked. If a link fails, use the Prefeitura's " +
       "services page (step 3) or the Central 156 (phone 156). ",
     steps: [
@@ -386,8 +389,9 @@ export const GUIDES = {
       CARTA_PAGE,
       {
         action:
-          "Entrar no portal ou criar a conta e preencher o currículo, se o portal pedir. Dica da Prefeitura: manter " +
-          "telefone e e-mail atualizados, porque as empresas entram em contato direto com o candidato.",
+          "Entrar no portal ou criar a conta e preencher o currículo, se o portal pedir (o que ele pede não foi conferido " +
+          "aqui). Segundo notícias da Prefeitura, vistas só em resultado de busca: manter telefone e e-mail atualizados, " +
+          "porque as empresas entram em contato direto com o candidato.",
         consent:
           "O cidadão cria a conta ou entra no Emprega Curitiba e digita ali os dados e o currículo que o portal pedir. " +
           "O assistente não digita a senha nem dados pessoais.",
@@ -395,19 +399,21 @@ export const GUIDES = {
       },
       {
         action:
-          "Procurar vagas e cursos profissionalizantes no portal, com os filtros que ele oferecer (por exemplo bairro ou " +
-          "regional), e ler a descrição de cada um.",
-        consent: "O cidadão procura vagas e cursos no site oficial. Nada é enviado nesta etapa.",
-        types: ["termos e filtros de busca de vagas ou cursos"],
+          "Procurar vagas no portal, com os filtros que ele oferecer (segundo notícias da Prefeitura, por exemplo bairro " +
+          "ou regional), e ler a descrição de cada uma.",
+        consent: "O cidadão procura vagas no site oficial. Nada é enviado nesta etapa.",
+        types: ["termos e filtros de busca de vagas"],
       },
       {
-        action: "Candidatar-se à vaga escolhida, pelo botão do portal, e acompanhar a seleção no painel do cidadão.",
+        action: "Candidatar-se à vaga escolhida, pelo botão \"Candidatar-se\" do portal, e acompanhar a seleção onde o portal indicar.",
         consent: "Enviar a candidatura pelo portal oficial. Só se o cidadão confirmar; ele confere os dados antes.",
       },
       {
         action:
-          "Para atendimento presencial, ou para o seguro-desemprego, procurar o Sine Municipal: use city_facilities_search " +
-          "com \"sine\" para ver as unidades e os horários publicados. Não prometa vaga nem entrevista.",
+          "Para atendimento presencial, cursos ou seguro-desemprego: o portal cita o Sine Municipal (vagas, cursos " +
+          "profissionalizantes, seguro-desemprego) e o Liceu de Ofícios (cursos gratuitos). Use city_facilities_search " +
+          "com \"sine\" ou \"liceu de oficios\" para ver as unidades e os horários publicados. Não prometa vaga, " +
+          "curso nem entrevista.",
       },
     ],
   },
@@ -415,8 +421,8 @@ export const GUIDES = {
     title: "Frequência escolar: como o responsável ou o aluno confere as faltas",
     what:
       "Como o responsável ou o aluno da rede municipal confere a frequência (as faltas) do estudante. O CuritibAI não " +
-      "tem dados de frequência nem de alunos e não acessa nenhum sistema escolar: a consulta exige o login do aluno ou " +
-      "do responsável, que só o cidadão digita no site ou no aplicativo oficial. Não foi achada uma página oficial da " +
+      "tem dados de frequência nem de alunos e não acessa nenhum sistema escolar: se a consulta pedir o login do aluno " +
+      "ou do responsável (não conferido aqui), só o cidadão o digita no site ou no aplicativo oficial. Não foi achada uma página oficial da " +
       "Prefeitura que descreva esse passo a passo: este guia leva ao portal da Educação, e a escola é o canal que " +
       "confirma.",
     // Both words: "frequencia" alone is in titles of unrelated services, and "escolar" alone is the registration.
@@ -444,9 +450,11 @@ export const GUIDES = {
       },
       {
         action:
-          "Dizer ao cidadão onde a frequência costuma aparecer, sem garantir: no Curitiba App (a Prefeitura diz que o " +
-          "app mostra informações da rede municipal de ensino, entre elas a frequência) e no boletim online do Governo " +
-          "do Paraná, que aceita alunos de redes municipais. Qual deles vale para a escola do aluno, a escola confirma.",
+          "Dizer ao cidadão onde a frequência pode aparecer, sem garantir, e que nada disto foi conferido aqui: no " +
+          "Curitiba App (notícias sobre o app, vistas só em resultado de busca, dizem que ele traz informações da rede " +
+          "municipal de ensino, entre elas a frequência) e no boletim online do Governo do Paraná (Dia a Dia Educação), " +
+          "que, segundo o portal do Estado visto só em resultado de busca, aceita alunos de redes municipais. Qual deles " +
+          "vale para a escola do aluno, a escola confirma.",
       },
       {
         action:

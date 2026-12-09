@@ -2488,14 +2488,18 @@ HTTP client:
 
 - `https://emprega.curitiba.pr.gov.br/` (200): page title "Emprega Curitiba - Prefeitura Municipal de Prefeitura" and
   description "Confira as vagas de emprego abertas ... Candidate-se online"; the page runs in the browser (a vendor
-  portal on the Prefeitura's domain), so only its script text was read: vacancies and vocational courses, referral to
-  interviews and to partner training centres, unemployment-insurance support, a "Candidatar-se" button. Linked in the
-  guide (step 2). The sign-up steps (account and résumé, filter by bairro or regional, apply, follow the selection) and
+  portal on the Prefeitura's domain), so only its script text was read: the intro ("Curitiba conecta você ao emprego",
+  Secretaria Municipal de Desenvolvimento Econômico e Inovação), a "Candidatar-se" button and cards of in-person
+  programs. The card of the Sine Municipal says it offers job and vocational-course listings, referral to interviews and
+  to partner training centres and unemployment-insurance support; the Liceu de Ofícios card says "cursos gratuitos".
+  Those are the Sine's and the Liceu's, not the vacancy search's, and the guide says so. The cards link
+  `servicos.curitiba.pr.gov.br` pages (200, but an empty shell to a plain client), which are not linked. The portal is
+  linked in the guide (step 2). The sign-up steps (account and résumé, filter by bairro or regional, apply, follow the selection) and
   "keep phone and e-mail up to date" come from the Prefeitura's news pages as listed by web search
   (`.../noticias/encontre-no-site-emprega-curitiba-a-oportunidade-que-esta-procurando/83447` and others); those pages and
   `aprendere.curitiba.pr.gov.br` answer 403 to non-browser clients and were not read. Not verified: the data the portal
-  asks for, whether every course is free, deadlines. The Carta word is `emprega` + `curitiba` only (the Sine and the
-  Liceu de Ofícios are other services); the guide points to `city_facilities_search` for the Sine units.
+  asks for, deadlines. The Carta word is `emprega` + `curitiba` only (the Sine and the
+  Liceu de Ofícios are other services); the guide points to `city_facilities_search` (types `sine` and `liceu de oficios`) for those units.
 - `https://educacao.curitiba.pr.gov.br/` (200) and its "Crianças e estudantes" area
   (`/unidade/alunos/18501`, 200): no attendance page. Linked in the Frequência escolar guide (step 3) as the nearest
   official page. No official Prefeitura page on how a parent checks attendance was found; `www.curitiba.pr.gov.br` news
