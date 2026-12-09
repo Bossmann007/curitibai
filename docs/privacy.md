@@ -129,6 +129,15 @@ behind it.
   listed body CNPJs and a year; nothing the user typed is sent. It returns totals only (item counts and planned values
   per category and per requesting unit): no item text and no supplier. Unit and body names pass through the same mask
   as objects (CPF/CNPJ-shaped numbers, e-mails, phones) and the 300-character cap.
+- `fuel_prices` (since 0.101.0) never returns, keeps or logs a station's company name (`Revenda`, the razão social,
+  which for a sole trader can be a person's name) or its `CNPJ da Revenda`: the weekly collector
+  (`scripts/fetch-fuel-prices.mjs`, run by GitHub Actions) builds each Curitiba row from a list of named columns
+  (product, unit, brand, street, number, complement, bairro, collection date, sale price), so those columns, the CEP
+  and the purchase price are dropped as each record is read and never reach the published file, the server's cache, a
+  log line or a result. The server refuses a published file with any other key (`layout_changed`), and passes the text
+  fields through the same masking as PNCP objects. A test plants a CNPJ and a company name in the synthetic CSV and
+  checks that neither reaches the collector output, the parsed value the server caches or the tool result. The user's
+  query (product, bairro) is never sent anywhere: the server reads one whole published file and filters it.
 - `city_services_search` never returns a link to the city's obituary system (`obituarios.curitiba.pr.gov.br`, lists
   of deceased people): such services keep their catalog entry and `official_url`, with `online_url: null`. Online
   links that are not http(s) or carry a username or password are dropped too. Summaries pass through the same

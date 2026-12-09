@@ -1,6 +1,7 @@
-# 0007. Two writers of the `data` branch: one concurrency group, one retry, never forced
+# 0007. Writers of the `data` branch: one concurrency group, one retry, never forced
 
-Status: Accepted (v0.21.1 brief, owner approval 2026-11-23)
+Status: Accepted (v0.21.1 brief, owner approval 2026-11-23). Amended in 0.101.0: a third writer, `fuel-prices.yml`
+(owner decision 2026-12-09, option (B) of the batch SPEC).
 
 ## Context
 
@@ -17,13 +18,20 @@ fast-forward. Before v0.21.1 they used different concurrency groups, and only th
   fetch the new tip, reset to it, copy their own files again, commit, push. A second rejection fails the run (exit 1).
 - No force-push, ever; each script adds only its own files.
 
-Where it is written: `.github/workflows/collect.yml`, `.github/workflows/receita-version.yml`, both publish scripts,
-`test/workflows.test.ts`, `SPEC.md` (v0.21.1).
+Since 0.101.0 a third writer follows the same rules: `.github/workflows/fuel-prices.yml` (weekly, Saturday 11:41 UTC
+and a Monday retry; `fuel/curitiba.json`, ANP fuel prices for Curitiba) with `scripts/publish-fuel-prices.sh`, in the
+group `data-branch`, `cancel-in-progress: false`, `contents: write` on its job only, one retry, never forced, only its
+own file. `test/workflows.test.ts` checks that every workflow with `contents: write` is in that group.
+
+Where it is written: `.github/workflows/collect.yml`, `.github/workflows/receita-version.yml`,
+`.github/workflows/fuel-prices.yml`, the three publish scripts, `test/workflows.test.ts`, `SPEC.md` (v0.21.1, v0.101.0).
 
 ## Consequences
 
 - GitHub keeps at most one pending run per concurrency group: a run queued behind a running one is replaced by a newer
-  one. A late nightly entry could replace a queued monthly check (or the other way round). A replaced nightly run is
+  one. A late nightly entry could replace a queued monthly check or weekly fuel run (or the other way round). The fuel
+  schedule (11:41 UTC) is away from the nightly entries (02:37-05:13) and the monthly check (09:23, days 1-2), and its
+  Monday entry retries a dropped Saturday run. A replaced nightly run is
   covered by the next schedule entry; a replaced monthly check shows as cancelled in Actions and waits for next month
   unless someone runs it by hand (`gh workflow run receita-version.yml --ref main`). Accepted by the owner in the
   v0.21.1 brief (one group for both) over separate groups.

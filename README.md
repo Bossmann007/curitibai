@@ -19,14 +19,14 @@
 
 # CuritibAI
 
-CuritibAI is a read-only [MCP](https://modelcontextprotocol.io) server. It gives AI assistants 29 tools over public
-data about Curitiba (Brazil): buses, public health units, vaccination sites, city services, city facilities, voting places, police and fire areas, census figures, city statistics, places, events, weather, river levels and rain, Teatro Guaíra events,
+CuritibAI is a read-only [MCP](https://modelcontextprotocol.io) server. It gives AI assistants 30 tools over public
+data about Curitiba (Brazil): buses, fuel prices per station, public health units, vaccination sites, city services, city facilities, voting places, police and fire areas, census figures, city statistics, places, events, weather, river levels and rain, Teatro Guaíra events,
 municipal holidays, municipal procurement, Detran-PR, the city's open-data portal, and step-by-step guides with official links to city services that need a login (the citizen acts, with consent at every step). The server writes no files, needs no account and does not store or log queries.
 
 **Independent, unofficial project. It has no link with the Prefeitura Municipal de Curitiba and is not affiliated
 with, endorsed by or connected to it, URBS, the Ministério da Saúde, PNCP / the Ministério da Gestão e Inovação em
 Serviços Públicos, Detran-PR / the Governo do Paraná, INMET (Instituto Nacional de Meteorologia), the Instituto
-Municipal de Turismo de Curitiba, IPPUC (Instituto de Pesquisa e Planejamento Urbano de Curitiba), ANA (Agência Nacional de Águas e Saneamento Básico), IAT-PR (Instituto Água e Terra), IBGE (Instituto Brasileiro de Geografia e Estatística), the Centro Cultural Teatro Guaíra, or OpenStreetMap / the OSM Foundation.** Names cited here (for example "Curitiba
+Municipal de Turismo de Curitiba, IPPUC (Instituto de Pesquisa e Planejamento Urbano de Curitiba), ANA (Agência Nacional de Águas e Saneamento Básico), IAT-PR (Instituto Água e Terra), IBGE (Instituto Brasileiro de Geografia e Estatística), ANP (Agência Nacional do Petróleo, Gás Natural e Biocombustíveis), the Centro Cultural Teatro Guaíra, or OpenStreetMap / the OSM Foundation.** Names cited here (for example "Curitiba
 App") belong to their owners and appear only to identify them. Data is provided as is, with no warranty: it may be
 incomplete or outdated, so confirm anything important on the official channels before you go or act:
 [URBS](https://www.urbs.curitiba.pr.gov.br/) (buses), [Imuniza Já](https://imunizaja.curitiba.pr.gov.br/locaisvacinacao/)
@@ -113,7 +113,7 @@ To use `local_csv_summary`, `city_services_search`, `city_points_search`, `event
 `{"error":"data_not_available"}` (the bus tools and `city_points_search` too, except `bus_stops_near`, which then
 lists the nearby stops without their lines from IPPUC's GeoCuritiba layer), and the other tools work as usual.
 `events_search` and `useful_phones` work without it: they then read the copy the nightly collection publishes
-([Events and useful phones](#events-and-useful-phones)). [Local data files](docs/local-data.md) says what to put in that folder.
+([Events and useful phones](#events-and-useful-phones)); `fuel_prices` likewise reads the weekly copy ([Fuel prices](#fuel-prices)). [Local data files](docs/local-data.md) says what to put in that folder.
 
 **Turn remote reading off** with `CURITIBAI_REMOTE_DATA=0` (or `off`, `false`, `no`; `1`, `on`, `true`, `yes` or unset
 leave it on; any other value stops the server at start with a configuration error) in the server's environment: `events_search` and
@@ -125,10 +125,10 @@ An empty `CURITIBAI_REMOTE_DATA` (some MCP clients pass empty variables by defau
 
 ## Tools at a glance
 
-All 29 tools are read-only. "Live" tools ask the source on each call (cached in memory for 10 minutes; 6 hours for
+All 30 tools are read-only. "Live" tools ask the source on each call (cached in memory for 10 minutes; 6 hours for
 the vaccination page and the GeoCuritiba layers; 15 minutes per ANA station; 1 hour for the Teatro Guaíra calendar; 24 hours for the Receita tax-reform data; 24 hours for the IBGE indicators, 7 days for their labels). "Local" tools read a file you keep in `CURITIBAI_DATA_DIR` and "Bundled" tools read data bundled in the code; both
 make no network call. "Nightly" tools read your local file when there is one, else the copy this project's
-nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turns it off). [Tool reference](docs/tools.md) has every input, output and error.
+nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turns it off); "Weekly" is the same with a weekly workflow. [Tool reference](docs/tools.md) has every input, output and error.
 
 | Area | Tool | What it answers | Data |
 |---|---|---|---|
@@ -156,6 +156,7 @@ nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turn
 | Weather | `river_levels` | Latest river level, flow and rain (last reading, 1 h, 24 h) at ANA telemetry stations around Curitiba, with a `quality` flag for suspect readings (see [Data quality](docs/tools.md#river_levels-data-quality)); not for emergencies (Defesa Civil 199) | Live (ANA telemetry) |
 | Procurement | `procurement_search` | Procurement published by Curitiba municipal bodies in PNCP, and (`mode: "plan"`) a body's annual procurement plan as totals per category and unit; never the supplier | Live (PNCP) |
 | Taxes | `tax_reform_curitiba` | Tax reform (CBS/IBS) reference rates in Curitiba on a date (from 2027 flagged as Receita-simulated), NBS/NCM/cClassTrib codes, and a note on NFS-e in Curitiba; not tax advice | Live (Receita Federal pilot API); NFS-e note Bundled |
+| Prices | `fuel_prices` | Fuel prices per Curitiba station from ANP's weekly survey (last 4 weeks): brand, address, bairro, sale price and collection date, as published; gasolina, etanol, diesel, GNV, GLP 13 kg; no averages or rankings, no station company name or CNPJ | Weekly (ANP survey, collected to the `data` branch) |
 | Statistics | `city_statistics` | Curitiba city-level IBGE indicators by year, by topic (population and IDHM, work and income, economy, education, health, territory and vehicle fleet): label (IBGE's own kept as `ibge_label`), unit and values as IBGE publishes them; city totals only, not a point's census sector (`place_at_point`) | Live (IBGE indicators API; cached 24 h) |
 | Detran | `detran_pr_info` | Detran-PR's 2026 licensing calendar and its units in and around Curitiba | Bundled (snapshot) |
 | Open data | `open_datasets_search` | Search the Portal de Dados Abertos de Curitiba catalogue | Live (portal) |
@@ -170,6 +171,8 @@ nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turn
   already read with `partial: true`, or `rate_limited` ([Tool reference](docs/tools.md#tool-reference)).
 - **Nightly tools** (`events_search`, `useful_phones`) read a copy that a GitHub Actions workflow collects every night
   and publishes on this repository's `data` branch (details below).
+- **Weekly tool** (`fuel_prices`) reads a copy that a GitHub Actions workflow collects every Saturday from ANP and
+  publishes on the same `data` branch ([Fuel prices](#fuel-prices)).
 - **Local tools** read files you download yourself into `CURITIBAI_DATA_DIR`: the URBS daily exports (bus tools and
   `city_points_search`), a copy of the Carta de Serviços (`city_services_search`) and any CSV (`local_csv_summary`).
   The server never downloads these files. [Local data files](docs/local-data.md) has the steps.
@@ -186,6 +189,18 @@ night at 02:37 UTC (23:37 in Curitiba), retried at four later times inside the s
 schedule, the published files, how to turn it back on and how to run the collector yourself are in
 [Local data files](docs/local-data.md#events-and-useful-phones).
 
+### Fuel prices
+
+**Since 0.101.0.** [`.github/workflows/fuel-prices.yml`](.github/workflows/fuel-prices.yml) runs
+`scripts/fetch-fuel-prices.mjs` every Saturday at 11:41 UTC (retried Monday at the same time). It downloads ANP's three
+"last 4 weeks" survey files from `www.gov.br` (GET only), keeps the Curitiba rows and, of each, only the product, unit,
+brand, street, number, complement, bairro, collection date and sale price, and publishes `fuel/curitiba.json` (about
+150 KB) on the `data` branch; the station's company name, CNPJ, CEP and purchase price are dropped as each row is read.
+The MCP server never contacts `www.gov.br`: `fuel_prices` reads the local `fuel/curitiba.json` in `CURITIBAI_DATA_DIR`
+when there is one, otherwise the published copy (cached 1 hour). It says `stale: true` when the newest collection in
+the copy is more than 14 days old. Source: ANP, Levantamento de Preços de Combustíveis, CC BY (dados.gov.br), filtered
+by CuritibAI ([docs/licences.md](docs/licences.md)).
+
 ## Privacy notice
 
 - No user accounts; the server does not store or log queries. Search terms go only to the source they query, and
@@ -196,7 +211,7 @@ schedule, the published files, how to turn it back on and how to run the collect
   `guaira_events` sends no search term at all: it reads the whole calendar and filters it in the server.
   `city_facilities_search` never sends the user's position or neighbourhood: it reads a whole layer and filters it in
   the server. `place_at_point` sends IPPUC only the point rounded to 4 decimals (about 11 m); that rounded point is the
-  only one cached and returned, and it is never logged or written. `river_levels` never sends the user's text or position: only bundled station codes and dates reach ANA. `city_statistics` sends IBGE only fixed indicator ids and Curitiba's code; no user text reaches it.
+  only one cached and returned, and it is never logged or written. `river_levels` never sends the user's text or position: only bundled station codes and dates reach ANA. `city_statistics` sends IBGE only fixed indicator ids and Curitiba's code; no user text reaches it. `fuel_prices` sends nothing about the query: it reads one whole published file and filters it in the server.
 - Names of natural persons are dropped or withheld where the source's structure allows (suppliers, direct-award
   objects, private health units) and contact-shaped text is masked; a name can still, rarely, pass through ([details](docs/privacy.md#details)).
 - Contact and removal requests: [GitHub issues of this repository](https://github.com/Bossmann007/curitibai/issues);

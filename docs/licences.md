@@ -41,6 +41,19 @@
   real shape with invented figures (since 0.98.1 a few single values read live on 2026-12-09, such as the IDHM, are
   quoted in tests). Unofficial; not affiliated with IBGE. See
   [sources.md](sources.md#city_statistics-ibge-indicators-api-since-0980).
+- **ANP fuel price survey** (`fuel_prices`, 0.101.0): the dados.gov.br catalogue entry "Série Histórica de Preços de
+  Combustíveis e de GLP" (metadata 12/11/2026) says "Licença: Creative Commons Attribution" (read on 2026-12-09 for the
+  batch SPEC, licence check under its decisions 4 and 5; not re-read in this build); Decreto 8.777/2016, art. 2º, III
+  asks only for credit. The gov.br page that links the three files (its heading, as read, ends "…Combustíveis e de
+  GLP") carries the site-wide footer "Creative Commons Atribuição-SemDerivações 3.0 Não Adaptada" (CC BY-ND 3.0).
+  Not verified: that the three `ultimas-4-semanas-*` files are resources of that catalogue entry. Handled so that both
+  readings are met: values passed on unchanged (only the format conversions named in `license_note`: "6,49" to 6.49,
+  dd/mm/yyyy to ISO, street, number and complement joined), only Curitiba rows and selected fields, no average,
+  minimum or ranking computed, and every result and the published file carry "Fonte: ANP, Levantamento de Preços de
+  Combustíveis, CC BY (dados.gov.br), filtrado por CuritibAI" with the ANP page link. The Curitiba subset is
+  redistributed weekly on the public `data` branch (owner decision, 2026-12-09, option (B)); no ANP file or real subset
+  is on `main` or in the npm pack (`test/fixtures/anp/` is synthetic). Unofficial; not affiliated with ANP. See
+  [sources.md](sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01010).
 - **SMS Curitiba medicine list** (`sus_medicines`, 0.97.0): no licence found (checked 2026-12-09; the host's robots.txt
   is 404); facts only (names, strengths, forms and the conditions printed next to them), with the Secretaria Municipal da
   Saúde cited and the PDF URL in every result (ADR 0001). The PDF's front matter, which names municipal staff, is not

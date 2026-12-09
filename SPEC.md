@@ -1,50 +1,55 @@
-# SPEC: v0.98.1 `city_statistics`: the municipal IDH and the Panorama indicators left out
+# SPEC: v0.101.0 `fuel_prices`: ANP fuel prices per Curitiba station, from a weekly collector
 
-Approved: Enzo 2026-12-09, in chat to Boss ("traz todos os que ficaram de fora"), after finding the IDH that the 0.98.0
-answer said IBGE did not have. Brief from Boss, 2026-12-09 (bug verified against `servicodados.ibge.gov.br`), with an
-addendum the same day (text values, fragment labels, failure-mode tests). **This change publishes nothing**: no workflow
-run, no tag, no merge. Based on main at 7333a7a (0.98.0); a patch, so 0.98.1.
+Approved: Enzo 2026-12-08 (OpenBot card `curitibai-specs-2026-12-08`, batch SPEC §3.3), with decision 2 changed by Enzo
+on 2026-12-09 (chat question, "Coletor semanal (Recomendado)") to option (B): a weekly collector to the `data` branch,
+no server cap or host change. Brief from Boss, 2026-12-09. **This change publishes nothing**: no workflow run, no tag,
+no merge. Based on main at 99a2d6f (0.98.1); 0.99.0 and 0.100.0 are open pull requests, so 0.101.0 (renumbered at
+merge).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-`city_statistics` returns Curitiba's municipal IDH (IDHM) and every IBGE "Panorama" indicator with a Curitiba figure.
-0.98.0 listed 30255, the IDH of pesquisa 37, which covers countries only, and said IBGE had no IDH for Curitiba; the
-municipal IDH is 329756 (pesquisa 10111): 2010 0.823.
+Answer "quanto está a gasolina / o botijão em Curitiba, e onde?" with ANP's weekly station survey, returned as
+published (no average, minimum or ranking), without the station's company name or CNPJ, and without the server ever
+downloading ANP's 8 MB files.
 
 ## Changes
 
-1. `src/sources/ibge.ts`: `TOPIC_INDICATORS` replaces 30255 by 329756 in `population` (same place) and appends, each
-   with a Curitiba row read live on 2026-12-09: `work_income` 60036; `economy` 60048, 29749; `education` 78195, 78200;
-   `health` 60032; `territory` 60029, 60030, 60031, 93371, 95336, 95337, 87529, 87530, 60409, 91245, 91247, 28120,
-   28122, 28128, 28130. `OWN_LABELS` gains labels from IBGE's tree words for 329756, 78195, 78200, 29749, 28120, 28122,
-   28128, 28130, 95336, 95337 and 60036. `NO_FIGURE_NOTES` loses 30255 (30277, the IDEB root, stays). Header comments
-   say why.
-2. Tests: `test/ibge.test.ts` pins each id's pesquisa and requires a pesquisa with municipal figures (no 30255 or
-   pesquisa 37), the IDHM through the parser with the values read live, a per-topic cap of 20 (was 12);
-   `test/cityStatistics.test.ts` the IDHM through the tool (2010 0.823, its label), the territory text values unchanged
-   and not taken for a person's line by `src/sources/nameFilter.ts`, 29170 in no topic and never requested, an id missing
-   from IBGE's answer named as not returned, "-" and null unchanged; the tests that used 30255 for the no-figure path
-   use 30277. `test/fixtures/structured-outputs.json`: the recorded `population` sample loses the IDH sentence.
-3. Docs: README row, `docs/tools.md`, `docs/sources.md` (0.98.1 request log, topic map, labels, no-row, fixtures),
-   `docs/licences.md` (values quoted in tests), CHANGELOG 0.98.1 (and a pointer in 0.98.0), version in `package.json`,
-   `package-lock.json` and `server.json`.
+1. Collector `scripts/fetch-fuel-prices.mjs` (+ `.d.mts`): robots.txt, then the three fixed ANP CSV URLs, GET only, 5 s
+   apart; streaming `;` parse, BOM stripped; Curitiba PR rows, built from named columns only; writes
+   `fuel/curitiba.json` (license line, source URLs, fetch date, rows) or nothing. Fails closed.
+2. Workflow `.github/workflows/fuel-prices.yml` and `scripts/publish-fuel-prices.sh`: Saturday 11:41 UTC plus a Monday
+   retry, group `data-branch`, `contents: write` on the job only, no `npm ci`, one file, one retry, never forced.
+   ADR 0007 amended (three writers).
+3. Server: `src/sources/anp.ts` (strict file schema, local reader), `src/tools/fuelPrices.ts`, `fuel/curitiba.json`
+   added to `PUBLISHED_FILES`, ANP in the server instructions. No change to `ALLOWED_HOSTS`, `MAX_RESPONSE_BYTES` or
+   `src/http.ts`.
+4. Tests: `test/fetchFuelPrices.test.ts`, `test/fuelPrices.test.ts`, synthetic `test/fixtures/anp/synthetic.csv`,
+   workflow tests, eval questions q153-q154, structured-output samples, contracts fixture, smoke list,
+   `scripts/check-no-catalog` and `.gitignore` cover `fuel/`.
+5. Docs: README, `docs/tools.md`, `docs/sources.md` (section, Gate 0 log, `www.gov.br` robots row), `docs/licences.md`,
+   `docs/privacy.md`, `docs/local-data.md`, `docs/development.md`, ADR 0007, CHANGELOG 0.101.0; version in
+   `package.json`, `package-lock.json` and `server.json`.
 
-Not added: IDEB leaves with no Curitiba row (78190, 78191, 78196, 78201); Panorama ids that repeat a fresher one already
-returned (60047, 60041, 60042, 60033, 60038; 60045 is already in); 29170, the mayor (a natural person: `CONTRIBUTING.md`,
-`docs/privacy.md`, the name filters).
+## Adapted from §3.3 (written for option A)
+
+- No `www.gov.br` in `ALLOWED_HOSTS`, no per-source cap, no host gate or 24 h cache for ANP in the server.
+- `layout_changed` is split: the collector stops on a CSV header without a needed column; the tool answers
+  `layout_changed` when the published JSON does not have the collector's exact shape.
+- The stale note uses the newest collection date (over 14 days), since an unchanged survey week writes no new file.
+- Licence wording: CC BY (dados.gov.br) per the 2026-12-09 licence check, with the CC BY-ND handling kept.
 
 ## Out of scope
 
-A new topic (the `topic` enum does not change), a description or schema change, a new host or dependency, the list
-route, any computed figure, other cities, the `school_ideb` work (feat/school-ideb, 0.99.0), any ceiling change.
+Averages, minimums, rankings or any computed figure; other cities; the historical series; station names; any ceiling
+change; the open PRs' files (`feat/school-ideb`, `feat/facility-types-batch2`).
 
 ## Check
 
-- `scripts/verify` exit 0; the ceilings (ADR 0005: model-read 50,000, whole `tools/list` 160,000; packed 252,000;
-  descriptions 9,600) are untouched.
-- Live over stdio from a rebuilt `dist/`: all six topics answer `ok` with no "Not returned" in any note; `population`
-  has 329756 with 2010 "0.823" and the label "Índice de Desenvolvimento Humano Municipal (IDHM)"; answer sizes per topic
-  before and after are in CHANGELOG 0.98.1.
+- `scripts/verify` exit 0; ceilings untouched (ADR 0005 model-read 50,000, whole `tools/list` 160,000; packed 252,000;
+  descriptions 9,600).
+- Gate 0 (collector once against the live files) and a stdio run of the tool over its output: in CHANGELOG 0.101.0.
+- After merge: the first scheduled run (Saturday 11:41 UTC) or a manual `gh workflow run fuel-prices.yml --ref main` by
+  the owner must be checked: `code=ok`, one commit on `data` with only `fuel/curitiba.json`.
