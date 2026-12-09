@@ -2,8 +2,8 @@
 
 Asked by the owner's decision of 2026-12-09 in issue 122 (map 118; research in 119, 120, 121): the Curitiba App row
 "Real-time buses" is covered by a guide that gives the official no-login URBS ItiBus link for the citizen to open.
-**This change publishes nothing**: no workflow run, no tag, no merge. It is numbered 0.120.0 because 0.119.0 is the
-Receita check (PR 154).
+**This change publishes nothing**: no workflow run, no tag, no merge. It is merged with main at f4bfdd0
+(0.119.0, the Receita check, PR 154), so 0.120.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.

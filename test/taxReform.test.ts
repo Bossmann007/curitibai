@@ -58,6 +58,13 @@ describe("tax_reform_curitiba rates", () => {
     expect(out.license_note).toMatch(/no terms of use/i);
   });
 
+  it("reads only aliquotaReferencia when the answer also has aliquotaPropria and formaAplicacao", async () => {
+    const withOwnRate = json({ aliquotaPropria: 7.6, aliquotaReferencia: 7.7, formaAplicacao: "SUBSTITUICAO" });
+    stubFetch(rateRoutes(D, { [`GET ${ALIQUOTA_UNIAO_URL(D)}`]: withOwnRate }));
+    const out = taxReformCuritibaOutput.parse((await call({ date: D })).structuredContent);
+    expect(out.data.rates).toEqual({ cbs_pct: 7.7, ibs_uf_pct: 0.1, ibs_municipal_pct: 0 });
+  });
+
   it("defaults the date to today in America/Sao_Paulo", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     // 02:00 UTC on 6 May is still 5 May in Curitiba.

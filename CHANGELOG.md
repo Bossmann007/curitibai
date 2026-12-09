@@ -7,7 +7,7 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 The Real-time buses row of the Curitiba App comparison is covered by a guide: `city_service_guide` gets the `itibus`
 service, with the official no-login URBS ItiBus link for the citizen to open. No network call is added: CuritibAI never
 calls ItiBus, the URBS site or the URBS WebService (owner's decision of 2026-12-09 in issue 122, map 118; ADR 0015). 31
-tools. Publishes nothing. (0.119.0 is the Receita check, PR 154, open when this was written.)
+tools. Publishes nothing. (0.119.0 is the Receita check, PR 154, merged; this is merged with main at `f4bfdd0`.)
 
 - `src/tools/cityServiceGuide.ts`: guide `itibus` (3 steps: the usual first step, the ItiBus link as a consent step, a
   pointer to `next_buses_near`, `bus_departures` and the other bus tools for timetables). `what` says positions come
@@ -28,6 +28,22 @@ tools. Publishes nothing. (0.119.0 is the Receita check, PR 154, open when this 
 - Tests (written first, failing on 44f6a2b): the guide's link, consent and no-login text, the attributed 2-minute
   figure, the timetable pointer, the licence note, the narrow Carta word; the real table's Real-time buses row is a guide
   and every gated row is covered.
+
+## 0.119.0 - 2026-12-09
+
+Checks the Receita Federal pilot calculator 1.7.3 / base V0074 (issue 108) against `tax_reform_curitiba`. Same tool
+code; its live 2026 rates changed (below). 31 tools. Publishes nothing. (Merged with main at 0.118.0, `44f6a2b`, so 0.119.0.)
+
+- The public 1.7.3 code changes nothing the tool reads. Its diff is a version bump and migration V0074, which only moves validity dates
+  in two tables used by the NFS-e service, not by the open-data routes. Live `versao`, NBS and cClassTrib lists match
+  what the tool parses. Recorded in `docs/sources.md`.
+- Found while checking, not in the public 1.7.3 diff (cause not verified): between 2026-11-23 and 2026-12-09 the hosted
+  rates for 2026 became CBS 11.3 (with `aliquotaPropria` 11.2, `formaAplicacao` `SUBSTITUICAO`), IBS UF 0.05 and IBS
+  municipal 0.05 (checked for 2026-12-09), against 0.9 / 0.1 / 0.0 before. The repo's base at tag 1.7.3 still has the
+  old values. So `cbs_pct` for a 2026 date is now 11.3, with `simulated: false`. The municipal 2027 rate, missing before, is now served and still
+  flagged as simulated. The tool still returns the reference rate; the own rate is not returned (open, owner's call).
+- A test pins that a federal answer with `aliquotaPropria` and `formaAplicacao` still yields `cbs_pct` from
+  `aliquotaReferencia`.
 
 ## 0.118.0 - 2026-12-09
 
