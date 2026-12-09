@@ -18,6 +18,7 @@ beforeAll(() => {
   copyFileSync(new URL("day_b_comma_latin1.csv", FIXTURES), join(dir, cliqueName("2026-12-05")));
   copyFileSync(new URL("day_c_older.csv", FIXTURES), join(dir, cliqueName("2026-11-28")));
   writeFileSync(join(dir, "2026-12-09_Outro_arquivo.csv"), "x;y\n1;2\n");
+  writeFileSync(join(dir, "2026-12-08_Clique_Economia_-_Cotacoes_-_Dicionario_de_Dados.csv"), "Nome do Campo;Descricao;Tipo;Tamanho\n");
   mkdirSync(join(root, "empty", "clique_economia"), { recursive: true });
   mkdirSync(join(root, "nofolder"));
   mkdirSync(join(root, "wrong", "clique_economia"), { recursive: true });
@@ -40,7 +41,7 @@ describe("parsePrice and filesInWindow", () => {
   });
 
   it("keeps dated Clique Economia names inside the window ending at the newest date, newest first", () => {
-    const names = [cliqueName("2026-12-08"), cliqueName("2026-12-02"), cliqueName("2026-12-01"), cliqueName("2026-02-30"), "2026-12-09_Outro.csv", "notes.csv"];
+    const names = [cliqueName("2026-12-08"), cliqueName("2026-12-02"), cliqueName("2026-12-01"), cliqueName("2026-02-30"), "2026-12-09_Outro.csv", "notes.csv", "2026-12-09_Clique_Economia_-_Cotacoes_-_Dicionario_de_Dados.csv"];
     expect(filesInWindow(names, 7).map((f) => f.date)).toEqual(["2026-12-08", "2026-12-02"]);
     expect(filesInWindow(names, 1).map((f) => f.date)).toEqual(["2026-12-08"]);
     expect(filesInWindow(["notes.csv"], 7)).toEqual([]);
