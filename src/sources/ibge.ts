@@ -36,7 +36,8 @@ export const TOPIC_INDICATORS: Record<Topic, readonly number[]> = {
 
 /**
  * Labels this project wrote where IBGE's own is only a fragment (a leaf of its indicator tree). Each is made of IBGE's
- * words only: the parent labels of the indicator tree (`/pesquisas/{pesquisa}/indicadores/{position}`, read 2026-12-09:
+ * words, with these glosses of this project's own: the parenthesised "% do total ..." of 60037 and 60045 (the note's
+ * formula as a sentence) and the acronym "(IDEB)" (IBGE's name for the indicator, not in the tree labels read): the parent labels of the indicator tree (`/pesquisas/{pesquisa}/indicadores/{position}`, read 2026-12-09:
  * pesquisa 38 position 2, "PIB per capita" over "Série revisada"; pesquisa 40 position 1, the IDEB tree) or the formula
  * in the indicator's dated note (60037, 60045). The answer keeps IBGE's raw label as `ibge_label` and, for these ids,
  * IBGE's dated notes.
