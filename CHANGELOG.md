@@ -26,7 +26,7 @@ them. New host `servicodados.ibge.gov.br`. 28 tools. Publishes nothing.
   check clients run on `source_url`.
 - Size, measured over stdio from a rebuilt `dist/`, 0.95.0 to 0.98.0: descriptions sum 8,259 to 8,561 of 9,600; name,
   description and `inputSchema` 34,891 to 35,483 of 50,000; whole list 115,449 to 117,241 of 160,000; packed 183,515 to
-  186,613 of 252,000 bytes. No ceiling changed. The counts are against main at 0.95.0: PR 136 adds a tool of its own.
+  186,579 of 252,000 bytes. No ceiling changed. The counts are against main at 0.95.0: PR 136 adds a tool of its own.
 - Tests: `test/ibge.test.ts` (parsers, URLs, allowlist, cache, gate, 429/403/5xx, redirects, size cap) and
   `test/cityStatistics.test.ts` (each topic, shape, missing ids, failures); citizen eval q147 and q148; synthetic
   fixtures in `test/fixtures/ibge/`, no IBGE response is committed.
