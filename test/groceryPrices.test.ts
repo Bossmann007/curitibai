@@ -20,6 +20,12 @@ beforeAll(() => {
   writeFileSync(join(dir, "2026-12-09_Outro_arquivo.csv"), "x;y\n1;2\n");
   mkdirSync(join(root, "empty", "clique_economia"), { recursive: true });
   mkdirSync(join(root, "nofolder"));
+  mkdirSync(join(root, "long", "clique_economia"), { recursive: true });
+  const long = (n: number) => `2026-12-08;1;REDE ${"Z".repeat(5000)};RUA ${"Y".repeat(5000)};1;${n};ARROZ ${"X".repeat(5000)};${n}.00;0;0;0;0`;
+  writeFileSync(
+    join(root, "long", "clique_economia", NAME("2026-12-08")),
+    ["data_pesquisa;id_empresa;rede;endereco_completo;codigo_categoria;id_produto;descricao;preco_regular;preco_atacado;preco_atacado_qtd;preco_promocao;preco_fidelidade", ...Array.from({ length: 30 }, (_, i) => long(i + 1))].join("\n"),
+  );
   mkdirSync(join(root, "wrong", "clique_economia"), { recursive: true });
   writeFileSync(join(root, "wrong", "clique_economia", NAME("2026-12-08")), "PROTOCOLO;ASSUNTO;BAIRRO\n1;Iluminação;Centro\n");
 });
@@ -79,6 +85,14 @@ describe("grocery_prices", () => {
     expect(brief(out(await call({ query: "arroz", chain: "beta" })))).toEqual([["Rede Beta", 6.99, "regular"], ["Rede Beta", 23, "wholesale"]]);
     const page = out(await call({ query: "arroz 5 kg", limit: 1, offset: 1 }));
     expect([page.data.total, brief(page)]).toEqual([3, [["Rede Beta", 23, "wholesale"]]]);
+  });
+
+  it("cuts long text, so 20 offers and 20 products stay under 40 KB", async () => {
+    vi.stubEnv(DATA_DIR_ENV, join(root, "long"));
+    const sc = out(await call({ query: "arroz", limit: 20 }));
+    expect(sc.data.offers).toHaveLength(20);
+    expect(Math.max(...sc.data.offers.flatMap((o) => [o.chain.length, o.address.length]))).toBeLessThanOrEqual(121);
+    expect(JSON.stringify(sc).length).toBeLessThan(40_000);
   });
 
   it("notes a newest file more than 7 days old", async () => {
