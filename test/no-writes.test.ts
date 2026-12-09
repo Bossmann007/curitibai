@@ -80,7 +80,7 @@ describe("no tool writes", () => {
       "server.ts": ["readFileSync", "realpathSync"], // readFileSync: package.json, for the version
       // school_ideb: the temp folder, the lock, the zip/xlsx .part files and the JSON cache (SPEC.md).
       "sources/ideb.ts": [
-        "closeSync", "constants", "createReadStream", "createWriteStream", "fstatSync", "lstatSync", "mkdirSync", "openSync",
+        "closeSync", "constants", "createReadStream", "createWriteStream", "fstatSync", "futimesSync", "lstatSync", "mkdirSync", "openSync",
         "readdirSync", "readSync", "renameSync", "unlinkSync", "writeSync",
       ],
     };

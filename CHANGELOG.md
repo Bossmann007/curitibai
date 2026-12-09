@@ -2,6 +2,29 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.113.0 - 2026-12-09
+
+Fix of the `school_ideb` download lock (principles Part A audit of PR 139). Same tool and answers. 31 tools. Publishes
+nothing. (Main is 0.112.0, `a5f13c8`; PR 145 takes 0.114.0.)
+
+- The bug: `LOCK_STALE_MS` is 22 minutes, but one job can run longer (up to four downloads of up to 10 minutes each),
+  the lock's mtime was set only when it was taken, and the job's end removed the lock without checking whose it was. A
+  second process could then judge a live job's lock stale, take it, and its leftover sweep deleted the live job's
+  `.zip.part`; the first job's end then removed the second one's lock.
+- Fix (`src/sources/ideb.ts`): the lock is stamped with the module's clock when taken and before each download
+  (`stampOwnLock`, only while it still holds our pid; `futimesSync` on a no-follow read-write fd that never creates or
+  truncates), so a live job's stamp is at most one 10-minute download (a total deadline) plus extraction old. The job
+  removes the lock at its end only when it still holds our pid (`releaseOwnLock`). `LOCK_STALE_MS` (22 minutes) is
+  unchanged.
+- Known and not changed here (as on main): two processes that both judge a dead lock stale at the same moment can both
+  take it over.
+- Tests (`test/schoolIdeb.test.ts`): a job whose two downloads take `LOCK_STALE_MS / 2` plus a minute each (12 minutes), with a second process (another live
+  pid, through a new tests-only `pid` hook) asking mid-download: its `.part` stays and the second process makes no
+  request (failed before the fix; passes at 6 minutes per download before the fix, so it is the staleness that fails);
+  and a lock taken over by another live pid mid-job is left in place (failed before the fix). `test/no-writes.test.ts`
+  allows `futimesSync` in `src/sources/ideb.ts`. `test/inepTls.test.ts`: a body that stalls after its first bytes ends
+  at the request's timeout (a total deadline, which the stamp interval relies on).
+
 ## 0.112.0 - 2026-12-09
 
 Diagnosis for the nightly events collector, which has stopped with `redirect` (HTTP 302) since 2026-11-23 without saying

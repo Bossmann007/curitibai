@@ -1,38 +1,34 @@
-# SPEC: v0.112.0 A redirect records which request got it and where it pointed
+# SPEC: v0.113.0 The `school_ideb` download lock stays fresh and is released only by its owner
 
-Asked for the nightly events collector, which has never succeeded since 2026-11-23: the last attempt recorded only
-`{code: "redirect", http_status: 302}`, which cannot tell a site move from a block of datacenter IPs. **This change
-publishes nothing**: no workflow run, no tag, no merge, and no request to `turismo.curitiba.pr.gov.br` (built from code
-and tests only). Merged with main at 0.111.0 (PR 146), so 0.112.0.
+Asked by the principles Part A audit of PR 139 (`school_ideb`, 0.105.0), a FAIL at `src/sources/ideb.ts` lines 59, 626
+and 639. **This change publishes nothing**: no workflow run, no tag, no merge. It is merged with main at a5f13c8
+(0.112.0); PR 145 holds 0.114.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-On a 3xx the collector still stops at once and follows nothing, but `events/status.json`, `phones/status.json` and the
-fixed log lines now say which request got it and where it pointed, in a form safe for a public file.
+A second process must not take a live job's download lock nor delete its `.part` file, and a job must not remove a lock
+another process holds. `LOCK_STALE_MS` was 22 minutes, but one job can run longer (up to four downloads of up to 10
+minutes each), the lock was stamped only when taken, and the job removed it at its end without checking its pid.
 
 ## Changes
 
-1. `scripts/fetch-events.mjs`: `redirectTarget(location, requestUrl)` resolves the Location against the request URL and
-   keeps scheme + host + path only (no userinfo, query or fragment), http or https only, the characters
-   `A-Za-z0-9-._~:/%=@+,;[]` only (brackets kept for an IPv6 host and survive in a path too, harmless in JSON and a log line), at most 200 characters; null when absent, blank, unparsable or another scheme. A
-   `redirect` stop writes `redirect_from` (the request path, from the client's allowlist) and `redirect_to` to the
-   status file of its step; when the events step stops so, the skipped phones step records the same two fields. The
-   log lines add `redirect_from=… redirect_to=…` (and `phones_redirect_from=… phones_redirect_to=…`).
-2. `src/tools/usefulPhones.ts`: `PhonesStatus` (strict) accepts the two optional fields, so `useful_phones` still reads
-   the status; the note does not show them.
-3. Unchanged: window, deadline, lock, robots check, once a day, refusal handling, no redirect followed, no retry.
-4. Version 0.112.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.112.0; `docs/sources.md`.
+1. `src/sources/ideb.ts`: the lock is stamped with the module clock when taken and before each download, only while it
+   still holds our pid; the job's end removes it only when it still holds our pid. `LOCK_STALE_MS` is unchanged.
+2. A tests-only `pid` field in `setIdebTestHooks`, so a test can act as a second live process.
+3. `test/no-writes.test.ts` allows `futimesSync` in `src/sources/ideb.ts`; `test/inepTls.test.ts` pins that a stalled
+   body ends at the request's timeout.
+4. Version 0.113.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.113.0.
 
 ## Out of scope
 
-Following any redirect, changing the site URL, another runner, and any request to the site from this change.
+Two processes taking over the same dead lock at the same moment (as on main), the value of `LOCK_STALE_MS`, the tool's
+answers and descriptions.
 
 ## Check
 
 - `scripts/verify` exit 0.
-- New tests (failing before this change): absolute, relative, query and fragment, userinfo and port, quotes, overlong,
-  `javascript:`, `data:`, empty, blank, unparsable, missing and newline Locations; a redirect on `/robots.txt`, on a list
-  page (with and without Location), on the longest detail path and on the phones page, asserted in both status files, `PhonesStatus` and the log.
+- The test commit fails before the fix: a job whose two downloads take 12 minutes each loses its `.part` to a second
+  live process, and a lock another live process took over mid-job is removed at the job's end. Both pass after it.
