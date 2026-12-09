@@ -1,69 +1,56 @@
-# SPEC: v0.93.0 Slimmer outputSchema
+# SPEC: v0.95.0 Administrative offices as `city_facilities_search` types
 
-Approved: task brief from Boss (Enzo's target of at least 35 tools, 2026-12-08), not reviewed by Enzo
-**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.92.0 (PR 131, merged as b857ee9).
+Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas"; Enzo's choices: PM and Bombeiros in `city_facilities_search`, 19 ICS included as `ics`, 24 left out, 42 left out, `tribunal` becomes a type; versions: next free minor on main at implementation time)
+**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.93.0 (PR 132, merged as e91f669). 0.94.0 is an open pull request (#133, description slimming) on another branch; whichever merges second must merge the other's `CHANGELOG.md`, `SPEC.md` and version files.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-Free whole-list bytes so about 8 more tools fit under the 160,000-byte ceiling of
-[ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md), with no change in behaviour. At v0.92.0 the whole
-`tools/list` is 138,118 bytes of 160,000 and `outputSchema` is 94,086 of them. A tool costs about 1,300 bytes a model
-reads plus 2,000 to 5,000 of `outputSchema`, so 8 tools need about 40,000.
-
-## Measure (stdio smoke, v0.92.0)
-
-Per tool, name + description + `inputSchema` and `outputSchema` (the table is in the pull request body). The largest
-`outputSchema`: `place_at_point` 19,746, `city_calendar` 7,364, `river_levels` 5,026, `procurement_search` 4,686,
-`city_facilities_search` 4,483. Counting the JSON of all tools: about 20,700 bytes are field `description` entries, about
-13,300 are the leap-year `pattern` zod writes for each `.date()` and `.datetime()` field (259 to 423 bytes, 46 fields),
-about 6,650 are the `-9007199254740991` to `9007199254740991` range of 128 `.int()` fields.
+Cover more city services with no new tool, host or parser ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)):
+each unused layer of IPPUC's Equipamentos Urbanos service that is a city service becomes one more `type` of
+`city_facilities_search`, read with the existing query, contact allowlists, name-line filters, cache and host gate.
+This is the first batch of a plan of several (the spec's batches numbered 0.93.0 to 0.98.0, renumbered because those
+numbers were taken); only this batch is in this version.
 
 ## Changes
 
-1. **Three output scalars** in `src/tools/common.ts`: `IsoDate`, `IsoDateTime` and `Int`. Each is a zod `refine` over
-   zod's own `z.iso.date()`, `z.iso.datetime()` and `Number.isSafeInteger`, so the server checks exactly what it did,
-   plus `.meta()` so the JSON Schema is `{type: "string", format: "date"}`, `{type: "string", format: "date-time"}` and
-   `{type: "integer"}`. They replace `z.string().date()`, `z.string().datetime()` and `z.number().int()` in output
-   schemas only: every `inputSchema` is byte for byte what it was (`city_calendar`'s `date` input keeps zod's own).
-2. **Shorter descriptions** where one sentence was repeated across tools (the service-areas "Empty ... Null ..." note,
-   the rounded-point note, the agency note, `skipped_rows`) and one that only repeated the field name. Meaning is kept.
-3. **Not done: `$ref` and `$defs`.** zod writes shared schemas inline by default (`reused: "ref"` is an option the SDK
-   does not pass), each tool's schema is converted alone so a shared definition saves bytes inside one tool only, and a
-   client that does not resolve `$ref` would lose the whole schema. Checked in the zod 4.6.7 and MCP SDK 1.32.2 docs
-   (Context7) and by running it.
-4. **Contract snapshot** `test/fixtures/tool-contracts.json` changes in `outputSchema` only: no `pattern` on date and
-   date-time fields (`format` stays), no safe-integer `minimum` or `maximum`, shorter descriptions, and a nullable
-   integer as `"type": ["integer", "null"]`. This loosens what the schema advertises to a client that validates with the
-   pattern or the range alone; what the server returns is the same.
-5. **Tests**: `test/outputSchemas.test.ts` checks 70 outputs recorded on v0.92.0 (`test/fixtures/structured-outputs.json`,
-   at least one for each of the 27 tools) against the published JSON Schema (the SDK's Ajv with formats) and the zod
-   schema; that the three scalars accept and refuse what zod's own do (leap days, offsets, 2^53, NaN, `.min`,
-   `.nullable`); and that no `outputSchema` carries a date `pattern` or a safe-integer range.
-6. **Ceilings**: not changed. The whole-list ceiling stays 160,000 ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)
-   fixes it by owner approval and says nothing about lowering it; lowering it would take back the room this version
-   frees). `MAX_PACKED_BYTES` is untouched.
-7. **Version and docs**: 0.93.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.93.0; ADR 0005 has a
-   dated note with the new numbers; `docs/development.md` names the three scalars.
+1. Seven types in `src/sources/geocuritiba.ts`, one per layer, each with the person-in-charge line filter
+   (`HIDE_PERSON`) and a note that says what the layer publishes and what it does not:
 
-## Result (stdio smoke)
+   | type | layer | records | options besides the filter |
+   |---|---|---|---|
+   | `prefeitura` | 12 | 1 | |
+   | `secretaria municipal` | 13 | 17 | `wrapLines` |
+   | `autarquia municipal` | 16 | 4 | |
+   | `empresa municipal` | 18 | 4 | |
+   | `procuradoria geral do municipio` | 22 | 1 | |
+   | `arquivo publico` | 23 | 1 | `wrapLines` |
+   | `conselho municipal de educacao` | 82 | 1 | |
 
-Name, description and `inputSchema` 36,228 of 50,000 bytes (unchanged). Whole list 138,118 to 116,786 of 160,000;
-`outputSchema` 94,086 to 72,754.
+   No bare `secretaria` or `nucleo` alias.
+2. **No description changes.** `type` is a free string; the `type` description keeps its "e.g." list. The descriptions
+   sum stays 9,595 of `MAX_DESCRIPTIONS_SUM` 9,600 (`test/contracts.test.ts`), name + description + `inputSchema` 36,228
+   of 50,000, the whole list 116,786 of 160,000. No ceiling is raised.
+3. **Left out** (decided in the spec): layers 17, 20, 26 and 27 (duplicates, contracted bodies, no public service) and 24
+   (Enzo). Layer 19 (`ics`, approved) is for a later batch: the spec gives it no batch, aliases or note.
+4. Version 0.95.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.95.0; `docs/tools.md`,
+   `docs/sources.md`, the README City row and `docs/roadmap-1.0.md`. ADR 0005 does not change.
 
 ## Out of scope
 
-- Any change to what a tool returns, to an input or to a tool description; a new tool.
-- Raising or lowering a ceiling; changing `MAX_PACKED_BYTES`.
-- `$ref` and `$defs`, removing `additionalProperties: false` or other strictness from the schemas.
-- Publishing: no npm, no MCP Registry, no tag, no merge, no `publish.yml` change.
+Layers 12 to 27 other than the seven; every other batch of the plan (the social, culture, economy, justice and
+environment layers, `tribunal`, the registry line filter, `policia militar` and `corpo de bombeiros`); a new tool or
+host; any change to a description or a ceiling.
 
 ## Check
 
-- `scripts/verify` exits 0 (typecheck, lint, tests, build, pack size, stdio smoke with the tool-list size line).
-- `npx vitest run test/outputSchemas.test.ts test/contracts.test.ts`.
-- `structuredContent` identical: 758 outputs recorded from the whole test suite on v0.92.0 and on this version, compared
-  with timestamps masked (done once by hand, in the pull request).
-- `grep -n '^Approved:' SPEC.md`.
+- `scripts/verify` exit 0.
+- Each new type and alias resolves to its layer; no type points at 17, 20, 24, 26 or 27; the filter and `wrapLines`
+  flags are pinned; a synthetic answer per type keeps an address, hours and a landline and drops a mobile, a non-city
+  e-mail and a named person; the nameLines pin lists the seven.
+- Live, once per type through the built server (the host gate spaces the calls): every answer `ok`, records 1, 17, 4, 4,
+  1, 1 and 1, no hidden-line marker unexplained, no person's name, mobile or non-city e-mail.
+- On a rebuilt `dist` over stdio: descriptions sum, name + description + `inputSchema` and the whole list equal main's;
+  103 types.

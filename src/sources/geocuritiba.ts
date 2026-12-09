@@ -406,6 +406,30 @@ const equipment = (id: string, layer: number, label: string, aliases: string[] =
   ...extra,
 });
 
+const ADMIN_NOTES = {
+  prefeitura:
+    "The Prefeitura's head office as listed by IPPUC; hours as published (see `updated`). Regional offices are type " +
+    "`administracao regional`, Ruas da Cidadania type `rua da cidadania`.",
+  secretaria:
+    "The Prefeitura's secretariats' head offices as listed by IPPUC; general and protocolo hours as published (see " +
+    "`updated`). A phone or e-mail inside `hours` is masked: use `phones` and `emails` or the 156. Find one by `name` " +
+    "(e.g. \"meio ambiente\").",
+  autarquia:
+    "The Prefeitura's autarquias (IPPUC, IMT, IMAP, IPMC when read) as listed by IPPUC; hours as published (see " +
+    "`updated`). Find one by `name`. E-mails not at a curitiba.pr.gov.br address are not shown.",
+  empresa:
+    "The Prefeitura's mixed-capital companies' head offices (URBS, COHAB-CT and others when read) as listed by IPPUC; " +
+    "hours as published (see `updated`). URBS service posts are type `posto urbs`, COHAB agencies type `cohab`.",
+  procuradoria:
+    "The Procuradoria-Geral do Município as listed by IPPUC; the Dívida Ativa and protocolo hours are in `hours` as " +
+    "published (see `updated`), dated lines included: check the dates. Debts and amounts are not in this tool.",
+  arquivo:
+    "The Prefeitura's Arquivo Público as listed by IPPUC; hours as published (see `updated`). As the layer says, " +
+    "research and visits must be requested formally beforehand: call before going.",
+  conselhoEducacao:
+    "The Conselho Municipal de Educação as listed by IPPUC; when read the layer published no hours. Call before going.",
+} as const;
+
 /** Lines that may point at a shelter (social assistance) or name the person in charge (offices) are replaced by a marker. */
 const HIDE_SHELTER = { hideLine: isShelterLine, hiddenLineMarker: HIDDEN_SHELTER_LINE, shelter: true } as const;
 const HIDE_PERSON = { hideLine: isPersonInChargeLine, hiddenLineMarker: HIDDEN_PERSON_LINE, nameLines: "person" } as const;
@@ -645,6 +669,28 @@ export const FACILITY_TYPES: readonly FacilityType[] = [
     "agencia do inss", "agencias do inss", "agencia da previdencia social", "agencias da previdencia social",
     "previdencia social",
   ], { leadNote: INSS_LEAD_NOTE, note: INSS_NOTE, ...HIDE_WORK_PERSON }),
+  // Administrative offices, added in v0.95.0 (layers 12, 13, 16, 18, 22, 23 and 82; read on 2026-12-09 UTC).
+  equipment("prefeitura", 12, "Prefeitura Municipal de Curitiba", [
+    "prefeitura de curitiba", "prefeitura municipal", "prefeitura municipal de curitiba", "sede da prefeitura",
+  ], { note: ADMIN_NOTES.prefeitura, ...HIDE_PERSON }),
+  equipment("secretaria municipal", 13, "Secretaria Municipal", [
+    "secretarias municipais", "secretaria da prefeitura", "secretarias da prefeitura",
+  ], { note: ADMIN_NOTES.secretaria, wrapLines: true, ...HIDE_PERSON }),
+  equipment("autarquia municipal", 16, "Autarquia", ["autarquias municipais", "autarquia", "autarquias"], {
+    note: ADMIN_NOTES.autarquia, ...HIDE_PERSON,
+  }),
+  equipment("empresa municipal", 18, "Sociedade de Economia Mista", [
+    "empresas municipais", "sociedade de economia mista", "sociedades de economia mista",
+  ], { note: ADMIN_NOTES.empresa, ...HIDE_PERSON }),
+  equipment("procuradoria geral do municipio", 22, "Procuradoria-Geral do Município", [
+    "procuradoria do municipio", "procuradoria geral do municipio de curitiba", "pgm",
+  ], { note: ADMIN_NOTES.procuradoria, ...HIDE_PERSON }),
+  equipment("arquivo publico", 23, "Arquivo Público", [
+    "arquivo publico municipal", "arquivo municipal", "arquivo publico de curitiba",
+  ], { note: ADMIN_NOTES.arquivo, wrapLines: true, ...HIDE_PERSON }),
+  equipment("conselho municipal de educacao", 82, "Conselho Municipal da Educação de Curitiba", ["conselho municipal de educacao de curitiba"], {
+    note: ADMIN_NOTES.conselhoEducacao, ...HIDE_PERSON,
+  }),
   // Voting places, added in v0.27.0 (BaseTematica layer 12, 422 records, data_alteracao 31/08/2026 when read).
   {
     id: "local de votacao",
