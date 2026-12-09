@@ -144,14 +144,15 @@ export function inepRequest(url: string, method: "HEAD" | "GET", timeoutMs: numb
 
 // ---- folder and files ----------------------------------------------------------------------------------------------
 
-let hooks: { dir?: string; transport?: InepTransport; now?: () => number } = {};
+let hooks: { dir?: string; transport?: InepTransport; now?: () => number; pid?: number } = {};
 
-/** Tests only: the folder, the transport and the clock. Installed fail-closed by test/setup.ts. */
-export function setIdebTestHooks(h: { dir?: string; transport?: InepTransport; now?: () => number }): void {
+/** Tests only: the folder, the transport, the clock and the pid this process writes in the lock. Installed fail-closed by test/setup.ts. */
+export function setIdebTestHooks(h: { dir?: string; transport?: InepTransport; now?: () => number; pid?: number }): void {
   hooks = h;
 }
 
 const now = () => (hooks.now ?? Date.now)();
+const myPid = () => hooks.pid ?? process.pid;
 const transport: InepTransport = (url, method, timeoutMs) => (hooks.transport ?? inepRequest)(url, method, timeoutMs);
 
 /** os.tmpdir()/curitibai/ideb (read each call: the OS may change TMPDIR). */
@@ -360,7 +361,7 @@ function takeLock(dir: string): boolean {
     try {
       const fd = createExclusive(path);
       try {
-        writeSync(fd, String(process.pid));
+        writeSync(fd, String(myPid()));
       } finally {
         closeSync(fd);
       }
@@ -369,7 +370,7 @@ function takeLock(dir: string): boolean {
       try {
         const st = lstatSync(path);
         const pid = lockPid(path);
-        const alive = pid !== null && pid !== process.pid && processAlive(pid);
+        const alive = pid !== null && pid !== myPid() && processAlive(pid);
         if (alive && now() - st.mtimeMs < LOCK_STALE_MS) return false;
       } catch {
         continue;

@@ -1,8 +1,8 @@
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fetchText, ResponseTooLargeError, UrlNotAllowedError } from "../src/http.js";
 import {
   idebDir,
@@ -462,6 +462,70 @@ describe("school_ideb tool", () => {
     // A lock left by a process that is gone is taken over.
     writeFileSync(join(idebDir(), "download.lock"), "2147483646");
     await ready({ stage: "anos_iniciais" });
+  });
+
+  it("keeps the lock fresh through a job longer than LOCK_STALE_MS: a second process does not take it or delete the .part", async () => {
+    const MIN = 60_000;
+    let clock = Date.now();
+    const zips: Record<string, Buffer> = {
+      [zipUrl("anos_iniciais", 2025)]: ZIP_2025,
+      [zipUrl("anos_finais", 2025)]: makeInepZip("anos_finais", 2025, makeXlsx(SCHOOLS)),
+    };
+    const calls: string[] = [];
+    const seen = { partBefore: false, partAfter: false, callsByB: [] as string[] };
+    let bRan = false;
+    const transport: InepTransport = async (url, method) => {
+      calls.push(`${method} ${url}`);
+      const body = zips[url];
+      if (method === "HEAD" || !body) {
+        return { status: body ? 200 : 404, headers: {}, body: Readable.from([]), discard: () => undefined };
+      }
+      // Each download takes 12 minutes: each under LOCK_STALE_MS, both together over it.
+      clock += 12 * MIN;
+      const finais = url === zipUrl("anos_finais", 2025);
+      async function* chunks() {
+        yield body!.subarray(0, 1024);
+        if (finais && !bRan) {
+          bRan = true;
+          // Process B (another live pid) asks while A is mid-download.
+          const part = join(idebDir(), "ideb-anos_finais-2025.zip.part");
+          seen.partBefore = existsSync(part);
+          const before = calls.length;
+          setIdebTestHooks({ dir: idebDir(), transport, now: () => clock, pid: process.ppid });
+          resetIdebState();
+          await call({ stage: "anos_finais" });
+          await idebJobDone();
+          setIdebTestHooks({ dir: idebDir(), transport, now: () => clock });
+          seen.callsByB = calls.slice(before);
+          seen.partAfter = existsSync(part);
+        }
+        yield body!.subarray(1024);
+      }
+      return { status: 200, headers: { "content-length": String(body.length), "last-modified": LM }, body: chunks(), discard: () => undefined };
+    };
+    setIdebTestHooks({ dir: idebDir(), transport, now: () => clock });
+    await call({});
+    await vi.waitFor(() => expect(existsSync(join(idebDir(), "ideb-anos_finais-2025.json"))).toBe(true), { timeout: 10_000 });
+    expect(bRan).toBe(true);
+    expect(seen.partBefore).toBe(true);
+    expect(seen.partAfter).toBe(true);
+    expect(seen.callsByB).toEqual([]);
+    await vi.waitFor(() => expect(existsSync(join(idebDir(), "download.lock"))).toBe(false));
+  });
+
+  it("does not delete a lock that another process holds when the job ends", async () => {
+    const lock = join(idebDir(), "download.lock");
+    const transport: InepTransport = async (url, method) => {
+      if (method === "GET" && url === zipUrl("anos_iniciais", 2025)) {
+        // Another live process has taken the lock over while this job runs.
+        writeFileSync(lock, String(process.ppid));
+        return { status: 200, headers: { "content-length": String(ZIP_2025.length), "last-modified": LM }, body: Readable.from([ZIP_2025]), discard: () => undefined };
+      }
+      return { status: 404, headers: {}, body: Readable.from([]), discard: () => undefined };
+    };
+    setIdebTestHooks({ dir: idebDir(), transport });
+    await ready({ stage: "anos_iniciais" });
+    expect(readFileSync(lock, "utf8")).toBe(String(process.ppid));
   });
 
   it("refuses a temp folder that others can write to, and writes nothing there", async () => {
