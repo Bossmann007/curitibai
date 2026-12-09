@@ -2,6 +2,48 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.103.0 - 2026-12-09
+
+`city_facilities_search` covers six more city services as new `type` values: the head offices of the Fundação de Ação
+Social and the Fundação Cultural de Curitiba, the Unidade de Atendimento Social, the Centro-Dia and the specialised and
+themed libraries. No new tool, host or parser; `type` is a free string, so no description changes. 29 tools. Publishes
+nothing. (0.101.0 is taken by the open `school_ideb` pull request and 0.102.0 by the `fuel_prices` work; renumber at merge if
+needed.)
+
+- Decision (Enzo, 2026-12-08, OpenBot card `curitibai-specs-2026-12-08`, "Aprovar com essas escolhas"): cover the
+  unused GeoCuritiba Equipamentos Urbanos layers in batches, as more `type` values
+  ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)). This is the third batch, the spec's 0.95.0 rows
+  renumbered 0.103.0 (the first two, 0.95.0 and 0.100.0, are merged).
+- New types, one per layer (read live on 2026-12-09, record counts as the spec's): `fas` (layer 31, 1 record),
+  `unidade de atendimento social` (35, 1), `centro dia` (41, 1), `fundacao cultural de curitiba` (48, 1),
+  `biblioteca especializada` (65, 10) and `biblioteca tematica` (66, 2), each with the aliases listed in
+  [docs/tools.md](docs/tools.md). The three social types keep the shelter-line filter and shelter flag of the CRAS
+  (`social()`); `fundacao cultural de curitiba` and `biblioteca tematica` hide a line naming who is in charge (the
+  filter of `administracao regional`); `biblioteca especializada` has no line filter, since the person filter hides
+  one record's "Atendimento Secretaria:" label and its hours. No filter function changed.
+- Where the live layers differ from the spec: the spec's `centro-dia` alias is left out (it folds to the id, so
+  "Centro-Dia" resolves without it); layer 65 has one record marked temporarily closed, not "some", four of its ten
+  records are documentation or research centres and two of its e-mails are not on a city domain, so its note does not
+  say "the Prefeitura's"; the FAS head office publishes no `telefone`, only a protocolo phone inside its hours, which the
+  server masks, so its note says to use the e-mail or the 156; the Centro-Dia publishes no hours but does set the morning
+  and afternoon flags, so its note points at `open_periods`.
+- Layers left out: 17 Fundação (it repeats 31 and 48), 42 and 43 (approved spec). No bare `fundacao` alias; `biblioteca`
+  stays layer 64.
+- Measured on a rebuilt `dist` over stdio, main at 0.100.0 before and this version after: descriptions sum 8,886 of
+  9,600 (unchanged), name + description + `inputSchema` 36,416 of 50,000 (unchanged), whole list 121,656 of 160,000
+  (unchanged); 109 types to 115; the "list types" answer 29,187 to 30,578 bytes (a tool result, not the tool list);
+  packed 194,584 to 195,205 of 252,000. No ceiling changed.
+- Tests: each new type and alias resolves to its layer, and "Centro-Dia" through the folded id; bare `biblioteca` stays
+  layer 64, a bare `fundacao` and the left-out layers' names stay unresolved, and no type points at 17, 42, 43, 45, 46
+  or 164; the filters are pinned per type; per shelter type a synthetic answer keeps hours and a landline and hides a
+  shelter line, skips records naming a shelter in the name or address, and drops a mobile and a non-city e-mail; per
+  person-filter type it keeps hours and a landline and hides a named person; the themed libraries' session label
+  passes; the specialised libraries keep the "Atendimento Secretaria:" label the person filter would hide; the FAS
+  protocolo phone stays masked; each note is checked; "list types" returns 115 (the v0.100.0 test no longer pins the
+  total). Citizen eval q154 ("Qual o horário de atendimento da sede da FAS?").
+- Docs: `docs/tools.md` (type list and a question row), `docs/sources.md` (a v0.103.0 block and the "layers left out"
+  sentence), the README City row, `docs/roadmap-1.0.md`. ADR 0005 does not change.
+
 ## 0.100.0 - 2026-12-09
 
 `city_facilities_search` covers six more city offices as new `type` values: the regional núcleos of the Urbanismo, the

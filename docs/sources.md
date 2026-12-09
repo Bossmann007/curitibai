@@ -1081,7 +1081,7 @@ changes (owner request, 2026-11-23: monthly and automatic).
   56 Cinema (19), 59 Espaço para Espetáculos ao Ar Livre (4), 62 Gibiteca (1); FeatureServer 0 Estrutura
   Cicloviária (838, all `operacional` 1 and `situacaofisica` 5 "Construída") and 1 Parques e Bosques (53). The
   largest answer was about 250 KB (layer 0 with simplified geometry). Layers left out on purpose: health units (see
-  `health_units_search`; layer 134 added in v0.44.0, layers 130, 129 and 131 in v0.45.0, layers 135, 132 and 133 in v0.46.0 and layers 167, 136 and 112 in v0.47.0, below), schools (but the layers 80, 78, 81 and 79, added in v0.53.0, below), bus terminals, police (but the Guarda Municipal layers 139 and 138, added in v0.48.0, and the police layers 143, 146, 147 and 145, added in v0.49.0, and the Instituto de Identificação layer 168, added in v0.50.0, and the registro civil, Junta Militar, Defensoria and Fórum layers 99, 21, 105 and 106, added in v0.51.0, and the social assistance layers 38, 40, 39, 36, 108 and 109, added in v0.52.0, below; the shelter and transit-house layers 45, 46 and 164 are never types, their addresses being sensitive), administrative offices (but the layers 12, 13, 16, 18, 22, 23 and 82, added in v0.95.0, and the regional núcleos and district offices 25, 32, 49, 77, 111 and 128, added in v0.100.0, below; layers 17, 20, 24, 26 and 27 stay out) and every other layer not in the
+  `health_units_search`; layer 134 added in v0.44.0, layers 130, 129 and 131 in v0.45.0, layers 135, 132 and 133 in v0.46.0 and layers 167, 136 and 112 in v0.47.0, below), schools (but the layers 80, 78, 81 and 79, added in v0.53.0, below), bus terminals, police (but the Guarda Municipal layers 139 and 138, added in v0.48.0, and the police layers 143, 146, 147 and 145, added in v0.49.0, and the Instituto de Identificação layer 168, added in v0.50.0, and the registro civil, Junta Militar, Defensoria and Fórum layers 99, 21, 105 and 106, added in v0.51.0, and the social assistance layers 38, 40, 39, 36, 108 and 109, added in v0.52.0, and 31, 35 and 41, added in v0.103.0, below; the shelter and transit-house layers 45, 46 and 164 are never types, their addresses being sensitive, nor are 42 and 43), administrative offices (but the layers 12, 13, 16, 18, 22, 23 and 82, added in v0.95.0, and the regional núcleos and district offices 25, 32, 49, 77, 111 and 128, added in v0.100.0, and the culture head office and libraries 48, 65 and 66, added in v0.103.0, below; layers 17, 20, 24, 26 and 27 stay out) and every other layer not in the
   list (not surveyed).
 - **Added in v0.24.0** (checked 2026-11-23, one request every 5 s at most):
   - Sport and leisure, MapServer group 83 "Esporte e Lazer": 84 Núcleo Regional do Esporte, Lazer e Juventude (10),
@@ -1855,6 +1855,43 @@ changes (owner request, 2026-11-23: monthly and automatic).
     (`HIDE_SHELTER`, as the CRAS) and not the person filter, which the other five use as `administracao regional`
     (since v0.59). No bare `nucleo` or `nre` alias: the Paraná state Núcleo Regional de Educação is another body.
   - Left out: 24 Núcleo Regional de Planejamento, Finanças e Orçamento (Enzo's decision of 2026-12-08), as in v0.95.0.
+- **Added in v0.103.0** (types `fas`, `unidade de atendimento social`, `centro dia`, `fundacao cultural de curitiba`,
+  `biblioteca especializada` and `biblioteca tematica`): urban-equipment MapServer layers 31 "Fundação de Ação Social",
+  35 "Unidade de Atendimento Social", 41 "Centro-Dia", 48 "Fundação Cultural de Curitiba", 65 "Biblioteca
+  Especializada" and 66 "Biblioteca Temática": the third batch of the plan to cover the unused Equipamentos Urbanos
+  layers as more `type` values of this tool (no new tool, host or parser,
+  [ADR 0005](adr/0005-extend-a-tool-before-adding-one.md)). Read on 2026-12-09 (UTC) with curl and User-Agent
+  `curitibai-mcp/0.7 (+https://github.com/Bossmann007/curitibai)`, one GET at a time, at least 6 s apart: the six
+  layers whole with every field (`outFields=*`, `returnGeometry=false`, only to check what the filters face), 05:41:48
+  to 05:42:21, all 200 (6,647 to 20,995 bytes, no `exceededTransferLimit`); `/robots.txt` at 05:44:58 (404,
+  `text/html; charset=utf-8`, 4,857 bytes: no rules, RFC 9309); the metadata (`<layer>?f=json`) of the six layers,
+  05:45:04 to 05:45:36, all 200 and about 10 KB: Feature Layers, `maxRecordCount` 2,000, `copyrightText` and
+  `description` empty, so **no licence found** (facts only, IPPUC cited). Then through the built server itself (its
+  own query, `outSR=4326`, its host gate), one call per type issued from 05:46:21 to 05:46:41, all answered with
+  every record and no skipped record; the tool answers were 1,884, 1,837, 1,634, 1,841, 8,137 and 2,410 bytes. After the last note change the same six
+  calls were made again on the final build, issued from 05:51:10 to 05:51:30: the same counts and bytes, except 8,086
+  for layer 65 (its note). The
+  reads were inspected offline and kept out of the repository; the test fixtures are synthetic. The `label` of each
+  type is the layer's own name from that metadata.
+  - Records (all with an address and a position): 31: 1 (updated 2026-08-31; general and protocolo hours, no
+    `telefone`: its only phone is inside the protocolo hours and is masked, so the answer has its e-mail and no phone);
+    35: 1 (2026-04-29; hours and two lines saying it is linked to a CRAS and was a CRAS before); 41: 1 (2025-05-21; no
+    `observacao`, only the morning and afternoon flags); 48: 1 (2025-01-03; general and protocolo hours, the protocolo
+    phone masked, a previous-address line); 65: 10 (2024-12 to 2026-10; four are documentation or research centres,
+    two records share one address, one is marked "Temporariamente fechada", most state their subject); 66: 2
+    (2025-06-12; one publishes only storytelling sessions, on weekdays by school booking).
+  - Contacts kept: landlines 0, 2, 1, 1, 10 and 2 and city e-mail addresses 1, 1, 1, 1, 7 and 2 (layers 31, 35, 41,
+    48, 65 and 66; layer 65's other e-mails, on `ippuc.org.br` and `icac.org.br`, are dropped by the allowlist, and one
+    record publishes none). Every phone in the answers is a landline; no mobile number was in the layers.
+  - No hidden-line marker appeared and no line names a person in charge or points at a shelter, on any of the six.
+    Person names appear only as the names of public equipment (libraries and documentation centres named in homage,
+    and in two address complements the building next door), as in the health units and schools. Layers 31, 35 and 41
+    carry the shelter filter (`HIDE_SHELTER`, as the CRAS), 48 and 66 the person filter of `administracao regional`;
+    65 carries no line filter because, read with the person filter, one record's "Atendimento Secretaria:" label and
+    its hours were replaced by the marker (as `auditorio`, layer 52, it has none). No bare `fundacao` alias;
+    `biblioteca` stays layer 64.
+  - Left out: 17 Fundação (two of its three records repeat layers 31 and 48), 42 Unidade População em Situação de Rua
+    and 43 Unidade de Atendimento ao Migrante e Itinerante (a transit house in substance), as the approved spec says.
 - **Query:** one fixed URL per layer: `where=1=1` (since v0.60 `horta comunitaria` sends a fixed `tipo_equi` filter instead), a fixed `outFields` list (`indfiscal`, `dep_admin`, `site`,
   `globalid`, edit users and every other field are never asked for), `outSR=4326` (WGS84), `f=json`; points with
   `returnGeometry=true`; parks with `returnCentroid=true` and no geometry; bike lanes with geometry simplified

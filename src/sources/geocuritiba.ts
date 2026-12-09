@@ -457,6 +457,30 @@ const NUCLEO_NOTES = {
     NOT_EMERGENCY,
 } as const;
 
+/** Social and culture head offices and specialised libraries (v0.103.0): what each layer publishes, and what it does not. */
+const SOCIAL_CULTURE_NOTES = {
+  fas:
+    "The Fundação de Ação Social's head office as listed by IPPUC; general and protocolo hours as published (see " +
+    "`updated`). When read it published no phone of its own and the protocolo phone inside `hours` is masked: use " +
+    "`emails` or the 156. CRAS units are type `cras`, the FAS regional núcleos type `nucleo regional da fas`. " +
+    NO_SHELTERS,
+  unidadeAtendimento:
+    "The Unidades de Atendimento Social IPPUC lists (one when read, linked to a CRAS as its `hours` say); hours as " +
+    `published (see \`updated\`). CRAS units are type \`cras\`. ${NO_SHELTERS}`,
+  centroDia:
+    "The Centro-Dia units IPPUC lists (one when read); the layer published no hours, only `open_periods`, and does not " +
+    "say who is assisted or how to be referred: ask a CRAS (type `cras`) or the 156. " + NO_SHELTERS,
+  fcc:
+    "The Fundação Cultural de Curitiba's head office as listed by IPPUC; general and protocolo hours as published (see " +
+    "`updated`); a phone inside `hours` is masked: use `phones`. Programmes and events are not in this tool.",
+  bibliotecaEspecializada:
+    "Specialised libraries and documentation centres as listed by IPPUC; hours and, for most, the subject as " +
+    "published (see `updated`); one was marked temporarily closed when read. E-mails not at a curitiba.pr.gov.br address are not shown. General libraries are type `biblioteca`.",
+  bibliotecaTematica:
+    "The Prefeitura's themed libraries as listed by IPPUC; hours as published (see `updated`), some sessions only by " +
+    "school booking. General libraries are type `biblioteca`.",
+} as const;
+
 /** Lines that may point at a shelter (social assistance) or name the person in charge (offices) are replaced by a marker. */
 const HIDE_SHELTER = { hideLine: isShelterLine, hiddenLineMarker: HIDDEN_SHELTER_LINE, shelter: true } as const;
 const HIDE_PERSON = { hideLine: isPersonInChargeLine, hiddenLineMarker: HIDDEN_PERSON_LINE, nameLines: "person" } as const;
@@ -737,6 +761,21 @@ export const FACILITY_TYPES: readonly FacilityType[] = [
   ], { note: NUCLEO_NOTES.meioAmbiente, ...HIDE_PERSON }),
   equipment("distrito sanitario", 128, "Distrito Sanitário", ["distritos sanitarios"], {
     note: NUCLEO_NOTES.distritoSanitario, ...HIDE_PERSON,
+  }),
+  // Social and culture head offices and specialised libraries, added in v0.103.0 (layers 31, 35, 41, 48, 65 and 66). No
+  // bare "fundacao" or "biblioteca" alias (`biblioteca` is layer 64); layers 17, 42 and 43 stay out.
+  social("fas", 31, "Fundação de Ação Social", ["fundacao de acao social", "sede da fas"], SOCIAL_CULTURE_NOTES.fas),
+  social("unidade de atendimento social", 35, "Unidade de Atendimento Social", ["unidades de atendimento social"], SOCIAL_CULTURE_NOTES.unidadeAtendimento),
+  social("centro dia", 41, "Centro-Dia", ["centros dia"], SOCIAL_CULTURE_NOTES.centroDia),
+  equipment("fundacao cultural de curitiba", 48, "Fundação Cultural de Curitiba", [
+    "fcc", "fundacao cultural", "sede da fundacao cultural",
+  ], { note: SOCIAL_CULTURE_NOTES.fcc, ...HIDE_PERSON }),
+  // Layer 65 without the person filter: it would hide an "Atendimento Secretaria:" label and its hours (as `auditorio`).
+  equipment("biblioteca especializada", 65, "Biblioteca Especializada", ["bibliotecas especializadas"], {
+    note: SOCIAL_CULTURE_NOTES.bibliotecaEspecializada,
+  }),
+  equipment("biblioteca tematica", 66, "Biblioteca Temática", ["bibliotecas tematicas"], {
+    note: SOCIAL_CULTURE_NOTES.bibliotecaTematica, ...HIDE_PERSON,
   }),
   // Voting places, added in v0.27.0 (BaseTematica layer 12, 422 records, data_alteracao 31/08/2026 when read).
   {
