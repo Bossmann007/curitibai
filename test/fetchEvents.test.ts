@@ -1082,6 +1082,16 @@ describe("a redirect records which request got it and where it pointed", () => {
     expect(h.lines[0]).toBe(`fetch-events: code=redirect http_status=302 redirect_from=${from} redirect_to=${to}`);
   });
 
+  it("keeps phones/status.json readable after a redirect on the longest detail path", async () => {
+    const long = { id: 999999999, slug: "a".repeat(200) };
+    const routes = siteRoutes([[long]]);
+    const from = `/evento/${long.slug}/${long.id}`;
+    routes[`${ORIGIN}${from}`] = { status: 302, headers: { location: "http://[::1]/x" } };
+    await run(harness(routes).deps);
+    expect(readJson(phonesStatus())).toMatchObject({ redirect_from: from, redirect_to: "http://[::1]/x" });
+    expect(PhonesStatus.safeParse(readJson(phonesStatus())).success).toBe(true);
+  });
+
   it("records a redirect of the phones page in phones/status.json only", async () => {
     const routes = siteRoutes([ids(3)]);
     routes[`${ORIGIN}${PHONES_PATH}`] = { status: 301, headers: { location: "http://turismo.curitiba.pr.gov.br/telefones" } };
