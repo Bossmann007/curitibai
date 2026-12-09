@@ -40,10 +40,31 @@ describe("no tool writes", () => {
       "const OPEN_FLAGS = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);";
     expect(readFileSync(join(SRC, "localfs.ts"), "utf8").split("const OPEN_FLAGS")).toHaveLength(2);
     expect(readFileSync(join(SRC, "localfs.ts"), "utf8")).toContain(OPEN_FLAGS_DEF);
+    // school_ideb's source (SPEC.md) is the one module that writes, only inside os.tmpdir()/curitibai/ideb/, and the one
+    // that uses node:https (INEP's extra CA). It may use exactly these write APIs and these two imports; every other
+    // forbidden pattern still applies to it.
+    const IDEB = "/src/sources/ideb.ts";
+    const IDEB_WRITES = [
+      /\bcreateWriteStream\b/, /\bmkdir(Sync)?\b/, /\bunlink(Sync)?\b/, /\brename(Sync)?\b/, /\bopen(Sync)?\(/, /\bwriteSync\b/,
+      /["'](node:)?(net|dgram|http|https|http2)["']/,
+    ].map(String);
+    const IDEB_NET_IMPORTS = ['import type { IncomingMessage } from "node:http";', 'import { request } from "node:https";'];
     const files = sourceFiles(SRC);
     expect(files.length).toBeGreaterThan(5);
     for (const f of files) {
       let text = readFileSync(f, "utf8");
+      // No source ever turns certificate checks off.
+      expect({ file: f, hit: /rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED|checkServerIdentity/.test(text) }).toMatchObject({ hit: false });
+      if (f.endsWith(IDEB)) {
+        for (const imp of IDEB_NET_IMPORTS) expect(text.split(imp)).toHaveLength(2);
+        const nets = text.match(/["'](node:)?(net|dgram|http|https|http2)["']/g) ?? [];
+        expect(nets).toEqual(['"node:http"', '"node:https"']);
+        for (const re of forbidden) {
+          if (IDEB_WRITES.includes(String(re))) continue;
+          expect({ file: f, re: String(re), hit: re.test(text) }).toMatchObject({ hit: false });
+        }
+        continue;
+      }
       if (f.endsWith("/src/localfs.ts")) {
         expect(text.split(READ_ONLY_OPEN)).toHaveLength(2);
         text = text.replace(READ_ONLY_OPEN, "");
@@ -57,6 +78,11 @@ describe("no tool writes", () => {
     const allowed: Record<string, string[]> = {
       "localfs.ts": ["closeSync", "constants", "fstatSync", "openSync", "read", "readdirSync", "realpathSync", "statSync"],
       "server.ts": ["readFileSync", "realpathSync"], // readFileSync: package.json, for the version
+      // school_ideb: the temp folder, the lock, the zip/xlsx .part files and the JSON cache (SPEC.md).
+      "sources/ideb.ts": [
+        "closeSync", "constants", "createReadStream", "createWriteStream", "fstatSync", "lstatSync", "mkdirSync", "openSync",
+        "readdirSync", "readSync", "renameSync", "unlinkSync", "writeSync",
+      ],
     };
     const anyFs = /["'](node:)?fs(\/[\w]+)?["']/g;
     const namedImport = /^import\s*\{([^}]*)\}\s*from\s*"node:fs";$/gm;

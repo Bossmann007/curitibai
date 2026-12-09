@@ -22,6 +22,7 @@
   - [Published nightly copy of the events and phones files (since 0.18.0)](#published-nightly-copy-of-the-events-and-phones-files-since-0180)
   - [Credit to the Instituto Municipal de Turismo in the published files (since 0.21.2)](#credit-to-the-instituto-municipal-de-turismo-in-the-published-files-since-0212)
   - [Monthly check of the Receita Federal calculator version (since 0.21.1)](#monthly-check-of-the-receita-federal-calculator-version-since-0211)
+  - [`fuel_prices`: ANP fuel price survey, weekly copy (since 0.106.0)](#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01060)
   - [`vaccination_sites_search`: Prefeitura "Imuniza Já" vaccination sites page](#vaccination_sites_search-prefeitura-imuniza-já-vaccination-sites-page)
   - [`city_facilities_search`: IPPUC GeoCuritiba urban equipment, parks and bike lanes](#city_facilities_search-ippuc-geocuritiba-urban-equipment-parks-and-bike-lanes)
   - [`place_at_point`: IPPUC GeoCuritiba cadastral map (since 0.22.0)](#place_at_point-ippuc-geocuritiba-cadastral-map-since-0220)
@@ -36,6 +37,7 @@
   - [URBS transport layers on GeoCuritiba (evaluated 2026-11-24, not used by the bus tools)](#urbs-transport-layers-on-geocuritiba-evaluated-2026-11-24-not-used-by-the-bus-tools)
   - [`river_levels`: ANA telemetry (stations operated by IAT-PR)](#river_levels-ana-telemetry-stations-operated-by-iat-pr)
   - [`guaira_events`: Centro Cultural Teatro Guaíra calendar (live)](#guaira_events-centro-cultural-teatro-guaíra-calendar-live)
+  - [`school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.105.0)](#inep-ideb)
   - [`local_csv_summary`: a file the user downloaded](#local_csv_summary-a-file-the-user-downloaded)
 - [Deferred](#deferred)
   - [Sources evaluated, not used (2026-11-21)](#sources-evaluated-not-used-2026-11-21)
@@ -112,11 +114,12 @@ not even inside the visit hours they list. The browser User-Agent is never imita
 | `raw.githubusercontent.com` (GitHub raw file host; this repository's `data` branch) | 404, `text/plain` "404: Not Found" (checked 2026-11-22 06:55 UTC with curl) | No restriction (RFC 9309). **Contacted** (v0.18, `events_search` and `useful_phones`), only for the three fixed files `/Bossmann007/curitibai/data/events/events.json`, `/Bossmann007/curitibai/data/phones/phones.json` and `/Bossmann007/curitibai/data/phones/status.json` (v0.18.1), published by this project's own nightly workflow (below) |
 | `piloto-cbs.tributos.gov.br` (Receita Federal, pilot "calculadora de tributos do consumo") | 404 (reported in the v0.21.0 brief, 2026-11-23; no rules) | No restriction (RFC 9309). **Contacted** (v0.21, `tax_reform_curitiba`), only fixed `GET` routes under `/servico/calculadora-consumo/api/calculadora/dados-abertos/`, at most one request per 5 s |
 | `servicodados.ibge.gov.br` (IBGE, indicators API) | 404, `text/plain` (read 2026-12-09 by the Research Desk, and again at the start of the 0.98.0 build with curl, User-Agent `curitibai-mcp/0.95`) | No restriction (RFC 9309). **Contacted** (0.98.0, `city_statistics`), only the two per-indicator `GET` routes under `/api/v1/pesquisas/indicadores/`, at most one request per 5 s. No other IBGE host is allowed |
+| `download.inep.gov.br` (INEP file host) | 404 (read by Boss in a browser on 2026-12-09; re-read 2026-12-09 with curl, User-Agent `curitibai-mcp/0.99 (+https://github.com/Bossmann007/curitibai)`, verification on with the bundled intermediate: 404) | No restriction (RFC 9309). **Contacted** (v0.99, `school_ideb`) from the user's computer, only for `HEAD` and `GET` of `/ideb/resultados/divulgacao_anos_(iniciais|finais)_escolas_<year>.zip` |
 | `lp.curitiba.pr.gov.br` (Prefeitura, NFS-e page `/notanacional`) | Has a `Visit-time` 0400-0645 UTC rule (v0.21.0 brief, 2026-11-23) | **The server never contacts it**: `tax_reform_curitiba` carries a fixed, dated note read by hand |
 | `www.normasbrasil.com.br` (copy of Decreto 2.385/2025) | 404 (HTML "Página não encontrada", checked 2026-11-24 21:2x UTC with curl, User-Agent `curitibai-mcp/0.7`) | No restriction (RFC 9309). Read by hand once (one page, `/norma/decreto-2385-2025-curitiba_486274.html`). **The server never contacts it**: `city_calendar` carries the dated list |
 | `www.legisweb.com.br` (Legisweb news, IPTU 2026 notes) | 200 (checked 2026-11-24 with curl): `User-Agent: *`, `Disallow:` (empty: everything allowed), `Crawl-delay: 10` | Allowed. Read by hand once (`/noticia/?id=32497` and `?id=32939`, 11 s apart). **The server never contacts it**: `city_calendar` carries the dated rule |
 | `cvv.org.br` (Centro de Valorização da Vida, CVV; the 188 number in the `caps` and `estabilizacao psiquiatrica` notes, since 0.46.0) | 200, `text/plain; charset=utf-8` (checked 2026-11-25 22:51:21 UTC with curl, User-Agent `curitibai-mcp/0.46 (+https://github.com/Bossmann007/curitibai)`): `User-agent: *`, `Disallow: /wp-admin/`, `Allow: /wp-admin/admin-ajax.php`, a `Sitemap` | `/` is allowed. Read by hand once (the home page `/`, 22:51:32 UTC): "Nosso atendimento é realizado pelo telefone 188 (24 horas por dia e sem custo de ligação)", "Converse gratuitamente com um dos nossos voluntários, em todo o Brasil, 24 horas por dia LIGUE 188". **The server never contacts it** and no link to it is returned: the notes carry the number only |
-| `www.gov.br` (Governo Federal portal; the Ministério das Mulheres' "Ligue 180" page, for the 180 and 190 numbers in the `centro de referencia da mulher` note, since 0.52.0) | 200, `text/plain; charset=utf-8` (checked 2026-11-26 00:56:51 UTC with curl, User-Agent `curitibai-mcp/0.52 (+https://github.com/Bossmann007/curitibai)`): a `Sitemap` line, a `Yandex` group and a `User-Agent: *` group whose rules disallow `/economia/pt-br/internet/*`, `/*sendto_form$`, `/*folder_factories$` and paths under `/ebserh/` and `/mre/`; no `Crawl-delay` | `/mulheres/pt-br/ligue180` is not disallowed. Read by hand once (that page, 00:57:01 UTC, 200): "A ligação é gratuita e o serviço funciona 24 horas por dia, todos os dias da semana" and "Em casos de emergência, deve ser acionada a Polícia Militar, por meio do 190"; the page footer says the site's content is under Creative Commons Atribuição-SemDerivações 3.0 (CC BY-ND 3.0). Only the two numbers and their labels are used, the ministry cited. **The server never contacts it** and no link to it is returned; the copy was deleted after reading. Reread 2026-11-27 01:01:44 UTC with User-Agent `curitibai-mcp/0.68 (+https://github.com/Bossmann007/curitibai)` (200, same groups): `/pncp/` is not disallowed; the gov.br/pncp "Dados Abertos" page was read by hand once for the PNCP terms ([v0.89](#procurement_search-mode-plan-pncp-annual-procurement-plans-since-0890)) |
+| `www.gov.br` (Governo Federal portal; the Ministério das Mulheres' "Ligue 180" page, for the 180 and 190 numbers in the `centro de referencia da mulher` note, since 0.52.0) | 200, `text/plain; charset=utf-8` (checked 2026-11-26 00:56:51 UTC with curl, User-Agent `curitibai-mcp/0.52 (+https://github.com/Bossmann007/curitibai)`): a `Sitemap` line, a `Yandex` group and a `User-Agent: *` group whose rules disallow `/economia/pt-br/internet/*`, `/*sendto_form$`, `/*folder_factories$` and paths under `/ebserh/` and `/mre/`; no `Crawl-delay` | `/mulheres/pt-br/ligue180` is not disallowed. Read by hand once (that page, 00:57:01 UTC, 200): "A ligação é gratuita e o serviço funciona 24 horas por dia, todos os dias da semana" and "Em casos de emergência, deve ser acionada a Polícia Militar, por meio do 190"; the page footer says the site's content is under Creative Commons Atribuição-SemDerivações 3.0 (CC BY-ND 3.0). Only the two numbers and their labels are used, the ministry cited. **The server never contacts it** and no link to it is returned; the copy was deleted after reading. Reread 2026-11-27 01:01:44 UTC with User-Agent `curitibai-mcp/0.68 (+https://github.com/Bossmann007/curitibai)` (200, same groups): `/pncp/` is not disallowed; the gov.br/pncp "Dados Abertos" page was read by hand once for the PNCP terms ([v0.89](#procurement_search-mode-plan-pncp-annual-procurement-plans-since-0890)). **Since 0.106.0 contacted by the weekly fuel collector (`scripts/fetch-fuel-prices.mjs`, run by GitHub Actions), never by the MCP server**: robots.txt, then three files under `/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/shpc/qus/`, GET only (HEAD answers 403 there). Read 2026-12-09 05:22:51 UTC by that collector, User-Agent `curitibai-mcp/0.101 (+https://github.com/Bossmann007/curitibai)`: 200, 671 bytes, `Last-Modified` 2024-04-15; its `User-Agent: *` rules do not disallow those paths; the collector checks this on every run and stops before any file when they do ([fuel_prices](#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01060)) |
 | `www.legislacao.pr.gov.br` (Paraná legislation) | 404 (checked 2026-11-19 with curl) | No restriction (RFC 9309). Read by hand once (Portaria DETRAN 907/2025 page and its annex PDF). **The server never contacts it** |
 
 Some requests were made to `mid-dadosabertos` and the UFPR mirror while these sources were evaluated, before this rule
@@ -1002,6 +1005,43 @@ changes (owner request, 2026-11-23: monthly and automatic).
   when an open issue already has the same title (up to 1,000 open issues read; more fails the run). The issue is opened before the file is written, so a failed issue (exit 1) is retried
   the next run. The MCP server never reads this file.
 - **Turn it off:** see [docs/development.md](development.md#scheduled-workflows).
+
+### `fuel_prices`: ANP fuel price survey, weekly copy (since 0.106.0)
+
+Decision (Enzo, 2026-12-09, chat question "Coletor semanal (Recomendado)"): option (B) of the batch SPEC, a weekly
+collector to the `data` branch, instead of letting the server download ANP's 8 MB file on each call (which would have
+needed a larger body cap than `MAX_RESPONSE_BYTES` and `www.gov.br` in `ALLOWED_HOSTS`). Neither changed.
+
+| Item | Detail |
+|---|---|
+| Publisher | ANP (Agência Nacional do Petróleo, Gás Natural e Biocombustíveis), "Levantamento de Preços de Combustíveis", a weekly survey of station prices made by a contracted company (the ANP page's words: "pesquisa semanal de preços realizada por empresa contratada") |
+| Page | `https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis` (read once by hand 2026-12-09 05:23:35 UTC, 200, 357,760 bytes; it links the three files below; "Atualizado em 04/12/2026 14h59"); the copy was deleted after reading |
+| Files (fixed) | `.../arquivos/shpc/qus/ultimas-4-semanas-gasolina-etanol.csv`, `ultimas-4-semanas-diesel-gnv.csv`, `ultimas-4-semanas-glp.csv` under `https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos`. `;`-separated, UTF-8 (Gate 0: 0 U+FFFD characters in kept fields; a BOM and CRLF line ends are the batch SPEC's reading, not checked here: the collector strips a BOM and accepts CRLF or LF). Header (2026-12-09): `Regiao - Sigla;Estado - Sigla;Municipio;Revenda;CNPJ da Revenda;Nome da Rua;Numero Rua;Complemento;Bairro;Cep;Produto;Data da Coleta;Valor de Venda;Valor de Compra;Unidade de Medida;Bandeira` |
+| Method | GET only. HEAD on the three URLs answered 403 (2026-12-09 01:17 UTC, batch SPEC research) and `src/http.ts` would read a 403 as a refusal, so nothing in this project sends HEAD there (a test checks the collector's source). No `Last-Modified` header on the files |
+| Kept | Rows with `Municipio` "CURITIBA" and `Estado - Sigla` "PR"; of each, only `Produto`, `Unidade de Medida`, `Bandeira`, `Nome da Rua`, `Numero Rua`, `Complemento`, `Bairro`, `Data da Coleta` (as an ISO date) and `Valor de Venda` (as a number). The row is built from that list of named columns, so a new or renamed column cannot pass through. Each text field passes through the repository's `cleanField` (`src/mask.ts`, as `scripts/fetch-events.mjs` uses it) before it is written: CPF/CNPJ-shaped numbers, phones and e-mails in free text (such as `Complemento`) become `[masked]` |
+| Dropped | `Revenda` (the station's company name, razão social), `CNPJ da Revenda`, `Cep`, `Valor de Compra`, the region and the city, as each record is read: never in the output, the server's cache or a log line. A row with an unparsable price or date is skipped and counted (`skipped` per file) |
+| Output | `fuel/curitiba.json` on the orphan branch `data`: `format` (1), `license_note`, `dataset_url`, `fetched_at`, per file `{url, last_modified, bytes, records, curitiba_rows, skipped}`, and the rows, newest collection first in a fixed order. Read by the server from `https://raw.githubusercontent.com/Bossmann007/curitibai/data/fuel/curitiba.json` (already an allowed host), cap 512 KB, cached 1 hour; each row must have exactly the collector's keys (any other key in a row: `layout_changed`, nothing returned), and unknown keys elsewhere in the file are dropped, never returned or cached. The text fields pass through the server's masking guard; on the Gate 0 output it changed 0 of 740 rows |
+| Fails closed | robots.txt disallowing the paths; a refusal (401, 403, 429: the run stops, no further request); another status or a redirect; a header without a needed column; a body over 32 MB; a file with no Curitiba row; output over 512 KB. Each writes nothing and exits 1, so the previous copy stays and the run shows red |
+| Schedule | `.github/workflows/fuel-prices.yml`, Saturday 11:41 UTC and Monday 11:41 UTC (retry), plus `workflow_dispatch`. Chosen from one observation: the page said "Atualizado em 04/12/2026 14h59" (a Friday, 17:59 UTC) and the newest `Data da Coleta` in the files read on Wednesday 2026-12-09 was 2026-12-04, so a new week appears on Friday afternoon. Unchanged rows (no new week yet): nothing written, no commit |
+| Licence | See [licences](licences.md): CC BY per the dados.gov.br catalogue entry of the series; attributed as "Fonte: ANP, Levantamento de Preços de Combustíveis, CC BY (dados.gov.br), filtrado por CuritibAI". The gov.br footer of the page says CC BY-ND 3.0. Values are passed on unchanged apart from the format conversions named in `license_note`; no average, minimum or ranking is computed |
+| Fixtures | `test/fixtures/anp/synthetic.csv`: the real header with invented stations, a planted company name and CNPJ (tests assert neither reaches the collector output, the server's parsed value or the tool result), a non-Curitiba row, a Curitiba of another state, a malformed price, an impossible date, a quoted field with `;`, a BOM and CRLF. No ANP file or real subset is committed; `scripts/check-no-catalog` fails on any tracked `fuel/` folder |
+
+**Gate 0 run, 2026-12-09** (the collector once against the live files, from the owner's machine, output to a temporary
+folder outside the repository; only the header, counts and aggregates were printed). User-Agent
+`curitibai-mcp/0.101 (+https://github.com/Bossmann007/curitibai)`, at least 5 s between requests:
+
+| UTC | Request | Status | Bytes | Records | Curitiba rows kept | Time |
+|---|---|---|---|---|---|---|
+| 05:22:51 | `/robots.txt` | 200 | 671 | | | |
+| 05:22:56 | `ultimas-4-semanas-gasolina-etanol.csv` | 200 | 7,966,000 | 46,572 | 475 | 3.7 s |
+| 05:23:05 | `ultimas-4-semanas-diesel-gnv.csv` | 200 | 3,565,109 | 20,989 | 106 | 1.8 s |
+| 05:23:12 | `ultimas-4-semanas-glp.csv` | 200 | 2,207,983 | 13,012 | 159 | 1.7 s |
+
+Whole run 22.6 s (15 s of it the waits); 740 rows, 0 skipped, 0 U+FFFD characters in kept fields (the files are
+UTF-8); output 146,355 bytes. Curitiba products and units: GASOLINA 192, GASOLINA ADITIVADA 112, ETANOL 171, DIESEL S10
+90 and DIESEL 12 ("R$ / litro"), GNV 4 ("R$ / m³"), GLP 159 ("R$ / 13 kg"); collection dates 2026-11-09 to 2026-12-04
+(14 distinct days, Monday to Friday). Not checked: whether `www.gov.br` serves GitHub's runner addresses as it served
+this one; the first scheduled run after merge shows it.
 
 ### `vaccination_sites_search`: Prefeitura "Imuniza Já" vaccination sites page
 
@@ -2956,6 +2996,62 @@ cited, the approach the owner approved for no-licence sources).
   2), `list_page2.html` (the real last page: 2 cards, no next link), `event_muito_barulho.html` and
   `event_concerto_osp.html` (the body field only; the guest conductor line and the programme removed) and
   `robots.txt` (the real file). Image tags and all other page markup were removed.
+
+<a id="inep-ideb"></a>
+
+### `school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.105.0)
+
+- **Decision.** Enzo, 2026-12-09 (OpenBot card `curitibai-school-ideb-live-2026-12-09`, "Aprovar"): "precisamos que ele
+  seja baixado ao vivo por quem usar o nosso CuritibaAI e que baixa em pasta temp para o usuario", because the file can
+  change between editions. This replaced a bundled copy built by a dev script.
+- **Files** (INEP's results page
+  <https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados>, "Escolas"):
+
+  | URL | Size | Last-Modified | ETag |
+  |---|---|---|---|
+  | `https://download.inep.gov.br/ideb/resultados/divulgacao_anos_iniciais_escolas_2025.zip` | 112,185,922 | Wed, 05 Aug 2026 20:14:35 GMT | `"6afd242-658526b8980c0"` |
+  | `https://download.inep.gov.br/ideb/resultados/divulgacao_anos_finais_escolas_2025.zip` | 80,112,586 | Wed, 05 Aug 2026 20:14:34 GMT | `"4c66bca-658526b7a3e80"` |
+
+  HEAD on 2026-12-09, `Accept-Ranges: bytes`, `Content-Type: application/zip`. The 2023 files use the same pattern
+  (`..._escolas_2023.zip`, 102,211,467 and 73,693,439 bytes), so the next edition is probed as
+  `..._escolas_<edition+2>.zip`; the same names under `/ideb/` answer 404.
+- **Content.** Each zip holds a folder `divulgacao_<stage>_escolas_2025/` with the same table as `.ods` and `.xlsx`, and
+  an md5 file. Only the `.xlsx` is read (anos iniciais: 55,951,332 bytes; inside it `xl/worksheets/sheet1.xml`
+  367,362,133 bytes and `xl/sharedStrings.xml` 3,448,922 bytes, 80,821 strings; anos finais: sheet 244,371,904 bytes).
+  Row 10 holds INEP's column names (`SG_UF`, `CO_MUNICIPIO`, `NO_MUNICIPIO`, `ID_ESCOLA`, `NO_ESCOLA`, `REDE`, ...,
+  `VL_OBSERVADO_2005` to `VL_OBSERVADO_2025`, `VL_PROJECAO_2007` to `VL_PROJECAO_2021`); the tool finds them by name.
+  Kept: rows with `CO_MUNICIPIO` 4106902 and the columns `ID_ESCOLA`, `NO_ESCOLA`, `REDE`, `VL_OBSERVADO_*`,
+  `VL_PROJECAO_*`. 2025 counts: anos iniciais 247 schools (185 Municipal, 62 Estadual), anos finais 164 (12 Municipal,
+  151 Estadual, 1 Federal). In the `VL_OBSERVADO_*` and `VL_PROJECAO_*` cells of Curitiba's rows the only non-numeric
+  value is `-` (724 cells in anos iniciais, 289 in anos finais); `ND` appears in other columns, and INEP's notes also
+  list ND*, ND**, ND*** and (*). Every non-numeric value becomes null.
+- **Certificate chain (TLS).** `download.inep.gov.br` sends only its leaf, `CN=*.inep.gov.br` (issuer
+  `CN=RNP ICPEdu GR46 OV TLS CA 2025`, valid to 2027-04-08). Stock Node fails with `UNABLE_TO_VERIFY_LEAF_SIGNATURE`
+  (checked 2026-12-09). The server bundles INEP's public intermediate in `src/sources/inepCa.ts` and adds it to the
+  trust list of the INEP requests only, next to Node's default roots:
+
+  | Field | Value |
+  |---|---|
+  | Subject | `C=BR, O=REDE NACIONAL DE ENSINO E PESQUISA - RNP, CN=RNP ICPEdu GR46 OV TLS CA 2025` |
+  | Issuer | `C=BE, O=GlobalSign nv-sa, CN=GlobalSign Root R46` (in Node's bundled roots) |
+  | Source (AIA "CA Issuers" of INEP's leaf) | `http://secure.globalsign.com/cacert/rnpicpedugr46ovtlsca2025.crt` (the same bytes over `https://`) |
+  | SHA-256 | `E1:07:47:D4:DA:7B:AB:09:CB:A9:95:2F:01:9D:35:34:CB:9F:BA:07:0B:F1:3D:87:91:B1:69:9C:D2:FF:59:DD` |
+  | Valid | 2025-11-19 to 2030-11-19 |
+
+  Certificate checks are never turned off (`rejectUnauthorized` stays true; no `NODE_TLS_REJECT_UNAUTHORIZED`); the
+  intermediate alone is not a trust anchor (a test shows the chain then fails). When INEP moves to another
+  intermediate, or this one expires, the tool answers `source_unavailable` with a note; a release must bundle the new
+  one.
+- **Transport.** A separate path for these zip URLs only (`src/sources/ideb.ts`): `node:https`, the same User-Agent,
+  no redirect followed, at most 128 MiB per zip, 10 minutes per download, streamed to disk. `fetchText` and its 8 MiB
+  `MAX_RESPONSE_BYTES` are unchanged for every other request, INEP's host included.
+- **Requests from this project while building 0.105.0** (2026-12-09, verification on): one plain-Node HEAD of each 2025
+  zip (failed TLS, as expected), HEADs of the 2023 and 2025 names under `/ideb/` and `/ideb/resultados/` with the
+  intermediate, two full downloads with curl for gate 0, one with the new path alone, and eleven of the anos iniciais
+  zip through the built server for the end-to-end checks (three of them hit bugs fixed before the commits), each server
+  run after a HEAD of the 2027 name (404); then four HEADs for the TLS checks of the PR.
+- **Licence.** See [licences.md](licences.md): dataset CC BY (dados.gov.br), site footer CC BY-ND 3.0; built to fit
+  either, no INEP row in the repository.
 
 ### `local_csv_summary`: a file the user downloaded
 

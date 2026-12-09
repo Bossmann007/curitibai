@@ -13,6 +13,7 @@ import { cityStatistics } from "./cityStatistics.js";
 import { datasetFiles } from "./datasetFiles.js";
 import { detranPrInfo } from "./detranPrInfo.js";
 import { eventsSearch } from "./eventsSearch.js";
+import { fuelPrices } from "./fuelPrices.js";
 import { guairaEvents } from "./guairaEvents.js";
 import { healthUnitsSearch } from "./healthUnitsSearch.js";
 import { localCsvSummary } from "./localCsvSummary.js";
@@ -21,6 +22,7 @@ import { openDatasetsSearch } from "./openDatasetsSearch.js";
 import { placeAtPoint } from "./placeAtPoint.js";
 import { placesSearch } from "./placesSearch.js";
 import { procurementSearch } from "./procurementSearch.js";
+import { schoolIdeb } from "./schoolIdeb.js";
 import { riverLevels } from "./riverLevels.js";
 import { taxReformCuritiba } from "./taxReformCuritiba.js";
 import { usefulPhones } from "./usefulPhones.js";
@@ -58,4 +60,6 @@ export const tools = [
   cityCalendar,
   cityStatistics,
   susMedicines,
+  schoolIdeb,
+  fuelPrices,
 ] as const;

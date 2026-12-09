@@ -1,11 +1,11 @@
 # SPEC: v0.107.0 The layer 65 desk label is kept only before hours
 
 Asked by the Security Reviewer (F1 and F2 on 0.104.0). **This change publishes nothing**: no workflow run, no tag, no
-merge. It is based on main at 82398eb (0.104.0, PR 143 merged); 0.105.0 is taken by the `school_ideb` pull request and
-0.106.0 by the `fuel_prices` pull request; renumber at merge if needed.
+merge. It is merged with main at c36dc30 (0.106.0: `school_ideb` is 0.105.0, `fuel_prices` 0.106.0; PR 143 is 0.104.0).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
-versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
+versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`. Source: section 3.2 of the
+approved batch spec (`SPEC-new-tools-batch.md`, 2026-12-09), with section 5 decision 4 and its evidence.
 
 ## Goal
 

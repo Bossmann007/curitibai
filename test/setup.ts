@@ -1,4 +1,7 @@
-import { afterEach, beforeEach, vi } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, afterEach, beforeEach, vi } from "vitest";
 import { sharedCache } from "../src/cache.js";
 import { resetHostRefusals } from "../src/http.js";
 import { clearAnaCache } from "../src/sources/ana.js";
@@ -11,6 +14,13 @@ import { clearPublishedState } from "../src/sources/publishedData.js";
 import { resetOverpassCooldown } from "../src/sources/osm.js";
 import { clearReceitaState, RECEITA_GATE } from "../src/sources/receita.js";
 import { clearIbgeState, IBGE_GATE } from "../src/sources/ibge.js";
+import { resetIdebState, setIdebTestHooks } from "../src/sources/ideb.js";
+
+// school_ideb downloads over node:https (not fetch) into a temp folder: every test gets its own empty folder and a
+// transport that fails, so no test reaches INEP or writes under the real os.tmpdir()/curitibai.
+const IDEB_TEST_DIR = mkdtempSync(join(tmpdir(), "curitibai-test-ideb-"));
+afterAll(() => rmSync(IDEB_TEST_DIR, { recursive: true, force: true }));
+let idebTestCount = 0;
 
 // No test may reach the network: any fetch that a test did not stub fails loudly.
 // CNES and PNCP gates: no spacing by default (multi-page tests would wait in real time); the spacing tests set it.
@@ -31,6 +41,13 @@ beforeEach(() => {
   clearGuairaState();
   clearPublishedState();
   resetHostRefusals();
+  resetIdebState();
+  setIdebTestHooks({
+    dir: join(IDEB_TEST_DIR, `t${++idebTestCount}`, "ideb"),
+    transport: async (url) => {
+      throw new Error(`unexpected network call in test: ${url}`);
+    },
+  });
   vi.stubGlobal("fetch", vi.fn(async (input: unknown) => {
     throw new Error(`unexpected network call in test: ${String(input)}`);
   }));
