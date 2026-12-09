@@ -2,7 +2,7 @@
 
 Approved: task brief from Boss (Enzo's choice of item 1 on issue 128, 2026-12-08, and his poteto-mode go-ahead "seguimos com tudo"), not reviewed by Enzo
 Scope widened by Boss on 2026-12-09 from the six categories first briefed (coleta, iluminação pública, árvore,
-trânsito, abordagem social, pavimentação) to all 14 "Principais Serviços" categories and every type on their pages.
+trânsito, abordagem social, pavimentação) to all 14 categories of the 156 site's service list (10 are its "Principais Serviços", 4 are only in its full list) and every type on their pages.
 **This change publishes nothing**: no workflow run, no tag, no merge.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
@@ -16,7 +16,8 @@ A citizen asking about a fallen tree, a street light or a missed rubbish collect
 type, and what the official page says to inform and its limits. The guide gets an optional sub-option for that.
 
 No source gives how often each request is made, so the guide never says "most common" or "most requested": it says
-"Principais Serviços", the site's own heading for the 14 categories.
+"Principais Serviços", the site's heading for 10 of the 14 categories, and labels the other 4 (Abordagem Social,
+Acessibilidade, Alvará Comercial, Armazém da Família, found only in the full list, tab "Todos") as such.
 
 ## Source (read 2026-12-09 UTC)
 
@@ -31,12 +32,12 @@ these pages: the text is hand-written in this project's words (facts and links o
 1. **`topic` input** on `city_service_guide` (`src/tools/cityServiceGuide.ts`): an optional enum of the 14 category
    slugs, only with `service` `156`. With any other `service`, or with `carta_id`, the answer is `invalid_argument`
    ("topic only works with service \"156\""). Without `topic` the 156 guide is byte-for-byte the one it was. The request
-   types are in the answer, not more enum values, so `inputSchema` grows by 402 bytes only.
+   types are in the answer, not more enum values, so `inputSchema` grows by 452 bytes only.
 2. **Data table** `TOPICS_156` (`src/tools/guide156Topics.ts`): per category its page link, a description, its types
    (the page's own names, what each covers, what the page says to inform, limits), notices the page gives for the whole
    category (SAMU 192 for an unconscious or hurt person on Abordagem Social; PROCEC for IPTU revision, benefits and
    change of owner or address), and the official pages the category page itself names (alvará FAQ, PROCEC, Finanças,
-   débitos), told as text and never a step, so no consent step depends on a page the project did not read. A test checks 14 categories, 51 types, the id and count of each page and that every link
+   débitos), told as host and path text with no scheme (never a clickable link) and never a step, so no consent step depends on a page the project did not read. A test checks 14 categories, 51 types, the id and count of each page and that every link
    passes `allowedUrl`.
 3. **The topic guide**: the 156 guide with `title`, `what`, `note` and the envelope (`checked_at` 2026-12-09, a licence
    note naming the category pages) for the category, and the middle steps replaced: an explanation step, the category
@@ -49,7 +50,7 @@ these pages: the text is hand-written in this project's words (facts and links o
    says to extend a tool before adding one.
 5. **Contract and size**: `test/fixtures/tool-contracts.json` gains `topic`; `outputSchema` and the tool's description
    (398 of 400 characters; the description sum is 9,595 of 9,600) are unchanged. Smoke: name, description and
-   inputSchema 35,776 to 36,178 of 50,000 bytes; whole list 137,666 to 138,068 of 160,000.
+   inputSchema 35,776 to 36,228 of 50,000 bytes; whole list 137,666 to 138,118 of 160,000.
 6. **Docs**: `docs/tools.md` (the tool's row, the fixed-link table, the 156 row of the comparison table),
    `docs/sources.md` (robots row, "Central 156 category pages"), README, CHANGELOG 0.92.0, version 0.92.0 in
    `package.json`, `package-lock.json` and `server.json`. ADR 0005: the `outputSchema` size is the measured 94,086 bytes,

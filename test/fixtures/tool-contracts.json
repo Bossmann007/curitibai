@@ -2132,7 +2132,7 @@
           ]
         },
         "topic": {
-          "description": "Only with service 156: a category of the Central 156 \"Principais Serviços\" page, with its request types, what to inform and limits.",
+          "description": "Only with service 156: a category of the Central 156 service list (10 are its \"Principais Serviços\", 4 more are in its full list), with its request types, what to inform and limits.",
           "type": "string",
           "enum": [
             "abordagem_social",

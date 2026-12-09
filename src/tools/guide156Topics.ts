@@ -11,8 +11,10 @@ export interface RequestType156 {
 }
 
 export interface Topic156 {
-  /** The category's name in the site's "Principais Serviços" list. */
+  /** The category's name on the site. */
   name: string;
+  /** Where the index page lists it: its "Principais Serviços" tab (10 categories), or only its full list, tab "Todos" (the other 4). */
+  list: "principais" | "todos";
   /** The category page (id from the site's list), read 2026-12-09. */
   url: string;
   covers: string;
@@ -21,7 +23,7 @@ export interface Topic156 {
   notice?: string;
   /** This project's own rule for the conversation (not from the page). */
   chatRule?: string;
-  /** Official pages the category page itself names: told as text, never opened by this project nor offered as a step. */
+  /** Official pages the category page itself names: told as host/path text (no scheme), never opened by this project nor offered as a step. */
   extra?: readonly { what: string; url: string }[];
 }
 
@@ -37,6 +39,7 @@ const SAME_ACCESS = "Se o local segue as regras de acessibilidade para deficient
 export const TOPICS_156 = topics({
   abordagem_social: {
     name: "Abordagem Social - Situação de Rua",
+    list: "todos",
     url: page("Abordagem-Social-Situacao-de-Rua", 440),
     covers: "Equipe de abordagem social para quem vive na rua, adulto, idoso, criança ou adolescente, em via pública.",
     notice:
@@ -52,6 +55,7 @@ export const TOPICS_156 = topics({
   },
   acessibilidade: {
     name: "Acessibilidade",
+    list: "todos",
     url: page("Acessibilidade", 373),
     covers:
       "Elevadores de terminais e estações-tubo, rampas, ônibus adaptado e vagas reservadas: estudo de instalação e conserto.",
@@ -66,8 +70,9 @@ export const TOPICS_156 = topics({
   },
   alvara_comercial: {
     name: "Alvará Comercial",
+    list: "todos",
     url: page("Alvara-Comercial", 438),
-    covers: "Manifestações sobre alvará comercial. A página manda ver antes as respostas frequentes da Prefeitura.",
+    covers: "Manifestações sobre alvará comercial. A página diz que a informação sobre o tema pode ser consultada na página de perguntas e respostas da Prefeitura.",
     extra: [
       {
         what: "as perguntas e respostas frequentes da Prefeitura sobre alvará comercial",
@@ -84,6 +89,7 @@ export const TOPICS_156 = topics({
   },
   animais: {
     name: "Animais",
+    list: "principais",
     url: page("Animais", 6),
     covers: "Fiscalização de cão bravo que ataca pessoas na rua e denúncia de maus-tratos a animal doméstico.",
     types: [
@@ -96,6 +102,7 @@ export const TOPICS_156 = topics({
   },
   armazem_da_familia: {
     name: "Armazém da Família",
+    list: "todos",
     url: page("Armazem-da-Familia", 241),
     covers: "Pedidos sobre os Armazéns da Família, do preço ao cadastro, passando por segurança, estrutura e atendimento.",
     types: [
@@ -108,6 +115,7 @@ export const TOPICS_156 = topics({
   },
   calcadas: {
     name: "Calçadas",
+    list: "principais",
     url: page("Calcadas", 88),
     covers: "Fiscalização de calçada que falta ou está obstruída, em terreno baldio ou edificado.",
     types: [
@@ -121,6 +129,7 @@ export const TOPICS_156 = topics({
   },
   coleta: {
     name: "Coleta",
+    list: "principais",
     url: page("Coleta", 27),
     covers:
       "Coleta de entulho e caliça (até 5 carrinhos de mão), de resíduo vegetal de jardim (até 10) e reclamação sobre a " +
@@ -147,6 +156,7 @@ export const TOPICS_156 = topics({
   },
   disque_solidariedade: {
     name: "Disque Solidariedade",
+    list: "principais",
     url: page("Disque-Solidariedade", 33),
     covers: "Agendar a retirada em casa de doações: eletrônicos, eletrodomésticos e móveis ainda utilizáveis.",
     types: [
@@ -159,6 +169,7 @@ export const TOPICS_156 = topics({
   },
   fiscalizacao_comercio: {
     name: "Fiscalização do comércio estabelecido",
+    list: "principais",
     url: page("Fiscalizacao-do-comercio-estabelecido", 52),
     covers: "Fiscalização de comércio e de templo religioso: situação regular e obediência ao alvará de funcionamento.",
     types: [
@@ -171,6 +182,7 @@ export const TOPICS_156 = topics({
   },
   iptu: {
     name: "IPTU",
+    list: "principais",
     url: page("IPTU", 63),
     covers: "Informação, reclamação e sugestão sobre o IPTU e a taxa de coleta de lixo.",
     notice:
@@ -191,12 +203,14 @@ export const TOPICS_156 = topics({
   },
   iluminacao_publica: {
     name: "Iluminação Pública",
+    list: "principais",
     url: page("Iluminacao-Publica", 58),
-    covers: "Conserto da iluminação pública da rua, como lâmpada queimada e peças da luminária.",
-    types: [{ name: "Manutenção", covers: "Reparo de ponto de luz na rua: lâmpada, luminária ou poste." }],
+    covers: "Conserto da iluminação pública da rua, como a troca de lâmpadas e a inspeção das luminárias.",
+    types: [{ name: "Manutenção", covers: "Reparo de ponto de luz na rua: troca de lâmpadas e inspeção de poste." }],
   },
   pavimentacao: {
     name: "Pavimentação",
+    list: "principais",
     url: page("Pavimentacao", 424),
     covers: "Análise e orçamento para asfaltar, conserto do pavimento e recuperação total de vias.",
     types: [
@@ -215,6 +229,7 @@ export const TOPICS_156 = topics({
   },
   transito: {
     name: "Trânsito",
+    list: "principais",
     url: page("Transito", 121),
     covers: "Fiscalização de estacionamento irregular, via bloqueada e veículo abandonado na rua.",
     types: [
@@ -238,6 +253,7 @@ export const TOPICS_156 = topics({
   },
   arvore: {
     name: "Árvore",
+    list: "principais",
     url: page("Arvore", 9),
     covers:
       "Árvore ou galho caído na rua, avaliação de corte, corte irregular, poda de manutenção, mudas e toco. A página diz " +
@@ -266,7 +282,7 @@ export const TOPICS_156 = topics({
       },
       {
         name: "Mudas em vias públicas",
-        covers: "Plantio de muda nova, ou reposição e cuidado de muda recém-plantada na rua.",
+        covers: "Análise de viabilidade de plantio de muda nova; reposição ou cuidado de muda recém-plantada na rua.",
         limit: "vale só para árvore jovem, recém-plantada na rua",
       },
       {

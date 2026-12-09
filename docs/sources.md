@@ -2437,12 +2437,15 @@ words; [ADR 0010](adr/0010-service-guides-consent-at-every-step.md): the citizen
 Requested once each, one pass, 2 s apart, curl with User-Agent `curitibai-research`, all 200 and no redirect;
 `robots.txt` read first (200, `User-agent: *` / `Disallow: /APP/`) and again before the second batch, unchanged:
 
-- The services index, `/Servico/Veja-todos-servicos-para-atender-cidadao-da-central-156-prefeitura-curitiba`. Its
-  "Principais Serviços" list has 14 categories, with the ids used here: Abordagem Social - Situação de Rua 440,
+- The services index, `/Servico/Veja-todos-servicos-para-atender-cidadao-da-central-156-prefeitura-curitiba`. It has two
+  tabs: "Todos" (14 categories) and "Principais Serviços" (10 of them: ids 52, 88, 63, 27, 58, 9, 33, 6, 121 and 424,
+  that is Fiscalização do comércio estabelecido, Calçadas, IPTU, Coleta, Iluminação Pública, Árvore, Disque
+  Solidariedade, Animais, Trânsito and Pavimentação). Abordagem Social, Acessibilidade, Alvará Comercial and Armazém da
+  Família are only in "Todos". The 14 and their ids: Abordagem Social - Situação de Rua 440,
   Acessibilidade 373, Alvará Comercial 438, Animais 6, Armazém da Família 241, Calçadas 88, Coleta 27, Disque
   Solidariedade 33, Fiscalização do comércio estabelecido 52, IPTU 63, Iluminação Pública 58, Pavimentação 424,
-  Trânsito 121 and Árvore 9. The list gives no frequency or ranking of any kind, so the guides say "Principais
-  Serviços" (the site's heading), never "most requested" or "most common".
+  Trânsito 121 and Árvore 9. Neither tab gives a frequency or ranking of any kind, so the guides say "Principais
+  Serviços" only for the 10 and label the other 4 as from the full list, never "most requested" or "most common".
 - The 14 category pages, `/Servico/<Name>/<id>/Veja-todos-tipos-servicos-para-atender-cidadao-da-central-156-prefeitura-curitiba`.
   The name segment was requested without accents (`Arvore`, `Iluminacao-Publica`; the index writes them with accents);
   only the ASCII forms were requested, and they are the links the guides give. Each page has a category description
@@ -2465,8 +2468,8 @@ person unconscious or hurt, call SAMU 192; person disoriented or lost, the reque
 revision, tax benefits and change of owner or address only through PROCEC). The pages give no deadline, so the guides
 promise none. The Árvore page sends pruning waste to the Coleta category, type Vegetais, and the guide says so.
 
-Pages the category pages themselves name, told as text in the explanation step (never as a step, so no consent step
-depends on them) and **not opened by this project**: the Prefeitura's alvará FAQ
+Pages the category pages themselves name, told as host/path text with no scheme in the explanation step (never as a step or a clickable
+link, so no consent step depends on them) and **not opened by this project**: the Prefeitura's alvará FAQ
 (`www.curitiba.pr.gov.br/servicos/alvara-comercial-perguntas-e-respostas-frequentes/695`) on the Alvará Comercial page,
 and `procec.curitiba.pr.gov.br`, `financas.curitiba.pr.gov.br` and `isscuritiba.curitiba.pr.gov.br/GtmConsultaDebito/`
 on the IPTU page. All are in the Prefeitura's zone, so they pass the allowlist (a test checks it).

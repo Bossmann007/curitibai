@@ -732,7 +732,7 @@ export const cityServiceGuideInput = {
   topic: z
     .enum(TOPIC_156_IDS)
     .optional()
-    .describe("Only with service 156: a category of the Central 156 \"Principais Serviços\" page, with its request types, what to inform and limits."),
+    .describe("Only with service 156: a category of the Central 156 service list (10 are its \"Principais Serviços\", 4 more are in its full list), with its request types, what to inform and limits."),
   carta_id: z
     .number()
     .int()
@@ -1013,10 +1013,16 @@ async function answer(
   };
 }
 
+/** Host and path with no scheme: text a client does not turn into a link, for a page this project never opened. */
+const hostPath = (url: string) => {
+  const u = new URL(url);
+  return u.host + (u.pathname === "/" ? "" : u.pathname);
+};
+
 const typeLine = (t: RequestType156) =>
   `"${t.name}": ${t.covers}` + (t.inform ? ` O que informar: ${t.inform}.` : "") + (t.limit ? ` Limite: ${t.limit}.` : "");
 
-/** The 156 guide narrowed to one category of its "Principais Serviços" page (since 0.92.0); every step but the middle ones is the 156 guide's. */
+/** The 156 guide narrowed to one category of its service list (since 0.92.0); every step but the middle ones is the 156 guide's. */
 function guideForTopic(id: Topic156Id): GuideDef {
   const t = TOPICS_156[id];
   const notice = t.notice === undefined ? "" : `${t.notice} `;
@@ -1024,11 +1030,15 @@ function guideForTopic(id: Topic156Id): GuideDef {
   const named =
     t.extra === undefined
       ? ""
-      : ` A página da categoria também indica ${t.extra.map((e) => `${e.what} (${e.url})`).join("; ")}; o CuritibAI não abriu essas páginas.`;
+      : ` A página da categoria também indica ${t.extra.map((e) => `${e.what} (${hostPath(e.url)})`).join("; ")}; o CuritibAI não abriu essas páginas.`;
   return {
     ...GUIDES["156"],
     title: `Central 156, ${t.name}: tipos de pedido e o que informar`,
-    what: `Categoria "${t.name}" dos Principais Serviços da Central 156. ${notice}${t.covers} Também pelo telefone 156.`,
+    what:
+      (t.list === "principais"
+        ? `Categoria "${t.name}" dos Principais Serviços da Central 156. `
+        : `Categoria "${t.name}" da lista completa de serviços da Central 156 (não está entre os Principais Serviços do site). `) +
+      `${notice}${t.covers} Também pelo telefone 156.`,
     fromDocument: {
       checkedAt: GUIDES_0_92_CHECKED_AT,
       licenseNote:
@@ -1038,8 +1048,8 @@ function guideForTopic(id: Topic156Id): GuideDef {
     },
     note:
       `Guide note (156, ${id}): written from the category page read on ${GUIDES_0_92_CHECKED_AT}; this server does not ` +
-      "fetch it, so the types and limits may have changed: follow what the official page says. \"Principais Serviços\" is " +
-      "the site's own heading; no source ranks the categories. Not verified: the fields the form asks for, and service " +
+      "fetch it, so the types and limits may have changed: follow what the official page says. The site's \"Principais Serviços\" tab " +
+      "lists 10 of the 14 categories (the other 4 are only in its full list); no source ranks the categories. Not verified: the fields the form asks for, and service " +
       "deadlines (the page gives none). Whether the site asks for the login before or after the type was not verified. Never promise a deadline or an outcome. ",
     steps: [
       FIRST_STEP,
@@ -1079,7 +1089,7 @@ export function cityServiceGuideResult(
   return guideResult(id, GUIDES[id], openStep, catalog, ctx, notePrefix, requested);
 }
 
-/** The 156 guide for one category of its "Principais Serviços" page (service 156 with a topic). */
+/** The 156 guide for one category of its service list (service 156 with a topic). */
 export function topic156Result(
   topic: Topic156Id,
   openStep: number | undefined,

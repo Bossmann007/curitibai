@@ -41,11 +41,35 @@ const PAGES = {
 
 const PAGE_TAIL = "Veja-todos-tipos-servicos-para-atender-cidadao-da-central-156-prefeitura-curitiba";
 
+/** The ten categories of the index page's "Principais Serviços" tab (ids 52, 88, 63, 27, 58, 9, 33, 6, 121, 424). */
+const PRINCIPAIS = [
+  "fiscalizacao_comercio",
+  "calcadas",
+  "iptu",
+  "coleta",
+  "iluminacao_publica",
+  "arvore",
+  "disque_solidariedade",
+  "animais",
+  "transito",
+  "pavimentacao",
+];
+
 describe("156 topics: the table", () => {
-  it("has the 14 categories of the site's \"Principais Serviços\" list and its 51 request types, nothing else", () => {
+  it("has the 14 categories of the site's service list and their 51 request types, nothing else", () => {
     expect([...TOPIC_156_IDS].sort()).toEqual(Object.keys(PAGES).sort());
     expect(TOPIC_156_IDS).toHaveLength(14);
     expect(TOPIC_156_IDS.reduce((n, id) => n + TOPICS_156[id].types.length, 0)).toBe(51);
+  });
+
+  it("10 categories are the site's \"Principais Serviços\"; the other 4 come only from its full list", () => {
+    expect(TOPIC_156_IDS.filter((id) => TOPICS_156[id].list === "principais").sort()).toEqual([...PRINCIPAIS].sort());
+    expect(TOPIC_156_IDS.filter((id) => TOPICS_156[id].list === "todos").sort()).toEqual([
+      "abordagem_social",
+      "acessibilidade",
+      "alvara_comercial",
+      "armazem_da_familia",
+    ]);
   });
 
   it.each(TOPIC_156_IDS)("%s: the category page link is the official one for its id and passes the allowlist", (id) => {
@@ -72,7 +96,14 @@ describe("156 topics: one guide per category", () => {
     const o = await topicGuide(id);
     expect(o.data.service).toBe("156");
     expect(o.data.title).toContain(t.name);
-    expect(o.data.what).toContain("Principais Serviços");
+    if (t.list === "principais") {
+      expect(o.data.what).toContain("dos Principais Serviços da Central 156");
+    } else {
+      expect(o.data.what).toContain("lista completa de serviços da Central 156");
+      expect(o.data.what).toMatch(/não está entre os Principais Serviços/);
+      expect(o.data.what).not.toMatch(/dos Principais Serviços da Central/);
+    }
+    expect(o.note).toMatch(/lists 10 of the 14 categories/);
     const linked = steps(o).filter((s) => s.url !== null);
     expect(linked.map((s) => s.url)).toEqual([t.url]);
     expect(steps(o)[2]!.url).toBe(t.url);
@@ -130,7 +161,7 @@ describe("156 topics: one guide per category", () => {
   it("iluminação pública: one type, and the page's examples", async () => {
     const t = fullText(await topicGuide("iluminacao_publica"));
     expect(t).toContain("Manutenção");
-    expect(t).toMatch(/lâmpada queimada/);
+    expect(t).toMatch(/troca de lâmpadas/);
     expect(TOPICS_156.iluminacao_publica.types).toHaveLength(1);
   });
 
@@ -184,7 +215,9 @@ describe("156 topics: one guide per category", () => {
       expect(t).toContain(name);
     }
     const faq = "https://www.curitiba.pr.gov.br/servicos/alvara-comercial-perguntas-e-respostas-frequentes/695";
-    expect(steps(o)[1]!.action).toContain(faq);
+    expect(steps(o)[1]!.action).toContain("www.curitiba.pr.gov.br/servicos/alvara-comercial-perguntas-e-respostas-frequentes/695");
+    expect(o.data.what).toMatch(/pode ser consultada/);
+    expect(fullText(o)).not.toMatch(/manda ver antes/);
     expect(steps(o)[1]!.action).toMatch(/o CuritibAI não abriu essas páginas/);
     expect(steps(o).some((s) => s.url === faq)).toBe(false);
   });
@@ -223,7 +256,9 @@ describe("156 topics: one guide per category", () => {
     const o = await topicGuide("iptu");
     const t = fullText(o);
     expect(t).toMatch(/revisão, benefícios fiscais e mudança de titular ou de endereço são protocolados só no PROCEC/);
-    for (const e of TOPICS_156.iptu.extra ?? []) expect(steps(o)[1]!.action).toContain(e.url);
+    for (const host of ["procec.curitiba.pr.gov.br", "financas.curitiba.pr.gov.br", "isscuritiba.curitiba.pr.gov.br/GtmConsultaDebito/"]) {
+      expect(steps(o)[1]!.action).toContain(host);
+    }
     expect(steps(o).filter((s) => s.url !== null).map((s) => s.url_host)).toEqual(["156.curitiba.pr.gov.br"]);
   });
 
@@ -234,6 +269,19 @@ describe("156 topics: one guide per category", () => {
         expect(steps(o).some((s) => s.url === e.url || (s.consent ?? "").includes(new URL(e.url).hostname)), e.url).toBe(false);
       }
     }
+  });
+
+  it("pages this project never opened are text with no scheme: nothing in a step is a clickable URL", async () => {
+    for (const id of TOPIC_156_IDS) {
+      const o = await topicGuide(id);
+      for (const s of steps(o)) {
+        if (s.url === null) expect(`${s.action} ${s.consent ?? ""}`, `${id} #${s.step}`).not.toMatch(/https?:\/\//i);
+      }
+    }
+  });
+
+  it("mudas keeps the page's análise de viabilidade", async () => {
+    expect(fullText(await topicGuide("arvore"))).toMatch(/análise de viabilidade/i);
   });
 
   it("says the login order was not verified", async () => {
@@ -306,6 +354,8 @@ describe("156 topics: the tool", () => {
     const props = tool.inputSchema.properties as Record<string, { type?: string; enum?: string[]; description?: string }>;
     expect(props.topic!.enum).toEqual([...TOPIC_156_IDS]);
     expect(props.topic!.description).toMatch(/service 156/);
+    expect(props.topic!.description).toMatch(/Principais Serviços/);
+    expect(props.topic!.description).toMatch(/full list/);
     expect(props.topic!.description!.length).toBeLessThanOrEqual(260);
   });
 });
