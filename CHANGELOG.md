@@ -30,6 +30,9 @@ the `school_ideb` and `fuel_prices` work; renumber at merge if needed.)
   four types.
 - Known gap, unchanged and out of scope: "Contato: <name>, [masked]" passes the person filter on 48 and 66 (and on every
   other type with it), as before.
+- Known limits of the layer 65 desk label: it is kept only before hours starting with a digit; before weekday-first
+  hours ("-Sábado, das 9h às 13h") the record's hours fail closed to one marker (tested). A bare "Atendimento:" followed
+  by "-<name>" passes the person filter on every type, as before.
 
 ## 0.103.0 - 2026-12-09
 

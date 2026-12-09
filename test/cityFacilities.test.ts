@@ -3638,6 +3638,13 @@ describe("v0.103.0: social and culture head offices and specialised libraries (l
       expect(JSON.stringify(out)).not.toMatch(/Fulana/);
     });
 
+    it("biblioteca especializada: a desk label followed by weekday-first hours fails closed to one marker (known limit)", async () => {
+      const id = "biblioteca especializada";
+      const observacao = "Atendimento Recepção:\r\n-2ª a 6ª feira, das 9h às 12h\r\nAtendimento Secretaria:\r\n-Sábado, das 9h às 13h";
+      stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao })), contentType: JSON_TYPE } });
+      expect((await search({ type: id })).data.items[0]!.hours).toEqual([HIDDEN_PERSON_LINE]);
+    });
+
     it.each(SHELTER_TYPES)("%s still skips a record naming a shelter and keeps the CRAS hours lines the live layers carry", async (id) => {
       const observacao = "Atendimento:\r\n-2ª a 6ª feira, das 8h às 12h e das 13h às 17h\r\nVinculado ao CRAS Inventado.\r\nAntigo CRAS Inventado.";
       stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao }), record(2, { nome: "Casa de Passagem Inventada", nome_completo: "Casa de Passagem Inventada" })), contentType: JSON_TYPE } });
