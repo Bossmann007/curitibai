@@ -16,7 +16,7 @@ the codes, or the answer shape. Record what was compared and when.
 ## Changes
 
 1. `docs/sources.md`, `tax_reform_curitiba` table: a "Checked on 2026-12-09" row with the release diff, the live answers,
-   the rate drift that 1.7.3 does not explain, and the open item on `aliquotaPropria` / `formaAplicacao`.
+   the rate drift that the public 1.7.3 diff does not contain (cause not verified), and the open item on `aliquotaPropria` / `formaAplicacao`.
 2. `test/taxReform.test.ts`: a federal answer that also carries `aliquotaPropria` and `formaAplicacao` (the shape served
    on 2026-12-09, with invented values) still gives `cbs_pct` from `aliquotaReferencia`.
 3. Version 0.119.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.119.0.
@@ -24,7 +24,7 @@ the codes, or the answer shape. Record what was compared and when.
 ## Out of scope
 
 Returning `aliquotaPropria` / `formaAplicacao`: that changes the output schema, so it waits for the owner. The tool
-code and its answers. The calculation `POST`. The NCM list, which was not fetched live.
+code (its live 2026 rates changed at the source, not here). The calculation `POST`. The NCM list, which was not fetched live.
 
 ## Check
 
