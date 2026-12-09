@@ -2,6 +2,21 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.116.0 - 2026-12-09
+
+Security fix (repository tooling only, no server or tool change): two low findings the Security Reviewer left on PR 147.
+Version: main is 0.111.0 and 0.112.0 to 0.115.0 are queued ahead, so this takes 0.116.0.
+
+- `scripts/publish-data-file.sh` no longer hands `GH_TOKEN` to CMD by default. A caller that needs it passes
+  `--pass-gh-token` as the first argument; only `receita-version.yml` does (the Receita checker opens its issue).
+  `fuel-prices.yml` drops its `env -u GH_TOKEN` prefix, now the default. An unknown flag exits 2 before any git command.
+- `scripts/publish-data-file.sh` and `scripts/publish-data.sh` exit 1 and publish nothing when a file they copy between
+  the `data` checkout and the data folder, or its folder, is a symlink. Before, a dangling symlink on the `data` branch
+  was written through after the collector ran, and a symlink left by the collector was followed and its target published.
+- `test/workflows.test.ts`: CMD sees no `GH_TOKEN` without the flag and sees it with it; only the Receita workflow passes
+  it; for both scripts, a symlinked file on either side, a dangling one, and a symlinked folder are refused, while a
+  regular file still publishes. ADR 0007 updated.
+
 ## 0.111.0 - 2026-12-09
 
 Fix (repository tooling only, no server or tool change): the PR-size guard (`scripts/pr-size.mjs`) now counts `test/`

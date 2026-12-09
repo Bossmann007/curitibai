@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,15 +20,17 @@ const runLine = (name: string) => {
   expect(runs, name).toHaveLength(1);
   return (runs[0] ?? "").replace(/^\s*- run: /, "").trimEnd();
 };
-const FUEL_RUN = 'scripts/publish-data-file.sh fuel/curitiba.json "ANP fuel prices for Curitiba" env -u GH_TOKEN node scripts/fetch-fuel-prices.mjs';
-const RECEITA_RUN = 'scripts/publish-data-file.sh receita/version.json "Receita calculator version" node scripts/check-receita-version.mjs';
+const FUEL_RUN = 'scripts/publish-data-file.sh fuel/curitiba.json "ANP fuel prices for Curitiba" node scripts/fetch-fuel-prices.mjs';
+const RECEITA_RUN = 'scripts/publish-data-file.sh --pass-gh-token receita/version.json "Receita calculator version" node scripts/check-receita-version.mjs';
 
-function runStubbed(line: string) {
+/** `git` and `node` are stubs; `stub.git` runs on `checkout` (in the publish checkout), `stub.node` in the data folder. */
+function runStubbed(line: string, stub: { git?: string; node?: string; branchExists?: boolean } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "curitibai-publish-test-"));
   try {
     const log = join(dir, "calls.log");
-    writeFileSync(join(dir, "git"), `#!/usr/bin/env bash\necho "git $*" >> "${log}"\n[[ " $* " == *" ls-remote "* ]] && exit 2\nexit 0\n`);
-    writeFileSync(join(dir, "node"), `#!/usr/bin/env bash\necho "node $* GH_TOKEN=\${GH_TOKEN-<unset>} DATA_DIR=\${CURITIBAI_DATA_DIR:+set}" >> "${log}"\nexit 7\n`);
+    const lsRemote = stub.branchExists ? 0 : 2;
+    writeFileSync(join(dir, "git"), `#!/usr/bin/env bash\necho "git $*" >> "${log}"\n[[ " $* " == *" ls-remote "* ]] && exit ${lsRemote}\nif [[ " $* " == *" checkout "* ]]; then cd "$2" && { ${stub.git ?? ":"}; }; fi\nexit 0\n`);
+    writeFileSync(join(dir, "node"), `#!/usr/bin/env bash\necho "node $* GH_TOKEN=\${GH_TOKEN-<unset>} DATA_DIR=\${CURITIBAI_DATA_DIR:+set}" >> "${log}"\ncd "$CURITIBAI_DATA_DIR" && { ${stub.node ?? ":"}; }\nexit 7\n`);
     chmodSync(join(dir, "git"), 0o755);
     chmodSync(join(dir, "node"), 0o755);
     writeFileSync(log, "");
@@ -223,7 +225,7 @@ describe("GitHub Actions workflows", () => {
     expect(body.filter((l) => /\bpubgit push\b/.test(l))).toEqual(['  if pubgit push -q origin "HEAD:refs/heads/$BRANCH"; then']);
     expect(body.join("\n")).not.toMatch(/--force|\+HEAD|refs\/heads\/main|add -A|add \.|events\/|phones\/|\beval\b|bash -c|set -x|export /);
     expect(body.filter((l) => /git -C "\$pub" add /.test(l))).toEqual(['    git -C "$pub" add -- "$FILE"']);
-    expect(body.filter((l) => l.includes('"$@"') && !/pubgit\(\)/.test(l))).toEqual(['CURITIBAI_DATA_DIR="$data" "$@" || code=$?']);
+    expect(body.filter((l) => l.includes('"$@"') && !/pubgit\(\)/.test(l))).toEqual(['"${cmd_env[@]}" CURITIBAI_DATA_DIR="$data" "$@" || code=$?']);
     expect(body.filter((l) => /for attempt in 1 2/.test(l))).toHaveLength(1);
   });
 
@@ -237,11 +239,84 @@ describe("GitHub Actions workflows", () => {
     expect(receita.status).toBe(7);
   });
 
+  it("publish-data-file.sh: CMD never sees GH_TOKEN unless --pass-gh-token comes first; only the Receita workflow passes it", () => {
+    const args = 'fuel/curitiba.json "x" node scripts/fetch-fuel-prices.mjs';
+    const node = (r: ReturnType<typeof runStubbed>) => r.calls.filter((c) => c.startsWith("node "));
+    expect(node(runStubbed(`scripts/publish-data-file.sh ${args}`))).toEqual(["node scripts/fetch-fuel-prices.mjs GH_TOKEN=<unset> DATA_DIR=set"]);
+    expect(node(runStubbed(`scripts/publish-data-file.sh --pass-gh-token ${args}`))).toEqual([
+      "node scripts/fetch-fuel-prices.mjs GH_TOKEN=fake-token DATA_DIR=set",
+    ]);
+    expect(workflows.filter((w) => w.text.includes("--pass-gh-token")).map((w) => w.name)).toEqual(["receita-version.yml"]);
+  });
+
+  describe("symlinks between the publish checkout and the data folder are refused (exit 1, nothing pushed)", () => {
+    const FILE_RUN = 'scripts/publish-data-file.sh fuel/curitiba.json "x" node scripts/fetch-fuel-prices.mjs';
+    const DATA_RUN = "scripts/publish-data.sh";
+    const outside = () => {
+      const d = mkdtempSync(join(tmpdir(), "curitibai-outside-"));
+      return { target: join(d, "target.json"), done: () => rmSync(d, { recursive: true, force: true }) };
+    };
+    const publishes = (c: string) => / add -- | commit | push /.test(c);
+    const refused = (r: ReturnType<typeof runStubbed>, nodeRan: boolean) => {
+      expect(r.status).toBe(1);
+      expect(r.stderr).toMatch(/refusing symlink/);
+      expect(r.calls.some((c) => c.startsWith("node "))).toBe(nodeRan);
+      expect(r.calls.filter(publishes)).toEqual([]);
+    };
+
+    for (const [run, file] of [[FILE_RUN, "fuel/curitiba.json"], [DATA_RUN, "events/events.json"]] as const) {
+      const dirName = file.split("/")[0];
+      it(`${run.split(" ")[0]}: a regular file still publishes (control)`, () => {
+        const r = runStubbed(run, { node: `mkdir -p ${dirName} && echo '{}' > ${file}` });
+        expect(r.status).toBe(7);
+        expect(r.calls.filter(publishes)).toEqual([expect.stringContaining(` add -- `)]);
+      });
+      it(`${run.split(" ")[0]}: a symlink in the data branch checkout, before CMD runs`, () => {
+        const o = outside();
+        writeFileSync(o.target, "secret");
+        try {
+          refused(runStubbed(run, { branchExists: true, git: `mkdir -p ${dirName} && ln -s "${o.target}" ${file}` }), false);
+        } finally {
+          o.done();
+        }
+      });
+      it(`${run.split(" ")[0]}: a dangling symlink in the checkout is not written through after CMD`, () => {
+        const o = outside();
+        try {
+          refused(runStubbed(run, { branchExists: true, git: `mkdir -p ${dirName} && ln -s "${o.target}" ${file}`, node: `mkdir -p ${dirName} && echo '{}' > ${file}` }), false);
+          expect(existsSync(o.target)).toBe(false);
+        } finally {
+          o.done();
+        }
+      });
+      it(`${run.split(" ")[0]}: CMD leaves a symlinked file in the data folder`, () => {
+        const o = outside();
+        writeFileSync(o.target, "secret");
+        try {
+          refused(runStubbed(run, { node: `mkdir -p ${dirName} && ln -s "${o.target}" ${file}` }), true);
+        } finally {
+          o.done();
+        }
+      });
+      it(`${run.split(" ")[0]}: CMD leaves a symlinked folder in the data folder`, () => {
+        const o = outside();
+        writeFileSync(o.target.replace(/target\.json$/, file.split("/")[1]!), "secret");
+        try {
+          refused(runStubbed(run, { node: `ln -s "${o.target.replace(/\/target\.json$/, "")}" ${dirName}` }), true);
+        } finally {
+          o.done();
+        }
+      });
+    }
+  });
+
   it("publish-data-file.sh: refuses any other file, or fewer than three arguments, before any git command", () => {
     for (const line of [
       'scripts/publish-data-file.sh events/events.json "x" node scripts/check-receita-version.mjs',
       'scripts/publish-data-file.sh ../fuel/curitiba.json "x" node scripts/check-receita-version.mjs',
       'scripts/publish-data-file.sh fuel/curitiba.json "x"',
+      'scripts/publish-data-file.sh --pass-gh-token fuel/curitiba.json "x"',
+      'scripts/publish-data-file.sh --other fuel/curitiba.json "x" node scripts/fetch-fuel-prices.mjs',
     ]) {
       const r = runStubbed(line);
       expect(r.status, line).toBe(2);

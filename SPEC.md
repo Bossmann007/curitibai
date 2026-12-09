@@ -1,32 +1,29 @@
-# SPEC: v0.111.0 The PR-size guard counts tests and accepts only checkable reasons
+# SPEC: v0.116.0 Publish scripts give CMD no token by default and refuse symlinks
 
-Asked by the principles Part A audit (FAIL, PR <= 400 lines). **This change publishes nothing**: no workflow run, no
-tag, no merge. Merged with main at 0.107.0; the brief reserves 0.108.0 to 0.110.0 (open PR 145 is 0.109.0), so 0.111.0.
+Asked by the Security Reviewer's two low findings on merged PR 147. **This change publishes nothing**: no workflow run, no
+tag, no merge. main is 0.111.0 and 0.112.0 to 0.115.0 are queued ahead, so 0.116.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-A pull request over 400 changed lines fails unless it is generated files or a mechanical rename. PR 139 (2671 lines) and
-PR 141 (1720) passed through the free-text "Large PR because:" escape, and PR 140 said 211 lines when it was 397,
-because `test/` was not counted.
+A new caller of `scripts/publish-data-file.sh` cannot hand `GH_TOKEN` to its command by forgetting a prefix, and neither
+publish script reads or writes through a symlink between the `data` checkout and the data folder.
 
 ## Changes
 
-1. `scripts/pr-size.mjs` (+ `.d.mts`): `test/` counts; excluded are lockfiles and the two generated snapshots
-   `test/fixtures/tool-contracts.json` and `test/fixtures/structured-outputs.json`. Over the limit, the body line is
-   accepted only as `generated: <paths>` (named files of the diff with an `@generated` or `DO NOT EDIT` marker in their first 10 lines stop
-   counting, the rest must fit in 400) or
-   `mechanical rename OLD -> NEW` (each deleted line with OLD replaced by NEW equals its paired added line, no other line changes); otherwise exit 1 with the reason.
-2. `test/prSize.test.ts`: a blocked and an allowed case for each kind; PR 140's 397 lines.
-3. `CONTRIBUTING.md` "Tamanho do pull request"; CHANGELOG 0.111.0; version in `package.json`, `package-lock.json` and
-   `server.json`.
+1. `scripts/publish-data-file.sh`: CMD runs under `env -u GH_TOKEN` unless the first argument is `--pass-gh-token`.
+2. Both publish scripts: before each copy, the source, the destination and their folders must not be symlinks; otherwise
+   exit 1 with `refusing symlink at <path>; nothing published`.
+3. `receita-version.yml` passes `--pass-gh-token`; `fuel-prices.yml` drops `env -u GH_TOKEN`.
+4. `test/workflows.test.ts`: token hidden by default and visible with the flag; symlinks refused in both scripts.
+5. ADR 0007; CHANGELOG 0.116.0; version in `package.json`, `package-lock.json` and `server.json`.
 
 ## Out of scope
 
-Already merged PRs; the workflow file; any server, tool or ceiling change.
+Splitting each job into an unprivileged collector and a privileged publisher (follow-up); any server or tool change.
 
 ## Check
 
-`scripts/verify` exit 0; `node scripts/pr-size.mjs origin/main HEAD` on this branch.
+`scripts/verify` exit 0; `npx vitest run test/workflows.test.ts`.

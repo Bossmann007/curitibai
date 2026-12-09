@@ -7,13 +7,19 @@
 #      because another writer moved `data` meanwhile is redone once on the new tip (fetch, reset, copy, commit again);
 #      a second rejection exits 1.
 # FILE must be one of the allowed single-file writers below; events/ and phones/ belong to scripts/publish-data.sh.
-# Exits with CMD's exit code (after publishing). Needs GITHUB_REPOSITORY and GH_TOKEN (contents: write). CMD inherits
-# GH_TOKEN: a caller whose CMD must not see it prefixes `env -u GH_TOKEN` (fuel-prices.yml does).
+# Exits with CMD's exit code (after publishing), or 1 when FILE or its folder is a symlink on either side.
+# Needs GITHUB_REPOSITORY and GH_TOKEN (contents: write). CMD runs without GH_TOKEN unless the first argument is
+# --pass-gh-token (only receita-version.yml: the Receita checker opens an issue).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+cmd_env=(env -u GH_TOKEN)
+if [[ ${1-} == --pass-gh-token ]]; then
+  cmd_env=(env)
+  shift
+fi
 if (( $# < 3 )); then
-  echo "usage: scripts/publish-data-file.sh FILE LABEL CMD [ARG...]" >&2
+  echo "usage: scripts/publish-data-file.sh [--pass-gh-token] FILE LABEL CMD [ARG...]" >&2
   exit 2
 fi
 FILE=$1
@@ -30,6 +36,15 @@ esac
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is not set}"
 : "${GH_TOKEN:?GH_TOKEN is not set}"
 BRANCH=data
+
+refuse_symlinks() {
+  for p; do
+    if [[ -L $p || -L $(dirname "$p") ]]; then
+      echo "publish-data-file: refusing symlink at ${p#"$work"/}; nothing published" >&2
+      exit 1
+    fi
+  done
+}
 
 work="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/curitibai-publish.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
@@ -55,17 +70,19 @@ else
   exit 1
 fi
 
+refuse_symlinks "$pub/$FILE" "$data/$FILE"
 if [[ -f "$pub/$FILE" ]]; then
   mkdir -p "$data/$(dirname "$FILE")"
   cp "$pub/$FILE" "$data/$FILE"
 fi
 
 code=0
-CURITIBAI_DATA_DIR="$data" "$@" || code=$?
+"${cmd_env[@]}" CURITIBAI_DATA_DIR="$data" "$@" || code=$?
 
 # Two tries: a push rejected because another writer (collect.yml or the other single-file writer) moved `data`
 # meanwhile is redone once on the new tip; the files never overlap, so only FILE is copied again.
 for attempt in 1 2; do
+  refuse_symlinks "$data/$FILE" "$pub/$FILE"
   if [[ -f "$data/$FILE" ]]; then
     mkdir -p "$pub/$(dirname "$FILE")"
     cp "$data/$FILE" "$pub/$FILE"
