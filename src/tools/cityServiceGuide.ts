@@ -739,7 +739,7 @@ export const GUIDES = {
       "Guide note (itibus): this server never calls ItiBus, the URBS site or the URBS WebService (its login is personal " +
       "and non-transferable, and the URBS site refuses non-browser clients), and the ItiBus page was not read here. The " +
       "2-minute figure is the WebService documentation's (2024-11-26) for how often vehicles report, not a stated " +
-      "refresh rate of ItiBus (a 2024 third-party post measured about 60 s on the page). Not verified: whether the " +
+      "refresh rate of ItiBus. Not verified: whether the " +
       "Curitiba App shows live positions without a login. ",
     steps: [
       FIRST_STEP,
@@ -1363,7 +1363,7 @@ export const cityServiceGuide: ToolDef<typeof cityServiceGuideInput, typeof city
   title: "Guide to a Curitiba service (login, sign-up or phone alerts)",
   description:
     "Steps and official links for a city service with login or sign-up, Defesa Civil phone alerts, the " +
-    "Vale-Creche rules (no value, no promise), the Ouvidoria's channels (no phone) or the ItiBus link for live buses: " +
+    "Vale-Creche rules (no value, no promise), the Ouvidoria's channels (2024 guide: no phone) or the ItiBus live-bus link: " +
     "hand-written (service) or generated from the user's Carta copy (carta_id). Never logs in, submits " +
     "or sends. Ask before each needs_consent step; never type passwords or payment data.",
   inputSchema: cityServiceGuideInput,

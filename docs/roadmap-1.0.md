@@ -101,7 +101,7 @@ landmarks. Each names the tool that should answer it, the arguments, and the sha
 Shape only, never exact text. `test/eval/citizenEval.test.ts` runs every question offline in `scripts/verify`
 (synthetic fixtures, one fixed clock, every request stubbed): the tool exists, the arguments pass its input schema
 with no unknown key, and the answer has the shape. A question no tool answers yet has `tool: null` and a `gap` label
-(`realtime_bus` for the Curitiba App rows not covered, and others;
+(`other_city` today; a Curitiba App row not covered gets its own label, such as
 `realtime_bus` until v0.120.0, `le_digital` and `estar` until v0.38.0, `defesa_civil` until v0.39.0, `cultural_spaces` until v0.40.0, `route_planning` until v0.41.0, `vale_creche` until v0.42.0, `useful_phones` until v0.43.0); gaps are counted, not failed. A question tagged
 `outside_curitiba` to a tool with no city check of its own (a bus stop or a feira near a point in São Paulo) expects
 `not_found`; `place_at_point` refuses such a point and expects `outside_curitiba`. `node scripts/eval-summary.mjs` prints the one-line count
