@@ -32,7 +32,7 @@ allowlist), the Aprendere portal (403 to non-browser clients), the Sine's own pa
 
 ## Check
 
-- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke test: 38,175 of 50,000 and 126,401 of
+- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke test: 38,220 of 50,000 and 126,558 of
   160,000).
 - Tests for both guides, including a bad-input case, and the eval questions pass.
 - `node scripts/coverage-report.mjs --tools docs/tools.md` still prints 17 gated rows, 17 covered.

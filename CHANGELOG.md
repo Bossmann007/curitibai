@@ -28,7 +28,7 @@ rate, merged; 0.122.0 is another thread's; this is numbered 0.123.0 on the owner
 - `scripts/coverage-report.mjs`: `GUIDE_TERMS` gets `emprega_curitiba` (`emprega` + `curitiba`) and `frequencia_escolar`
   (`frequencia` + `escolar`), narrow so the Sine, the Liceu de Ofícios and the school registration keep their routes.
   `test/fixtures/tool-contracts.json` regenerated (the `service` enum). `docs/tools.md` and `README.md` name the new services.
-  tools/list: 38,175 of 50,000 bytes (name, description, inputSchema) and 126,401 of 160,000 (whole list), from the smoke
+  tools/list: 38,220 of 50,000 bytes (name, description, inputSchema) and 126,558 of 160,000 (whole list), from the smoke
   test; the tool description is unchanged.
 - Citizen eval: q160 to q165 answer with the guides.
 - Tests: links, consent and login text, no promise of a vacancy or of attendance data, the notes' not-read statements, the
