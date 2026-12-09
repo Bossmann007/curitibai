@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Weekly collector for the fuel_prices tool, run by .github/workflows/fuel-prices.yml through
-// scripts/publish-fuel-prices.sh (never by the MCP server, which never contacts www.gov.br). Reads the three CSV files of
+// scripts/publish-data-file.sh (never by the MCP server, which never contacts www.gov.br). Reads the three CSV files of
 // ANP's "Levantamento de Preços de Combustíveis" (last 4 weeks) with GET only (HEAD answers 403 on these URLs), keeps
 // the Curitiba (PR) rows and, of each row, only the fields in KEPT: the station's company name (Revenda), its CNPJ,
 // the CEP and the purchase price are never read into the output. Writes CURITIBAI_DATA_DIR/fuel/curitiba.json.
