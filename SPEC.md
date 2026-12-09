@@ -1,39 +1,31 @@
-# SPEC: v0.110.0 One publish script for the single-file writers of the `data` branch
+# SPEC: v0.115.0 Pin the `cleanField` and zod `max()` code-point agreement
 
-Asked by the principles Part A audit of merged PR 141 (FAIL, reuse): `scripts/publish-fuel-prices.sh` was a copy of
-`scripts/publish-receita-version.sh` that changed only the file, the commit label and the command, and ADR 0007 gave no
-reason for one script per writer. **This change publishes nothing**: no workflow run, no tag, no merge. Merged with main at 668f2cf (0.107.0); 0.108.0
-and 0.109.0 (PR 145) are taken by open work, so 0.110.0.
+Asked by the Change Reviewer (PR 150). **This change publishes nothing**: no workflow run, no tag, no merge. Built on
+main at 0.110.0; 0.111.0 to 0.114.0 are taken by open PRs.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-One `scripts/publish-data-file.sh FILE LABEL CMD...` used by `receita-version.yml` and `fuel-prices.yml`, with every
-safety step of the two old scripts kept in behaviour: `env -u GH_TOKEN` for the fuel collector, one retry, never
-forced, only the writer's own file.
+`cleanField` cuts at `max` code points and the fuel reader (`src/sources/anp.ts`) checks `z.string().max(120)`. With the
+pinned zod 4.6.7 `.max()` counts code points too (`node_modules/zod/v4/core/checks.js`), so a 120-emoji field (240
+UTF-16 units) is valid. Pin that agreement, so a zod that counts UTF-16 units fails `scripts/verify` instead of
+rejecting the whole fuel file on a Monday.
 
 ## Changes
 
-1. `scripts/publish-data-file.sh` (the old Receita script, renamed): FILE, LABEL and CMD from the arguments; FILE must
-   be `receita/version.json` or `fuel/curitiba.json` (else exit 2 before any git command); CMD runs once as
-   `CURITIBAI_DATA_DIR="$data" "$@"`. `scripts/publish-fuel-prices.sh` deleted.
-2. Workflows: each `run:` line calls the new script; the fuel line runs its collector under `env -u GH_TOKEN`. Pinned
-   actions unchanged.
-3. Tests (`test/workflows.test.ts`): exact `run:` lines; static checks of the new script (one push, never forced, one
-   `git add -- "$FILE"`, the allowlist, no `eval`); a stubbed run of each workflow line (token absent for fuel, present
-   for Receita, exit code kept); refusals of another file and of fewer than three arguments.
-4. Docs: ADR 0007 amended, `docs/development.md`, `docs/sources.md`, script header comments, CHANGELOG 0.110.0; version
-   in `package.json`, `package-lock.json` and `server.json`.
+1. `test/fetchFuelPrices.test.ts`, one test: `cleanField` keeps 120 emoji whole and cuts 121 to 119 plus "…"; the
+   collector writes both; `buildFuel` accepts the file.
+2. Version 0.115.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.115.0.
+3. **No change to `src/`**, the tools or their descriptions.
 
 ## Out of scope
 
-`scripts/publish-data.sh` (four files and the once-a-day skip) stays separate. No change to `src/`, the tools, the
-schedules or the permissions.
+Cutting `cleanField` at UTF-16 units (it fixes nothing and halves the cap for astral text in every caller), and any
+other change.
 
 ## Check
 
-`scripts/verify` exits 0. Equivalence: the old and new scripts, run against a local bare repository with stubbed
-`node` in eight cases, give the same git and node commands, pushed files and exit codes; the only differences are the
-log prefix and wording and the commit message suffix listed in CHANGELOG 0.110.0.
+- `scripts/verify` exit 0.
+- With the reader's `Text` schema changed to count UTF-16 units, the new test fails with `FuelLayoutError`.
