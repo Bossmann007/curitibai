@@ -20,7 +20,7 @@ later edit by IPPUC could: these four types must hide such a line too.
      `nameLines: "person"` (label and split-name rules) and `shelter: true` (record skip, shelter e-mails dropped). One
      marker, `HIDDEN_SHELTER_OR_PERSON_LINE`, names both reasons. `social()` and the other social types are unchanged.
    - `HIDE_PERSON_KEEP_DESK` (65): `HIDE_PERSON`, with "Atendimento Secretaria:" rewritten to "Atendimento:" before
-     `isPersonInChargeLine` when nothing, a dash or a digit follows the colon, so the secretariat hours stay. With the
+     `isPersonInChargeLine` when nothing or hours starting with a digit (a dash before it allowed) follow the colon, so the secretariat hours stay. With the
      accent ("Secretária") it is the role and stays hidden; a name after the colon or on the next line is hidden.
 2. **No filter function changes**: `src/sources/nameFilter.ts`, `isPersonInChargeLine`, `isShelterLine` and
    `PERSON_LOCAL` are untouched. Requirement 4 ("reuse `isPersonInChargeLine` / `HIDE_PERSON`, add no new filter") and
@@ -42,7 +42,7 @@ same shape on `cras`, `nucleo regional da fas`, the v0.52.0 social types and `au
 - `scripts/verify` exit 0 (its tag check needs `v0.103.0`, which exists only after PR 142 is merged and tagged).
 - On 31, 35, 41 and 65: "Responsável: <name>", "Coordenadora <name>" and "Coordenadora: <name>" are hidden; hours and a
   landline stay; 65 keeps "Atendimento Secretaria:" and its hours and hides "Secretaria: <name>", "Atendimento
-  Secretária: <name>", "Atendimento Secretaria: <name>" and a name on the line after the label; the social types still
+  Secretária: <name>", "Atendimento Secretaria: <name>", a name on the line after the label and a name after a dash; the social types still
   skip a shelter record.
 - The six layers as read for 0.103.0, through the new filters: the same hours as 0.103.0, no marker.
 - Citizen eval unchanged: 150 of 154.

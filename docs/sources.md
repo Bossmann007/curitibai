@@ -1895,7 +1895,7 @@ changes (owner request, 2026-11-23: monthly and automatic).
     who is in charge (the person filter of `administracao regional`, with its label and split-name rules), besides a
     shelter line, under one marker that names both reasons; the shelter flag still skips a record naming a shelter and
     drops shelter e-mails. Layer 65 gets the same person filter, read with "Atendimento Secretaria:" taken as a service
-    desk label when nothing, a dash or a digit follows the colon, so its hours stay; "Secretaria: <name>",
+    desk label when nothing or hours starting with a digit (a dash before it allowed) follow the colon, so its hours stay; "Secretaria: <name>",
     "Atendimento Secretária: <name>" and "Atendimento Secretaria: <name>" are still hidden. The six layers as read live
     for 0.103.0 (2026-12-09, kept out of the repository; no new request), run through the new filters give exactly the hours of 0.103.0 for all six
     layers, with no marker. The filter functions themselves did not change.

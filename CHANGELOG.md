@@ -15,7 +15,7 @@ the `school_ideb` and `fuel_prices` work; renumber at merge if needed.)
   shelter flag still skips a record naming a shelter and drops shelter e-mails. Other `social()` types (`creas`,
   `centro pop` and the rest of v0.52.0), `cras` and `nucleo regional da fas` are unchanged.
 - Layer 65: the person filter of `administracao regional`, read with "Atendimento Secretaria:" taken as a service-desk
-  label (rewritten to "Atendimento:" before the check) only when nothing, a dash or a digit follows the colon, so the
+  label (rewritten to "Atendimento:" before the check) only when nothing or hours starting with a digit (a dash before it allowed) follow the colon, so the
   Conservatório record keeps its secretariat hours. "Secretaria: <name>", "Atendimento Secretária: <name>" (the accent
   makes it the role) and "Atendimento Secretaria: <name>" stay hidden; a name on the line after the bare label is hidden
   by the split-name rule. `isPersonInChargeLine`, `PERSON_LOCAL` and `src/sources/nameFilter.ts` are unchanged.
@@ -25,7 +25,7 @@ the `school_ideb` and `fuel_prices` work; renumber at merge if needed.)
   50,000, whole list 121,656 of 160,000 (all unchanged); packed 195,215 to 195,374 of 252,000. No ceiling changed.
 - Tests: on 31, 35, 41 and 65 "Responsável: <name>", "Coordenadora <name>" and "Coordenadora: <name>" are hidden while
   hours and a landline stay; layer 65 keeps "Atendimento Secretaria:" and its hours and hides the four name shapes
-  above; the social types still skip a shelter record and keep their CRAS lines; the shelter-flag pin now checks that
+  above and a name after a dash, on the label line or the next; the social types still skip a shelter record and keep their CRAS lines; the shelter-flag pin now checks that
   every flagged type hides a shelter line instead of that it uses `isShelterLine` itself; the `nameLines` pin lists the
   four types.
 - Known gap, unchanged and out of scope: "Contato: <name>, [masked]" passes the person filter on 48 and 66 (and on every

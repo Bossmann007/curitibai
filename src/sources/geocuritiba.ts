@@ -492,7 +492,7 @@ const HIDE_SHELTER_PERSON = {
   nameLines: "person",
   shelter: true,
 } as const;
-const SERVICE_DESK_LABEL = /\batendimento secretaria\s*:(?=\s*(?:$|[-\d]))/giu;
+const SERVICE_DESK_LABEL = /\batendimento secretaria\s*:(?=\s*(?:$|-?\s*\d))/giu;
 const HIDE_PERSON_KEEP_DESK = {
   ...HIDE_PERSON,
   hideLine: (line: string) => isPersonInChargeLine(line.replace(SERVICE_DESK_LABEL, "Atendimento:")),

@@ -3627,6 +3627,9 @@ describe("v0.103.0: social and culture head offices and specialised libraries (l
       ["Atendimento Secretária: Fulana de Tal"],
       ["Atendimento Secretaria: Fulana de Tal"],
       ["Atendimento Secretaria:\r\nFulana de Tal"],
+      ["Atendimento Secretaria:\r\n-Fulana de Tal"],
+      ["Atendimento Secretaria: - Fulana de Tal"],
+      ["Atendimento Secretaria: -Fulana de Tal"],
     ])("biblioteca especializada: the desk label is kept only with hours after it, never a name (%j)", async (tail) => {
       const id = "biblioteca especializada";
       stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao: `Atendimento Recepção:\r\n-2ª a 6ª feira, das 9h às 12h\r\n${tail}` })), contentType: JSON_TYPE } });
