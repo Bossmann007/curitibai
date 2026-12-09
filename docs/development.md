@@ -52,22 +52,9 @@ must run at the top of a checkout (exit 2 elsewhere).
 
 Since 0.126.0 ([ADR 0016](adr/0016-version-at-release-from-change-fragments.md)) a feature PR adds one fragment
 `changes/<branch>.md` (`/` as `-`, lower case) and leaves `package.json`, `package-lock.json`, `server.json`,
-`CHANGELOG.md` and `SPEC.md` alone, so parallel PRs no longer conflict on the version. The fragment, with links
-written from the repository root:
-
-```md
-# One-line title
-
-## Changelog
-The CHANGELOG entry: a paragraph, then bullets (### sub-headings are fine, # and ## are not).
-
-## Goal
-## Changes
-## Out of scope
-## Check
-Approved: Enzo <date>   (when the change needs it)
-```
-
+`CHANGELOG.md` and `SPEC.md` alone, so parallel PRs no longer conflict on the version. The fragment is `# <title>`,
+then `## Changelog` (the entry), `## Goal`, `## Changes`, `## Out of scope` and `## Check` (with `Approved: Enzo
+<date>` when needed); `###` is fine inside, links are written from the repository root.
 `node scripts/release.mjs --check` (a `scripts/verify` step) fails on a missing, empty, repeated or unknown section.
 To release: from `main`, `git switch -c release/X.Y.Z`, `node scripts/release.mjs [X.Y.Z]` (default: next minor; it
 writes nothing when a fragment is wrong or there is none), read the diff, `scripts/verify`, open the release PR, then
