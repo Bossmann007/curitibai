@@ -2,6 +2,23 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.111.0 - 2026-12-09
+
+Fix (repository tooling only, no server or tool change): the PR-size guard (`scripts/pr-size.mjs`) now counts `test/`
+and no longer accepts any "Large PR because:" reason. Found by the principles Part A audit: PR 139 (2671 lines) and
+PR 141 (1720) passed through that escape, and PR 140's body said 211 lines while the real size was 397 because `test/`
+was ignored. Version: main moved to 0.107.0 (PR 144); the brief reserves 0.108.0 to 0.110.0 (open PR 145 is 0.109.0), so this takes 0.111.0.
+
+- `test/` lines count. Still not counted: `package-lock.json`, `*.lock` and the generated snapshots
+  `test/fixtures/tool-contracts.json` and `test/fixtures/structured-outputs.json`.
+- Over 400 lines, the PR body line must be `Large PR because: generated: <path>[, <path>]` (the named files of the diff
+  that carry `@generated` or `DO NOT EDIT` (upper case) in their first 10 lines stop counting; the rest must be 400
+  or less) or `Large PR because: mechanical rename OLD -> NEW` (two literal identifiers: in every counted file each
+  deleted line with OLD replaced by NEW equals its paired added line, and no other line changes; checked against
+  `git diff -U0`). A comment such as "NOT auto-generated" is no marker. Any other reason is refused and the script says what the line must be.
+- `test/prSize.test.ts`: a blocked and an allowed case for each kind, plus PR 140's 397 lines. Already merged PRs are
+  not touched. CONTRIBUTING.md updated.
+
 ## 0.110.0 - 2026-12-09
 
 One publish script for the two single-file writers of the `data` branch. `receita-version.yml` and `fuel-prices.yml`

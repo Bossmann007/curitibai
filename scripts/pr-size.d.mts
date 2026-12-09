@@ -10,10 +10,14 @@ export const LIMIT: number;
 export const EXPLANATION: string;
 export function isExcluded(path: string): boolean;
 export function parseNumstat(text: string): NumstatRow[];
-export function hasExplanation(body: string | undefined): boolean;
+export function explanationReason(body: string | undefined): string | null;
+export function explanationKind(reason: string | null): { kind: "generated"; files: string[] } | { kind: "rename"; from: string; to: string } | null;
+export function isRenameDiff(diff: string, from: string, to: string): boolean;
 export function checkPrSize(
   rows: NumstatRow[],
   body: string | undefined,
   limit?: number,
   fullLines?: (path: string) => number,
-): { total: number; counted: NumstatRow[]; ok: boolean; explained: boolean };
+  headOf?: (path: string) => string,
+  swapped?: (path: string, from: string | undefined, oldName: string, newName: string) => boolean,
+): { total: number; counted: NumstatRow[]; ok: boolean; explained: boolean; note?: string };

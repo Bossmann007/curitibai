@@ -51,16 +51,25 @@ mudança que contraria uma delas traz uma ADR nova no mesmo pull request.
 ## Tamanho do pull request
 
 Pull requests pequenos, até cerca de 400 linhas alteradas (adicionadas mais removidas, contra a base). O passo
-"PR-size" do workflow `verify.yml` (`scripts/pr-size.mjs`, só em pull requests) falha acima de 400, a menos que o
-corpo do pull request tenha uma linha que comece com `Large PR because:` seguida do motivo. Editar o corpo roda o
-workflow de novo.
+"PR-size" do workflow `verify.yml` (`scripts/pr-size.mjs`, só em pull requests) falha acima de 400. Testes contam
+(`test/` entra na soma). Não contam: `package-lock.json`, arquivos `*.lock` de qualquer pasta e os dois snapshots
+gerados `test/fixtures/tool-contracts.json` e `test/fixtures/structured-outputs.json`. Um arquivo renomeado ou movido
+(por exemplo dentro de `docs/`) conta só as linhas editadas, porque o git detecta a renomeação; um arquivo movido de um
+caminho que não conta (lockfile ou snapshot) para fora conta inteiro. Texto copiado de um arquivo para outro novo (por
+exemplo um trecho do README que vira um arquivo em `docs/`) não é renomeação e conta inteiro.
 
-Não contam: tudo em `test/` (testes e fixtures), `package-lock.json` e arquivos `*.lock` de qualquer pasta. Um
-arquivo renomeado ou movido (por exemplo dentro de `docs/`) conta só as linhas editadas, porque o git detecta a
-renomeação; um arquivo movido de `test/` para fora conta inteiro. A linha `Large PR because:` precisa estar visível:
-dentro de um comentário HTML ou de um bloco de código ela não vale. Texto copiado
-de um arquivo para outro novo (por exemplo um trecho do README que vira um arquivo em `docs/`) não é renomeação e
-conta inteiro; explique com `Large PR because:` ou divida o pull request.
+Acima de 400, só passa com uma linha visível no corpo do pull request (dentro de um comentário HTML ou de um bloco de
+código ela não vale), e só por dois motivos que o script confere:
+
+- `Large PR because: generated: <caminho>[, <caminho>]`: os arquivos nomeados que estão no diff e têm `@generated`
+  ou `DO NOT EDIT` (maiúsculas) nas primeiras 10 linhas deixam de contar, e o resto precisa caber em 400.
+- `Large PR because: mechanical rename ANTIGO -> NOVO` (dois identificadores literais): em cada arquivo contado,
+  toda linha removida com ANTIGO trocado por NOVO tem de ser igual à linha adicionada que faz par com ela, e nenhuma
+  outra linha muda. Reescrita, arquivo novo ou só com remoções não passa.
+
+O script confere o marcador e o formato, não a verdade: marcar à mão um arquivo escrito à mão aparece no diff e é
+problema de revisão. Qualquer outro motivo (uma ferramenta nova, "testes", "fixtures") não vale: divida o pull request. Editar o corpo roda
+o workflow de novo.
 
 Ideia de fonte nova: use o formulário
 [Sugerir uma fonte de dados](https://github.com/Bossmann007/curitibai/issues/new?template=data-source.yml) antes de
