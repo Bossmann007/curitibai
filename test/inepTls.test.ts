@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { X509Certificate } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -57,15 +57,30 @@ describe("TLS with a server that sends only its leaf (synthetic chain)", () => {
   function openssl(...args: string[]) {
     execFileSync("openssl", args, { cwd: dir, stdio: "ignore" });
   }
+  // Every certificate is signed from a CSR with its extensions from a file: re-signing a self-signed CA would keep its
+  // own authority key id on OpenSSL 3 and break the chain (it passed only on OpenSSL 4).
+  function sign(name: string, signer: string, ext: string, serial: number) {
+    writeFileSync(join(dir, `${name}.ext`), ext);
+    openssl("x509", "-req", "-in", `${name}.csr`, "-CA", `${signer}.pem`, "-CAkey", `${signer}.key`, "-out", `${name}.pem`, "-days", "2",
+      "-extfile", `${name}.ext`, "-set_serial", String(serial));
+  }
+  function csr(name: string, cn: string) {
+    openssl("req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-keyout", `${name}.key`, "-out", `${name}.csr`, "-subj", `/CN=${cn}`);
+  }
+  const CA_EXT = "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid\n";
+  let serial = Date.now();
   function ca(name: string, signer?: string) {
-    openssl("req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-keyout", `${name}.key`, "-out", `${name}.self.pem`, "-subj", `/CN=Test ${name}`, "-days", "2",
-      "-addext", "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,keyCertSign,cRLSign");
-    if (!signer) return;
-    openssl("x509", "-in", `${name}.self.pem`, "-CA", `${signer}.pem`, "-CAkey", `${signer}.key`, "-out", `${name}.pem`, "-days", "2", "-copy_extensions", "copyall", "-set_serial", String(Date.now()));
+    if (!signer) {
+      openssl("req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-keyout", `${name}.key`, "-out", `${name}.self.pem`, "-subj", `/CN=Test ${name}`, "-days", "2",
+        "-addext", "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,keyCertSign,cRLSign");
+      return;
+    }
+    csr(name, `Test ${name}`);
+    sign(name, signer, CA_EXT, ++serial);
   }
   function leaf(name: string, host: string, signer: string) {
-    openssl("req", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-keyout", `${name}.key`, "-out", `${name}.csr`, "-subj", `/CN=${host}`, "-addext", `subjectAltName=DNS:${host}`);
-    openssl("x509", "-req", "-in", `${name}.csr`, "-CA", `${signer}.pem`, "-CAkey", `${signer}.key`, "-out", `${name}.pem`, "-days", "2", "-copy_extensions", "copyall", "-set_serial", String(Date.now() + 1));
+    csr(name, host);
+    sign(name, signer, `subjectAltName=DNS:${host}\nextendedKeyUsage=serverAuth\nauthorityKeyIdentifier=keyid\n`, ++serial);
   }
   async function serve(leafName: string): Promise<number> {
     const server = createServer({ key: pem(`${leafName}.key`), cert: pem(`${leafName}.pem`) }, (_req, res) => {
