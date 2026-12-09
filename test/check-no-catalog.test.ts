@@ -351,7 +351,7 @@ describe("scripts/check-no-catalog", () => {
 
     it("the repo .gitignore keeps the events, phones and fuel folders and HTML captures out of a plain git add, but not the fixtures", () => {
       writeFileSync(join(repo, ".gitignore"), readFileSync(fileURLToPath(new URL("../.gitignore", import.meta.url))));
-      for (const path of ["events/events.json", "data/events/status.json", "phones/phones.json", "data/phones/status.json", "fuel/curitiba.json", "capture.html", "a/b.har"]) {
+      for (const path of ["events/events.json", "data/events/status.json", "phones/phones.json", "data/phones/status.json", "fuel/curitiba.json", "capture.html", "a/b.har", "clique_economia/notes.csv", "Downloads/2026-12-08_Clique_Economia_-_Cotacoes_-_Base_de_Dados.csv"]) {
         mkdirSync(dirname(join(repo, path)), { recursive: true });
         writeFileSync(join(repo, path), "x\n");
         const res = spawnSync("git", ["add", "--", path], { cwd: repo, env: gitEnv(), encoding: "utf8" });

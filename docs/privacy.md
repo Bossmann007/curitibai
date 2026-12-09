@@ -133,8 +133,10 @@ behind it.
   per category and per requesting unit): no item text and no supplier. Unit and body names pass through the same mask
   as objects (CPF/CNPJ-shaped numbers, e-mails, phones) and the 300-character cap.
 - `grocery_prices` (since 0.128.0) reads only the Clique Economia files in `CURITIBAI_DATA_DIR/clique_economia/` and
-  takes no location; it returns supermarket chains, store addresses (businesses), products and prices, each text through
-  the contact-data mask. Nothing leaves the machine.
+  takes no location; it returns supermarket chains, store addresses (businesses), products and prices. A row whose
+  `id_produto` or `codigo_categoria` is not a short code (letters, digits, `.`, `_`, `-`, at most 40) is skipped; chain,
+  address and description are cut at 120 characters and pass the contact-data mask; at most 20 offers, 20 products and 14
+  file names (only `[0-9A-Za-z._-]` after the date) are returned. Nothing leaves the machine.
 - `fuel_prices` (since 0.106.0) never returns, keeps or logs a station's company name (`Revenda`, the razão social,
   which for a sole trader can be a person's name) or its `CNPJ da Revenda`: the weekly collector
   (`scripts/fetch-fuel-prices.mjs`, run by GitHub Actions) builds each Curitiba row from a list of named columns

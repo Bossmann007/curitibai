@@ -13,6 +13,9 @@ Publishes nothing.
   `products` when words match several products, with a note that their prices are not comparable; a note when the
   newest file is more than 7 days old. Errors `file_not_found` (with the dataset link), `invalid_data`,
   `invalid_argument`.
+- Security review of 3d053ae: rows whose `id_produto` or `codigo_categoria` is not a short code are skipped, text is cut
+  at 120 characters, file names are limited to `[0-9A-Za-z._-]` after the date, an infinite `preco_atacado_qtd` gives
+  no quantity, and `.gitignore` keeps `clique_economia/` and `*Clique_Economia*.csv` out of a plain `git add`.
 - `test/fixtures/tool-contracts.json` regenerated (new tool). tools/list: 39,264 of 50,000 bytes (name, description,
   inputSchema) and 129,780 of 160,000 (whole list), from the smoke test. Descriptions: 9,594 of 9,600 characters.
 - Docs: README, `docs/tools.md`, `docs/local-data.md`, `docs/licences.md`, `docs/privacy.md`, server instructions.
