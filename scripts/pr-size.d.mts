@@ -3,6 +3,8 @@
 export interface NumstatRow {
   path: string;
   lines: number;
+  added?: number;
+  deleted?: number;
   /** Old path of a rename. */
   from?: string;
 }

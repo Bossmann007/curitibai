@@ -13,10 +13,10 @@ describe("scripts/pr-size.mjs", () => {
   it("parses plain, binary and renamed rows from git diff --numstat -z -M", () => {
     const text = "3\t1\tsrc/a.ts\0-\t-\tdocs/logo.png\0" + "2\t0\t\0docs/old.md\0docs/adr/new.md\0" + "0\t0\t\0README.md\0docs/readme.md\0";
     expect(parseNumstat(text)).toEqual([
-      { path: "src/a.ts", lines: 4 },
-      { path: "docs/logo.png", lines: 0 },
-      { path: "docs/adr/new.md", lines: 2, from: "docs/old.md" },
-      { path: "docs/readme.md", lines: 0, from: "README.md" },
+      { path: "src/a.ts", lines: 4, added: 3, deleted: 1 },
+      { path: "docs/logo.png", lines: 0, added: 0, deleted: 0 },
+      { path: "docs/adr/new.md", lines: 2, added: 2, deleted: 0, from: "docs/old.md" },
+      { path: "docs/readme.md", lines: 0, added: 0, deleted: 0, from: "README.md" },
     ]);
   });
 
@@ -68,14 +68,20 @@ describe("scripts/pr-size.mjs", () => {
     expect(handWritten.note).toContain("900 lines still count");
   });
 
-  it("allows a mechanical rename of many small edits and blocks one with a real change in a file", () => {
-    const many = Array.from({ length: 200 }, (_, i) => ({ path: `src/f${i}.ts`, lines: 4 }));
-    expect(checkPrSize(many, "Large PR because: mechanical rename of fooBar to bazQux")).toMatchObject({ total: 800, ok: true, explained: true });
-    const mixed = [...many, { path: "src/new.ts", lines: 21 }];
-    const r = checkPrSize(mixed, "Large PR because: mechanical rename of fooBar to bazQux");
-    expect(r.ok).toBe(false);
-    expect(r.note).toContain("src/new.ts has 21 changed lines");
-    expect(checkPrSize([...many, { path: "src/edge.ts", lines: 20 }], "Large PR because: mechanical rename").ok).toBe(true);
+  it("allows a mechanical rename (line-for-line swaps, small per file) and blocks new code dressed as one", () => {
+    const swap = (path: string, n: number) => ({ path, lines: 2 * n, added: n, deleted: n });
+    const many = Array.from({ length: 200 }, (_, i) => swap(`src/f${i}.ts`, 2));
+    const note = "Large PR because: mechanical rename of fooBar to bazQux";
+    expect(checkPrSize(many, note)).toMatchObject({ total: 800, ok: true, explained: true });
+    expect(checkPrSize([...many, swap("src/edge.ts", 10)], note).ok).toBe(true);
+    const big = checkPrSize([...many, swap("src/big.ts", 11)], note);
+    expect(big.ok).toBe(false);
+    expect(big.note).toContain("src/big.ts has 11 added and 11 deleted");
+    const newFiles = Array.from({ length: 21 }, (_, i) => ({ path: `src/new${i}.ts`, lines: 20, added: 20, deleted: 0 }));
+    const fresh = checkPrSize(newFiles, note, 100);
+    expect(fresh.ok).toBe(false);
+    expect(fresh.note).toContain("20 added and 0 deleted");
+    expect(checkPrSize([...many, { path: "src/grow.ts", lines: 7, added: 6, deleted: 1 }], note).ok).toBe(false);
   });
 
   it("counts a file moved out of a lockfile or snapshot path in full, a move inside counted paths only by its edits", () => {
@@ -92,7 +98,7 @@ describe("scripts/pr-size.mjs", () => {
   });
 
   it("reads the reason line, CRLF bodies included, and its kind", () => {
-    expect(checkPrSize(Array.from({ length: 100 }, (_, i) => ({ path: `src/f${i}.ts`, lines: 5 })), "Summary\r\nLarge PR because: mechanical rename of x to y\r\n").ok).toBe(true);
+    expect(checkPrSize(Array.from({ length: 100 }, (_, i) => ({ path: `src/f${i}.ts`, lines: 6, added: 3, deleted: 3 })), "Summary\r\nLarge PR because: mechanical rename of x to y\r\n").ok).toBe(true);
     expect(explanationReason("Large PR because:   ")).toBeNull();
     expect(explanationReason(" Large PR because: indented")).toBeNull();
     expect(explanationReason("Why? Large PR because: mid-line")).toBeNull();

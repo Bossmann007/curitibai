@@ -29,12 +29,14 @@ export function parseNumstat(text) {
   for (let i = 0; i < parts.length; i++) {
     const m = /^(-|\d+)\t(-|\d+)\t(.*)$/s.exec(parts[i]);
     if (!m) continue;
-    const lines = (m[1] === "-" ? 0 : Number(m[1])) + (m[2] === "-" ? 0 : Number(m[2]));
+    const added = m[1] === "-" ? 0 : Number(m[1]);
+    const deleted = m[2] === "-" ? 0 : Number(m[2]);
+    const lines = added + deleted;
     if (m[3] === "") {
-      rows.push({ path: parts[i + 2] ?? "", lines, from: parts[i + 1] ?? "" });
+      rows.push({ path: parts[i + 2] ?? "", lines, added, deleted, from: parts[i + 1] ?? "" });
       i += 2;
     } else {
-      rows.push({ path: m[3], lines });
+      rows.push({ path: m[3], lines, added, deleted });
     }
   }
   return rows;
@@ -67,10 +69,12 @@ export function explanationKind(reason) {
  * Lines a row counts: 0 when excluded; a rename counts only its edited lines (git -M), except a file moved out of an
  * excluded path (for example from test/ to src/), which counts in full.
  */
-function countedLines(row, fullLines) {
-  if (isExcluded(row.path)) return 0;
-  if (row.from !== undefined && isExcluded(row.from)) return fullLines(row.path);
-  return row.lines;
+function countedRow(row, fullLines) {
+  if (row.from !== undefined && isExcluded(row.from)) {
+    const lines = fullLines(row.path);
+    return { path: row.path, lines, added: lines, deleted: 0 };
+  }
+  return { path: row.path, lines: row.lines, added: row.added, deleted: row.deleted };
 }
 
 /**
@@ -80,7 +84,7 @@ function countedLines(row, fullLines) {
  * `note` says why a body line that is present was not accepted.
  */
 export function checkPrSize(rows, body, limit = LIMIT, fullLines = () => 0, headOf = () => "") {
-  const counted = rows.filter((r) => !isExcluded(r.path)).map((r) => ({ path: r.path, lines: countedLines(r, fullLines) }));
+  const counted = rows.filter((r) => !isExcluded(r.path)).map((r) => countedRow(r, fullLines));
   const total = counted.reduce((sum, r) => sum + r.lines, 0);
   if (total <= limit) return { total, counted, ok: true, explained: false };
   const reason = explanationReason(body);
@@ -92,9 +96,9 @@ export function checkPrSize(rows, body, limit = LIMIT, fullLines = () => 0, head
     return { total, counted, ok: false, explained: false, note: `after the generated files named in the PR body (each needs "@generated" or "DO NOT EDIT" in its first 10 lines), ${rest} lines still count (limit ${limit})` };
   }
   if (kind?.kind === "rename") {
-    const big = counted.find((r) => r.lines > RENAME_FILE_MAX);
-    if (!big) return { total, counted, ok: true, explained: true };
-    return { total, counted, ok: false, explained: false, note: `not a mechanical rename: ${big.path} has ${big.lines} changed lines (limit ${RENAME_FILE_MAX} per file)` };
+    const bad = counted.find((r) => r.lines > RENAME_FILE_MAX || r.added !== r.deleted);
+    if (!bad) return { total, counted, ok: true, explained: true };
+    return { total, counted, ok: false, explained: false, note: `not a mechanical rename: ${bad.path} has ${bad.added ?? "?"} added and ${bad.deleted ?? "?"} deleted lines (a rename swaps line for line, at most ${RENAME_FILE_MAX} changed per file)` };
   }
   const note = reason === null ? undefined : `the "${EXPLANATION}" line must be "generated: <path>[, <path>]" or "mechanical rename ..."`;
   return { total, counted, ok: false, explained: false, note };
