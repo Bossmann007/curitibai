@@ -430,6 +430,33 @@ const ADMIN_NOTES = {
     "The Conselho Municipal de Educação as listed by IPPUC; when read the layer published no hours. Call before going.",
 } as const;
 
+/** Regional núcleos and district offices (v0.100.0): what each layer publishes, and what it does not. */
+const NUCLEO_NOTES = {
+  urbanismo:
+    "The Secretaria Municipal do Urbanismo's regional núcleos as listed by IPPUC; general and plantão técnico hours as " +
+    "published (see `updated`). As the layer says, service is booked in advance through the Agenda Online: this tool " +
+    "does not book (city_service_guide `agenda_online`). Named after the regional, not always the bairro: search by `name`.",
+  fas:
+    "The Fundação de Ação Social's regional núcleos as listed by IPPUC; hours as published (see `updated`). Named " +
+    `after the regional: search by \`name\`. CRAS units are type \`cras\`. ${NO_SHELTERS}`,
+  arteCultura:
+    "The Núcleos Regionais de Arte e Cultura as listed by IPPUC; hours as published (see `updated`); when read each " +
+    "said it has a room for culture courses. Courses and events are not in this tool. Named after the regional: " +
+    "search by `name`.",
+  educacao:
+    "The Secretaria Municipal da Educação's regional núcleos as listed by IPPUC (municipal, not the Paraná state " +
+    "Núcleo Regional de Educação); hours as published (see `updated`). Enrolment and vacancies are not in this tool " +
+    "(city_service_guide `creche`). Named after the regional: search by `name`.",
+  meioAmbiente:
+    "The Secretaria Municipal do Meio Ambiente's regional núcleos as listed by IPPUC (5 when read, not one per " +
+    "regional); hours as published (see `updated`). As the layer says, service is booked in advance through the " +
+    "Agenda Online: this tool does not book.",
+  distritoSanitario:
+    "The Secretaria Municipal da Saúde's district offices as listed by IPPUC; hours as published (see `updated`). " +
+    "Care is at the health units (type `unidade de saude`). Named after the regional: search by `name`. " +
+    NOT_EMERGENCY,
+} as const;
+
 /** Lines that may point at a shelter (social assistance) or name the person in charge (offices) are replaced by a marker. */
 const HIDE_SHELTER = { hideLine: isShelterLine, hiddenLineMarker: HIDDEN_SHELTER_LINE, shelter: true } as const;
 const HIDE_PERSON = { hideLine: isPersonInChargeLine, hiddenLineMarker: HIDDEN_PERSON_LINE, nameLines: "person" } as const;
@@ -690,6 +717,26 @@ export const FACILITY_TYPES: readonly FacilityType[] = [
   ], { note: ADMIN_NOTES.arquivo, wrapLines: true, ...HIDE_PERSON }),
   equipment("conselho municipal de educacao", 82, "Conselho Municipal da Educação de Curitiba", ["conselho municipal de educacao de curitiba"], {
     note: ADMIN_NOTES.conselhoEducacao, ...HIDE_PERSON,
+  }),
+  // Regional núcleos and district offices, added in v0.100.0 (layers 25, 32, 49, 77, 111 and 128). No bare "nucleo" or
+  // "nre" alias (the state Núcleo Regional de Educação is another body); layer 24 stays out (Enzo, 2026-12-08).
+  equipment("nucleo regional do urbanismo", 25, "Núcleo Regional do Urbanismo", [
+    "nucleos regionais do urbanismo", "nucleo do urbanismo", "plantao tecnico do urbanismo",
+  ], { note: NUCLEO_NOTES.urbanismo, ...HIDE_PERSON }),
+  equipment("nucleo regional da fas", 32, "Núcleo Regional da Fundação de Ação Social", [
+    "nucleos regionais da fas", "nucleo regional da fundacao de acao social", "nucleos regionais da fundacao de acao social",
+  ], { note: NUCLEO_NOTES.fas, ...HIDE_SHELTER }),
+  equipment("nucleo regional de arte e cultura", 49, "Núcleo Regional de Arte e Cultura", [
+    "nucleos regionais de arte e cultura", "nucleo regional de cultura", "nucleos regionais de cultura",
+  ], { note: NUCLEO_NOTES.arteCultura, ...HIDE_PERSON }),
+  equipment("nucleo regional da educacao", 77, "Núcleo Regional da Educação", [
+    "nucleos regionais da educacao", "nucleo regional de educacao municipal",
+  ], { note: NUCLEO_NOTES.educacao, ...HIDE_PERSON }),
+  equipment("nucleo regional do meio ambiente", 111, "Núcleo Regional do Meio Ambiente", [
+    "nucleos regionais do meio ambiente",
+  ], { note: NUCLEO_NOTES.meioAmbiente, ...HIDE_PERSON }),
+  equipment("distrito sanitario", 128, "Distrito Sanitário", ["distritos sanitarios"], {
+    note: NUCLEO_NOTES.distritoSanitario, ...HIDE_PERSON,
   }),
   // Voting places, added in v0.27.0 (BaseTematica layer 12, 422 records, data_alteracao 31/08/2026 when read).
   {

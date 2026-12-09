@@ -55,6 +55,7 @@ const FACILITY_FIXTURES: Record<string, string> = {
   rodoviaria: "rodoviaria_synthetic.json",
   cohab: "cohab_synthetic.json",
   "procuradoria geral do municipio": "procuradoria_synthetic.json",
+  "nucleo regional do urbanismo": "nucleo_urbanismo_synthetic.json",
   "mesa solidaria": "mesa_solidaria_synthetic.json",
   sine: "sine_synthetic.json",
   "liceu de oficios": "liceu_de_oficios_synthetic.json",

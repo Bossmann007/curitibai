@@ -440,3 +440,9 @@ secretariats, autarquias, municipal companies, the Procuradoria-Geral, the Arqui
 Educação). No Curitiba App row changes status: 18 rows, 17 gated, 16 covered (94.1%; 88.9% over all 18); real-time
 buses stays not covered; the Carta part was not run (no local copy). The citizen eval answers 142 of 146 questions (q146);
 4 are gaps (real-time buses 2, other cities 2).
+
+At v0.100.0 (phase B) six more `type` values of `city_facilities_search` cover the regional núcleos (Urbanismo, Fundação
+de Ação Social, Arte e Cultura, Educação, Meio Ambiente) and the Distritos Sanitários. No Curitiba App row changes
+status: 18 rows, 17 gated, 16 covered (94.1%; 88.9% over all 18); real-time buses stays not covered; the Carta part was
+not run (no local copy). The citizen eval answers 149 of 153 questions (q153); 4 are gaps (real-time buses 2, other
+cities 2).
