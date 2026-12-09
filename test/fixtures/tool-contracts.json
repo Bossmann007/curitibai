@@ -537,6 +537,13 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 1000000
+        },
+        "max_transfers": {
+          "default": 0,
+          "description": "0: direct lines only (default). 1: also two-bus options with one change, in `transfers`.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "required": [
@@ -681,6 +688,201 @@
                 "additionalProperties": false
               },
               "description": "Lines with an itinerary that has stops near both ends, but none that passes `from` before `to` (at most 50; see note)."
+            },
+            "max_transfers": {
+              "type": "integer"
+            },
+            "transfers": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "first": {
+                        "type": "object",
+                        "properties": {
+                          "line_code": {
+                            "type": "string"
+                          },
+                          "line_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string"
+                          },
+                          "itinerary_id": {
+                            "type": "string"
+                          },
+                          "board": {
+                            "type": "object",
+                            "properties": {
+                              "stop_number": {
+                                "type": "string"
+                              },
+                              "stop_name": {
+                                "type": "string"
+                              },
+                              "distance_m": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "stop_number",
+                              "stop_name",
+                              "distance_m"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Near `from`."
+                          }
+                        },
+                        "required": [
+                          "line_code",
+                          "line_name",
+                          "direction",
+                          "itinerary_id",
+                          "board"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "change": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "same_stop",
+                              "same_group",
+                              "walk"
+                            ]
+                          },
+                          "alight": {
+                            "type": "object",
+                            "properties": {
+                              "stop_number": {
+                                "type": "string"
+                              },
+                              "stop_name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "stop_number",
+                              "stop_name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "board": {
+                            "type": "object",
+                            "properties": {
+                              "stop_number": {
+                                "type": "string"
+                              },
+                              "stop_name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "stop_number",
+                              "stop_name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "walk_m": {
+                            "type": "integer",
+                            "description": "Between the two, straight line (at most 200)."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "alight",
+                          "board",
+                          "walk_m"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "second": {
+                        "type": "object",
+                        "properties": {
+                          "line_code": {
+                            "type": "string"
+                          },
+                          "line_name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string"
+                          },
+                          "itinerary_id": {
+                            "type": "string"
+                          },
+                          "alight": {
+                            "type": "object",
+                            "properties": {
+                              "stop_number": {
+                                "type": "string"
+                              },
+                              "stop_name": {
+                                "type": "string"
+                              },
+                              "distance_m": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "stop_number",
+                              "stop_name",
+                              "distance_m"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Near `to`."
+                          }
+                        },
+                        "required": [
+                          "line_code",
+                          "line_name",
+                          "direction",
+                          "itinerary_id",
+                          "alight"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "walk_m": {
+                        "type": "integer",
+                        "description": "Walking from `from`, at the change and to `to`, straight line."
+                      },
+                      "ride_m": {
+                        "type": "integer",
+                        "description": "Both rides, stop to stop in a straight line, not the street route."
+                      }
+                    },
+                    "required": [
+                      "first",
+                      "change",
+                      "second",
+                      "walk_m",
+                      "ride_m"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null when max_transfers is 0; at most 10, see note."
+            },
+            "transfers_total": {
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
           "required": [
@@ -692,7 +894,10 @@
             "next_offset",
             "skipped_rows",
             "items",
-            "other_lines"
+            "other_lines",
+            "max_transfers",
+            "transfers",
+            "transfers_total"
           ],
           "additionalProperties": false
         },

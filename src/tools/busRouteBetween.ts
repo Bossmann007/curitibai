@@ -21,6 +21,12 @@ export const ROUTE_RADIUS_DEFAULT_M = 500;
 export const ROUTE_RADIUS_MAX_M = 1000;
 /** At most this many `other_lines`; the note says when more were left out. */
 export const OTHER_LINES_MAX = 50;
+/** Two stops at most this far apart (straight line, the same stop included) can be a change between two buses. */
+export const TRANSFER_MAX_M = 200;
+/** A transfer option whose ride is more than this many times the straight-line trip is dropped. */
+export const DETOUR_MAX = 3;
+/** At most this many `transfers`; `transfers_total` gives the count before the cut. */
+export const TRANSFERS_MAX = 10;
 const byCode = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
 
 const point = (what: string) =>
@@ -37,9 +43,29 @@ export const busRouteBetweenInput = {
       `Walking radius around each end, in metres, straight line (default ${ROUTE_RADIUS_DEFAULT_M}, at most ${ROUTE_RADIUS_MAX_M}).`,
     ),
   ...pagingInput,
+  max_transfers: z.number().int()
+    .min(0)
+    .max(1)
+    .default(0)
+    .describe("0: direct lines only (default). 1: also two-bus options with one change, in `transfers`."),
 };
 
 const RouteStop = z.object({ stop_number: z.string(), stop_name: z.string(), distance_m: Int });
+const ChangeStop = z.object({ stop_number: z.string(), stop_name: z.string() });
+const leg = { line_code: z.string(), line_name: z.string().nullable(), direction: z.string(), itinerary_id: z.string() };
+
+const Transfer = z.object({
+  first: z.object({ ...leg, board: RouteStop.describe("Near `from`.") }),
+  change: z.object({
+    kind: z.enum(["same_stop", "same_group", "walk"]),
+    alight: ChangeStop,
+    board: ChangeStop,
+    walk_m: Int.describe("Between the two, straight line (at most 200)."),
+  }),
+  second: z.object({ ...leg, alight: RouteStop.describe("Near `to`.") }),
+  walk_m: Int.describe("Walking from `from`, at the change and to `to`, straight line."),
+  ride_m: Int.describe("Both rides, stop to stop in a straight line, not the street route."),
+});
 
 const Route = z.object({
   line_code: z.string(),
@@ -66,6 +92,9 @@ export const busRouteBetweenOutput = busEnvelope(
       .describe(
         `Lines with an itinerary that has stops near both ends, but none that passes \`from\` before \`to\` (at most ${OTHER_LINES_MAX}; see note).`,
       ),
+    max_transfers: Int,
+    transfers: z.array(Transfer).nullable().describe(`Null when max_transfers is 0; at most ${TRANSFERS_MAX}, see note.`),
+    transfers_total: Int.nullable(),
   }),
 );
 
@@ -75,6 +104,8 @@ export interface BusRouteBetweenArgs {
   radius_m: number;
   limit: number;
   offset: number;
+  /** 0 or 1; absent (a direct handler call, no zod default) means 0. */
+  max_transfers?: number;
 }
 
 interface Near {
@@ -173,6 +204,146 @@ export function directLegs(rows: readonly Ponto[], origin: Map<string, Near>, de
   return { legs, others };
 }
 
+interface Reach {
+  /** Upper-cased line code. */
+  key: string;
+  cod: string;
+  itinerary: string;
+  sentido: string;
+  /** Leg 1: the boarding stop near `from`; leg 2: the alighting stop near `to`. */
+  end: Near;
+  /** Stop-to-stop straight-line metres along the itinerary between `end` and the stop. */
+  ride: number;
+}
+
+const betterReach = (a: Reach, b: Reach) => a.end.distance - b.end.distance || a.ride - b.ride || byCode(a.itinerary, b.itinerary);
+
+/**
+ * Leg 1 (`forward`): per stop with coordinates and line, the least-walk way to reach it on an itinerary boarded near
+ * `from` (the nearest such stop seen so far in SEQ order, the later one on a tie; a different stop number). Leg 2: the
+ * mirror image, per stop and line, the least-walk way to ride from it to a stop near `to`.
+ */
+function reach(itineraries: readonly Ponto[][], stops: Map<string, Stop>, ends: Map<string, Near>, forward: boolean) {
+  const out = new Map<string, Map<string, Reach>>();
+  for (const list of itineraries) {
+    const along: number[] = [];
+    let acc = 0;
+    let prev: Stop | undefined;
+    for (const r of list) {
+      const s = stops.get(r.NUM);
+      if (s !== undefined) {
+        if (prev !== undefined) acc += distanceM(prev, s);
+        prev = s;
+      }
+      along.push(acc);
+    }
+    let end: { near: Near; at: number } | null = null;
+    for (let k = 0; k < list.length; k++) {
+      const i = forward ? k : list.length - 1 - k;
+      const r = list[i]!;
+      if (end !== null && r.NUM !== end.near.stop.row.NUM && stops.has(r.NUM)) {
+        const c: Reach = {
+          key: r.COD.toUpperCase(),
+          cod: r.COD,
+          itinerary: r.ITINERARY_ID,
+          sentido: r.SENTIDO,
+          end: end.near,
+          ride: Math.abs(along[i]! - end.at),
+        };
+        let byLine = out.get(r.NUM);
+        if (byLine === undefined) out.set(r.NUM, (byLine = new Map()));
+        const old = byLine.get(c.key);
+        if (old === undefined || betterReach(c, old) < 0) byLine.set(c.key, c);
+      }
+      const n = ends.get(r.NUM);
+      if (n !== undefined && (end === null || n.distance <= end.near.distance)) end = { near: n, at: along[i]! };
+    }
+  }
+  return out;
+}
+
+export interface TransferPair {
+  first: Reach;
+  second: Reach;
+  /** Where the first bus is left and the second taken. */
+  alight: Stop;
+  board: Stop;
+  change: number;
+  walk: number;
+  ride: number;
+}
+
+const betterPair = (a: TransferPair, b: TransferPair) =>
+  a.walk - b.walk ||
+  a.ride - b.ride ||
+  byCode(a.first.cod, b.first.cod) ||
+  byCode(a.second.cod, b.second.cod) ||
+  byCode(a.first.itinerary, b.first.itinerary) ||
+  byCode(a.second.itinerary, b.second.itinerary);
+
+/** Metres per degree of latitude, rounded down so the latitude window never misses a stop within TRANSFER_MAX_M. */
+const M_PER_DEG_LAT = 111_000;
+
+/**
+ * Two-bus options with one change (ADR 0014): leg 1 reaches stop A, leg 2 boards at stop B, A and B at most
+ * TRANSFER_MAX_M apart, two different lines. Dropped: a ride over DETOUR_MAX times the straight-line trip, or a pair
+ * with a line that is itself a direct line with no more walking (`direct`: upper-cased code -> walk). Per (line 1,
+ * line 2) the best pair by walk, then ride; all of them sorted the same way.
+ */
+export function transferPairs(
+  rows: readonly Ponto[],
+  stops: Map<string, Stop>,
+  origin: Map<string, Near>,
+  dest: Map<string, Near>,
+  direct: Map<string, number>,
+  apartM: number,
+): TransferPair[] {
+  const byItinerary = new Map<string, Ponto[]>();
+  for (const r of rows) {
+    const key = `${r.COD.toUpperCase()}\u0000${r.ITINERARY_ID}`;
+    const list = byItinerary.get(key);
+    if (list === undefined) byItinerary.set(key, [r]);
+    else list.push(r);
+  }
+  const itineraries = [...byItinerary.values()];
+  for (const list of itineraries) list.sort((a, b) => Number(a.SEQ) - Number(b.SEQ));
+  const first = reach(itineraries, stops, origin, true);
+  const second = reach(itineraries, stops, dest, false);
+  // Leg-2 stops sorted by latitude: each leg-1 stop scans only a narrow latitude band.
+  const boards = [...second.keys()].map((n) => stops.get(n)!).sort((a, b) => a.lat - b.lat);
+  const band = TRANSFER_MAX_M / M_PER_DEG_LAT;
+  const best = new Map<string, TransferPair>();
+  for (const [a, legs1] of first) {
+    const sa = stops.get(a)!;
+    let lo = 0;
+    let hi = boards.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (boards[mid]!.lat < sa.lat - band) lo = mid + 1;
+      else hi = mid;
+    }
+    for (let j = lo; j < boards.length && boards[j]!.lat <= sa.lat + band; j++) {
+      const sb = boards[j]!;
+      const exact = sb === sa ? 0 : distanceM(sa, sb);
+      if (exact > TRANSFER_MAX_M) continue;
+      const change = Math.round(exact);
+      for (const x of legs1.values()) {
+        for (const y of second.get(sb.row.NUM)!.values()) {
+          if (x.key === y.key) continue;
+          if (x.ride + y.ride > DETOUR_MAX * apartM) continue;
+          const walk = x.end.distance + change + y.end.distance;
+          if ((direct.get(x.key) ?? Infinity) <= walk || (direct.get(y.key) ?? Infinity) <= walk) continue;
+          const t: TransferPair = { first: x, second: y, alight: sa, board: sb, change, walk, ride: x.ride + y.ride };
+          const pair = `${x.key}\u0000${y.key}`;
+          const old = best.get(pair);
+          if (old === undefined || betterPair(t, old) < 0) best.set(pair, t);
+        }
+      }
+    }
+  }
+  return [...best.values()].sort(betterPair);
+}
+
 export function busRouteBetweenResult(
   rows: readonly Ponto[],
   linhas: readonly Linha[],
@@ -188,24 +359,74 @@ export function busRouteBetweenResult(
   const dest = within(stops, args.to, args.radius_m);
   const { legs, others } = directLegs(rows, origin, dest);
   const p = page(legs, args.offset, args.limit);
-  const routeStop = (n: Near) => ({
-    stop_number: n.stop.row.NUM,
-    stop_name: guardedSummary(n.stop.row.NOME),
-    distance_m: n.distance,
+  const maxTransfers = args.max_transfers === 1 ? 1 : 0;
+  // The straight-line trip, compared exactly with the detour cap; rounded in the note.
+  const apartM = distanceM(args.from, args.to);
+  const pairs =
+    maxTransfers === 1
+      ? transferPairs(rows, stops, origin, dest, new Map(legs.map((l) => [l.cod.toUpperCase(), l.walk])), apartM)
+      : null;
+  const changeStop = (s: Stop) => ({ stop_number: s.row.NUM, stop_name: guardedSummary(s.row.NOME) });
+  const routeStop = (n: Near) => ({ ...changeStop(n.stop), distance_m: n.distance });
+  const legOut = (r: Reach) => ({
+    line_code: r.cod,
+    line_name: name(r.cod),
+    direction: r.sentido,
+    itinerary_id: r.itinerary,
   });
+  const group = (s: Stop) => s.row.GRUPO ?? "";
+  const transfers =
+    pairs === null
+      ? null
+      : pairs.slice(0, TRANSFERS_MAX).map((t) => ({
+          first: { ...legOut(t.first), board: routeStop(t.first.end) },
+          change: {
+            kind:
+              t.alight === t.board
+                ? ("same_stop" as const)
+                : group(t.alight) !== "" && group(t.alight) === group(t.board)
+                  ? ("same_group" as const)
+                  : ("walk" as const),
+            alight: changeStop(t.alight),
+            board: changeStop(t.board),
+            walk_m: t.change,
+          },
+          second: { ...legOut(t.second), alight: routeStop(t.second.end) },
+          walk_m: t.walk,
+          ride_m: Math.round(t.ride),
+        }));
   const linesDate =
     linesSrc.date === src.date
       ? ""
       : ` Line names come from ${linesSrc.file} (dated ${linesSrc.date}), a different date from the stops file: compare before relying on them.`;
+  const larger = args.radius_m < ROUTE_RADIUS_MAX_M ? `Try a larger radius_m (at most ${ROUTE_RADIUS_MAX_M})` : "";
   const empty =
     legs.length === 0
-      ? ` No direct line was found (${origin.size} stop(s) near \`from\`, ${dest.size} near \`to\`). ` +
-        (args.radius_m < ROUTE_RADIUS_MAX_M ? `Try a larger radius_m (at most ${ROUTE_RADIUS_MAX_M}), or two` : "Try two") +
-        " buses through an integration terminal: transfers and terminals are not modelled here " +
-        "(city_facilities_search with type terminal lists the terminals and their integrated lines)."
+      ? ` No direct line was found (${origin.size} stop(s) near \`from\`, ${dest.size} near \`to\`).` +
+        (maxTransfers === 1
+          ? larger === "" ? "" : ` ${larger}.`
+          : ` ${larger === "" ? "Try two" : `${larger}, or two`} buses with one transfer: call again with ` +
+            "max_transfers 1 (city_facilities_search with type terminal lists the integration terminals and their lines).")
       : "";
+  const transfersNote =
+    pairs === null
+      ? " Direct lines only: one bus; for options with one transfer, call again with max_transfers 1."
+      : " Direct lines in `items`; `transfers` has two-bus options with one change. One transfer: two buses from the " +
+        "published itineraries. Not a trip planner: no times, no waiting, and no check that the second bus runs when " +
+        "you get there; call bus_departures with change.board.stop_number. Whether the second bus needs another fare " +
+        "(fare integration) is not in these files: it is not claimed here. same_group means the two stops share a " +
+        "group in the URBS file (often a terminal or tube station); it says nothing about fares. A change is two stops " +
+        `at most ${TRANSFER_MAX_M} m apart, two different lines; options with a ride over ${DETOUR_MAX}x the ` +
+        "straight-line trip, or with a line that is itself a direct line with no more walking, are left out; per pair " +
+        "of lines the least walking, then the shorter ride. walk_m, change.walk_m and ride_m are straight-line " +
+        `distances, not street routes; a ${TRANSFER_MAX_M} m change can cross a road or rail line with no crossing.` +
+        (pairs.length === 0
+          ? " No option with one transfer was found."
+          : pairs.length > TRANSFERS_MAX
+            ? ` \`transfers\` shows the first ${TRANSFERS_MAX} of ${pairs.length}.`
+            : "");
   // The points are close enough for the two areas to overlap: walking may beat every bus listed.
-  const apart = Math.round(distanceM(args.from, args.to));
+  const apart = Math.round(apartM);
   const close =
     apart <= 2 * args.radius_m
       ? ` \`from\` and \`to\` are ${apart} m apart in a straight line: walking there may be shorter than any bus listed.`
@@ -229,13 +450,17 @@ export function busRouteBetweenResult(
         walk_m: l.walk,
       })),
       other_lines: others.slice(0, OTHER_LINES_MAX).map((cod) => ({ line_code: cod, line_name: name(cod) })),
+      max_transfers: maxTransfers,
+      transfers,
+      transfers_total: pairs === null ? null : pairs.length,
     },
     source_url: URBS_SOURCE_URL,
     checked_at: src.date,
     license_note: urbsLicenseNote(src.file, linesSrc.file),
     note:
       urbsNote(src, now) +
-      " Direct lines only: one bus, no transfers; integration terminals are not modelled. This is not real-time: " +
+      transfersNote +
+      " This is not real-time: " +
       "it reads the published itineraries; for times call bus_departures with the board stop_number, or " +
       "next_buses_near at `from`. A line is listed when one of its itineraries (same ITINERARY_ID) passes a stop " +
       "within radius_m of `from` before a stop within radius_m of `to`, by the stop order SEQ; per line, the pair " +
@@ -253,12 +478,12 @@ export function busRouteBetweenResult(
 
 export const busRouteBetween: ToolDef<typeof busRouteBetweenInput, typeof busRouteBetweenOutput> = {
   name: "bus_route_between",
-  title: "Direct Curitiba bus lines between two positions (URBS export, local files)",
+  title: "Curitiba bus lines between two positions, direct or with one transfer (URBS export, local files)",
   description:
-    "\"Which bus goes from A to B\": URBS lines whose itinerary passes a stop within radius_m (default 500 m) of " +
-    "`from` and later one near `to`, least walking first, with the boarding and alighting stops. Direct lines only " +
-    "(no transfers), not real-time, straight-line distances. Needs the URBS files the user downloaded into " +
-    "CURITIBAI_DATA_DIR/urbs/; no network call. Read-only.",
+    "\"Which bus goes from A to B\": URBS lines passing a stop within radius_m (default 500 m) of `from`, then one near " +
+    "`to`, least walking first; max_transfers 1 adds two-bus options with one change. No times or fares, not " +
+    "real-time, straight-line distances. Needs the URBS files the user downloaded into CURITIBAI_DATA_DIR/urbs/; no " +
+    "network call. Read-only.",
   inputSchema: busRouteBetweenInput,
   outputSchema: busRouteBetweenOutput,
   annotations: { openWorldHint: false },
