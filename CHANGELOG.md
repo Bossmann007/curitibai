@@ -2,6 +2,30 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.127.0 - 2026-12-09
+
+`city_service_guide` gets two guides: `legisladoc` (how to find a Curitiba municipal law or decree) and `ipardes` (where to
+get Paraná state statistics for Curitiba). Guides only: no new tool, no network call, 31 tools (ADR 0005, ADR 0010
+amended). Issue 128 (the backlog order). Publishes nothing. Merenda escolar menus are left out: the run was at 22:04 UTC
+and that page's robots.txt allows visits only from 02:00 to 06:00 UTC.
+
+- `src/tools/cityServiceGuide.ts`: `legisladoc` (the LEGISLADOC site, the search typed only on the site, the dataset page
+  with its daily CSV, a warning that the 1,35 GB file is on a host that disallows automated access) and `ipardes` (Caderno
+  Estatístico Municipal, Perfil dos Municípios, BDE, and the citation rule in its own words; the answer cites
+  www.ipardes.pr.gov.br and the date read). `www.ipardes.pr.gov.br` joins `EXACT_HOSTS`: an exact host, not the `pr.gov.br`
+  zone. The description names both and stays under 400 characters. No act text, no person's name, no Ipardes figure.
+- Carta words: `legisladoc` and `ipardes` only (`scripts/coverage-report.mjs` `GUIDE_TERMS`), so "lei" or "estatística"
+  routes nothing.
+- Citizen eval q160 to q165 (a bad-input question, `open_step` on a step with no link). 162 of 164 answered; the 2 gaps are
+  other cities.
+- `docs/tools.md`, `docs/sources.md` (robots rows for `www.ipardes.pr.gov.br` and `legisladoc.curitiba.pr.gov.br`, what was
+  read, the 500-then-200 of the dataset page), `docs/licences.md`, ADR 0010, README. `tool-contracts.json` regenerated (the
+  `service` enum). tools/list: 38,203 of 50,000 bytes (name, description, inputSchema) and 126,507 of 160,000 (whole
+  list), from the smoke test.
+- Tests (written first, failing before the code): both guides' links and consent steps, the host allowlist with the Ipardes
+  host and its look-alikes, no blocked-host link, the licence conditions, the citation text, bad input (a step with no link,
+  out of range, a service id that is not exact), Carta routing, no personal name.
+
 ## 0.121.0 - 2026-12-09
 
 `tax_reform_curitiba` `rates` returns the Receita's own CBS rate next to the reference rate, and warns when 2026 values

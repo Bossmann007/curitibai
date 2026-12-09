@@ -108,6 +108,7 @@ describe("host allowlist", () => {
     "https://www.detran.pr.gov.br/",
     "https://www.agendamento.detran.pr.gov.br/detran-agendamento/portal",
     "https://www.gov.br/pt-br",
+    "https://www.ipardes.pr.gov.br/Pagina/Perfil-dos-Municipios",
     "https://SAUDEJA.Curitiba.PR.gov.br/",
   ])("allows %s", (url) => expect(isAllowedUrl(url)).toBe(true));
 
@@ -123,6 +124,14 @@ describe("host allowlist", () => {
     "https://detran.pr.gov.br/",
     "https://gov.br/",
     "https://pr.gov.br/",
+    "http://www.ipardes.pr.gov.br/Pagina/Perfil-dos-Municipios",
+    "https://ipardes.pr.gov.br/",
+    "https://www.pr.gov.br/",
+    "https://www.aen.pr.gov.br/",
+    "https://api.ipardes.pr.gov.br/",
+    "https://www.ipardes.pr.gov.br.evil.com/",
+    "https://www.ipardes.pr.gov.br:8443/",
+    "https://www.ipardes.pr.gov.br\\@evil.com/",
     "https://loja.exemplo.com.br/",
     "https://www.gov.br\\@evil.com/",
     "https://www.gov.br\\@evil.com/login",
@@ -1012,3 +1021,120 @@ describe("ItiBus guide (since 0.120.0, ADR 0015)", () => {
   });
 });
 
+
+describe("LEGISLADOC and Ipardes guides (since 0.127.0)", () => {
+  const LEGISLADOC_URL = "https://legisladoc.curitiba.pr.gov.br/";
+  const DATASET_URL =
+    "https://dadosabertos.curitiba.pr.gov.br/conjuntodado/detalhe?chave=4291e3f2-93e7-4921-8d19-618b469c798e";
+  const IPARDES_PAGES = [
+    "https://www.ipardes.pr.gov.br/Pagina/Caderno-Estatistico-Municipal",
+    "https://www.ipardes.pr.gov.br/Pagina/Perfil-dos-Municipios",
+    "https://www.ipardes.pr.gov.br/Pagina/Base-de-Dados-do-Estado",
+    "https://www.ipardes.pr.gov.br/Pagina/Perguntas-Frequentes",
+  ];
+
+  async function guide(id: "legisladoc" | "ipardes", openStep?: number) {
+    const res = await cityServiceGuideResult(id, openStep, null, { elicitUrl: async () => "accept" });
+    if (!res.ok) throw new Error(res.message);
+    return cityServiceGuideOutput.parse(res.payload);
+  }
+  const links = (o: Output) => allSteps(o).filter((s) => s.url !== null);
+
+  it("LEGISLADOC: links the search site and the dataset page, each as a consent step; the search is typed only on the site", async () => {
+    const o = await guide("legisladoc");
+    expect(links(o).map((s) => s.url)).toEqual([LEGISLADOC_URL, DATASET_URL]);
+    for (const s of links(o)) expect(s).toMatchObject({ needs_consent: true, link_source: "official_allowlist" });
+    expect(links(o).map((s) => s.url_host)).toEqual(["legisladoc.curitiba.pr.gov.br", "dadosabertos.curitiba.pr.gov.br"]);
+    expect(allSteps(o).flatMap((s) => s.citizen_types_on_site)).toEqual(["palavras da busca ou número do ato"]);
+  });
+
+  it("LEGISLADOC: never links the blocked file host and says the CuritibAI reads no act and gives no file", async () => {
+    const o = await guide("legisladoc");
+    for (const s of allSteps(o)) expect(s.url ?? "").not.toMatch(/mid-dadosabertos/);
+    const text = [o.data.what, o.note, ...allSteps(o).map((s) => `${s.action} ${s.consent ?? ""}`)].join(" ");
+    expect(text).toMatch(/O CuritibAI não lê nem baixa/);
+    expect(text).toMatch(/1,35 GB/);
+    expect(text).toMatch(/nomes de pessoas/);
+    expect(o.note).toMatch(/never fetched/);
+    expect(o.note).toMatch(/LEGISLADOC site was not opened here/);
+  });
+
+  it("LEGISLADOC: carries the portal's licence and its three conditions", async () => {
+    const o = await guide("legisladoc");
+    expect(o.license_note).toMatch(/CC BY 4\.0/);
+    expect(o.license_note).toMatch(/Secretaria do Governo Municipal \(SGM\)/);
+    expect(o.license_note).toMatch(/Portal de Dados Abertos de Curitiba/);
+    expect(o.license_note).toMatch(/não garantem sua autenticidade, qualidade, integridade e atualidade/);
+    expect(o.checked_at).toBe("2026-12-09");
+  });
+
+  it("Ipardes: links only the four fetched https pages of www.ipardes.pr.gov.br, each as a consent step", async () => {
+    const o = await guide("ipardes");
+    expect(links(o).map((s) => s.url)).toEqual(IPARDES_PAGES);
+    for (const s of links(o)) {
+      expect(s).toMatchObject({ needs_consent: true, url_host: "www.ipardes.pr.gov.br", link_source: "official_allowlist" });
+    }
+    expect(allSteps(o).flatMap((s) => s.citizen_types_on_site)).toEqual([]);
+  });
+
+  it("Ipardes: names the three products and the BDE, points to city_statistics, and promises no figure", async () => {
+    const o = await guide("ipardes");
+    const text = [o.data.what, ...allSteps(o).map((s) => s.action)].join(" ");
+    for (const name of ["Caderno Estatístico Municipal", "Perfil dos Municípios", "Base de Dados do Estado (BDE)"]) expect(text).toContain(name);
+    expect(text).toMatch(/city_statistics/);
+    expect(text).toMatch(/O CuritibAI não consulta o Ipardes/);
+    expect(text).not.toMatch(/\d{3}\.\d{3}|habitantes/);
+  });
+
+  it("Ipardes: gives the citation rule in its own words and cites its own source with the site and the date read", async () => {
+    const o = await guide("ipardes");
+    const cite = allSteps(o).find((s) => /citar a fonte/i.test(s.action));
+    expect(cite).toBeDefined();
+    expect(cite!.action).toMatch(/endereço do site/);
+    expect(cite!.action).toMatch(/dia da consulta/);
+    expect(o.data.what).toMatch(/Fonte: Ipardes, www\.ipardes\.pr\.gov\.br, lido em 2026-12-09/);
+    expect(o.note).toMatch(/Caderno Estatístico Municipal and Perfil dos Municípios pages showed only their title and menus/);
+    expect(o.checked_at).toBe("2026-12-09");
+  });
+
+  it("open_step returns each LEGISLADOC and Ipardes link once the user accepts", async () => {
+    expect((await guide("legisladoc", 2)).data.open_step).toMatchObject({ step: 2, result: "accepted", url: LEGISLADOC_URL });
+    expect((await guide("ipardes", 4)).data.open_step).toMatchObject({ step: 4, result: "accepted", url: IPARDES_PAGES[2] });
+  });
+
+  it("bad input: a step without a link, or out of range, is refused for both guides and asks nothing", async () => {
+    const asked: string[] = [];
+    for (const id of ["legisladoc", "ipardes"] as const) {
+      for (const step of [1, 99]) {
+        const res = await cityServiceGuideResult(id, step, null, { elicitUrl: async (u) => (asked.push(u), "accept") });
+        expect(res.ok, `${id} step ${step}`).toBe(false);
+        if (!res.ok) expect(res.message).toMatch(/open_step must be between|has no link to open/);
+      }
+    }
+    expect(asked).toEqual([]);
+  });
+
+  it("bad input: the schema refuses a service id that is not an exact guide id", async () => {
+    const client = await connectClient();
+    for (const service of ["Legisladoc", "ipardes ", "legisladoc.csv", "ipardes.pr.gov.br"]) {
+      const res = await client.callTool({ name: "city_service_guide", arguments: { service } });
+      expect(res.isError, service).toBe(true);
+    }
+  });
+
+  it("routes only a Carta title that names LEGISLADOC or Ipardes, not a title with 'lei', 'decreto' or 'estatística'", () => {
+    expect(handWrittenFor("LEGISLADOC - Sistema Municipal de Legislação")).toBe("legisladoc");
+    expect(handWrittenFor("Estatísticas do Ipardes sintéticas")).toBe("ipardes");
+    for (const title of ["Lei de zoneamento sintética", "Decreto sintético", "Estatística sintética de saúde", "Diário Oficial sintético"]) {
+      expect(handWrittenFor(title), title).toBeUndefined();
+    }
+  });
+
+  it("no guide text carries a person's name or an act's text", async () => {
+    for (const id of ["legisladoc", "ipardes"] as const) {
+      const o = await guide(id);
+      const text = JSON.stringify(o);
+      expect(text).not.toMatch(/PREFEITO MUNICIPAL|Art\.\s?1|NOMEIA|Responsável/);
+    }
+  });
+});

@@ -460,3 +460,7 @@ no-login URBS ItiBus link for the citizen to open, and CuritibAI calls neither I
 2026-12-09, [ADR 0015](adr/0015-realtime-buses-guide-to-itibus.md); rule 1 now counts a guide for such a live page).
 The scoreboard prints 18 rows, 17 gated, 17 covered (100%; 94.4% over all 18). The citizen eval answers 156 of 158
 questions (q106 and q107 moved from the gap); 2 are gaps (other cities 2).
+
+At v0.127.0 no Curitiba App row changes status (18 rows, 17 gated, 17 covered). `city_service_guide` gets `legisladoc` and
+`ipardes` (where to find a municipal law, and Paraná statistics): guides, no network call, extras outside the table. The
+citizen eval answers 162 of 164 questions (q160 to q165); the 2 gaps are other cities.

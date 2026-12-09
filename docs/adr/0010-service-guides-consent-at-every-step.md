@@ -1,6 +1,6 @@
 # 0010. Guides to services that need a login: the citizen acts, with consent at every step
 
-Status: Accepted (v0.28.0 brief, owner approval 2026-11-24: "sim mas apenas se ele autorizar"). Amended by [ADR 0015](0015-realtime-buses-guide-to-itibus.md): a guide also covers an official live page with no login.
+Status: Accepted (v0.28.0 brief, owner approval 2026-11-24: "sim mas apenas se ele autorizar"). Amended by [ADR 0015](0015-realtime-buses-guide-to-itibus.md): a guide also covers an official live page with no login. Amended again in 0.127.0 (owner brief of 2026-12-09, issue 128): a guide also covers where to find a public record or statistic on an official site (`legisladoc`, `ipardes`), and `www.ipardes.pr.gov.br` joins the exact hosts (not the `pr.gov.br` zone). The sites are named, never called; an act's text names people, so no data tool.
 
 ## Context
 
@@ -34,7 +34,7 @@ client declared `elicitation.url`, and the SDK has no `InputRequiredResult`.
   Tests check these invariants on the handler output of every guide, with and without a Carta copy.
 - **Official links only.** A link must be https, with no credentials, no port and no punycode label. Its host must be
   a subdomain of `curitiba.pr.gov.br` (except the obituary system), `www.detran.pr.gov.br`,
-  `www.agendamento.detran.pr.gov.br` or `www.gov.br`. Fixed links were checked by hand on 2026-11-24 (table in
+  `www.agendamento.detran.pr.gov.br`, `www.gov.br` or `www.ipardes.pr.gov.br`. Fixed links were checked by hand on 2026-11-24 (table in
   docs/tools.md). Carta links pass the same check, and only a unique Carta match gives a link. No link comes from
   search results or third parties.
 - **`open_step` through URL-mode elicitation, with a fallback.** The 2025-11-25 mechanism fits: the client shows the

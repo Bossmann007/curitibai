@@ -2193,7 +2193,9 @@
             "defesa_civil",
             "vale_creche",
             "ouvidoria",
-            "itibus"
+            "itibus",
+            "legisladoc",
+            "ipardes"
           ]
         },
         "topic": {
@@ -2254,7 +2256,9 @@
                     "defesa_civil",
                     "vale_creche",
                     "ouvidoria",
-                    "itibus"
+                    "itibus",
+                    "legisladoc",
+                    "ipardes"
                   ]
                 },
                 {
@@ -2440,7 +2444,9 @@
                       "defesa_civil",
                       "vale_creche",
                       "ouvidoria",
-                      "itibus"
+                      "itibus",
+                      "legisladoc",
+                      "ipardes"
                     ]
                   },
                   "title": {

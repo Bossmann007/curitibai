@@ -156,5 +156,11 @@
   {"id":"q156","question":"Como foi a escola do meu filho no IDEB? É a Água Verde, nos anos iniciais.","tool":"school_ideb","args":{"query":"agua verde","stage":"anos_iniciais"},"expect":{"status":"ok","fields":["data.schools.0.inep_code","data.schools.0.results.10.year","data.note","license_note"]}},
   {"id":"q157","question":"Qual a nota do IDEB da escola de código INEP 41000003, anos iniciais e finais?","tool":"school_ideb","args":{"inep_code":"41000003"},"expect":{"status":"ok","fields":["data.schools.0.results.0.year","data.schools.1.stage","data.file_last_modified"]}},
   {"id":"q158","question":"Quanto está o botijão de gás em Curitiba, e onde?","tool":"fuel_prices","args":{"product":"glp"},"expect":{"status":"ok","fields":["data.rows.0.price_brl","data.rows.0.address","data.rows.0.collected_on","data.unit","data.total"]}},
-  {"id":"q159","question":"Quanto está a gasolina no Portão?","tool":"fuel_prices","args":{"product":"gasolina","bairro":"portao"},"expect":{"status":"not_found","fields":["data.note"]}}
+  {"id":"q159","question":"Quanto está a gasolina no Portão?","tool":"fuel_prices","args":{"product":"gasolina","bairro":"portao"},"expect":{"status":"not_found","fields":["data.note"]}},
+  {"id":"q160","question":"Onde eu acho a lei municipal de Curitiba sobre um assunto, e se ela ainda vale?","tool":"city_service_guide","args":{"service":"legisladoc"},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q161","question":"Como procuro um decreto da Prefeitura de Curitiba pelo número?","tool":"city_service_guide","args":{"service":"legisladoc"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q162","question":"Abre para mim a busca de leis e decretos da Prefeitura","tool":"city_service_guide","args":{"service":"legisladoc","open_step":2},"expect":{"status":"guide","fields":["data.open_step.url","data.title"]}},
+  {"id":"q163","question":"Onde acho estatísticas do Paraná sobre Curitiba, como o Caderno Estatístico Municipal?","tool":"city_service_guide","args":{"service":"ipardes"},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q164","question":"Como cito dados do Ipardes num trabalho?","tool":"city_service_guide","args":{"service":"ipardes"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q165","question":"Abre o primeiro passo do guia do Ipardes","tool":"city_service_guide","args":{"service":"ipardes","open_step":1},"expect":{"status":"error","error":"invalid_argument"}}
 ]
