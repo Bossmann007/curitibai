@@ -1,34 +1,39 @@
-# SPEC: v0.113.0 The `school_ideb` download lock stays fresh and is released only by its owner
+# SPEC: v0.117.0 The `school_ideb` download lock is taken atomically and a job that lost it stops
 
-Asked by the principles Part A audit of PR 139 (`school_ideb`, 0.105.0), a FAIL at `src/sources/ideb.ts` lines 59, 626
-and 639. **This change publishes nothing**: no workflow run, no tag, no merge. It is merged with main at a5f13c8
-(0.112.0); PR 145 holds 0.114.0.
+Asked by the Security Reviewer's three low residuals on merged PR 148 (`school_ideb` lock, 0.113.0), availability only.
+**This change publishes nothing**: no workflow run, no tag, no merge. Branched from main at 28daf17 (0.113.0);
+0.114.0 to 0.116.0 are queued ahead.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-A second process must not take a live job's download lock nor delete its `.part` file, and a job must not remove a lock
-another process holds. `LOCK_STALE_MS` was 22 minutes, but one job can run longer (up to four downloads of up to 10
-minutes each), the lock was stamped only when taken, and the job removed it at its end without checking its pid.
+R1: two processes taking over the same dead lock must not remove each other's fresh lock, and no reader may see the
+lock without its pid. R2: a job whose lock another process took must not rename, remove or write files under the shared
+names. R3: a failed `futimes` must not drop the lock.
 
 ## Changes
 
-1. `src/sources/ideb.ts`: the lock is stamped with the module clock when taken and before each download, only while it
-   still holds our pid; the job's end removes it only when it still holds our pid. `LOCK_STALE_MS` is unchanged.
-2. A tests-only `pid` field in `setIdebTestHooks`, so a test can act as a second live process.
-3. `test/no-writes.test.ts` allows `futimesSync` in `src/sources/ideb.ts`; `test/inepTls.test.ts` pins that a stalled
-   body ends at the request's timeout.
-4. Version 0.113.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.113.0.
+1. `src/sources/ideb.ts` `takeLock`: pid written to `download.lock.<pid>.<n>` and hard-linked (`linkSync`) as
+   `download.lock`; a stale lock is renamed aside and taken over only when the moved file has the inode and device that
+   were judged stale, else linked back and the take fails.
+2. `stampOwnLock` returns whether the lock holds our pid; `ownLockOrAbort` throws `LockLostError` before each rename
+   (zip, xlsx, cache JSON); removals of the `.part`, zip and xlsx run only while the lock is ours. `refreshStage`
+   rethrows `LockLostError`; the job stops, clears its queue and records no failure.
+3. The stamp is best effort (`stampQuietly`): a failed `futimesSync` keeps the lock.
+4. The leftover sweep removes lock side files whose pid is gone.
+5. `test/no-writes.test.ts` allows `linkSync` in `src/sources/ideb.ts`.
+6. Version 0.117.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.117.0.
 
 ## Out of scope
 
-Two processes taking over the same dead lock at the same moment (as on main), the value of `LOCK_STALE_MS`, the tool's
-answers and descriptions.
+The INEP extra-CA code (`inepRequest`, `inepTrustedCas`), `LOCK_STALE_MS`, the tool's answers and descriptions, a
+fallback for file systems without hard links (it would reopen the empty-lock window), and the small window between a
+job's ownership check and its rename (no cross-process lock primitive in Node without a native module).
 
 ## Check
 
 - `scripts/verify` exit 0.
-- The test commit fails before the fix: a job whose two downloads take 12 minutes each loses its `.part` to a second
-  live process, and a lock another live process took over mid-job is removed at the job's end. Both pass after it.
+- The test commit fails before the fix: a second taker's fresh lock is removed by the first; a job that lost its lock
+  renames the other process's `.part`; with `futimesSync` failing no download starts. All three pass after it.

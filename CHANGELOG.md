@@ -2,6 +2,32 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.117.0 - 2026-12-09
+
+Closes the three low residuals the Security Reviewer left on the `school_ideb` download lock (merged PR 148). Same tool
+and answers. 31 tools. Publishes nothing. (Branched from main at 0.113.0, `28daf17`; 0.114.0 to 0.116.0 are queued
+ahead, so main is not merged again here.)
+
+- Two takers of a dead lock (`src/sources/ideb.ts`, `takeLock`): the pid is written to a side file
+  (`download.lock.<pid>.<n>`) and hard-linked as `download.lock`, so the lock never exists empty. A stale lock is moved
+  aside by rename, and taken over only when the file moved is the one judged stale (same inode and device); a fresh lock
+  another process took meanwhile is linked back and this process does not start. Before, the second taker's unlink
+  removed the first one's fresh lock, and a reader between create and pid write saw an empty (dead) lock.
+- A job that lost its lock (after a suspend or a gap over `LOCK_STALE_MS`) stops: `stampOwnLock` returns whether the lock
+  is still ours, and before each rename (zip, xlsx, cache JSON), and before removing the `.part`, zip or xlsx, the job
+  checks it. A lost lock aborts the job (`LockLostError`) with no rename, no removal, no cache write and no failure
+  recorded. Before, the first job could rename the second one's `.part`.
+- A failed `futimes` no longer drops the lock: the stamp is best effort (the file keeps its creation or last mtime).
+  Before, a failed stamp removed the lock and no download ever started.
+- The leftover sweep also removes lock side files whose pid is gone.
+- Known and not changed: a temp folder on a file system without hard links gets no lock, so no download (no fallback:
+  it would reopen the empty-lock window); between a job's ownership check and its rename there is still a small window.
+- Tests (`test/schoolIdeb.test.ts`, each failed before the fix): a second process takes a dead lock between this one's
+  check and its takeover (its lock stays, no request is made); a job whose lock is taken mid-download leaves the other
+  process's `.part` and lock as they are and records no failure; with `futimesSync` failing the download still runs. The
+  old test "does not delete a lock that another process holds" is replaced by the second one, since such a job now
+  aborts. `test/no-writes.test.ts` allows `linkSync` in `src/sources/ideb.ts`.
+
 ## 0.113.0 - 2026-12-09
 
 Fix of the `school_ideb` download lock (principles Part A audit of PR 139). Same tool and answers. 31 tools. Publishes
