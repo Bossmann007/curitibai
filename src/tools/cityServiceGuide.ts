@@ -14,6 +14,7 @@ import {
   queryWords,
   type Catalog,
 } from "./cityServicesSearch.js";
+import { GUIDES_0_92_CHECKED_AT, TOPIC_156_IDS, TOPICS_156, type RequestType156, type Topic156Id } from "./guide156Topics.js";
 
 /**
  * Hosts a step link may point to (docs/adr/0010). Exact hosts, plus any subdomain of curitiba.pr.gov.br (the
@@ -193,6 +194,19 @@ const APP_LOGIN = (app: string): StepDef => ({
   types: [`CPF e dados de cadastro que o ${app} pedir`, `senha do ${app}`],
 });
 
+const WRITE_156_REQUEST: StepDef = {
+  action: "Escrever o pedido no formulário junto com o cidadão.",
+  consent:
+    "O cidadão escreve no formulário oficial a descrição do pedido e, se o site pedir, o endereço do local. " +
+    "Revise o texto com ele antes de seguir.",
+  types: ["descrição do pedido", "endereço do local, se o site pedir"],
+};
+
+const SEND_156_REQUEST: StepDef = {
+  action: "Enviar o pedido e anotar o protocolo.",
+  consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+};
+
 export const GUIDES = {
   "156": {
     title: "Central 156: pedido, informação, denúncia ou elogio",
@@ -209,17 +223,8 @@ export const GUIDES = {
         consent: "Abrir o formulário \"Abrir Pedido\" em 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
         link: { fixed: "https://156.curitiba.pr.gov.br/Solicitacao/Abra-sua-solicitacao-servico-informacao-na-prefeitura-de-curitiba" },
       },
-      {
-        action: "Escrever o pedido no formulário junto com o cidadão.",
-        consent:
-          "O cidadão escreve no formulário oficial a descrição do pedido e, se o site pedir, o endereço do local. " +
-          "Revise o texto com ele antes de seguir.",
-        types: ["descrição do pedido", "endereço do local, se o site pedir"],
-      },
-      {
-        action: "Enviar o pedido e anotar o protocolo.",
-        consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
-      },
+      WRITE_156_REQUEST,
+      SEND_156_REQUEST,
     ],
   },
   saude_ja: {
@@ -724,6 +729,10 @@ const CONSENT_RULE =
 
 export const cityServiceGuideInput = {
   service: z.enum(GUIDE_IDS).optional().describe("Which hand-written service guide. Give this or carta_id, not both."),
+  topic: z
+    .enum(TOPIC_156_IDS)
+    .optional()
+    .describe("Only with service 156: a category of the Central 156 service list (10 are its \"Principais Serviços\", 4 more are in its full list), with its request types, what to inform and limits."),
   carta_id: z
     .number()
     .int()
@@ -1004,7 +1013,72 @@ async function answer(
   };
 }
 
-export async function cityServiceGuideResult(
+/** Host and path with no scheme: text a client does not turn into a link, for a page this project never opened. */
+const hostPath = (url: string) => {
+  const u = new URL(url);
+  return u.host + (u.pathname === "/" ? "" : u.pathname);
+};
+
+const typeLine = (t: RequestType156) =>
+  `"${t.name}": ${t.covers}` + (t.inform ? ` O que informar: ${t.inform}.` : "") + (t.limit ? ` Limite: ${t.limit}.` : "");
+
+/** The 156 guide narrowed to one category of its service list (since 0.92.0); every step but the middle ones is the 156 guide's. */
+function guideForTopic(id: Topic156Id): GuideDef {
+  const t = TOPICS_156[id];
+  const notice = t.notice === undefined ? "" : `${t.notice} `;
+  const chatRule = t.chatRule === undefined ? "" : `${t.chatRule} `;
+  const named =
+    t.extra === undefined
+      ? ""
+      : ` A página da categoria também indica ${t.extra.map((e) => `${e.what} (${hostPath(e.url)})`).join("; ")}; o CuritibAI não abriu essas páginas.`;
+  return {
+    ...GUIDES["156"],
+    title: `Central 156, ${t.name}: tipos de pedido e o que informar`,
+    what:
+      (t.list === "principais"
+        ? `Categoria "${t.name}" dos Principais Serviços da Central 156. `
+        : `Categoria "${t.name}" da lista completa de serviços da Central 156 (não está entre os Principais Serviços do site). `) +
+      `${notice}${t.covers} Também pelo telefone 156.`,
+    fromDocument: {
+      checkedAt: GUIDES_0_92_CHECKED_AT,
+      licenseNote:
+        `Guide written by this project on ${GUIDES_0_92_CHECKED_AT} from the Central 156 page of this category (step 3), ` +
+        "in this project's own words: the page's type names, what each covers, what to inform and limits (docs/adr/0001). Carta links come from your " +
+        "local copy of the Prefeitura's Carta de Serviços. ",
+    },
+    note:
+      `Guide note (156, ${id}): written from the category page read on ${GUIDES_0_92_CHECKED_AT}; this server does not ` +
+      "fetch it, so the types and limits may have changed: follow what the official page says. The site's \"Principais Serviços\" tab " +
+      "lists 10 of the 14 categories (the other 4 are only in its full list); no source ranks the categories. Not verified: the fields the form asks for, and service " +
+      "deadlines (the page gives none). Whether the site asks for the login before or after the type was not verified. Never promise a deadline or an outcome. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          `Explicar ao cidadão, sem prometer prazo nem resultado, o que a página oficial da categoria "${t.name}" diz. ` +
+          `${notice}${chatRule}Tipos: ${t.types.map(typeLine).join(" ")}${named} Onde a página não diz o que informar, ` +
+          "vale o que o formulário pedir. Estas páginas não trazem prazo de atendimento: não prometa prazo.",
+      },
+      {
+        action: `Abrir a página da categoria "${t.name}" no site da Central 156.`,
+        consent: `Abrir a página da categoria "${t.name}" em 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.`,
+        link: { fixed: t.url },
+      },
+      LOGIN_ECIDADAO,
+      {
+        action: "Escolher na página da categoria o tipo de pedido que corresponde ao caso do cidadão e usar o botão do tipo.",
+        consent:
+          "O cidadão escolhe, na página oficial da categoria, o tipo de pedido que corresponde ao caso e usa o botão " +
+          "\"Abrir Pedido\" desse tipo. Nada é enviado nesta etapa.",
+        types: ["tipo do pedido, na página oficial da categoria"],
+      },
+      WRITE_156_REQUEST,
+      SEND_156_REQUEST,
+    ],
+  };
+}
+
+export function cityServiceGuideResult(
   id: GuideId,
   openStep: number | undefined,
   catalog: Catalog | Error | null,
@@ -1012,7 +1086,28 @@ export async function cityServiceGuideResult(
   notePrefix = "",
   requested?: CartaService,
 ): Promise<Result> {
-  const guide: GuideDef = GUIDES[id];
+  return guideResult(id, GUIDES[id], openStep, catalog, ctx, notePrefix, requested);
+}
+
+/** The 156 guide for one category of its service list (service 156 with a topic). */
+export function topic156Result(
+  topic: Topic156Id,
+  openStep: number | undefined,
+  catalog: Catalog | Error | null,
+  ctx: ToolContext | undefined,
+): Promise<Result> {
+  return guideResult("156", guideForTopic(topic), openStep, catalog, ctx);
+}
+
+async function guideResult(
+  id: GuideId,
+  guide: GuideDef,
+  openStep: number | undefined,
+  catalog: Catalog | Error | null,
+  ctx: ToolContext | undefined,
+  notePrefix = "",
+  requested?: CartaService,
+): Promise<Result> {
   // From carta_id: the service the user asked for gives the Carta links, not a search of the copy by the guide's words.
   const page = requested === undefined ? null : allowedUrl(requested.official_url);
   const { info, links } =
@@ -1239,10 +1334,15 @@ export const cityServiceGuide: ToolDef<typeof cityServiceGuideInput, typeof city
     if ((args.service === undefined) === (args.carta_id === undefined)) {
       return fail("invalid_argument", "Give exactly one of service (a hand-written guide) or carta_id (a Carta service id).");
     }
+    if (args.topic !== undefined && args.service !== "156") {
+      return fail("invalid_argument", 'topic only works with service "156" (the Central 156 categories); leave it out for other guides.');
+    }
     const res =
-      args.service !== undefined
-        ? await cityServiceGuideResult(args.service, args.open_step, await readCatalog(), ctx)
-        : await cartaGuideResult(args.carta_id!, args.open_step, await readCatalog(), ctx);
+      args.topic !== undefined
+        ? await topic156Result(args.topic, args.open_step, await readCatalog(), ctx)
+        : args.service !== undefined
+          ? await cityServiceGuideResult(args.service, args.open_step, await readCatalog(), ctx)
+          : await cartaGuideResult(args.carta_id!, args.open_step, await readCatalog(), ctx);
     return res.ok ? ok(res.payload) : fail("invalid_argument", res.message);
   },
 };

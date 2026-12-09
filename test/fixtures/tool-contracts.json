@@ -2131,6 +2131,26 @@
             "ouvidoria"
           ]
         },
+        "topic": {
+          "description": "Only with service 156: a category of the Central 156 service list (10 are its \"Principais Serviços\", 4 more are in its full list), with its request types, what to inform and limits.",
+          "type": "string",
+          "enum": [
+            "abordagem_social",
+            "acessibilidade",
+            "alvara_comercial",
+            "animais",
+            "armazem_da_familia",
+            "calcadas",
+            "coleta",
+            "disque_solidariedade",
+            "fiscalizacao_comercio",
+            "iptu",
+            "iluminacao_publica",
+            "pavimentacao",
+            "transito",
+            "arvore"
+          ]
+        },
         "carta_id": {
           "description": "Numeric id of a Carta de Serviços service (the `id` from city_services_search), for a service with no hand-written guide: the guide is generated from the user's local Carta copy. A hand-written guide whose words match the service title is returned instead.",
           "type": "integer",

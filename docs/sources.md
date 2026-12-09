@@ -30,6 +30,7 @@
   - [`city_calendar`: Decreto 2.385/2025 and IPTU 2026 notes (bundled, since 0.27.0)](#city_calendar-decreto-23852025-and-iptu-2026-notes-bundled-since-0270)
   - [`city_calendar`: school calendars 2026 (bundled, since 0.34.0)](#city_calendar-school-calendars-2026-bundled-since-0340)
   - [`city_service_guide`: guides and official links for services that need a login (bundled, since 0.28.0)](#city_service_guide-guides-and-official-links-for-services-that-need-a-login-bundled-since-0280)
+  - [Central 156 category pages (since 0.92.0)](#central-156-category-pages-since-0920)
   - [URBS transport layers on GeoCuritiba (evaluated 2026-11-24, not used by the bus tools)](#urbs-transport-layers-on-geocuritiba-evaluated-2026-11-24-not-used-by-the-bus-tools)
   - [`river_levels`: ANA telemetry (stations operated by IAT-PR)](#river_levels-ana-telemetry-stations-operated-by-iat-pr)
   - [`guaira_events`: Centro Cultural Teatro Guaíra calendar (live)](#guaira_events-centro-cultural-teatro-guaíra-calendar-live)
@@ -96,6 +97,7 @@ not even inside the visit hours they list. The browser User-Agent is never imita
 | `geosgb.sgb.gov.br` (SGB's GeoSGB portal) | 404, nginx HTML (checked 2026-11-26 02:12:11 UTC, same User-Agent) | No restriction (RFC 9309). Only robots.txt was read; **never contacted by the server** |
 | `dadosabertos.ana.gov.br` (ANA open-data portal) | `Crawl-delay: 60` (owner's researcher, 2026-11-21) | Another host; **never contacted** |
 | `mid.curitiba.pr.gov.br` (Prefeitura file host: the CGM's "Ouvidoria da CGM – Guia de uso" PDF, since 0.43.0) | 404, IIS HTML "404 - File or directory not found." (checked 2026-11-25 21:55:04 UTC with curl, User-Agent `curitibai-mcp/0.43 (+https://github.com/Bossmann007/curitibai)`; the owner's research desk also read 404 the same day) | No robots.txt, so no restriction (RFC 9309, 2.3.1.3). **Never contacted by the server.** One PDF downloaded by hand once, 2026-11-25 21:55:08 UTC; `city_service_guide` (`ouvidoria`) links it ([how](#city_service_guide-guides-and-official-links-for-services-that-need-a-login-bundled-since-0280)) |
+| `156.curitiba.pr.gov.br` (Central 156 site: the category pages, since 0.92.0) | 200, `text/plain`, read 2026-12-09 UTC with curl, User-Agent `curitibai-research`, and again in the same session before the second batch of pages: `User-agent: *` / `Disallow: /APP/` and nothing else | Only `/APP/` is disallowed; nothing below it was requested. 16 pages were read by hand once, 2 s apart, all 200 with no redirect (the services index, the 14 category pages and the "Abrir Pedido" page: [how](#central-156-category-pages-since-0920)). **Never contacted by the server**: the guide text is hand-written |
 | `www.curitiba.pr.gov.br` | 200 (robots.txt read on 2026-11-19): `User-agent: *`; disallows `/App`, `/bin`, `/Cache`, `/Imagem`, `/Include` and some extensions (`*.pdf`, `*.asp`, `*.jpg`, ...); `/dadosabertos/` and `/servicos/` are **not disallowed** | **The server never contacts this host**: on 2026-11-19 it was observed answering HTTP 403 to non-browser clients. `city_services_search` (v0.6) reads only a local copy of the `/servicos/` listing pages that you save yourself; no copy is in this repository |
 | `servicos.curitiba.pr.gov.br` (Carta de Serviços detail pages) | Checked 2026-11-19: `Disallow: /`; re-read 2026-11-25 21:28:40 UTC, same | **Disallowed. Never contacted by the server**; the local copy holds no detail-page content. One request by hand broke this rule by mistake on 2026-11-25 (`/vale-creche/994`, deleted unread, [details](#city_service_guide-guides-and-official-links-for-services-that-need-a-login-bundled-since-0280)). `city_services_search` returns these URLs (from the local file) only as links for people to open |
 | `www.urbs.curitiba.pr.gov.br` | 404 | Out of scope, same reason. Not contacted |
@@ -2424,6 +2426,65 @@ not warnings; `Felipeandradee/INMET-API-REST` wraps station data. INMET's warnin
 
 Prior art (2026-11-24): `gh search repos "mcp server government services guide"` found nothing;
 `gh search repos "topic:mcp-server gov.br"` found only unrelated general projects. Decision: build.
+
+### Central 156 category pages (since 0.92.0)
+
+`city_service_guide` with `service` `156` and `topic` (owner's choice of item 1 on issue #128, 2026-12-08). The text is
+written by this project in `src/tools/guide156Topics.ts` from pages read by hand on 2026-12-09 UTC; the server never
+requests them ([ADR 0001](adr/0001-facts-and-links-from-unlicensed-sources.md): facts and links, in this project's
+words; [ADR 0010](adr/0010-service-guides-consent-at-every-step.md): the citizen acts, with consent at every step).
+
+Requested once each, one pass, 2 s apart, curl with User-Agent `curitibai-research`, all 200 and no redirect;
+`robots.txt` read first (200, `User-agent: *` / `Disallow: /APP/`) and again before the second batch, unchanged:
+
+- The services index, `/Servico/Veja-todos-servicos-para-atender-cidadao-da-central-156-prefeitura-curitiba`. It has two
+  tabs: "Todos" (14 categories) and "Principais Serviços" (10 of them: ids 52, 88, 63, 27, 58, 9, 33, 6, 121 and 424,
+  that is Fiscalização do comércio estabelecido, Calçadas, IPTU, Coleta, Iluminação Pública, Árvore, Disque
+  Solidariedade, Animais, Trânsito and Pavimentação). Abordagem Social, Acessibilidade, Alvará Comercial and Armazém da
+  Família are only in "Todos". The 14 and their ids: Abordagem Social - Situação de Rua 440,
+  Acessibilidade 373, Alvará Comercial 438, Animais 6, Armazém da Família 241, Calçadas 88, Coleta 27, Disque
+  Solidariedade 33, Fiscalização do comércio estabelecido 52, IPTU 63, Iluminação Pública 58, Pavimentação 424,
+  Trânsito 121 and Árvore 9. Neither tab gives a frequency or ranking of any kind, so the guides say "Principais
+  Serviços" only for the 10 and label the other 4 as from the full list, never "most requested" or "most common".
+- The 14 category pages, `/Servico/<Name>/<id>/Veja-todos-tipos-servicos-para-atender-cidadao-da-central-156-prefeitura-curitiba`.
+  The name segment was requested without accents (`Arvore`, `Iluminacao-Publica`; the index writes them with accents);
+  only the ASCII forms were requested, and they are the links the guides give. Each page has a category description
+  and its request types with an "Abrir Pedido" button. Counted again by hand: Abordagem Social 3, Acessibilidade 6,
+  Alvará Comercial 5, Animais 2, Armazém da Família 5, Calçadas 3, Coleta 5, Disque Solidariedade 1, Fiscalização do
+  comércio estabelecido 5, IPTU 1, Iluminação Pública 1, Pavimentação 3, Trânsito 4 and Árvore 7: **14 categories, 51
+  types**. A test fails if the table and these counts differ.
+- The "Abrir Pedido" page, `/Solicitacao/Abra-sua-solicitacao-servico-informacao-na-prefeitura-de-curitiba`: the first
+  option of its chat selector reads "Serviços de pavimentação, coleta de resíduos vegetais, iluminação pública e
+  horário de ônibus" (a chat selector, not a ranking).
+
+What each guide takes from its page: the type names as the page writes them, what each type covers, what the page says
+to inform (only Coleta's two "Atendimento" types name it: the street of the truck's route and the collection time;
+five Árvore types ask for photos; Trânsito's "Fiscalização Programada" asks for a detailed description), limits
+(Coleta: 5 carrinhos de mão for caliças and entulhos, 10 for vegetais, material outside the property; Árvore: fallen trees on public
+roads only, pruning of sidewalk trees only and at most 50% of the green mass, stumps taller than 60 cm go to the evaluation type; Trânsito: open the
+protocol only at the time of the occurrence; Pavimentação: implantação and revitalização depend on technical analysis
+and budget; Disque Solidariedade: someone who wants to receive a donation goes to a CRAS) and notices (Abordagem Social:
+person unconscious or hurt, call SAMU 192; person disoriented or lost, the requester waits for the team; IPTU:
+revision, tax benefits and change of owner or address only through PROCEC). The pages give no deadline, so the guides
+promise none. The Árvore page sends pruning waste to the Coleta category, type Vegetais, and the guide says so.
+
+Pages the category pages themselves name, told as host/path text with no scheme in the explanation step (never as a step or a clickable
+link, so no consent step depends on them) and **not opened by this project**: the Prefeitura's alvará FAQ
+(`www.curitiba.pr.gov.br/servicos/alvara-comercial-perguntas-e-respostas-frequentes/695`) on the Alvará Comercial page,
+and `procec.curitiba.pr.gov.br`, `financas.curitiba.pr.gov.br` and `isscuritiba.curitiba.pr.gov.br/GtmConsultaDebito/`
+on the IPTU page. All are in the Prefeitura's zone, so they pass the allowlist (a test checks it).
+
+Wording: every description, what-to-inform and limit was written in this project's words and compared with the saved
+page text by a script (no run of 7 or more shared words, and under half of the 4-word groups shared in any text of 8 or
+more words); the page's type names and short labels match it by nature. Not verified: the fields each form asks for (the form is behind the e-Cidadão login and `/APP/`, never requested); that
+a category's types stay as read; whether the accented and the ASCII category links lead to the same page for every id
+(only the ASCII forms were requested); whether the site asks for the login before or after the type. The guides' `note`
+says the types may have changed and to follow the official page.
+
+Prior art for 0.92.0: the existing `city_service_guide` and its `156` guide are reused (one optional selector on an
+existing tool, [ADR 0005](adr/0005-extend-a-tool-before-adding-one.md); no new guide id, so the Carta routing of
+[ADR 0012](adr/0012-generated-carta-guides.md) is unchanged). No outside search was made: the change is a hand-written
+table in the same tool.
 
 ### URBS transport layers on GeoCuritiba (evaluated 2026-11-24, not used by the bus tools)
 

@@ -32,7 +32,7 @@ The tool list has two byte ceilings, checked by the stdio smoke test (`scripts/s
 - `name`, `description` and `inputSchema` of all tools, as compact JSON: at most 50,000 bytes. This is the part a model
   reads to choose a tool. 35,776 bytes for 27 tools on 2026-12-08.
 - The whole list, `outputSchema` and the other fields included: at most 160,000 bytes, for clients that load every
-  definition at once. 137,666 bytes on 2026-12-08, of which `outputSchema` is about 100 KB.
+  definition at once. 137,666 bytes on 2026-12-08, of which `outputSchema` is 94,086 bytes.
 
 The ceiling counts bytes, not tools. A new service of the coverage backlog becomes a selector value of an existing tool
 or part of a facade ([ADR 0011](0011-one-place-facade.md)) first. When a new tool would pass a ceiling, two tools are
