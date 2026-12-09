@@ -630,7 +630,7 @@ describe("school_ideb tool", () => {
     await withFs(
       "openSync",
       (real) =>
-        ((path: fs.PathLike, flags?: fs.OpenMode, mode?: fs.Mode) => {
+        ((path: fs.PathLike, flags: fs.OpenMode, mode?: fs.Mode) => {
           const fd = real(path, flags, mode);
           if (!swapped && String(path) === lock && flags === (fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0))) {
             swapped = true;
@@ -673,7 +673,7 @@ describe("school_ideb tool", () => {
     await withFs(
       "openSync",
       (real) =>
-        ((path: fs.PathLike, flags?: fs.OpenMode, mode?: fs.Mode) => {
+        ((path: fs.PathLike, flags: fs.OpenMode, mode?: fs.Mode) => {
           if (!planted && /download\.lock\.\d+\.\d+$/.test(String(path)) && typeof flags === "number" && flags & fs.constants.O_EXCL) {
             planted = String(path);
             writeFileSync(planted, "1");
@@ -685,6 +685,7 @@ describe("school_ideb tool", () => {
       },
     );
     expect(planted).not.toBe("");
+    expect(existsSync(planted)).toBe(true);
     expect(existsSync(join(idebDir(), "download.lock"))).toBe(false);
   });
 

@@ -338,20 +338,6 @@ function pidIn(fd: number): number | null {
   return Number.isSafeInteger(pid) && pid > 0 ? pid : null;
 }
 
-/** The pid written in the lock, or null when unreadable. */
-function lockPid(path: string): number | null {
-  try {
-    const fd = openSync(path, READ);
-    try {
-      return pidIn(fd);
-    } finally {
-      closeSync(fd);
-    }
-  } catch {
-    return null;
-  }
-}
-
 function stampLock(fd: number): void {
   const t = new Date(now());
   futimesSync(fd, t, t);
@@ -394,10 +380,19 @@ function ownLockOrAbort(dir: string, owner: number): void {
   if (!stampOwnLock(dir, owner)) throw new LockLostError();
 }
 
-/** Removes the lock only while it holds `owner`: another process may have taken a lock it judged stale. */
+/** Removes the lock only while it holds `owner`, by the same rename-aside and compare as the takeover in takeLock. */
 function releaseOwnLock(dir: string, owner: number): void {
   const path = inDir(dir, "download.lock");
-  if (lockPid(path) === owner) removeQuietly(path);
+  try {
+    const fd = openSync(path, READ);
+    try {
+      if (pidIn(fd) === owner) removeIfJudged(dir, path, fstatSync(fd));
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    // gone or unreadable: left as it is
+  }
 }
 
 /** False only when no process has this pid (ESRCH); signal 0 sends nothing. */
@@ -417,6 +412,43 @@ function lockSideName(dir: string): string {
   return inDir(dir, `download.lock.${myPid()}.${++lockSeq}`);
 }
 
+/** Creates a fresh side file; a name a crashed process with this pid left (EEXIST) is skipped for the next one. */
+function createSideFile(dir: string): { path: string; fd: number } {
+  for (let attempt = 0; ; attempt++) {
+    const path = lockSideName(dir);
+    try {
+      return { path, fd: createExclusive(path) };
+    } catch (err) {
+      if ((err as { code?: unknown }).code !== "EEXIST" || attempt >= 63) throw err;
+    }
+  }
+}
+
+/**
+ * Moves the lock aside and removes it when the file moved is `judged` (held open by the caller): "removed". Another's
+ * lock moved by mistake is linked back: "other". Nothing to move: "gone".
+ */
+function removeIfJudged(dir: string, path: string, judged: { ino: number; dev: number }): "removed" | "other" | "gone" {
+  const aside = lockSideName(dir);
+  try {
+    renameSync(path, aside);
+  } catch {
+    return "gone";
+  }
+  try {
+    const moved = lstatSync(aside);
+    if (moved.ino === judged.ino && moved.dev === judged.dev) return "removed";
+    try {
+      linkSync(aside, path);
+    } catch {
+      // a third process took it meanwhile; the one moved finds its lock lost (LockLostError)
+    }
+    return "other";
+  } finally {
+    removeQuietly(aside);
+  }
+}
+
 /**
  * Takes the cross-process lock (a file holding this pid, stamped with now()) and returns the pid written, or null when
  * another live process holds it. The pid is written to a side file first and hard-linked as the lock, so the lock never
@@ -426,9 +458,11 @@ function lockSideName(dir: string): string {
 function takeLock(dir: string): number | null {
   const path = inDir(dir, "download.lock");
   const me = myPid();
-  const mine = lockSideName(dir);
+  let mine: string | null = null;
   try {
-    const fd = createExclusive(mine);
+    const side = createSideFile(dir);
+    mine = side.path;
+    const fd = side.fd;
     try {
       writeSync(fd, String(me));
       stampQuietly(fd);
@@ -454,23 +488,7 @@ function takeLock(dir: string): number | null {
         const pid = pidIn(fd);
         const alive = pid !== null && pid !== me && processAlive(pid);
         if (alive && now() - judged.mtimeMs < LOCK_STALE_MS) return null;
-        const aside = lockSideName(dir);
-        try {
-          renameSync(path, aside);
-        } catch {
-          continue;
-        }
-        const moved = lstatSync(aside);
-        if (moved.ino !== judged.ino || moved.dev !== judged.dev) {
-          try {
-            linkSync(aside, path);
-          } catch {
-            // a third process took it meanwhile; the one moved finds its lock lost (LockLostError)
-          }
-          removeQuietly(aside);
-          return null;
-        }
-        removeQuietly(aside);
+        if (removeIfJudged(dir, path, judged) === "other") return null;
       } finally {
         closeSync(fd);
       }
@@ -479,7 +497,7 @@ function takeLock(dir: string): number | null {
   } catch {
     return null;
   } finally {
-    removeQuietly(mine);
+    if (mine !== null) removeQuietly(mine);
   }
 }
 
@@ -600,6 +618,7 @@ async function fetchEdition(dir: string, stage: Stage, edition: number, owner: n
     got = await downloadZip(dir, zipUrl(stage, edition), zipName, owner);
     state.bytes.set(stage, got.size);
     await extractXlsx(zipPath, stage, edition, xlsxName, dir, owner);
+    ownLockOrAbort(dir, owner);
     removeQuietly(zipPath);
     const x = fileSource(xlsxPath);
     try {
@@ -632,6 +651,7 @@ async function fetchEdition(dir: string, stage: Stage, edition: number, owner: n
   };
   await writeCache(dir, cache, owner);
   // Older editions of this stage are replaced.
+  ownLockOrAbort(dir, owner);
   for (const f of readdirSync(dir)) {
     const m = /^ideb-(anos_iniciais|anos_finais)-(20\d{2})\.json$/.exec(f);
     if (m && m[1] === stage && Number(m[2]) !== edition) removeQuietly(inDir(dir, f));
