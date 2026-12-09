@@ -124,7 +124,9 @@ describe("coverage-report", () => {
     const report = appReport(parseAppTable(readFileSync(join(import.meta.dirname, "..", "docs", "tools.md"), "utf8")));
     expect(report.out_of_scope).toEqual(["AI assistant"]);
     expect(report.gated).toBe(report.rows - 1);
-    expect(report.not_covered).toContain("Real-time buses (none)");
+    expect(report.not_covered).toEqual([]);
+    expect(report.covered).toBe(report.gated);
+    expect(parseAppTable(readFileSync(join(import.meta.dirname, "..", "docs", "tools.md"), "utf8")).find((r) => r.feature.startsWith("Real-time buses"))?.status).toBe("guide");
   });
 
   it("counts per category and overall; uncovered titles never reach the JSON summary", () => {

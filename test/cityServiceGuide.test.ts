@@ -960,3 +960,55 @@ describe("open_step (URL-mode elicitation)", () => {
     expect(asked).toHaveLength(0);
   });
 });
+
+describe("ItiBus guide (since 0.120.0, ADR 0015)", () => {
+  const ITIBUS_URL = "https://www.urbs.curitiba.pr.gov.br/itibus";
+  async function itibus(openStep?: number) {
+    const res = await cityServiceGuideResult("itibus", openStep, null, { elicitUrl: async () => "accept" });
+    if (!res.ok) throw new Error(res.message);
+    return cityServiceGuideOutput.parse(res.payload);
+  }
+
+  it("gives the official no-login ItiBus link as a consent step and has the citizen type nothing", async () => {
+    const o = await itibus();
+    const link = allSteps(o).filter((s) => s.url !== null);
+    expect(link.map((s) => s.url)).toEqual([ITIBUS_URL]);
+    expect(link[0]).toMatchObject({ needs_consent: true, url_host: "www.urbs.curitiba.pr.gov.br", link_source: "official_allowlist" });
+    expect(allSteps(o).flatMap((s) => s.citizen_types_on_site)).toEqual([]);
+    expect(allSteps(o).some((s) => /login|senha|cadastro/i.test(s.consent ?? ""))).toBe(false);
+  });
+
+  it("open_step returns the ItiBus link once the user accepts", async () => {
+    const o = await itibus(2);
+    expect(o.data.open_step).toMatchObject({ step: 2, result: "accepted", url: ITIBUS_URL });
+  });
+
+  it("says positions come from URBS and cites the 2-minute figure as the WebService documentation's, never as ItiBus's", async () => {
+    const o = await itibus();
+    const text = [o.data.what, ...allSteps(o).map((s) => s.action)].join(" ");
+    expect(text).toMatch(/URBS/);
+    expect(text).toMatch(/documentação do WebService da URBS[^.]*a cada 2 minutos/);
+    expect(text).not.toMatch(/ItiBus[^.]*(atualiza|a cada \d)/);
+  });
+
+  it("points to the existing bus tools for timetables and makes no promise of position or arrival time", async () => {
+    const o = await itibus();
+    const pointer = allSteps(o).find((s) => /next_buses_near/.test(s.action));
+    expect(pointer).toMatchObject({ needs_consent: false, url: null });
+    expect(pointer!.action).toMatch(/bus_departures/);
+    expect(pointer!.action).toMatch(/não em tempo real/);
+    expect(o.note).toMatch(/never calls ItiBus/);
+    expect(o.note).toMatch(/not read here/);
+  });
+
+  it("is written from the 2026-12-08 research, not from web search, and has a Carta word narrow enough to route nothing else", async () => {
+    const o = await itibus();
+    expect(o.checked_at).toBe("2026-12-08");
+    expect(o.license_note).not.toMatch(/web search/);
+    expect(o.license_note).toMatch(/Unofficial; not affiliated/);
+    expect(handWrittenFor("ItiBus - Onde está meu ônibus")).toBe("itibus");
+    expect(handWrittenFor("Cartão Transporte sintético: horário de ônibus")).not.toBe("itibus");
+    expect(handWrittenFor("Ônibus em tempo real sintético")).toBeUndefined();
+  });
+});
+
