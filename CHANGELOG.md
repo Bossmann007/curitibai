@@ -2,6 +2,31 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.107.0 - 2026-12-09
+
+Fix of the layer 65 (`biblioteca especializada`) desk label of 0.104.0 (the Security Reviewer's F1 and F2): a name after
+the hours on an "Atendimento Secretaria:" line was shown. Same tool, no new filter function, no description change. 29
+tools. Publishes nothing. (0.105.0 and 0.106.0 are taken by the `school_ideb` and `fuel_prices` pull requests; renumber
+at merge if needed.)
+
+- The bug: 0.104.0 kept "Atendimento Secretaria:" as a service-desk label when the text after the colon started with a
+  digit, so "Atendimento Secretaria: 9h Fulana de Tal", ": 9h às 12h - Fulana", ": 9h às 12h com a Fulana" and ": 2ª a
+  6ª feira Fulana" reached the person filter as "Atendimento: …" and were shown.
+- The fix: the label is kept only when everything after the colon, to the end of the text read, is hours: it starts with
+  a digit (a dash before it allowed) and every word is a day number or time (2ª, 9h, 8h30, 12) or one of "às", "as",
+  "à", "a", "e", "das", "de", "feira", between spaces and punctuation. Each word is matched whole, not as a letter class
+  (the reviewer's suggested lookahead), so a name spelled with those letters only ("Edda") is hidden too, and the check
+  is a split and a word test, linear in the text. Otherwise the line goes to `isPersonInChargeLine` unchanged and is
+  hidden. `src/sources/nameFilter.ts`, `isPersonInChargeLine`, `isShelterLine` and `PERSON_LOCAL` are unchanged.
+- Tests: the four forms above are hidden (each fails on 0.104.0); kept: ": 9h", ": 9h às 12h", ": 8h30 às 12h e das 13h
+  às 17h", ": - 9h", ":-9h", a label alone then "-2ª a 6ª feira, das 14h às 18h", ": 2ª a 6ª, 9h às 18h" and ": 2ª a 6ª
+  feira, 9h às 18h"; the known per-line limit is pinned. Layer 65 as read for 0.103.0 gives the same hours.
+- Known per-line limit (docs/sources.md), as on every type with the person filter: a label alone, then hours lines, then
+  a name alone on its own line passes when another line of the record was already hidden; otherwise the record falls
+  back to one marker. Weekday-first hours after the label still fail closed to one marker.
+- Measured on a rebuilt `dist` over stdio: descriptions sum 8,886 of 9,600, name + description + `inputSchema` 36,416 of
+  50,000, whole list 121,656 of 160,000 (all unchanged); packed 195,374 to 195,547 of 252,000. No ceiling changed.
+
 ## 0.104.0 - 2026-12-09
 
 Defense in depth for four types of 0.103.0 (the Security Reviewer's G1): `fas`, `unidade de atendimento social` and
