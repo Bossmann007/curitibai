@@ -30,6 +30,10 @@
   SGB's repository marks the Curitiba map "open" (an access flag, not a licence), its "Dados Abertos" page declares no
   plan or licence and its footer reserves all rights; nothing found forbids reuse. Facts only (class, year), with SGB,
   IPT and IPPUC cited and the layer URL in every result (ADR 0001).
+- **SMS Curitiba medicine list** (`sus_medicines`, 0.97.0): no licence found (checked 2026-12-09; the host's robots.txt
+  is 404); facts only (names, strengths, forms and the conditions printed next to them), with the Secretaria Municipal da
+  Saúde cited and the PDF URL in every result (ADR 0001). The PDF's front matter, which names municipal staff, is not
+  copied. The data is bundled in the code and the pack.
 - **ANA telemetry data** (`river_levels`): no licence found (checked 2026-11-22); facts only, with ANA cited and the
   service URL in every result.
 - **Teatro Guaíra calendar** (`guaira_events`): no licence found (checked 2026-11-22); facts and links only, with

@@ -17,7 +17,7 @@ describe("server info", () => {
 });
 
 describe("tools/list", () => {
-  it("lists exactly the twenty-seven read-only tools with input and output schemas", async () => {
+  it("lists exactly the twenty-eight read-only tools with input and output schemas", async () => {
     const client = await connectClient();
     const { tools: listed } = await client.listTools();
     expect(listed.map((t) => t.name).sort()).toEqual([
@@ -43,6 +43,7 @@ describe("tools/list", () => {
       "places_search",
       "procurement_search",
       "river_levels",
+      "sus_medicines",
       "tax_reform_curitiba",
       "useful_phones",
       "vaccination_sites_search",
@@ -56,6 +57,7 @@ describe("tools/list", () => {
     }
     expect(listed.find((t) => t.name === "local_csv_summary")?.annotations?.openWorldHint).toBe(false);
     expect(listed.find((t) => t.name === "detran_pr_info")?.annotations?.openWorldHint).toBe(false);
+    expect(listed.find((t) => t.name === "sus_medicines")?.annotations?.openWorldHint).toBe(false);
     for (const name of ["city_services_search", "bus_lines_search", "bus_line_stops", "bus_departures", "next_buses_near", "bus_route_between", "city_points_search"]) {
       expect(listed.find((t) => t.name === name)?.annotations?.openWorldHint).toBe(false);
     }

@@ -6070,6 +6070,114 @@
     }
   },
   {
+    "name": "sus_medicines",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "Medicine name or part of it, accents and case ignored (e.g. 'amoxicilina'). Omit to list all items.",
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "limit": {
+          "default": 30,
+          "description": "Maximum items returned (default 30).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 150
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "list_version": {
+              "type": "string"
+            },
+            "list_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "total": {
+              "type": "integer"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "strength": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "form": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "condition": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "strength",
+                  "form",
+                  "condition"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "pickup": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "list_version",
+            "list_date",
+            "total",
+            "items",
+            "pickup"
+          ],
+          "additionalProperties": false
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "data",
+        "source_url",
+        "checked_at",
+        "note"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "tax_reform_curitiba",
     "inputSchema": {
       "type": "object",

@@ -19,7 +19,7 @@
 
 # CuritibAI
 
-CuritibAI is a read-only [MCP](https://modelcontextprotocol.io) server. It gives AI assistants 27 tools over public
+CuritibAI is a read-only [MCP](https://modelcontextprotocol.io) server. It gives AI assistants 28 tools over public
 data about Curitiba (Brazil): buses, public health units, vaccination sites, city services, city facilities, voting places, police and fire areas, census figures, places, events, weather, river levels and rain, Teatro Guaíra events,
 municipal holidays, municipal procurement, Detran-PR, the city's open-data portal, and step-by-step guides with official links to city services that need a login (the citizen acts, with consent at every step). The server writes no files, needs no account and does not store or log queries.
 
@@ -125,7 +125,7 @@ An empty `CURITIBAI_REMOTE_DATA` (some MCP clients pass empty variables by defau
 
 ## Tools at a glance
 
-All 27 tools are read-only. "Live" tools ask the source on each call (cached in memory for 10 minutes; 6 hours for
+All 28 tools are read-only. "Live" tools ask the source on each call (cached in memory for 10 minutes; 6 hours for
 the vaccination page and the GeoCuritiba layers; 15 minutes per ANA station; 1 hour for the Teatro Guaíra calendar; 24 hours for the Receita tax-reform data). "Local" tools read a file you keep in `CURITIBAI_DATA_DIR` and "Bundled" tools read data bundled in the code; both
 make no network call. "Nightly" tools read your local file when there is one, else the copy this project's
 nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turns it off). [Tool reference](docs/tools.md) has every input, output and error.
@@ -139,6 +139,7 @@ nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turn
 | Transport | `next_buses_near` | The next published departures at the stops near a point | Local (URBS files) |
 | Transport | `bus_route_between` | Direct bus lines (no transfers) from stops near one point to stops near another | Local (URBS files) |
 | Health | `health_units_search` | Public-administration health units in Curitiba (CNES); no hours (municipal UBS, UPA and public hospital hours: `city_facilities_search`) | Live (Ministry of Health) |
+| Health | `sus_medicines` | Medicines on the Farmácia Curitibana standard list and the condition to get them free (list v.4 of 2024-02-28, as reproduced in a 2026 SMS document) | Bundled (snapshot) |
 | Health | `vaccination_sites_search` | Public vaccination sites with hours and vaccines, by distance | Live (Imuniza Já page) |
 | City | `city_services_search` | Prefeitura services from the Carta de Serviços | Local (your copy) |
 | City | `city_service_guide` | Steps and official links to use 156 (optionally one of 14 categories of its service list, 10 of them its "Principais Serviços", with the request types the official page lists), Saúde Já, IPTU, Cartão Transporte, Agenda Online, creche, Detran-PR, Curitiba Lê Digital, EstaR parking, Defesa Civil alerts on the phone, the Vale-Creche law or the Ouvidoria's channels (no phone is published), or a guide generated from your Carta copy for any other Carta service; the citizen acts, with consent at every step | Bundled, plus links and text from your Carta copy |
@@ -171,7 +172,7 @@ nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turn
 - **Local tools** read files you download yourself into `CURITIBAI_DATA_DIR`: the URBS daily exports (bus tools and
   `city_points_search`), a copy of the Carta de Serviços (`city_services_search`) and any CSV (`local_csv_summary`).
   The server never downloads these files. [Local data files](docs/local-data.md) has the steps.
-- **Bundled tools** (`detran_pr_info`, `city_calendar`, and the police and fire stations of `places_search`) use data taken once by
+- **Bundled tools** (`detran_pr_info`, `city_calendar`, `sus_medicines`, and the police and fire stations of `places_search`) use data taken once by
   hand and shipped in the code; a code update refreshes it.
 
 ### Events and useful phones
