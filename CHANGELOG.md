@@ -18,7 +18,8 @@ now run `scripts/publish-data-file.sh FILE LABEL CMD...` instead of `scripts/pub
 - Visible differences, all in text no code reads: the job log prefix is `publish-data-file:` (the lines `pushed to
   'data'` and `nothing changed; no commit` are unchanged); the `data` commit message ends `(exit N)` instead of
   `(checker exit N)` / `(collector exit N)`; an `ls-remote` failure says `nothing run`; a second push rejection names
-  the full path (`receita/version.json not published`).
+  the full path (`receita/version.json not published`); the temporary directory is `curitibai-publish.XXXXXX` instead of
+  `curitibai-receita.XXXXXX` / `curitibai-fuel.XXXXXX`.
 - New guard: FILE must be `receita/version.json` or `fuel/curitiba.json`, and fewer than three arguments are refused;
   both exit 2 before any git command. `test/workflows.test.ts` checks each workflow's exact `run:` line, runs both
   with stubbed `git` and `node` (token absent for fuel, present for Receita, the command's exit code kept) and checks
