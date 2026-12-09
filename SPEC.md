@@ -101,7 +101,7 @@ Measured on a rebuilt `dist` over stdio; main 0.98.0 (`7333a7a`) before, this ve
 | Descriptions sum (`MAX_DESCRIPTIONS_SUM`) | 8,886 | 9,150 | 9,600 |
 | name + description + inputSchema (ADR 0005) | 36,416 | 37,257 | 50,000 |
 | Whole tools/list (ADR 0005) | 121,656 | 124,025 | 160,000 |
-| Packed (`MAX_PACKED_BYTES`) | 193,803 | 208,265 | 252,000 |
+| Packed (`MAX_PACKED_BYTES`) | 193,803 | 208,418 | 252,000 |
 
 ## Fallback (not taken; Enzo's decision)
 

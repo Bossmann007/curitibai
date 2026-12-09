@@ -40,7 +40,7 @@ user's own computer. 30 tools. Publishes nothing.
   to filter (stop line 5 minutes).
 - Measured on a rebuilt `dist` over stdio, main 0.98.0 (`7333a7a`) before and this version after: descriptions sum
   8,886 to 9,150 of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 36,416 to 37,257 of
-  50,000; whole list 121,656 to 124,025 of 160,000; packed 193,803 to 208,265 of 252,000. No ceiling changed.
+  50,000; whole list 121,656 to 124,025 of 160,000; packed 193,803 to 208,418 of 252,000. No ceiling changed.
 - Tests: synthetic zips only (no INEP row): filters, order independent of score, null markers, comma decimals,
   `downloading`, both stages when `stage` is omitted (one stage's failure keeps the other's rows, with a note), an
   over-long ETag not kept, cache reuse and revalidation by HEAD (same ETag, changed ETag,
