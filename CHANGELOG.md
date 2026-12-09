@@ -7,14 +7,17 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 Security fix (repository tooling only, no server or tool change): two low findings the Security Reviewer left on PR 147.
 Version: main is 0.111.0 and 0.112.0 to 0.115.0 are queued ahead, so this takes 0.116.0.
 
-- `scripts/publish-data-file.sh` no longer hands `GH_TOKEN` to CMD by default. A caller that needs it passes
+- `scripts/publish-data-file.sh`: no `GH_TOKEN` in CMD's environment by default. A caller that needs it passes
   `--pass-gh-token` as the first argument; only `receita-version.yml` does (the Receita checker opens its issue).
   `fuel-prices.yml` drops its `env -u GH_TOKEN` prefix, now the default. An unknown flag exits 2 before any git command.
+  This protects against accidental inheritance, not hostile code in CMD (the job still holds the token; the
+  collect/publish job split is the later fix). CMD runs through `env`, so it must be an executable.
 - `scripts/publish-data-file.sh` and `scripts/publish-data.sh` exit 1 and publish nothing when a file they copy between
-  the `data` checkout and the data folder, or its folder, is a symlink. Before, a dangling symlink on the `data` branch
+  the `data` checkout and the data folder, its folder, or either root folder is a symlink. Before, a dangling symlink on the `data` branch
   was written through after the collector ran, and a symlink left by the collector was followed and its target published.
 - `test/workflows.test.ts`: CMD sees no `GH_TOKEN` without the flag and sees it with it; only the Receita workflow passes
-  it; for both scripts, a symlinked file on either side, a dangling one, and a symlinked folder are refused, while a
+  it; for both scripts, a symlinked file on either side, a dangling one, a symlinked folder and a data folder replaced by a
+  symlink are refused, while a
   regular file still publishes. ADR 0007 updated.
 
 ## 0.111.0 - 2026-12-09

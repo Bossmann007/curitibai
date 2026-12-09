@@ -8,16 +8,21 @@ versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/ad
 
 ## Goal
 
-A new caller of `scripts/publish-data-file.sh` cannot hand `GH_TOKEN` to its command by forgetting a prefix, and neither
-publish script reads or writes through a symlink between the `data` checkout and the data folder.
+No `GH_TOKEN` in CMD's environment by default, so a new caller of `scripts/publish-data-file.sh` cannot pass it on by
+forgetting a prefix. This protects against accidental inheritance, not against hostile code in CMD (the job still holds
+the token; the collect/publish job split is the later fix). Neither publish script reads or writes through a symlink
+between the `data` checkout and the data folder.
 
 ## Changes
 
-1. `scripts/publish-data-file.sh`: CMD runs under `env -u GH_TOKEN` unless the first argument is `--pass-gh-token`.
-2. Both publish scripts: before each copy, the source, the destination and their folders must not be symlinks; otherwise
+1. `scripts/publish-data-file.sh`: CMD runs under `env -u GH_TOKEN` unless the first argument is `--pass-gh-token`;
+   running through `env`, CMD must be an executable (not a shell function or builtin).
+2. Both publish scripts: before each copy, the source, the destination, their folders and the two root folders (data
+   folder and `data` checkout) must not be symlinks; otherwise
    exit 1 with `refusing symlink at <path>; nothing published`.
 3. `receita-version.yml` passes `--pass-gh-token`; `fuel-prices.yml` drops `env -u GH_TOKEN`.
-4. `test/workflows.test.ts`: token hidden by default and visible with the flag; symlinks refused in both scripts.
+4. `test/workflows.test.ts`: token hidden by default and visible with the flag; symlinks refused in both scripts,
+   including a data folder replaced by a symlink.
 5. ADR 0007; CHANGELOG 0.116.0; version in `package.json`, `package-lock.json` and `server.json`.
 
 ## Out of scope

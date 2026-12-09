@@ -298,6 +298,15 @@ describe("GitHub Actions workflows", () => {
           o.done();
         }
       });
+      it(`${run.split(" ")[0]}: CMD replaces the data folder itself with a symlink`, () => {
+        const o = outside();
+        const root = o.target.replace(/\/target\.json$/, "");
+        try {
+          refused(runStubbed(run, { node: `mkdir -p "${root}/${dirName}" && echo secret > "${root}/${file}" && cd .. && rm -rf data-dir && ln -s "${root}" data-dir` }), true);
+        } finally {
+          o.done();
+        }
+      });
       it(`${run.split(" ")[0]}: CMD leaves a symlinked folder in the data folder`, () => {
         const o = outside();
         writeFileSync(o.target.replace(/target\.json$/, file.split("/")[1]!), "secret");

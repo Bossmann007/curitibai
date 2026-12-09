@@ -15,7 +15,7 @@
 # Exits with the collector's exit code (after publishing), so a failed run shows red in Actions. A run outside the
 # window exits 0 only while both steps succeeded in the last 24 h.
 # Needs GITHUB_REPOSITORY and GH_TOKEN (contents: write); the token is passed to git only, never to the collector.
-# Exits 1 when one of the four files or its folder is a symlink on either side.
+# Exits 1 when one of the four files, its folder or either root folder is a symlink.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,7 +26,7 @@ FILES=(events/events.json events/status.json phones/phones.json phones/status.js
 
 refuse_symlinks() {
   for p; do
-    if [[ -L $p || -L $(dirname "$p") ]]; then
+    if [[ -L $data || -L $pub || -L $p || -L $(dirname "$p") ]]; then
       echo "publish-data: refusing symlink at ${p#"$work"/}; nothing published" >&2
       exit 1
     fi

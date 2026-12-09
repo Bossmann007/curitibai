@@ -7,9 +7,10 @@
 #      because another writer moved `data` meanwhile is redone once on the new tip (fetch, reset, copy, commit again);
 #      a second rejection exits 1.
 # FILE must be one of the allowed single-file writers below; events/ and phones/ belong to scripts/publish-data.sh.
-# Exits with CMD's exit code (after publishing), or 1 when FILE or its folder is a symlink on either side.
-# Needs GITHUB_REPOSITORY and GH_TOKEN (contents: write). CMD runs without GH_TOKEN unless the first argument is
-# --pass-gh-token (only receita-version.yml: the Receita checker opens an issue).
+# Exits with CMD's exit code (after publishing), or 1 when FILE, its folder or either root folder is a symlink.
+# Needs GITHUB_REPOSITORY and GH_TOKEN (contents: write). CMD runs through `env` without GH_TOKEN, so it must be an
+# executable (no shell function or builtin), unless the first argument is --pass-gh-token (only receita-version.yml:
+# the Receita checker opens an issue). This stops accidental inheritance, not hostile code in CMD.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -39,7 +40,7 @@ BRANCH=data
 
 refuse_symlinks() {
   for p; do
-    if [[ -L $p || -L $(dirname "$p") ]]; then
+    if [[ -L $data || -L $pub || -L $p || -L $(dirname "$p") ]]; then
       echo "publish-data-file: refusing symlink at ${p#"$work"/}; nothing published" >&2
       exit 1
     fi
