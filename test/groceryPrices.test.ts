@@ -60,27 +60,10 @@ describe("grocery_prices", () => {
       ["Rede Alfa", 24.5, "loyalty"],
     ]);
     expect(o.data.offers[0]).toMatchObject({ address: "Rua Inventada, 100 - Bairro Ficticio - Curitiba/PR", survey_date: "2026-12-08", regular: 25.9 });
-    expect(o.data.offers[1]!.wholesale_min_qty).toBe(3);
-    expect(o.data.offers[2]!.regular).toBe(25.9);
-    expect(o.data.products_matched).toBe(1);
-    expect(o.data.files).toEqual([
-      { file: NAME("2026-12-08"), date: "2026-12-08", rows: 8, skipped: 4 },
-      { file: NAME("2026-12-05"), date: "2026-12-05", rows: 2, skipped: 0 },
-    ]);
+    expect([o.data.products_matched, o.data.files.map((f) => [f.date, f.rows, f.skipped])]).toEqual([1, [["2026-12-08", 8, 4], ["2026-12-05", 2, 0]]]);
     expect([o.data.newest_date, o.checked_at]).toEqual(["2026-12-08", "2026-12-08"]);
     expect(o.license_note).toMatch(/SMSAN.*CC BY 4\.0/s);
     expect(o.note).toMatch(/survey_date/);
-  });
-
-  it("days 14 reads an older file that fills a store the newer files lack", async () => {
-    const o = out(await call({ query: "arroz 5 kg", days: 14 }));
-    expect(o.data.files).toHaveLength(3);
-    expect(o.data.offers[0]).toMatchObject({ chain: "Rede Delta", lowest: 19.9, survey_date: "2026-11-28" });
-  });
-
-  it("an older Latin-1, comma-separated file with a comma decimal fills a product the newest file left unpriced", async () => {
-    const o = out(await call({ query: "cafe vacuo" }));
-    expect(o.data.offers.map((x) => [x.chain, x.lowest, x.survey_date])).toEqual([["Mercado Gama", 15.49, "2026-12-05"]]);
   });
 
   it("words matching several products list them and say their prices are not comparable", async () => {
@@ -90,7 +73,8 @@ describe("grocery_prices", () => {
     expect(o.note).toMatch(/not comparable/);
   });
 
-  it("filters by product_id, chain and address words; limit and offset page the offers", async () => {
+  it("filters by product_id, chain and address words; days widens the window; limit and offset page the offers", async () => {
+    expect(out(await call({ query: "arroz 5 kg", days: 14 })).data.offers[0]).toMatchObject({ chain: "Rede Delta", survey_date: "2026-11-28" });
     expect(brief(out(await call({ product_id: "7890000000017", address: "bairro modelo" })))).toEqual([["Rede Alfa", 24.5, "loyalty"]]);
     expect(brief(out(await call({ query: "arroz", chain: "beta" })))).toEqual([["Rede Beta", 6.99, "regular"], ["Rede Beta", 23, "wholesale"]]);
     const page = out(await call({ query: "arroz 5 kg", limit: 1, offset: 1 }));

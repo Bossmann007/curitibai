@@ -2,8 +2,21 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## Unreleased
+## 0.128.0 - 2026-12-09
 
+New tool `grocery_prices` (owner-approved SPEC of 2026-12-08, issue #128 item 3, ADR 0017): supermarket offers of a
+product from SMSAN's Clique Economia files the user saves in `CURITIBAI_DATA_DIR/clique_economia/`, lowest published
+price first, with chain, store address and survey date. No network; no location (`address` is a word filter). 32 tools.
+Publishes nothing.
+
+- `grocery_prices`: `query` and/or `product_id`, `chain`, `address`, `days` (default 7, at most 14), `limit`, `offset`;
+  `products` when words match several products, with a note that their prices are not comparable; a note when the
+  newest file is more than 7 days old. Errors `file_not_found` (with the dataset link), `invalid_data`,
+  `invalid_argument`.
+- `test/fixtures/tool-contracts.json` regenerated (new tool). tools/list: 39,264 of 50,000 bytes (name, description,
+  inputSchema) and 129,780 of 160,000 (whole list), from the smoke test. Descriptions: 9,594 of 9,600 characters.
+- Docs: README, `docs/tools.md`, `docs/local-data.md`, `docs/licences.md`, `docs/privacy.md`, server instructions.
+  Citizen eval q160 to q162.
 - Clique Economia reader (`src/sources/cliqueEconomia.ts`): the dated daily files the user saves in
   `CURITIBAI_DATA_DIR/clique_economia/`, a day window, the newest survey per chain, store and product, prices in `.` or
   `,`, 0 or empty as "not offered". Not yet used by a tool (`grocery_prices` follows, ADR 0017). `scripts/check-no-catalog`

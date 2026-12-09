@@ -1,35 +1,35 @@
-# SPEC: v0.121.0 Receita rates: the own CBS rate and a warning against the 2026 test rates
+# SPEC: v0.128.0 `grocery_prices`, Clique Economia prices from files the user downloads
 
-Asked by the owner's choice of option A on 2026-12-09, after the Receita check of 0.119.0 (PR 154) found the hosted base
-serving CBS 11.3 (reference) and 11.2 (own, `SUBSTITUICAO`) for 2026. **This change publishes nothing**: no workflow
-run, no tag, no merge. It builds on main at 823cfd8 (0.120.0), so 0.121.0.
+Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas"). Choices: new tool
+grocery_prices; store addresses returned; address word filter only; days 7 / max 14; 0.00 = absent; rsync out of scope.
+Issue #128, backlog item 3. This file condenses that SPEC for the version being built (decision:
+[ADR 0017](docs/adr/0017-clique-economia-grocery-prices.md)). **Publishes nothing**: no tag, no merge.
 
-This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
-versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
+This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)).
 
 ## Goal
 
-A citizen or agent asking for the 2026 rates sees what the Receita serves and is told plainly when it is not what the law
-sets for the test year, without the tool computing or choosing a rate.
+"Onde o arroz 5 kg está mais barato?", "quanto custa o café X no mercado Y?", "tem promoção de leite?": offers from the
+Prefeitura's own survey, lowest published price first, each with its survey date. "Perto de mim" only as a word filter
+on the store address.
 
 ## Changes
 
-1. `tax_reform_curitiba` `rates`: `cbs_pct` stays the reference rate (`aliquotaReferencia`); new nullable
-   `cbs_own_pct` (`aliquotaPropria`) and `cbs_own_kind` (`formaAplicacao`), as served. Absent or JSON null: null. A
-   present value of the wrong type: `source_unavailable`.
-2. For a 2026 date, `note` carries a fixed warning when the CBS answer has an own rate, the CBS rate is not 0.9 or the
-   IBS UF rate is not 0.1 (LC 214/2025 arts. 346 and 343, read on planalto.gov.br on 2026-12-09). The municipal rate is
-   not compared. From 2027 the simulated note applies, not this warning.
-3. `docs/tools.md` and `docs/sources.md` describe the new fields and the warning; the open owner's call is marked
-   decided.
-4. Version 0.121.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.121.0.
+1. `src/sources/cliqueEconomia.ts`: dated files in `CURITIBAI_DATA_DIR/clique_economia/`, the `days` window ending at
+   the newest date (at most 14 files, 8 MB each), header by name, `.` or `,` decimals, rows with a wrong cell count, a
+   bad date or no positive price skipped and counted, newest survey per (chain, address, product).
+2. `src/tools/groceryPrices.ts` (`grocery_prices`): `query` and/or `product_id`, `chain`, `address`, `days`, `limit`, `offset`; `lowest` =
+   smallest of regular, promotion, loyalty (wholesale only when alone); `products` when words match several products.
+3. `scripts/check-no-catalog` refuses a tracked `*Clique_Economia*.csv`; synthetic fixtures only.
+4. Docs, citizen eval, version 0.128.0 (`package.json`, `package-lock.json`, `server.json`, CHANGELOG).
 
 ## Out of scope
 
-An effective rate, choosing between the reference and own rates, own rates on the IBS routes, any new request to the
-Receita host, closing an issue.
+Any automated download (file host, c3sl mirror, RSYNC), distance ranking or geocoding, unit prices, price history,
+category names.
 
 ## Check
 
-- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke test).
-- The test commit fails before the code (9 tests in `test/taxReform.test.ts`); all pass after it.
+`scripts/verify` exit 0 with both tools/list ceilings; `test/cliqueEconomia.test.ts` and `test/groceryPrices.test.ts`
+committed before the code and failing there. Manual check on a real file (owner): `grocery_prices` with
+`{"query": "arroz 5 kg"}`, offers sorted by `lowest`, `files[0].skipped` near 0.
