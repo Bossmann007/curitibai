@@ -47,6 +47,7 @@ export const RESULT_PATH: Record<string, string | string[]> = {
   next_buses_near: "data.items",
   bus_route_between: "data.items",
   city_points_search: "data.items",
+  city_statistics: "data.indicators",
   city_facilities_search: ["data.items", "data.types"], // "list types" answers in data.types
   events_search: "data.items",
   vaccination_sites_search: "data.items",

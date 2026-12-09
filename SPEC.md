@@ -1,56 +1,57 @@
-# SPEC: v0.95.0 Administrative offices as `city_facilities_search` types
+# SPEC: v0.98.0 `city_statistics`: Curitiba city-level IBGE indicators
 
-Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas"; Enzo's choices: PM and Bombeiros in `city_facilities_search`, 19 ICS included as `ics`, 24 left out, 42 left out, `tribunal` becomes a type; versions: next free minor on main at implementation time)
-**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.94.0 (PR 133, merged as bd49d45).
+Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas": `city_statistics` only after the IBGE terms are read and recorded; topic mapping and version order as the spec recommends). Decision 5 (IBGE terms) was resolved on 2026-12-09 by the Research Desk (no API-specific terms found; rules recorded in `docs/sources.md` and `docs/licences.md`). The spec is section 3.4 of the OpenBot batch spec `SPEC-new-tools-batch.md`, which is not in this repository.
+**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.95.0 (main at 59bfcaf). The version is the next free minor above main: 0.96.0 (bus transfer, PR 135) and 0.97.0 (`sus_medicines`, PR 136) are taken by open work.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-Cover more city services with no new tool, host or parser ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)):
-each unused layer of IPPUC's Equipamentos Urbanos service that is a city service becomes one more `type` of
-`city_facilities_search`, read with the existing query, contact allowlists, name-line filters, cache and host gate.
-This is the first batch of a plan of several (the spec's batches numbered 0.93.0 to 0.98.0, renumbered because those
-numbers were taken); only this batch is in this version.
+Answer "Qual a população / o salário médio de Curitiba?" with Curitiba's city-level figures from IBGE's indicators API,
+as IBGE publishes them, by topic. One new tool and one new host (`servicodados.ibge.gov.br`); the tool is new because
+nothing existing answers city totals: `place_at_point` `census` is the 2022 census of one sector
+([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)).
 
 ## Changes
 
-1. Seven types in `src/sources/geocuritiba.ts`, one per layer, each with the person-in-charge line filter
-   (`HIDE_PERSON`) and a note that says what the layer publishes and what it does not:
+1. `src/sources/ibge.ts`: topic to indicator-id map (`TOPIC_INDICATORS`), the two URL builders (`{ids}/resultados/4106902`
+   and `{ids}`, ids joined by `%7C`), parsers for results and metadata, one host gate (5 s apart, 30 s queue limit), results
+   cached 24 h and metadata 7 days, cap 512 KB, same-host redirects on the indicators path only.
+2. `src/tools/cityStatistics.ts`: `city_statistics {topic}` with `topic` one of `population`, `work_income`, `economy`,
+   `education`, `health`, `territory`; answer `{data: {topic, indicators: [{id, label, unit, values: [{year, value}],
+   notes}], note}, source_url, fetched_at, license_note}`. Values are IBGE's text ("-" and "..." included), nothing computed.
+3. `src/config.ts`: `servicodados.ibge.gov.br` in `ALLOWED_HOSTS` (robots.txt 404, read 2026-12-09 and at the build).
+4. Wiring: `src/tools/index.ts`, `src/server.ts` instructions (IBGE named as a source and in the not-affiliated list),
+   `scripts/smoke.mjs`, `scripts/verify`, `test/fixtures/tool-contracts.json`, `test/fixtures/structured-outputs.json`,
+   two citizen-eval questions (q147, q148), `test/setup.ts`.
+5. Tests: `test/ibge.test.ts`, `test/cityStatistics.test.ts`, synthetic `test/fixtures/ibge/`.
+6. Docs: README (row, tool count, IBGE in the not-affiliated list), `docs/tools.md`, `docs/sources.md` (robots row, section,
+   request log), `docs/licences.md`, `docs/privacy.md`, CHANGELOG 0.98.0, version in `package.json`, `package-lock.json`
+   and `server.json`.
 
-   | type | layer | records | options besides the filter |
-   |---|---|---|---|
-   | `prefeitura` | 12 | 1 | |
-   | `secretaria municipal` | 13 | 17 | `wrapLines` |
-   | `autarquia municipal` | 16 | 4 | |
-   | `empresa municipal` | 18 | 4 | |
-   | `procuradoria geral do municipio` | 22 | 1 | |
-   | `arquivo publico` | 23 | 1 | `wrapLines` |
-   | `conselho municipal de educacao` | 82 | 1 | |
+Deviations from the batch spec's section 3.4, each found by reading the real API on 2026-12-09:
 
-   No bare `secretaria` or `nucleo` alias.
-2. **No description changes.** `type` is a free string; the `type` description keeps its "e.g." list. The descriptions
-   sum stays 8,259 of `MAX_DESCRIPTIONS_SUM` 9,600 (`test/contracts.test.ts`), name + description + `inputSchema` 34,891
-   of 50,000, the whole list 115,449 of 160,000. No ceiling is raised.
-3. **Left out** (decided in the spec): layers 17, 20, 26 and 27 (duplicates, contracted bodies, no public service) and 24
-   (Enzo). Layer 19 (`ics`, approved) is for a later batch: the spec gives it no batch, aliases or note.
-4. Version 0.95.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.95.0; `docs/tools.md`,
-   `docs/sources.md`, the README City row and `docs/roadmap-1.0.md`. ADR 0005 does not change.
+- `localidade` is `"410690"` (six digits), not `4106902`: the parser accepts both and drops any other value.
+- The ids joined by `%7C`, not `|`: a raw `|` fails the `uri` format check that MCP clients run on `source_url`.
+- `note` is a field of `data` (as in `weather_alerts`): the envelope has none.
+- The topic map has 12 ids, not the draft's guess: only ids whose own label, with its unit, says what is counted, each
+  read for Curitiba (list in `docs/sources.md`). No PIB per capita (its label is "Série revisada").
+- Two citizen-eval questions, not one: `test/eval/citizenEval.test.ts` requires two per tool.
 
 ## Out of scope
 
-Layers 12 to 27 other than the seven; every other batch of the plan (the social, culture, economy, justice and
-environment layers, `tribunal`, the registry line filter, `policia militar` and `corpo de bombeiros`); a new tool or
-host; any change to a description or a ceiling.
+Other cities or states, SIDRA tables, the indicators list route (it answered 500), any computed figure, folding the
+statistics into `place_at_point`, a description change to any other tool, a change to any ceiling. The `sus_medicines`
+and bus-transfer work (PRs 135 and 136).
 
 ## Check
 
 - `scripts/verify` exit 0.
-- Each new type and alias resolves to its layer; no type points at 17, 20, 24, 26 or 27; the filter and `wrapLines`
-  flags are pinned; a synthetic answer per type keeps an address, hours and a landline and drops a mobile, a non-city
-  e-mail and a named person; the nameLines pin lists the seven.
-- Live, once per type through the built server (the host gate spaces the calls): every answer `ok`, records 1, 17, 4, 4,
-  1, 1 and 1, no hidden-line marker unexplained, no person's name, mobile or non-city e-mail.
-- On a rebuilt `dist` over stdio: descriptions sum, name + description + `inputSchema` and the whole list equal main's;
-  103 types.
+- Each topic requests exactly its ids (results, then metadata); values stay text with "-" kept; a wrong locality is
+  dropped and a missing id is named in `note`; the 24 h cache; the 5 s spacing (fake timers); 429, 403 and 5xx paths; no
+  other IBGE host is allowed.
+- Ceilings, from a rebuilt `dist` over stdio: description sum under 9,600, name + description + `inputSchema` under
+  50,000, the whole list under 160,000, packed size under 252,000. None is raised.
+- Live, over stdio, once: `city_statistics {topic: "population"}` answers `ok`, `data.indicators` has id 29171 with a
+  "2026" value, `source_url` is the results URL, `license_note` names IBGE (one or two requests, 5 s apart).

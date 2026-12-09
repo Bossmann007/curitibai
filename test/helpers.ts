@@ -9,6 +9,7 @@ import { CNES_TYPES_URL, establishmentsUrl } from "../src/sources/cnes.js";
 import { publicationUrl, searchUrl } from "../src/sources/pncp.js";
 import { ALERTS_URL, FORECAST_URL } from "../src/sources/inmet.js";
 import { OVERPASS_URL, placesQuery } from "../src/sources/osm.js";
+import { metadataUrl, resultsUrl, TOPIC_INDICATORS, type Topic } from "../src/sources/ibge.js";
 
 export function fixture(name: string): string {
   return readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
@@ -229,4 +230,34 @@ export function pointPart<K extends "place" | "service_areas" | "census">(struct
   expect(p, `${part} answered`).not.toBeNull();
   const { source, source_url, checked_at, ...data } = p;
   return { data: { ...out.data.point, ...data }, source, source_url, checked_at, note: out.notes.join(" "), partial: out.data.partial };
+}
+
+/** IBGE results in the shape the API serves (locality as six digits), invented figures: value 1000 + id for 2024, "-" for 2025. Ids in `skip` have no row. */
+export function ibgeSynthResults(ids: readonly number[], skip: readonly number[] = []): unknown[] {
+  return ids
+    .filter((id) => !skip.includes(id))
+    .map((id) => ({ id, res: [{ localidade: "410690", res: { "2024": String(1000 + id), "2025": "-" }, notas: { "2024": null, "2025": null } }] }));
+}
+
+/** IBGE indicator metadata, invented labels ("Indicador sintético <id>") and the unit "unidades". */
+export function ibgeSynthMetadata(ids: readonly number[]): unknown[] {
+  return ids.map((id) => ({
+    id,
+    pesquisa_id: 1,
+    posicao: "1",
+    indicador: `Indicador sintético ${id}`,
+    classe: "I",
+    unidade: { id: "unidades", classe: "N", multiplicador: 1 },
+    children: [],
+    nota: [],
+  }));
+}
+
+/** The two routes city_statistics reads for a topic, backed by the invented figures above. */
+export function ibgeRoutes(topic: Topic, skip: readonly number[] = []): Record<string, Route> {
+  const ids = TOPIC_INDICATORS[topic];
+  return {
+    [`GET ${resultsUrl(ids)}`]: { body: JSON.stringify(ibgeSynthResults(ids, skip)), contentType: JSON_TYPE + "; charset=utf-8" },
+    [`GET ${metadataUrl(ids)}`]: { body: JSON.stringify(ibgeSynthMetadata(ids)), contentType: JSON_TYPE + "; charset=utf-8" },
+  };
 }

@@ -31,6 +31,7 @@ describe("tools/list", () => {
       "city_points_search",
       "city_service_guide",
       "city_services_search",
+      "city_statistics",
       "dataset_files",
       "detran_pr_info",
       "events_search",
