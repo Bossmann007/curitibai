@@ -50,8 +50,9 @@ culture, economy, justice and environment layers, `tribunal`, the registry line 
 - `scripts/verify` exit 0.
 - Each new type and alias resolves to its layer; a bare `nucleo`, `nre` and the state's `nucleo regional de educacao`
   stay unresolved; no type points at 24, 42, 43, 45, 46 or 164; the person filter and the FAS shelter flag are pinned
-  and tested (`HIDE_SHELTER` on layer 32); a synthetic answer per type keeps an address, hours and a landline and drops
-  a mobile, a non-city e-mail and a named person; the nameLines pin lists the five person types; "list types" returns
+  and tested (`HIDE_SHELTER` on layer 32); a synthetic answer per person-filter type (five)
+  keeps an address, hours and a landline and drops a mobile, a non-city e-mail and a named person, and the FAS núcleo's
+  drops the mobile and the non-city e-mail and hides a shelter line; the nameLines pin lists the five person types; "list types" returns
   109 types.
 - Citizen eval q153 ("Qual o horário do Núcleo Regional do Urbanismo?").
 - Live, once per type through the built server (the host gate spaces the calls): every answer `ok`, records 9, 10, 10,

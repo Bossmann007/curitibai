@@ -1832,8 +1832,10 @@ changes (owner request, 2026-11-23: monthly and automatic).
   values of this tool (no new tool, host or parser, [ADR 0005](adr/0005-extend-a-tool-before-adding-one.md)). Read on
   2026-12-09 (UTC) through the built server itself (its own query, whole layer, `outSR=4326`, its host gate: one
   request at a time, at least 5 s apart; User-Agent `curitibai-mcp/0.7 (+https://github.com/Bossmann007/curitibai)`),
-  one request per type from 05:20:01 to 05:20:21, all answered `ok`, no skipped record; the tool answers (not the raw
-  layers) were 8,220, 7,097, 7,779, 7,146, 4,756 and 6,972 bytes. Then, with
+  one call per type issued from 05:20:01 to 05:20:21 (the gate held each request at least 5 s after the one before),
+  all answered `ok`, no skipped record; the tool answers (not the raw layers) were 8,220, 7,097, 7,779, 7,146, 4,756
+  and 6,972 bytes. After the last label change the same six calls were made again on the final build, issued from
+  05:26:11 to 05:26:31: the same counts and bytes, except 7,121 for layer 32 (its label). Then, with
   curl and the same User-Agent, 7 GET requests by hand, 6 s apart: `/robots.txt` at 05:20:59 (404, `text/html;
   charset=utf-8`, 4,857 bytes: no rules, RFC 9309) and the metadata (`<layer>?f=json`) of the six layers, 05:21:05 to
   05:21:38, all 200 and about 10 KB: Feature Layers, `maxRecordCount` 2,000, `copyrightText` and `description` empty, so
@@ -1843,13 +1845,13 @@ changes (owner request, 2026-11-23: monthly and automatic).
   - Records (all with an address and a position): 25: 9 (updated 2026-02-02; "Atendimento Geral" and "Atendimento do
     Plantão Técnico" hours and a line saying service is booked in advance through the Agenda Online, in all 9); 32: 10
     (2026-04-29; one hours line each); 49: 10 (2025-03 to 2025-11; a line saying it has a room for culture courses, in
-    all 10); 77: 10 (2025-11; two records carry a previous-address line); 111: 5 (2025-11; the Agenda Online line in all
-    5, so not one núcleo per regional); 128: 10 (2025-08 to 2026-04; up to 7 lines, 3 phone or e-mail lines masked by the
+    all 10); 77: 10 (2025-11; two records carry a previous-address line); 111: 5, not one per regional (2025-11; the
+    Agenda Online line in all 5); 128: 10 (2025-08 to 2026-04; up to 7 lines, 3 phone or e-mail lines masked by the
     server, two previous-address lines).
   - Contacts kept: landlines 13, 10, 10, 11, 8 and 15 and city e-mail addresses 9, 9, 10, 10, 5 and 10 (layers 25, 32,
     49, 77, 111 and 128; layer 128's are on `sms.curitiba.pr.gov.br`). Every phone in the answers is a landline; no mobile
     number was in them.
-  - No hidden-line marker appeared and no line names a person, on any of the six; layer 32 carries the shelter filter
+  - No hidden-line marker appeared and no line names a person in charge, on any of the six (the previous-address lines carry street names only); layer 32 carries the shelter filter
     (`HIDE_SHELTER`, as the CRAS) and not the person filter, which the other five use as `administracao regional`
     (since v0.59). No bare `nucleo` or `nre` alias: the Paraná state Núcleo Regional de Educação is another body.
   - Left out: 24 Núcleo Regional de Planejamento, Finanças e Orçamento (Enzo's decision of 2026-12-08), as in v0.95.0.

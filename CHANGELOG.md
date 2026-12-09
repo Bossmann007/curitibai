@@ -31,7 +31,8 @@ open `school_ideb` pull request; renumber at merge if needed.)
   educacao` and layer 24's names stay unresolved, and no type points at 24, 42, 43, 45, 46 or 164; the person filter
   and shelter flag are pinned, with the shelter marker and a skipped shelter record tested on the FAS núcleo; each
   note is checked against what the layer publishes; "list types" holds the six (109 in all); a synthetic answer per
-  type keeps an address, hours and a landline and drops a mobile, a non-city e-mail and a named person; masked inline
+  person-filter type (five) keeps an address, hours and a landline and drops a mobile, a non-city e-mail and a named
+  person, and the FAS núcleo's drops the mobile and the non-city e-mail and hides a shelter line; masked inline
   contacts on `distrito sanitario`. Citizen eval q153 ("Qual o horário do Núcleo Regional do Urbanismo?").
 - Docs: `docs/tools.md` (type list and a question row), `docs/sources.md` (a v0.100.0 block and the "layers left out"
   sentence), the README City row, `docs/roadmap-1.0.md`. ADR 0005 does not change.
