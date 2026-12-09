@@ -30,6 +30,7 @@
   - [`place_at_point`, part `risk`: SGB susceptibility maps via IPPUC GeoCuritiba (since 0.90.0)](#place_at_point-part-risk-sgb-susceptibility-maps-via-ippuc-geocuritiba-since-0900)
   - [`city_calendar`: Decreto 2.385/2025 and IPTU 2026 notes (bundled, since 0.27.0)](#city_calendar-decreto-23852025-and-iptu-2026-notes-bundled-since-0270)
   - [`city_calendar`: school calendars 2026 (bundled, since 0.34.0)](#city_calendar-school-calendars-2026-bundled-since-0340)
+  - [`sus_medicines`: Farmácia Curitibana medicine list (bundled, since 0.97.0)](#sus_medicines-farmácia-curitibana-medicine-list-bundled-since-0970)
   - [`city_service_guide`: guides and official links for services that need a login (bundled, since 0.28.0)](#city_service_guide-guides-and-official-links-for-services-that-need-a-login-bundled-since-0280)
   - [Central 156 category pages (since 0.92.0)](#central-156-category-pages-since-0920)
   - [URBS transport layers on GeoCuritiba (evaluated 2026-11-24, not used by the bus tools)](#urbs-transport-layers-on-geocuritiba-evaluated-2026-11-24-not-used-by-the-bus-tools)
@@ -97,7 +98,7 @@ not even inside the visit hours they list. The browser User-Agent is never imita
 | `rigeo.sgb.gov.br` (SGB's repository, RIGeo, DSpace) | 200, `text/plain; charset=utf-8` (checked 2026-11-26 02:12:17 UTC, same User-Agent): group `User-agent: *` disallows `/search`, `/admin/*`, `/processes`, `/submit`, `/workspaceitems`, `/profile`, `/workflowitems` and `/entities/*?f`; other groups (named bots) `Disallow: /` | `/handle/`, `/items/`, `/server/api/core/items/`, `/info/` and the app's script and `/assets/` files are not disallowed. **Never contacted by the server** and no link to it is returned. Read by hand for the licence (again 2026-12-01 18:23 UTC, same `/robots.txt` group `*`; the read-only API paths `/server/api/core/items/`, `/server/api/core/bundles/` and `/server/api/core/bitstreams/` are not disallowed) ([requests](#place_at_point-part-risk-sgb-susceptibility-maps-via-ippuc-geocuritiba-since-0900)) |
 | `geosgb.sgb.gov.br` (SGB's GeoSGB portal) | 404, nginx HTML (checked 2026-11-26 02:12:11 UTC, same User-Agent) | No restriction (RFC 9309). Only robots.txt was read; **never contacted by the server** |
 | `dadosabertos.ana.gov.br` (ANA open-data portal) | `Crawl-delay: 60` (owner's researcher, 2026-11-21) | Another host; **never contacted** |
-| `mid.curitiba.pr.gov.br` (Prefeitura file host: the CGM's "Ouvidoria da CGM – Guia de uso" PDF, since 0.43.0) | 404, IIS HTML "404 - File or directory not found." (checked 2026-11-25 21:55:04 UTC with curl, User-Agent `curitibai-mcp/0.43 (+https://github.com/Bossmann007/curitibai)`; the owner's research desk also read 404 the same day) | No robots.txt, so no restriction (RFC 9309, 2.3.1.3). **Never contacted by the server.** One PDF downloaded by hand once, 2026-11-25 21:55:08 UTC; `city_service_guide` (`ouvidoria`) links it ([how](#city_service_guide-guides-and-official-links-for-services-that-need-a-login-bundled-since-0280)) |
+| `mid.curitiba.pr.gov.br` (Prefeitura file host: the CGM's "Ouvidoria da CGM – Guia de uso" PDF, since 0.43.0) | 404, IIS HTML "404 - File or directory not found." (checked 2026-11-25 21:55:04 UTC with curl, User-Agent `curitibai-mcp/0.43 (+https://github.com/Bossmann007/curitibai)`; the owner's research desk also read 404 the same day) | No robots.txt, so no restriction (RFC 9309, 2.3.1.3). **Never contacted by the server.** One PDF downloaded by hand once, 2026-11-25 21:55:08 UTC; `city_service_guide` (`ouvidoria`) links it ([how](#city_service_guide-guides-and-official-links-for-services-that-need-a-login-bundled-since-0280)). Read again on 2026-12-09: robots.txt 404 at 02:59:54 UTC, no restriction; a second PDF downloaded by hand once, 02:59:58 UTC, for `sus_medicines` ([how](#sus_medicines-farmácia-curitibana-medicine-list-bundled-since-0970)); still never contacted by the server |
 | `156.curitiba.pr.gov.br` (Central 156 site: the category pages, since 0.92.0) | 200, `text/plain`, read 2026-12-09 UTC with curl, User-Agent `curitibai-research`, and again in the same session before the second batch of pages: `User-agent: *` / `Disallow: /APP/` and nothing else | Only `/APP/` is disallowed; nothing below it was requested. 16 pages were read by hand once, 2 s apart, all 200 with no redirect (the services index, the 14 category pages and the "Abrir Pedido" page: [how](#central-156-category-pages-since-0920)). **Never contacted by the server**: the guide text is hand-written |
 | `www.curitiba.pr.gov.br` | 200 (robots.txt read on 2026-11-19): `User-agent: *`; disallows `/App`, `/bin`, `/Cache`, `/Imagem`, `/Include` and some extensions (`*.pdf`, `*.asp`, `*.jpg`, ...); `/dadosabertos/` and `/servicos/` are **not disallowed** | **The server never contacts this host**: on 2026-11-19 it was observed answering HTTP 403 to non-browser clients. `city_services_search` (v0.6) reads only a local copy of the `/servicos/` listing pages that you save yourself; no copy is in this repository |
 | `servicos.curitiba.pr.gov.br` (Carta de Serviços detail pages) | Checked 2026-11-19: `Disallow: /`; re-read 2026-11-25 21:28:40 UTC, same | **Disallowed. Never contacted by the server**; the local copy holds no detail-page content. One request by hand broke this rule by mistake on 2026-11-25 (`/vale-creche/994`, deleted unread, [details](#city_service_guide-guides-and-official-links-for-services-that-need-a-login-bundled-since-0280)). `city_services_search` returns these URLs (from the local file) only as links for people to open |
@@ -2216,6 +2217,49 @@ Since 0.32.0 this is the `census` part of `place_at_point` ([ADR 0011](adr/0011-
   unless the rule gives each month's printed "Letivos" and the printed total (199) for all three PDFs, and
   `test/cityCalendar.test.ts` checks the bundled copy the same way.
 - **Dates:** 2026 only; from 2027-01-01 (Curitiba time) the answer says `expired: true`. No network call.
+
+### `sus_medicines`: Farmácia Curitibana medicine list (bundled, since 0.97.0)
+
+No network. Facts (name, strength, form, condition) copied by hand into `src/sources/farmaciaCuritibana.ts` from one PDF.
+No terms of use or licence was found for it, so ADR 0001 applies: facts only, the SMS cited, none of the PDF's prose or
+front matter copied (the front matter names municipal staff).
+
+- **Source.** `https://mid.curitiba.pr.gov.br/2026/00464535.pdf`: a 2026 document of the Secretaria Municipal da Saúde
+  (SMS), Departamento de Atenção Primária, Coordenação de Enfermagem; 17 pages, PDFium, `Last-Modified` 2026-06-03,
+  1,873,085 bytes. Its Anexo 3 ("Lista de Medicamentos Padronizados na Farmácia Curitibana") is pages 8 to 13. **Those
+  pages are images of an older leaflet**, "Orientação à população: Medicamentos fornecidos pela Secretaria Municipal da
+  Saúde de Curitiba", each stamped "v.4 - 28.02.2024". So the list's own version and date are **v.4 and 2024-02-28**
+  (`LIST_VERSION`, `LIST_DATE`), not 2026: the 2026 document only reproduces it. The tool says so, and its note warns
+  that the list may be outdated once more than 365 days have passed since that date (it already does today).
+- **Requests** (by hand with curl, never by the server), User-Agent `curitibai-mcp/0.94 (+https://github.com/Bossmann007/curitibai)`,
+  2026-12-09: `https://mid.curitiba.pr.gov.br/robots.txt` at 02:59:54 UTC, 404 (IIS HTML page), so no rule applies
+  (RFC 9309, 2.3.1.3); then the PDF at 02:59:58 UTC, 200, `application/pdf`. Two requests in all, 4 s apart (the
+  project's own rule is 5 s: noted, one request per host call otherwise). The host was not contacted again; the
+  transcription checks below used the local copy. `saude.curitiba.pr.gov.br` (the 2024 copy of the list) is not used:
+  its robots.txt is unreadable (a redirect to an HTML 404 page).
+- **Transcription (owner decision 3: by hand, with a second check).** The Anexo 3 list pages are images of about 520 by
+  745 pixels (page 8 is the leaflet's introduction, pages 9 to 13 the list under the heading "FARMÁCIA CURITIBANA").
+  1. A first reader wrote one verbatim line per bullet, in printed order, from the images extracted from the PDF.
+  2. A second reader, a fresh subagent that had not seen the first list, the count or any item, transcribed the same
+     five pages again from 2x upscales of the same images, with no network access.
+  3. The two lists were compared line by line, as exact strings (digits, units, commas, accents, spacing).
+  4. Each difference was settled by zooming into the page image.
+  5. A fixed rule then split every line into `name`, `strength`, `form` and `condition` (see the header of
+     `src/sources/farmaciaCuritibana.ts`); a test pins the hard cases.
+- **Result.** **128 items** (26, 28, 26, 29 and 19 on pages 9 to 13). **1 mismatch** in 128 lines: the first reader
+  left out "comprimido" of "Piridoxina, cloridrato 40mg"; the page image shows it. The 127 other lines were identical.
+  No character was flagged as unreadable by either reader. The independent verifier, reading all five pages a third time, found one more
+  difference that both readers had missed: "Insulina NPH" prints "distribuida" without its accent; the list now keeps it as printed. Both readers used the same low-resolution images, so a shared misreading
+  would not show in the comparison: a third check against the page images is part of the pull request's independent
+  verification. **The SPEC's 136 to 137 items** (a figure from city news, not read here) **are not reproduced**: this
+  list has 128 lines, and no printed line was skipped (counts per page agree between the two readers). Not verified: what the news figure counts.
+- **What is kept.** Printed order; the text as printed (`40mg/mL` and `40 mg/ mL` are both as the page shows them); a
+  `condition` is the last parenthesis of the line without its parentheses (null when none); a part the line does not
+  print is null (for example the form of "Benzilpenicilina"). Not kept: the introduction text, the front matter, the
+  rest of the 17 pages (Anexo 1 and 4 and the pages that are not a medicine list for the public).
+- **One strength to check on the page.** "Medroxiprogesterona (acetato) + estradiol (cipionato)" prints "25 mg + 0,5 mg" (zoomed
+  on the page image, 2026-12-09). It is kept as printed; it was not compared with the product's registration (not verified).
+- **Not known.** Whether the SMS has published a newer list than v.4 of 2024-02-28.
 
 ### `city_service_guide`: guides and official links for services that need a login (bundled, since 0.28.0)
 

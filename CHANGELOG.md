@@ -6,14 +6,14 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 
 New tool `city_statistics`: Curitiba's city-level figures from IBGE's indicators API by topic (population, work and
 income, economy, education, health, territory), with each indicator's label (IBGE's own kept as `ibge_label`), unit and values by year as IBGE publishes
-them. New host `servicodados.ibge.gov.br`. 28 tools. Publishes nothing.
+them. New host `servicodados.ibge.gov.br`. 29 tools. Publishes nothing.
 
 - Decision (Enzo, 2026-12-08, OpenBot card `curitibai-specs-2026-12-08`, "Aprovar com essas escolhas"): build
   `city_statistics` once the IBGE terms are read and recorded; decision 5 was resolved on 2026-12-09: the API has no
   terms of its own that were found, so IBGE is cited as the source (Decreto 8.777/2016, the IBGE Plano de Dados Abertos
   2024-2025, the Biblioteca IBGE rule by analogy). Recorded in [docs/sources.md](docs/sources.md#city_statistics-ibge-indicators-api-since-0980)
-  and [docs/licences.md](docs/licences.md). Version: main is 0.95.0; 0.96.0 (bus transfer, PR 135) and 0.97.0
-  (`sus_medicines`, PR 136) are taken by open work.
+  and [docs/licences.md](docs/licences.md). Version: main is 0.97.0 (bus transfer, PR 135, and
+  `sus_medicines`, PR 136, are merged), so this is the next free minor.
 - Decision (Enzo, 2026-12-09, in chat to Boss: "Traz todos os que ficaram de fora deve ter algum jeito"): bring back every
   indicator the first build left out. Done: 47001 PIB per capita (`economy`, label "PIB per capita (série revisada)" from
   IBGE's own indicator tree), 60037 and 60045 (labels spelled out from their dated notes, which stay in the answer), IDEB
@@ -33,10 +33,10 @@ them. New host `servicodados.ibge.gov.br`. 28 tools. Publishes nothing.
 - Found against the real API, differing from the batch spec: `localidade` is "410690" (six digits; the parser accepts it and
   the seven-digit code, and drops any other), and the ids are joined by `%7C` because a raw `|` fails the `uri` format
   check clients run on `source_url`.
-- Size, measured over stdio from a rebuilt `dist/`, 0.95.0 to 0.98.0: descriptions sum 8,259 to 8,603 of 9,600; name,
-  description and `inputSchema` 34,891 to 35,525 of 50,000; whole list 115,449 to 117,327 of 160,000; packed 183,515 to
-  187,618 of 252,000 bytes. No ceiling changed. The largest topic answer (`education`, a tool result, from real-shaped data)
-  is 7,104 bytes, up from 2,321 before the topic map grew. The counts are against main at 0.95.0: PR 136 adds a tool of its own.
+- Size, measured over stdio from a rebuilt `dist/`, 0.97.0 (main) to 0.98.0: descriptions sum 8,542 to 8,886 of 9,600; name,
+  description and `inputSchema` 35,782 to 36,416 of 50,000; whole list 119,778 to 121,656 of 160,000; packed 189,729 to
+  193,803 of 252,000 bytes. No ceiling changed. The largest topic answer (`education`, a tool result, from real-shaped data)
+  is 7,104 bytes, up from 2,321 before the topic map grew.
 - Tests: `test/ibge.test.ts` (parsers, URLs, allowlist, cache, gate, 429/403/5xx, redirects, size cap) and
   `test/cityStatistics.test.ts` (each topic, shape, missing ids, failures, each own label through the tool with IBGE's raw
   one kept, dated notes only for relabelled ids, the IDH and IDEB no-figure notes, 29169 in `territory`, 29170 nowhere);
@@ -44,6 +44,63 @@ them. New host `servicodados.ibge.gov.br`. 28 tools. Publishes nothing.
   fixtures in `test/fixtures/ibge/`, no IBGE response is committed.
 - Docs: README, `docs/tools.md`, `docs/sources.md` (robots row, source section and request log), `docs/licences.md`,
   `docs/privacy.md`. ADR 0005 does not change.
+
+## 0.97.0 - 2026-12-09
+
+New tool `sus_medicines`: the medicines on the Farmácia Curitibana standard list of the Secretaria Municipal da Saúde, with the condition printed next to each. 28 tools.
+Publishes nothing.
+
+- Decision (owner approval 2026-12-08 of the new-tools SPEC, section 3.1; decision 3 = hand-transcribe the annex with a
+  second check; the batch is built one tool at a time, so this is the first of them): bundled, no network call,
+  `openWorldHint: false`. Version note: the SPEC's label 0.94.0 is taken by the description slim; 0.95.0 and 0.96.0 are
+  merged (facility types, bus transfer), so this is 0.97.0.
+- Input: optional `query` (2 to 60 characters, accents and case ignored, matched against the name and the strength text, so a
+  second ingredient of a combined product is found) and `limit` (1 to 150, default 30). Output: `list_version`, `list_date`,
+  `total` (the match count before `limit`), `items` (`name`, `strength`, `form`, `condition`, each null when the list prints
+  none) and `pickup`; `source_url`, `checked_at` and `note`. No stock, price, dosage or medical advice.
+- **The list is dated 2024-02-28, not 2026** (deviation from the SPEC, which expected a 2026 list). The source is Anexo 3
+  of a 2026 SMS document (`mid.curitiba.pr.gov.br/2026/00464535.pdf`), but its list pages are images of an older leaflet,
+  each stamped "v.4 - 28.02.2024". `list_version` is `v.4` and `list_date` `2024-02-28`; the note warns that the list may be
+  outdated once more than 365 days have passed since that date, which is already the case, so every real answer says it.
+- Transcription: **128 items**, hand-transcribed and checked by a second independent reader that had not seen the first
+  list; **1 mismatch** (a missing form), settled on the page image; a third, independent reading of all five pages found one accent
+  both had missed ("distribuida" is printed without it, and is kept so). The SPEC expected 136 to 137 items (a city-news
+  figure); the annex has 128 and no printed line was skipped. Method, requests (robots.txt 404, one PDF, 2026-12-09) and
+  the split rule are in [docs/sources.md](docs/sources.md#sus_medicines-farmácia-curitibana-medicine-list-bundled-since-0970).
+- Facts only (ADR 0001): none of the PDF's prose or front matter (which names municipal staff) is copied; a test checks
+  that nothing shaped like a CPF, e-mail or phone number is in the data.
+- Result, measured over stdio from a rebuilt `dist/`: descriptions sum 8,240 to 8,542 of 9,600 (the new one is 300 characters, 302 as JSON).
+  Name, description and `inputSchema` 35,048 to 35,782 of 50,000. Whole list 117,902 to 119,778 of 160,000. Packed
+  189,729 of 252,000 bytes (was 185,641 on 0.96.0). No ceiling changed.
+- Also: `src/server.ts` instructions name the SMS; `README.md`, `docs/tools.md`, `docs/sources.md` and
+  `docs/licences.md` describe the tool; `test/fixtures/tool-contracts.json` regenerated (new tool only); two recorded
+  `structuredContent` samples; three citizen-eval questions (q148 to q150).
+## 0.96.0 - 2026-12-09
+
+`bus_route_between` can answer with one transfer: `max_transfers` 1 adds two-bus options with one change, from the
+same local URBS itineraries. 27 tools. Publishes nothing.
+
+- Decision (issue #128 item 2, owner approval 2026-12-08, [ADR 0014](docs/adr/0014-bus-route-one-transfer.md), amends
+  ADR 0013): extend `bus_route_between` with an optional `max_transfers` (0 or 1, default 0), not a new tool. With 0
+  (or omitted) the answer is the same as before plus `max_transfers: 0`, `transfers: null`, `transfers_total: null`;
+  the note now points to `max_transfers` 1 instead of saying transfers are not modelled.
+- With 1: `transfers` (at most 10; `transfers_total` gives the count) joins a stop reached by a first line after
+  boarding near `from` to a stop where a second, different line boards before alighting near `to`, the two at most
+  200 m apart in a straight line. `change.kind` is `same_stop`, `same_group` (the stops share a `GRUPO` in the URBS file;
+  a label only) or `walk`. Dropped: a ride over 3x the straight-line trip, or a pair with a line that is itself a direct
+  line with no more walking. Per pair of lines the least walking (origin + change + destination), then the shorter ride.
+- Not a trip planner: no times, waits, connection check or fares; whether the second bus needs another fare is not
+  claimed. The note says so and points to `bus_departures` with `change.board.stop_number`.
+- Sizes (stdio smoke test, against 0.95.0, same as 0.94.0): name, description and `inputSchema` 34,891 to 35,048 of 50,000; whole list
+  115,449 to 117,902 of 160,000; descriptions sum 8,259 to 8,240 of 9,600 (description 355 to 336 characters; like
+  0.94.0 it leaves the `radius_m` default to the `inputSchema`).
+- Timing (`scripts/perf-bus-route-between.mjs`, 17,496 generated rows plus 4 planted for one transfer pair, 1 km):
+  medians 27 to 43 ms with `max_transfers` 0 and 34 to 55 ms with 1 over several runs on an Apple M4 (the join adds about
+  7 to 12 ms); both fail over 400 ms.
+- Tests: new cases for each rule in `test/busRouteBetween.test.ts`; the shared synthetic fixture gains two fictitious
+  lines (904, 905) that give one transfer from the Rodoferroviária to the Parque Barigui; citizen eval q147 asks that
+  trip with a transfer (answered 143 / 147). `test/fixtures/structured-outputs.json` gets the three new fields on its
+  recorded `bus_route_between` samples and one sample with a transfer.
 
 ## 0.95.0 - 2026-12-09
 

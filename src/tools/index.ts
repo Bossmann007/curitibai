@@ -1,5 +1,6 @@
 import { busDepartures } from "./busDepartures.js";
 import { cityCalendar } from "./cityCalendar.js";
+import { susMedicines } from "./susMedicines.js";
 import { busLineStops } from "./busLineStops.js";
 import { busLinesSearch } from "./busLinesSearch.js";
 import { busRouteBetween } from "./busRouteBetween.js";
@@ -56,4 +57,5 @@ export const tools = [
   placeAtPoint,
   cityCalendar,
   cityStatistics,
+  susMedicines,
 ] as const;

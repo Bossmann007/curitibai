@@ -1,7 +1,7 @@
 # SPEC: v0.98.0 `city_statistics`: Curitiba city-level IBGE indicators
 
 Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas": `city_statistics` only after the IBGE terms are read and recorded; decisions 6 to 8 as the batch spec recommends). Decision 5 (IBGE terms) was resolved on 2026-12-09 by the Research Desk (no API-specific terms found; rules recorded in `docs/sources.md` and `docs/licences.md`). Topic mapping, decided by Enzo on 2026-12-09 in chat to Boss ("Traz todos os que ficaram de fora deve ter algum jeito"): bring back every indicator the first build left out. The spec is section 3.4 of the OpenBot batch spec `SPEC-new-tools-batch.md`, which is not in this repository.
-**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.95.0 (main at 59bfcaf). The version is the next free minor above main: 0.96.0 (bus transfer, PR 135) and 0.97.0 (`sus_medicines`, PR 136) are taken by open work.
+**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.97.0 (main at 8cbca68: bus transfer, PR 135, and `sus_medicines`, PR 136, are merged). The version is the next free minor above main: 0.98.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
