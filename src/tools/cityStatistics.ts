@@ -55,9 +55,12 @@ export const cityStatistics: ToolDef<typeof cityStatisticsInput, typeof cityStat
       const results = await getResults(ids);
       const metadata = await getMetadata(ids);
       const meta = new Map(metadata.value.map((m) => [m.id, m]));
-      const indicators = results.value.flatMap((r) => {
-        const m = meta.get(r.id);
-        return m === undefined
+      const result = new Map(results.value.map((r) => [r.id, r]));
+      // In the topic's own order (the first indicator is the headline one), whatever order IBGE answered in.
+      const indicators = ids.flatMap((id) => {
+        const r = result.get(id);
+        const m = meta.get(id);
+        return r === undefined || m === undefined
           ? []
           : [{ id: r.id, label: m.label, unit: m.unit, values: r.values, notes: [...m.notes, ...r.notes] }];
       });

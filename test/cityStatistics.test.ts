@@ -85,6 +85,16 @@ describe("city_statistics", () => {
     expect(out.data.note).not.toContain("999999");
   });
 
+  it("lists indicators in the topic's order, whatever order IBGE answers in (the first is the headline one)", async () => {
+    const ids = TOPIC_INDICATORS.population;
+    stubFetch({
+      [`GET ${resultsUrl(ids)}`]: json(synthResults(ids).reverse()),
+      [`GET ${metadataUrl(ids)}`]: json(synthMetadata(ids).reverse()),
+    });
+    const out = await stats({ topic: "population" });
+    expect(out.data.indicators.map((i) => i.id)).toEqual([...ids]);
+  });
+
   it("a unit IBGE does not give is null", async () => {
     const ids = TOPIC_INDICATORS.territory;
     stubFetch({

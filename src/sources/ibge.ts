@@ -18,7 +18,7 @@ export const TOPICS = ["population", "work_income", "economy", "education", "hea
 export type Topic = (typeof TOPICS)[number];
 
 /**
- * Topic to IBGE indicator ids, in answer order. Each id was read live for Curitiba on 2026-12-09 (results and
+ * Topic to IBGE indicator ids, in the order the answer lists them (IBGE's own order is not used). Each id was read live for Curitiba on 2026-12-09 (results and
  * metadata, 200 with a row for the city). Only ids whose own IBGE label, with its unit, says what is counted: leaves
  * labelled "Série revisada" (47001, the PIB per capita), "6 a 14 anos de idade" (60045) or "Até ½ salário mínimo" (60037,
  * whose meaning is in a dated note, not read) are left out, and ids that returned no row for Curitiba (IDH 30255,
