@@ -12,7 +12,7 @@ tools. Publishes nothing.
 - Decision (Enzo, 2026-12-08, OpenBot card `curitibai-specs-2026-12-08`, "Aprovar com essas escolhas"): cover the
   unused GeoCuritiba Equipamentos Urbanos layers in batches, as more `type` values
   ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)). This is the first batch, the spec's 0.93.0 row
-  renumbered 0.95.0 (0.93.0 and 0.94.0, PR 133, are released). Later batches come in later pull requests.
+  renumbered 0.95.0 (0.93.0 and 0.94.0, PR 133, are merged). Later batches come in later pull requests.
 - New types, one per layer (read live on 2026-12-09, record counts as the spec's): `prefeitura` (layer 12, 1 record),
   `secretaria municipal` (13, 17), `autarquia municipal` (16, 4), `empresa municipal` (18, 4),
   `procuradoria geral do municipio` (22, 1), `arquivo publico` (23, 1) and `conselho municipal de educacao` (82, 1),
