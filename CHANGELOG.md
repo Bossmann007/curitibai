@@ -6,7 +6,7 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 
 Feature PRs stop changing the version: each adds `changes/<branch>.md` (CHANGELOG entry and spec); a release PR made by
 `scripts/release.mjs` writes the version, the CHANGELOG heading and `SPEC.md`
-([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md), Proposed; ADR 0006 amended). `--check` is a
+([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md), accepted by Enzo 2026-12-09; ADR 0006 amended). `--check` is a
 new `scripts/verify` step; `scripts/pr-size.mjs` skips lines deleted under `changes/`. Same tools. Publishes nothing.
 
 ## 0.121.0 - 2026-12-09

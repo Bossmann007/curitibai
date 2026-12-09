@@ -1,7 +1,7 @@
 # 0006. `SPEC.md` describes the current version only; releases are checked
 
 Status: Accepted (v0.21.1 brief, owner approval 2026-11-23); amended by [0016](0016-version-at-release-from-change-fragments.md)
-(Proposed): the version, CHANGELOG heading and `SPEC.md` change only in a release PR, read "version" below as
+(2026-12-09): the version, CHANGELOG heading and `SPEC.md` change only in a release PR, read "version" below as
 "release".
 
 ## Context

@@ -8,7 +8,7 @@ file describes the current version only.
 
 A feature PR adds one `changes/<branch>.md` and leaves the version files, `CHANGELOG.md` and `SPEC.md` alone; a
 release PR made by `scripts/release.mjs` writes them. [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)
-is Proposed: the owner approves it before the merge.
+is Accepted (2026-12-09, approved by Enzo).
 
 ## Changes
 

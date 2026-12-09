@@ -1,6 +1,6 @@
 # 0016. The version moves only in a release PR; feature PRs add a change fragment
 
-Status: Proposed (owner's yes to the proposal on 2026-12-09; the owner approves this text before the merge). Amends
+Status: Accepted (2026-12-09, approved by Enzo: the proposal, then this text). Amends
 [0006](0006-spec-holds-the-current-version.md).
 
 ## Context
