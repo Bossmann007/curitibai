@@ -14,8 +14,8 @@ tools. Publishes nothing. (0.119.0 is the Receita check, PR 154, merged; this is
   from URBS and, per the URBS WebService documentation (2024), vehicles report every 2 minutes; the figure is not given as
   ItiBus's refresh rate. The note says the page was not read
   here. The Carta word is `itibus` only. Tool description: names the ItiBus live-bus link;
-  `test/fixtures/tool-contracts.json` regenerated (the `service` enum). tools/list: 38,129 of 50,000 bytes
-  (name, description, inputSchema) and 126,275 of 160,000 (whole list), from the smoke test.
+  `test/fixtures/tool-contracts.json` regenerated (the `service` enum). tools/list: 38,135 of 50,000 bytes
+  (name, description, inputSchema) and 126,281 of 160,000 (whole list), from the smoke test.
 - `docs/sources.md`: the ItiBus guide's sources (a 2024 third-party post measured about 60 s between updates on the
   page; not used in the guide's text).
 - Rule 1 of `docs/roadmap-1.0.md`: a guide also counts as covered for an official live page that needs no login but has
