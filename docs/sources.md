@@ -2482,7 +2482,7 @@ Used:
 - `https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde` (2024-10-02):
   a third-party post that measured about 60 s between updates on the page. Not used in the guide's text.
 
-Assistência Social guides (`cadunico`, `bpc`, `cras`, `creas`, `mulher_violencia`; written 2026-12-09). Each page was requested with curl on 2026-12-09 (a few more than
+Assistência Social guides (`cadunico`, `bpc`, `cras`, `creas`, `mulher_violencia`, `pop_rua`, `crianca_direitos`; written 2026-12-09). Each page was requested with curl on 2026-12-09 (a few more than
 once, while reading) and read; the server never contacts these hosts. The Carta pages on `servicos.curitiba.pr.gov.br`
 (robots Disallow) were not read, so each licence note says so. Facts and links only, in this project's own words; no
 staff names or personal phone lines are copied.
@@ -2509,6 +2509,15 @@ staff names or personal phone lines are copied.
 - `https://locais.curitiba.pr.gov.br/centro-de-referencia-de-atendimento-a-mulher-casa-da-mulher-brasileira/2117/`
   and `https://www.gov.br/mulheres/pt-br/ligue180`: `mulher_violencia`. CRAM CIC keeps the generated guide (`notFor`
   "cic"): no page of that unit was read.
+- The two FAS Média and Alta Complexidade pages (above): `pop_rua` (Centro POP, Casa de Passagem, UAI, shelter of
+  adults and families asked by the CREAS and other policies) and `crianca_direitos` (children's shelter asked only by
+  the Judiciário, the Ministério Público or the Conselho Tutelar). The FAS contacts page (`/conteudo/contatos/421`) and
+  questions page (`/conteudo/perguntas-frequentes/2657`) send street outreach and reports about people living on the
+  street to the Central 156 (`pop_rua`).
+- The Disque 100 page (above): `crianca_direitos`.
+- The Central 156 category page "Abordagem Social - Situação de Rua" (already read for 0.92.0,
+  [Central 156 category pages](#central-156-category-pages-since-0920)): SAMU 192 for a person unconscious or hurt
+  (`pop_rua`).
 
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
