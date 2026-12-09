@@ -9,9 +9,7 @@ import { fileURLToPath } from "node:url";
 
 export const LIMIT = 400;
 export const EXPLANATION = "Large PR because:";
-/** A mechanical rename edits many files a little; a counted file above this is a real change. */
-export const RENAME_FILE_MAX = 20;
-const GENERATED_MARKER = /@generated|DO NOT EDIT|auto-?generated/i;
+const GENERATED_MARKER = /@generated\b|DO NOT EDIT/;
 
 const GENERATED = ["test/fixtures/tool-contracts.json", "test/fixtures/structured-outputs.json"];
 
@@ -29,14 +27,12 @@ export function parseNumstat(text) {
   for (let i = 0; i < parts.length; i++) {
     const m = /^(-|\d+)\t(-|\d+)\t(.*)$/s.exec(parts[i]);
     if (!m) continue;
-    const added = m[1] === "-" ? 0 : Number(m[1]);
-    const deleted = m[2] === "-" ? 0 : Number(m[2]);
-    const lines = added + deleted;
+    const lines = (m[1] === "-" ? 0 : Number(m[1])) + (m[2] === "-" ? 0 : Number(m[2]));
     if (m[3] === "") {
-      rows.push({ path: parts[i + 2] ?? "", lines, added, deleted, from: parts[i + 1] ?? "" });
+      rows.push({ path: parts[i + 2] ?? "", lines, from: parts[i + 1] ?? "" });
       i += 2;
     } else {
-      rows.push({ path: m[3], lines, added, deleted });
+      rows.push({ path: m[3], lines });
     }
   }
   return rows;
@@ -62,7 +58,29 @@ export function explanationKind(reason) {
     const files = gen[1].split(/[\s,]+/).map((f) => f.replace(/^`|`$/g, "").replace(/^\.\//, "")).filter(Boolean);
     return files.length > 0 ? { kind: "generated", files } : null;
   }
-  return /^mechanical rename(\s|$)/i.test(reason) ? { kind: "rename" } : null;
+  const ren = /^mechanical rename (\S+) -> (\S+)$/i.exec(reason);
+  return ren && ren[1] !== ren[2] ? { kind: "rename", from: ren[1], to: ren[2] } : null;
+}
+
+/**
+ * True when the `git diff -U0` text of one file is a pure rename of `from` to `to`: every hunk has as many added as
+ * deleted lines, and each deleted line with `from` replaced by `to` equals its paired added line. No hunk is false.
+ */
+export function isRenameDiff(diff, from, to) {
+  let hunks = 0;
+  let del = [];
+  let add = [];
+  const closes = () => del.length === add.length && del.every((d, i) => d.split(from).join(to) === add[i]);
+  for (const l of diff.split("\n")) {
+    if (l.startsWith("@@")) {
+      if (hunks > 0 && !closes()) return false;
+      hunks++;
+      del = [];
+      add = [];
+    } else if (hunks > 0 && l.startsWith("-")) del.push(l.slice(1));
+    else if (hunks > 0 && l.startsWith("+")) add.push(l.slice(1));
+  }
+  return hunks > 0 && closes();
 }
 
 /**
@@ -70,20 +88,17 @@ export function explanationKind(reason) {
  * excluded path (for example from test/ to src/), which counts in full.
  */
 function countedRow(row, fullLines) {
-  if (row.from !== undefined && isExcluded(row.from)) {
-    const lines = fullLines(row.path);
-    return { path: row.path, lines, added: lines, deleted: 0 };
-  }
-  return { path: row.path, lines: row.lines, added: row.added, deleted: row.deleted };
+  const lines = row.from !== undefined && isExcluded(row.from) ? fullLines(row.path) : row.lines;
+  return { path: row.path, lines, from: row.from };
 }
 
 /**
  * The verdict for a parsed numstat and a PR body. `fullLines(path)` gives the line count of a file at head, for a file
  * moved out of an excluded path. Over the limit, the body line is accepted only as "generated: <paths>" (those files
- * of the diff stop counting and the rest must fit) or "mechanical rename" (every counted file within RENAME_FILE_MAX).
- * `note` says why a body line that is present was not accepted.
+ * of the diff stop counting and the rest must fit) or "mechanical rename OLD -> NEW" (`swapped(path, from, OLD, NEW)`
+ * holds for every counted file that changed lines). `note` says why a body line that is present was not accepted.
  */
-export function checkPrSize(rows, body, limit = LIMIT, fullLines = () => 0, headOf = () => "") {
+export function checkPrSize(rows, body, limit = LIMIT, fullLines = () => 0, headOf = () => "", swapped = () => false) {
   const counted = rows.filter((r) => !isExcluded(r.path)).map((r) => countedRow(r, fullLines));
   const total = counted.reduce((sum, r) => sum + r.lines, 0);
   if (total <= limit) return { total, counted, ok: true, explained: false };
@@ -96,11 +111,11 @@ export function checkPrSize(rows, body, limit = LIMIT, fullLines = () => 0, head
     return { total, counted, ok: false, explained: false, note: `after the generated files named in the PR body (each needs "@generated" or "DO NOT EDIT" in its first 10 lines), ${rest} lines still count (limit ${limit})` };
   }
   if (kind?.kind === "rename") {
-    const bad = counted.find((r) => r.lines > RENAME_FILE_MAX || r.added !== r.deleted);
+    const bad = counted.find((r) => r.lines > 0 && !swapped(r.path, r.from, kind.from, kind.to));
     if (!bad) return { total, counted, ok: true, explained: true };
-    return { total, counted, ok: false, explained: false, note: `not a mechanical rename: ${bad.path} has ${bad.added ?? "?"} added and ${bad.deleted ?? "?"} deleted lines (a rename swaps line for line, at most ${RENAME_FILE_MAX} changed per file)` };
+    return { total, counted, ok: false, explained: false, note: `not a mechanical rename of ${kind.from} -> ${kind.to}: ${bad.path} has a changed line that is not its paired old line with ${kind.from} replaced by ${kind.to}` };
   }
-  const note = reason === null ? undefined : `the "${EXPLANATION}" line must be "generated: <path>[, <path>]" or "mechanical rename ..."`;
+  const note = reason === null ? undefined : `the "${EXPLANATION}" line must be "generated: <path>[, <path>]" or "mechanical rename OLD -> NEW"`;
   return { total, counted, ok: false, explained: false, note };
 }
 
@@ -126,6 +141,15 @@ function main(argv) {
     const text = execFileSync("git", ["show", `${head}:${path}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     return text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
   };
+  const swapped = (path, from, oldName, newName) => {
+    try {
+      const paths = [...new Set([path, from].filter(Boolean))].map((p) => `:(literal)${p}`);
+      const diff = execFileSync("git", ["diff", "-U0", "--no-color", "--no-ext-diff", "-M", base, head, "--", ...paths], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+      return isRenameDiff(diff, oldName, newName);
+    } catch {
+      return false;
+    }
+  };
   const headOf = (path) => {
     try {
       return execFileSync("git", ["show", `${head}:${path}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split("\n", 10).join("\n");
@@ -135,7 +159,7 @@ function main(argv) {
   };
   let r;
   try {
-    r = checkPrSize(parseNumstat(out), process.env.PR_BODY, LIMIT, fullLines, headOf);
+    r = checkPrSize(parseNumstat(out), process.env.PR_BODY, LIMIT, fullLines, headOf, swapped);
   } catch {
     console.error(`pr-size: FAIL: git show of a moved file at ${head} failed`);
     return 2;
@@ -148,7 +172,7 @@ function main(argv) {
     return 0;
   }
   if (r.note) console.error(`pr-size: ${r.note}`);
-  console.error(`pr-size: FAIL: over ${LIMIT} lines. Split the PR, or (only for generated files or a mechanical rename) add a line "${EXPLANATION} generated: <path>[, <path>]" or "${EXPLANATION} mechanical rename ..." to the PR body.`);
+  console.error(`pr-size: FAIL: over ${LIMIT} lines. Split the PR, or (only for generated files or a mechanical rename) add a line "${EXPLANATION} generated: <path>[, <path>]" or "${EXPLANATION} mechanical rename OLD -> NEW" to the PR body.`);
   return 1;
 }
 
