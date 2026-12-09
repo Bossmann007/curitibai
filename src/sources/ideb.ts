@@ -1,4 +1,4 @@
-import { closeSync, constants, createReadStream, createWriteStream, fstatSync, futimesSync, lstatSync, mkdirSync, openSync, readdirSync, readSync, renameSync, unlinkSync, writeSync } from "node:fs";
+import { closeSync, constants, createReadStream, createWriteStream, fstatSync, futimesSync, linkSync, lstatSync, mkdirSync, openSync, readdirSync, readSync, renameSync, unlinkSync, writeSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { request } from "node:https";
 import { tmpdir } from "node:os";
@@ -31,7 +31,7 @@ import { INEP_TLS_NOTE, inepIntermediateExpired, inepTrustedCas } from "./inepCa
  *
  * This is the server's only big-file path and its only file writes. It is used only for the INEP zip URLs
  * (isInepZipUrl); every other source goes through src/http.ts fetchText and its 8 MiB MAX_RESPONSE_BYTES, unchanged.
- * Every path written is a fixed name in that one folder (inDir); the folder must be a real directory of this user,
+ * Every path written is one of this module's names in that one folder (inDir); the folder must be a real directory of this user,
  * not writable by others. Files are created exclusive and no-follow, written as .part, then renamed.
  */
 
@@ -189,7 +189,7 @@ function ensureDir(): string {
 }
 
 /** Names this module writes; anything else in the folder is never touched. */
-const NAME = /^ideb-(anos_iniciais|anos_finais)-(20\d{2})\.(zip|xlsx|json)(\.part)?$|^download\.lock$/;
+const NAME = /^ideb-(anos_iniciais|anos_finais)-(20\d{2})\.(zip|xlsx|json)(\.part)?$|^download\.lock(\.\d+\.\d+)?$/;
 
 /** The path of a fixed file name in the folder; refuses any other name (never a path taken from the archive). */
 export function inDir(dir: string, name: string): string {
@@ -215,17 +215,19 @@ function createExclusive(path: string): number {
   return openSync(path, EXCLUSIVE, 0o600);
 }
 
-/** Writes `text` to `<name>.part`, then renames it to `<name>`. */
-async function writeAtomic(dir: string, name: string, text: string): Promise<void> {
+/** Writes `text` to `<name>.part`, then renames it to `<name>`, both only while the lock holds `owner`. */
+async function writeAtomic(dir: string, name: string, text: string, owner: number): Promise<void> {
+  ownLockOrAbort(dir, owner);
   const part = inDir(dir, `${name}.part`);
   removeQuietly(part);
   const out = createWriteStream("", { fd: createExclusive(part) });
   try {
     await pipeline(Readable.from([Buffer.from(text, "utf8")]), out);
   } catch (err) {
-    removeQuietly(part);
+    if (stampOwnLock(dir, owner)) removeQuietly(part);
     throw err;
   }
+  ownLockOrAbort(dir, owner);
   renameSync(part, inDir(dir, name));
 }
 
@@ -286,10 +288,10 @@ function acceptedCache(json: string, stage: Stage, edition: number): IdebCache |
 }
 
 /** Writes the cache file, refusing (LayoutError) one the reader would not accept. */
-async function writeCache(dir: string, cache: IdebCache): Promise<void> {
+async function writeCache(dir: string, cache: IdebCache, owner: number): Promise<void> {
   const json = JSON.stringify(cache);
   if (!acceptedCache(json, cache.stage, cache.edition)) throw new LayoutError("the filtered table does not fit the cache file");
-  await writeAtomic(dir, `ideb-${cache.stage}-${cache.edition}.json`, json);
+  await writeAtomic(dir, `ideb-${cache.stage}-${cache.edition}.json`, json, owner);
 }
 
 /** The newest valid cache for the stage, or null. An unreadable or invalid file is removed and treated as missing. */
@@ -355,18 +357,41 @@ function stampLock(fd: number): void {
   futimesSync(fd, t, t);
 }
 
-/** Stamps the lock with now() while it still holds `owner`; a lock gone, unreadable or another's is left as it is. */
-function stampOwnLock(dir: string, owner: number): void {
+/** A failed stamp keeps the file's own mtime (its creation, or the last stamp): the lock is never dropped for it. */
+function stampQuietly(fd: number): void {
+  try {
+    stampLock(fd);
+  } catch {
+    // mtime left as it is
+  }
+}
+
+/** True while the lock holds `owner`, then stamped with now(); a lock gone, unreadable or another's is left as it is. */
+function stampOwnLock(dir: string, owner: number): boolean {
   try {
     const fd = openSync(inDir(dir, "download.lock"), LOCK_RW);
     try {
-      if (pidIn(fd) === owner) stampLock(fd);
+      if (pidIn(fd) !== owner) return false;
+      stampQuietly(fd);
+      return true;
     } finally {
       closeSync(fd);
     }
   } catch {
-    return;
+    return false;
   }
+}
+
+/** Another process took the lock (judged stale, e.g. after a suspend): the job stops and touches no shared name. */
+class LockLostError extends Error {
+  constructor() {
+    super("ideb download lock lost");
+    this.name = "LockLostError";
+  }
+}
+
+function ownLockOrAbort(dir: string, owner: number): void {
+  if (!stampOwnLock(dir, owner)) throw new LockLostError();
 }
 
 /** Removes the lock only while it holds `owner`: another process may have taken a lock it judged stale. */
@@ -385,42 +410,85 @@ function processAlive(pid: number): boolean {
   }
 }
 
+let lockSeq = 0;
+
+/** A fresh side name next to the lock (`download.lock.<pid>.<n>`), for building or moving a lock aside. */
+function lockSideName(dir: string): string {
+  return inDir(dir, `download.lock.${myPid()}.${++lockSeq}`);
+}
+
 /**
  * Takes the cross-process lock (a file holding this pid, stamped with now()) and returns the pid written, or null when
- * another live process holds it. A lock whose process is gone, or not stamped for LOCK_STALE_MS, is taken over.
+ * another live process holds it. The pid is written to a side file first and hard-linked as the lock, so the lock never
+ * exists without its pid. A lock whose process is gone, or not stamped for LOCK_STALE_MS, is moved aside by rename and
+ * taken over only when the file moved is the one judged stale; another's fresh lock moved by mistake is linked back.
  */
 function takeLock(dir: string): number | null {
   const path = inDir(dir, "download.lock");
   const me = myPid();
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const mine = lockSideName(dir);
+  try {
+    const fd = createExclusive(mine);
     try {
-      const fd = createExclusive(path);
+      writeSync(fd, String(me));
+      stampQuietly(fd);
+    } finally {
+      closeSync(fd);
+    }
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        writeSync(fd, String(me));
-        stampLock(fd);
-      } finally {
-        closeSync(fd);
+        linkSync(mine, path);
+        return me;
+      } catch (err) {
+        if ((err as { code?: unknown }).code !== "EEXIST") return null;
       }
-      return me;
-    } catch {
+      let fd: number;
       try {
-        const st = lstatSync(path);
-        const pid = lockPid(path);
-        const alive = pid !== null && pid !== me && processAlive(pid);
-        if (alive && now() - st.mtimeMs < LOCK_STALE_MS) return null;
+        fd = openSync(path, READ);
       } catch {
         continue;
       }
-      removeQuietly(path);
+      // Held open through the rename and the compare, so the judged inode cannot be freed and reused meanwhile.
+      try {
+        const judged = fstatSync(fd);
+        const pid = pidIn(fd);
+        const alive = pid !== null && pid !== me && processAlive(pid);
+        if (alive && now() - judged.mtimeMs < LOCK_STALE_MS) return null;
+        const aside = lockSideName(dir);
+        try {
+          renameSync(path, aside);
+        } catch {
+          continue;
+        }
+        const moved = lstatSync(aside);
+        if (moved.ino !== judged.ino || moved.dev !== judged.dev) {
+          try {
+            linkSync(aside, path);
+          } catch {
+            // a third process took it meanwhile; the one moved finds its lock lost (LockLostError)
+          }
+          removeQuietly(aside);
+          return null;
+        }
+        removeQuietly(aside);
+      } finally {
+        closeSync(fd);
+      }
     }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    removeQuietly(mine);
   }
-  return null;
 }
 
-/** Removes downloads a dead process left behind (.part and .zip files of this module's names only). */
+/** Removes downloads a dead process left behind (.part and .zip files of this module's names, and its lock side files). */
 function removeLeftovers(dir: string): void {
   for (const f of readdirSync(dir)) {
     if (/^ideb-(anos_iniciais|anos_finais)-(20\d{2})\.(zip|xlsx|json\.part|zip\.part|xlsx\.part)$/.test(f)) removeQuietly(inDir(dir, f));
+    const side = /^download\.lock\.(\d+)\.\d+$/.exec(f);
+    if (side && !processAlive(Number(side[1]))) removeQuietly(inDir(dir, f));
   }
 }
 
@@ -433,7 +501,7 @@ interface Fetched {
 }
 
 /** Streams the zip to `<name>.part` with the 128 MiB cap, then renames it. Any 3xx or non-200 fails. */
-async function downloadZip(dir: string, url: string, name: string): Promise<Fetched> {
+async function downloadZip(dir: string, url: string, name: string, owner: number): Promise<Fetched> {
   const res = await transport(url, "GET", DOWNLOAD_TIMEOUT_MS);
   if (res.status !== 200) {
     res.discard();
@@ -443,6 +511,10 @@ async function downloadZip(dir: string, url: string, name: string): Promise<Fetc
   if (declared > MAX_ZIP_BYTES) {
     res.discard();
     throw new ResponseTooLargeError(MAX_ZIP_BYTES);
+  }
+  if (!stampOwnLock(dir, owner)) {
+    res.discard();
+    throw new LockLostError();
   }
   const part = inDir(dir, `${name}.part`);
   removeQuietly(part);
@@ -459,10 +531,11 @@ async function downloadZip(dir: string, url: string, name: string): Promise<Fetc
     await pipeline(res.body, cap, out);
   } catch (err) {
     res.discard();
-    removeQuietly(part);
+    if (stampOwnLock(dir, owner)) removeQuietly(part);
     if (err instanceof SourceUnavailableError) throw err;
     throw networkError(err);
   }
+  ownLockOrAbort(dir, owner);
   renameSync(part, inDir(dir, name));
   // Kept only within the cache schema's limits, so a valid download always gives a cache that reads back.
   const lm = res.headers["last-modified"] ?? null;
@@ -494,7 +567,7 @@ function fileSource(path: string): { src: ByteSource; close(): void } {
  * Inflates the zip's xlsx entry (exact name) to `<name>.part` with MAX_XLSX_BYTES counted, then renames it. On disk, not
  * in memory, so the peak RSS stays low (gate 0).
  */
-async function extractXlsx(zipPath: string, stage: Stage, edition: number, name: string, dir: string): Promise<void> {
+async function extractXlsx(zipPath: string, stage: Stage, edition: number, name: string, dir: string, owner: number): Promise<void> {
   const z = fileSource(zipPath);
   const part = inDir(dir, `${name}.part`);
   removeQuietly(part);
@@ -502,17 +575,21 @@ async function extractXlsx(zipPath: string, stage: Stage, edition: number, name:
     const out = createWriteStream("", { fd: createExclusive(part) });
     await pipeline(Readable.from(inflateEntry(z.src, xlsxEntry(z.src, stage, edition), MAX_XLSX_BYTES)), out);
   } catch (err) {
-    removeQuietly(part);
+    if (stampOwnLock(dir, owner)) removeQuietly(part);
     throw err;
   } finally {
     z.close();
   }
+  ownLockOrAbort(dir, owner);
   renameSync(part, inDir(dir, name));
 }
 
-/** Download, filter, cache, delete the zip and the xlsx. Under the caller's lock (`owner`), stamped first. */
+/**
+ * Download, filter, cache, delete the zip and the xlsx. Under the caller's lock (`owner`), checked and stamped before
+ * each rename; a lost lock aborts (LockLostError) without touching the files, which may now be another process's.
+ */
 async function fetchEdition(dir: string, stage: Stage, edition: number, owner: number): Promise<IdebCache> {
-  stampOwnLock(dir, owner);
+  ownLockOrAbort(dir, owner);
   const zipName = `ideb-${stage}-${edition}.zip`;
   const xlsxName = `ideb-${stage}-${edition}.xlsx`;
   const zipPath = inDir(dir, zipName);
@@ -520,9 +597,9 @@ async function fetchEdition(dir: string, stage: Stage, edition: number, owner: n
   let table: IdebTable;
   let got: Fetched;
   try {
-    got = await downloadZip(dir, zipUrl(stage, edition), zipName);
+    got = await downloadZip(dir, zipUrl(stage, edition), zipName, owner);
     state.bytes.set(stage, got.size);
-    await extractXlsx(zipPath, stage, edition, xlsxName, dir);
+    await extractXlsx(zipPath, stage, edition, xlsxName, dir, owner);
     removeQuietly(zipPath);
     const x = fileSource(xlsxPath);
     try {
@@ -531,8 +608,10 @@ async function fetchEdition(dir: string, stage: Stage, edition: number, owner: n
       x.close();
     }
   } finally {
-    removeQuietly(zipPath);
-    removeQuietly(xlsxPath);
+    if (stampOwnLock(dir, owner)) {
+      removeQuietly(zipPath);
+      removeQuietly(xlsxPath);
+    }
   }
   const at = new Date(now()).toISOString();
   const cache: IdebCache = {
@@ -551,7 +630,7 @@ async function fetchEdition(dir: string, stage: Stage, edition: number, owner: n
     years: table.years,
     schools: table.schools,
   };
-  await writeCache(dir, cache);
+  await writeCache(dir, cache, owner);
   // Older editions of this stage are replaced.
   for (const f of readdirSync(dir)) {
     const m = /^ideb-(anos_iniciais|anos_finais)-(20\d{2})\.json$/.exec(f);
@@ -579,8 +658,8 @@ function refreshCode(err: unknown): RefreshError {
 }
 
 /** Rewrites the stage's cache with these fields changed (checked_at, retry and error marks). */
-async function updateCache(dir: string, cache: IdebCache, fields: Partial<IdebCache>): Promise<void> {
-  await writeCache(dir, { ...cache, ...fields });
+async function updateCache(dir: string, cache: IdebCache, fields: Partial<IdebCache>, owner: number): Promise<void> {
+  await writeCache(dir, { ...cache, ...fields }, owner);
 }
 
 /**
@@ -610,23 +689,24 @@ async function refreshStage(dir: string, stage: Stage, cached: IdebCache | null,
       (head.etag !== null && head.etag === cached.etag) ||
       (head.etag === null && head.lastModified !== null && head.lastModified === cached.last_modified);
     if (same) {
-      await updateCache(dir, cached, { checked_at: new Date(now()).toISOString(), retry_at: null, refresh_error: null });
+      await updateCache(dir, cached, { checked_at: new Date(now()).toISOString(), retry_at: null, refresh_error: null }, owner);
       return;
     }
     await fetchEdition(dir, stage, cached.edition, owner);
   } catch (err) {
+    if (err instanceof LockLostError) throw err;
     const code = refreshCode(err);
     if (!cached) {
       if (!(tryingNext && code === "unreadable")) throw err;
       const fallback = await fetchEdition(dir, stage, base, owner);
-      await updateCache(dir, fallback, { refresh_error: "unreadable", newer_unreadable: base + 2, retry_at: new Date(now() + REFRESH_RETRY_MS).toISOString() });
+      await updateCache(dir, fallback, { refresh_error: "unreadable", newer_unreadable: base + 2, retry_at: new Date(now() + REFRESH_RETRY_MS).toISOString() }, owner);
       return;
     }
     await updateCache(dir, cached, {
       retry_at: new Date(now() + REFRESH_RETRY_MS).toISOString(),
       refresh_error: code,
       newer_unreadable: tryingNext && code === "unreadable" ? base + 2 : cached.newer_unreadable,
-    });
+    }, owner);
   }
 }
 
@@ -670,6 +750,10 @@ function startJob(dir: string, stage: Stage): void {
           await refreshStage(dir, s, readCache(dir, s), owner);
           state.failure.delete(s);
         } catch (err) {
+          if (err instanceof LockLostError) {
+            state.queue.clear();
+            break;
+          }
           const e = err instanceof SourceUnavailableError || err instanceof ArchiveError || err instanceof LayoutError ? err : new SourceUnavailableError("download failed");
           state.failure.set(s, { at: now(), error: e });
         }

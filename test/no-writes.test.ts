@@ -45,7 +45,7 @@ describe("no tool writes", () => {
     // forbidden pattern still applies to it.
     const IDEB = "/src/sources/ideb.ts";
     const IDEB_WRITES = [
-      /\bcreateWriteStream\b/, /\bmkdir(Sync)?\b/, /\bunlink(Sync)?\b/, /\brename(Sync)?\b/, /\bopen(Sync)?\(/, /\bwriteSync\b/,
+      /\bcreateWriteStream\b/, /\bmkdir(Sync)?\b/, /\bunlink(Sync)?\b/, /\brename(Sync)?\b/, /\bopen(Sync)?\(/, /\bwriteSync\b/, /\blink(Sync)?\(/,
       /["'](node:)?(net|dgram|http|https|http2)["']/,
     ].map(String);
     const IDEB_NET_IMPORTS = ['import type { IncomingMessage } from "node:http";', 'import { request } from "node:https";'];
@@ -78,9 +78,9 @@ describe("no tool writes", () => {
     const allowed: Record<string, string[]> = {
       "localfs.ts": ["closeSync", "constants", "fstatSync", "openSync", "read", "readdirSync", "realpathSync", "statSync"],
       "server.ts": ["readFileSync", "realpathSync"], // readFileSync: package.json, for the version
-      // school_ideb: the temp folder, the lock, the zip/xlsx .part files and the JSON cache (SPEC.md).
+      // school_ideb: the temp folder, the lock (hard-linked from a side file), the zip/xlsx .part files and the JSON cache (SPEC.md).
       "sources/ideb.ts": [
-        "closeSync", "constants", "createReadStream", "createWriteStream", "fstatSync", "futimesSync", "lstatSync", "mkdirSync", "openSync",
+        "closeSync", "constants", "createReadStream", "createWriteStream", "fstatSync", "futimesSync", "linkSync", "lstatSync", "mkdirSync", "openSync",
         "readdirSync", "readSync", "renameSync", "unlinkSync", "writeSync",
       ],
     };

@@ -1,4 +1,5 @@
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import fs, { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
@@ -512,18 +513,88 @@ describe("school_ideb tool", () => {
     await vi.waitFor(() => expect(existsSync(join(idebDir(), "download.lock"))).toBe(false));
   });
 
-  it("does not delete a lock that another process holds when the job ends", async () => {
+  it("two takers of a dead lock: the one that judged it stale leaves the lock the other took meanwhile", async () => {
+    const calls = fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 } });
     const lock = join(idebDir(), "download.lock");
+    mkdirSync(idebDir(), { recursive: true, mode: 0o700 });
+    writeFileSync(lock, "2147483646");
+    const kill = vi.spyOn(process, "kill").mockImplementation((pid) => {
+      if (pid !== 2147483646) return true;
+      // Another process takes the dead lock between this one's check and its takeover.
+      rmSync(lock);
+      writeFileSync(lock, String(OTHER_LIVE_PID));
+      throw Object.assign(new Error("ESRCH"), { code: "ESRCH" });
+    });
+    try {
+      await call({ stage: "anos_iniciais" });
+      await idebJobDone();
+    } finally {
+      kill.mockRestore();
+    }
+    expect(calls).toEqual([]);
+    expect(readFileSync(lock, "utf8")).toBe(String(OTHER_LIVE_PID));
+    expect(readdirSync(idebDir())).toEqual(["download.lock"]);
+  });
+
+  it("a job that lost its lock mid-download aborts: no rename, no removal, no failure recorded", async () => {
+    const lock = join(idebDir(), "download.lock");
+    const part = join(idebDir(), "ideb-anos_iniciais-2025.zip.part");
     const transport: InepTransport = async (url, method) => {
       if (method === "GET" && url === zipUrl("anos_iniciais", 2025)) {
-        writeFileSync(lock, String(OTHER_LIVE_PID));
-        return { status: 200, headers: { "content-length": String(ZIP_2025.length), "last-modified": LM }, body: Readable.from([ZIP_2025]), discard: () => undefined };
+        async function* chunks() {
+          yield ZIP_2025.subarray(0, 1024);
+          // After a suspend, another process judged the lock stale, took it, swept the .part and started its own.
+          writeFileSync(lock, String(OTHER_LIVE_PID));
+          rmSync(part);
+          writeFileSync(part, "other");
+          yield ZIP_2025.subarray(1024);
+        }
+        return { status: 200, headers: { "content-length": String(ZIP_2025.length), "last-modified": LM }, body: chunks(), discard: () => undefined };
       }
       return { status: 404, headers: {}, body: Readable.from([]), discard: () => undefined };
     };
     setIdebTestHooks({ dir: idebDir(), transport });
-    await ready({ stage: "anos_iniciais" });
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(readdirSync(idebDir()).sort()).toEqual(["download.lock", "ideb-anos_iniciais-2025.zip.part"]);
+    expect(readFileSync(part, "utf8")).toBe("other");
     expect(readFileSync(lock, "utf8")).toBe(String(OTHER_LIVE_PID));
+    // Lost while waiting for the response: the other process's .part is not replaced.
+    rmSync(lock);
+    resetIdebState();
+    setIdebTestHooks({
+      dir: idebDir(),
+      transport: async (url, method) => {
+        if (method !== "GET") return transport(url, method, 0);
+        writeFileSync(lock, String(OTHER_LIVE_PID));
+        writeFileSync(part, "other");
+        return { status: 200, headers: { "content-length": String(ZIP_2025.length) }, body: Readable.from([ZIP_2025]), discard: () => undefined };
+      },
+    });
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(readdirSync(idebDir()).sort()).toEqual(["download.lock", "ideb-anos_iniciais-2025.zip.part"]);
+    expect(readFileSync(part, "utf8")).toBe("other");
+    expect(readFileSync(lock, "utf8")).toBe(String(OTHER_LIVE_PID));
+    const again = schoolIdebOutput.parse((await call({ stage: "anos_iniciais" })).structuredContent);
+    expect(again.data.status).toBe("downloading");
+  });
+
+  it("a lock whose stamp fails (futimes) is kept: the download runs and the lock is released at its end", async () => {
+    fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 } });
+    // ideb.ts holds node:fs's named exports: patch the builtin and sync them (setup.ts loads ideb.ts before any vi.mock).
+    const real = fs.futimesSync;
+    fs.futimesSync = () => {
+      throw Object.assign(new Error("EPERM: futimes"), { code: "EPERM" });
+    };
+    syncBuiltinESMExports();
+    try {
+      expect((await ready({ stage: "anos_iniciais" })).data.status).toBe("ready");
+    } finally {
+      fs.futimesSync = real;
+      syncBuiltinESMExports();
+    }
+    expect(existsSync(join(idebDir(), "download.lock"))).toBe(false);
   });
 
   it("refuses a temp folder that others can write to, and writes nothing there", async () => {
