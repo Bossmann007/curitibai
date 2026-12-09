@@ -1,6 +1,6 @@
 # 0004. No automated access to hosts that disallow robots or refuse non-browsers
 
-Status: Accepted (rule set 2026-11-19 to 2026-11-21; owner's note 2026-11-21 in `docs/sources.md:78`)
+Status: Accepted (rule set 2026-11-19 to 2026-11-21; owner's note 2026-11-21 in `docs/sources.md:78`). Amended by [0017](0017-carta-copy-by-owner-agent.md): the Carta listing copy may also be saved by an agent the user runs
 
 ## Context
 

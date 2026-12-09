@@ -460,3 +460,11 @@ no-login URBS ItiBus link for the citizen to open, and CuritibAI calls neither I
 2026-12-09, [ADR 0015](adr/0015-realtime-buses-guide-to-itibus.md); rule 1 now counts a guide for such a live page).
 The scoreboard prints 18 rows, 17 gated, 17 covered (100%; 94.4% over all 18). The citizen eval answers 156 of 158
 questions (q106 and q107 moved from the gap); 2 are gaps (other cities 2).
+
+At v0.129.0 (docs only) the owner's assistant agent saved a Carta copy on 2026-12-09 from the public listing pages of
+`www.curitiba.pr.gov.br/servicos/` (155 pages, about 2 s apart, in a real browser session; the detail pages on
+`servicos.curitiba.pr.gov.br` were not opened; [ADR 0017](adr/0017-carta-copy-by-owner-agent.md)). The copy holds 769
+unique services in 18 categories (the site pager implies 771, so 1 or 2 may be missing; the listing's paging is not
+deterministic). Gate 2, `node scripts/coverage-report.mjs --carta` on it: reachable 100%, data 44, guide 725 (716
+generated), reachable without the generated guides 6.9%. Most of the 100% rests on the generic generated guide, so the
+hand-written share is the number to raise. The copy stays outside the repository; no code changed.
