@@ -4,8 +4,7 @@ Asked by the Security Reviewer (F1 and F2 on 0.104.0). **This change publishes n
 merge. It is merged with main at c36dc30 (0.106.0: `school_ideb` is 0.105.0, `fuel_prices` 0.106.0; PR 143 is 0.104.0).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
-versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`. Source: section 3.2 of the
-approved batch spec (`SPEC-new-tools-batch.md`, 2026-12-09), with section 5 decision 4 and its evidence.
+versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
@@ -22,8 +21,8 @@ rest is hours and nothing else (fail closed).
    only with those letters ("Edda") is not hours. Otherwise the line reaches `isPersonInChargeLine` unchanged.
 2. **No filter function changes**: `src/sources/nameFilter.ts`, `isPersonInChargeLine`, `isShelterLine` and
    `PERSON_LOCAL` are untouched; no other type changes.
-3. No description changes; descriptions sum 8,886 of 9,600, name + description + `inputSchema` 36,416 of 50,000, whole
-   list 121,656 of 160,000; packed 195,547 of 252,000. No ceiling is raised.
+3. No description changes; descriptions sum 9,442 of 9,600, name + description + `inputSchema` 38,100 of 50,000, whole
+   list 126,228 of 160,000; packed 214,543 of 252,000. No ceiling is raised.
 4. Version 0.107.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.107.0; `docs/sources.md` states
    what the label check does and its known per-line limit. No citizen eval question is added.
 
