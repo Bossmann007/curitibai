@@ -30,6 +30,6 @@ guide, closing an issue.
 
 ## Check
 
-- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke test: 38,203 of 50,000 and 126,507 of
+- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke test: 38,202 of 50,000 and 126,507 of
   160,000).
 - New tests fail before the code (11 in `test/cityServiceGuide.test.ts`) and pass after it.

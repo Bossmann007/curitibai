@@ -20,7 +20,7 @@ and that page's robots.txt allows visits only from 02:00 to 06:00 UTC.
   other cities.
 - `docs/tools.md`, `docs/sources.md` (robots rows for `www.ipardes.pr.gov.br` and `legisladoc.curitiba.pr.gov.br`, what was
   read, the 500-then-200 of the dataset page), `docs/licences.md`, ADR 0010, README. `tool-contracts.json` regenerated (the
-  `service` enum). tools/list: 38,203 of 50,000 bytes (name, description, inputSchema) and 126,507 of 160,000 (whole
+  `service` enum). tools/list: 38,202 of 50,000 bytes (name, description, inputSchema) and 126,506 of 160,000 (whole
   list), from the smoke test.
 - Tests (written first, failing before the code): both guides' links and consent steps, the host allowlist with the Ipardes
   host and its look-alikes, no blocked-host link, the licence conditions, the citation text, bad input (a step with no link,
