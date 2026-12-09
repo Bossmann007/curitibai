@@ -46,7 +46,7 @@ taken); the first two are in 0.95.0 (PR 134) and 0.100.0 (PR 140). Only this bat
    of the building next door).
 4. **No description changes.** The descriptions sum stays 8,886 of `MAX_DESCRIPTIONS_SUM` 9,600
    (`test/contracts.test.ts`), name + description + `inputSchema` 36,416 of 50,000, the whole list 121,656 of 160,000.
-   No ceiling is raised; `MAX_PACKED_BYTES` stays 252,000 (packed 195,205).
+   No ceiling is raised; `MAX_PACKED_BYTES` stays 252,000 (packed 195,215).
 5. Version 0.103.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.103.0; `docs/tools.md`,
    `docs/sources.md`, the README City row and `docs/roadmap-1.0.md`. ADR 0005 does not change.
 

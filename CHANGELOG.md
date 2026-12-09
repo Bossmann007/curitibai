@@ -32,7 +32,7 @@ needed.)
 - Measured on a rebuilt `dist` over stdio, main at 0.100.0 before and this version after: descriptions sum 8,886 of
   9,600 (unchanged), name + description + `inputSchema` 36,416 of 50,000 (unchanged), whole list 121,656 of 160,000
   (unchanged); 109 types to 115; the "list types" answer 29,187 to 30,578 bytes (a tool result, not the tool list);
-  packed 194,584 to 195,205 of 252,000. No ceiling changed.
+  packed 194,584 to 195,215 of 252,000. No ceiling changed.
 - Tests: each new type and alias resolves to its layer, and "Centro-Dia" through the folded id; bare `biblioteca` stays
   layer 64, a bare `fundacao` and the left-out layers' names stay unresolved, and no type points at 17, 42, 43, 45, 46
   or 164; the filters are pinned per type; per shelter type a synthetic answer keeps hours and a landline and hides a
