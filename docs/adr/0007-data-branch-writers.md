@@ -1,7 +1,8 @@
 # 0007. Writers of the `data` branch: one concurrency group, one retry, never forced
 
 Status: Accepted (v0.21.1 brief, owner approval 2026-11-23). Amended in 0.106.0: a third writer, `fuel-prices.yml`
-(owner decision 2026-12-09, option (B) of the batch SPEC).
+(owner decision 2026-12-09, option (B) of the batch SPEC). Amended in 0.110.0: the two single-file writers share one
+script, `scripts/publish-data-file.sh`.
 
 ## Context
 
@@ -14,17 +15,26 @@ fast-forward. Before v0.21.1 they used different concurrency groups, and only th
 
 - Both workflows use the concurrency group `data-branch` with `cancel-in-progress: false`, so they never run at the
   same time.
-- Both publish scripts (`scripts/publish-data.sh`, `scripts/publish-receita-version.sh`) redo a rejected push once:
+- Both publish scripts (`scripts/publish-data.sh`, `scripts/publish-receita-version.sh` until 0.110.0) redo a rejected push once:
   fetch the new tip, reset to it, copy their own files again, commit, push. A second rejection fails the run (exit 1).
 - No force-push, ever; each script adds only its own files.
 
 Since 0.106.0 a third writer follows the same rules: `.github/workflows/fuel-prices.yml` (weekly, Saturday 11:41 UTC
-and a Monday retry; `fuel/curitiba.json`, ANP fuel prices for Curitiba) with `scripts/publish-fuel-prices.sh`, in the
+and a Monday retry; `fuel/curitiba.json`, ANP fuel prices for Curitiba) with `scripts/publish-fuel-prices.sh` (until 0.110.0), in the
 group `data-branch`, `cancel-in-progress: false`, `contents: write` on its job only, one retry, never forced, only its
 own file. `test/workflows.test.ts` checks that every workflow with `contents: write` is in that group.
 
+Since 0.110.0 `receita-version.yml` and `fuel-prices.yml` both run `scripts/publish-data-file.sh FILE LABEL CMD...`
+instead of `scripts/publish-receita-version.sh` and `scripts/publish-fuel-prices.sh`, which differed only in the file,
+the commit label and the command (principles audit of PR 141: one script per writer had no reason). FILE must be
+`receita/version.json` or `fuel/curitiba.json` (anything else exits 2 before any git command), so each writer still
+adds only its own file. CMD inherits `GH_TOKEN`: the Receita checker needs it to open its issue; the fuel workflow
+runs its collector under `env -u GH_TOKEN`, as before. `scripts/publish-data.sh` (four files, once-a-day skip) stays
+separate.
+
 Where it is written: `.github/workflows/collect.yml`, `.github/workflows/receita-version.yml`,
-`.github/workflows/fuel-prices.yml`, the three publish scripts, `test/workflows.test.ts`, `SPEC.md` (v0.21.1, v0.106.0).
+`.github/workflows/fuel-prices.yml`, `scripts/publish-data.sh`, `scripts/publish-data-file.sh`, `test/workflows.test.ts`,
+`SPEC.md` (v0.21.1, v0.106.0, v0.110.0).
 
 ## Consequences
 
