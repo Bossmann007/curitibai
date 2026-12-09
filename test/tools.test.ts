@@ -282,6 +282,15 @@ describe("input validation", () => {
     { name: "weather_forecast", arguments: { days: 6 } },
     { name: "weather_forecast", arguments: { days: 2.5 } },
     { name: "weather_alerts", arguments: { when: "tomorrow" } },
+    { name: "school_ideb", arguments: { inep_code: "1234567" } },
+    { name: "school_ideb", arguments: { query: "a" } },
+    { name: "school_ideb", arguments: { stage: "medio" } },
+    { name: "school_ideb", arguments: { limit: 0 } },
+    { name: "school_ideb", arguments: { limit: 51 } },
+    { name: "fuel_prices", arguments: {} },
+    { name: "fuel_prices", arguments: { product: "querosene" } },
+    { name: "fuel_prices", arguments: { product: "gasolina", bairro: "a" } },
+    { name: "fuel_prices", arguments: { product: "gasolina", limit: 101 } },
   ])("rejects $name $arguments", async (call) => {
     const calls = stubFetch({});
     const client = await connectClient();

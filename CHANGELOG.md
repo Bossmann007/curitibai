@@ -2,6 +2,14 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.109.0 - 2026-12-09
+
+Tests only, no change in `src`: the "input validation" table in `test/tools.test.ts` now has a bad-input case for the two
+tools merged without one (principles audit, Part A). `school_ideb`: `inep_code` with 7 digits, `query` of 1 character,
+`stage` "medio", `limit` 0 and 51. `fuel_prices`: no `product`, `product` "querosene", `bairro` of 1 character, `limit`
+101. Each is rejected by the current input schema before any request is made. Version: main is 0.106.0; PR 144 takes
+0.107.0 and another open change 0.108.0, so this takes 0.109.0.
+
 ## 0.106.0 - 2026-12-09
 
 New tool `fuel_prices`: fuel prices per Curitiba station from ANP's weekly "Levantamento de Preços de Combustíveis"
