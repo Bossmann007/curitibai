@@ -282,6 +282,17 @@ describe("input validation", () => {
     { name: "weather_forecast", arguments: { days: 6 } },
     { name: "weather_forecast", arguments: { days: 2.5 } },
     { name: "weather_alerts", arguments: { when: "tomorrow" } },
+  ])("rejects $name $arguments", async (call) => {
+    const calls = stubFetch({});
+    const client = await connectClient();
+    const res = await client.callTool(call);
+    expect(res.isError).toBe(true);
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe("input schema", () => {
+  it.each([
     { name: "school_ideb", arguments: { inep_code: "1234567" } },
     { name: "school_ideb", arguments: { query: "a" } },
     { name: "school_ideb", arguments: { stage: "medio" } },
@@ -291,11 +302,14 @@ describe("input validation", () => {
     { name: "fuel_prices", arguments: { product: "querosene" } },
     { name: "fuel_prices", arguments: { product: "gasolina", bairro: "a" } },
     { name: "fuel_prices", arguments: { product: "gasolina", limit: 101 } },
-  ])("rejects $name $arguments", async (call) => {
+  ])("rejects $name $arguments with the MCP input validation error", async (call) => {
     const calls = stubFetch({});
     const client = await connectClient();
     const res = await client.callTool(call);
     expect(res.isError).toBe(true);
+    expect((res.content as { text: string }[])[0]?.text).toMatch(
+      new RegExp(`^MCP error -32602: Input validation error: Invalid arguments for tool ${call.name}:`),
+    );
     expect(calls).toHaveLength(0);
   });
 });
