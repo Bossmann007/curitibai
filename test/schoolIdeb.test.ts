@@ -22,6 +22,7 @@ import {
   ArchiveError,
   bufferSource,
   elements,
+  cutName,
   extractCuritiba,
   MAX_NAME_CHARS,
   parseRow,
@@ -398,6 +399,10 @@ describe("school_ideb tool", () => {
     const out = await ready({ stage: "anos_iniciais" });
     expect(out.data.schools[0]!.name).toHaveLength(MAX_NAME_CHARS);
     expect(out.data.schools[0]!.name.endsWith("…")).toBe(true);
+    // A cut never leaves half of a surrogate pair.
+    const emoji = cutName("A".repeat(MAX_NAME_CHARS - 2) + "\u{1F600}" + "B".repeat(10));
+    expect(emoji).toBe("A".repeat(MAX_NAME_CHARS - 2) + "…");
+    expect(cutName("A".repeat(MAX_NAME_CHARS))).toHaveLength(MAX_NAME_CHARS);
     calls.length = 0;
     await call({ stage: "anos_iniciais" });
     await idebJobDone();

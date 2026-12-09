@@ -386,11 +386,20 @@ export interface IdebTable {
   schools: IdebSchool[];
 }
 
-/** The workbook does not have the columns or values this tool reads: a new release is needed. */
 /** Cache bounds (the cache reader refuses more): a longer name is cut, more Curitiba rows is a layout change. */
 export const MAX_NAME_CHARS = 300;
 export const MAX_SCHOOLS = 5000;
 
+/** `name` cut to MAX_NAME_CHARS UTF-16 units, ending in an ellipsis, never splitting a surrogate pair. */
+export function cutName(name: string): string {
+  if (name.length <= MAX_NAME_CHARS) return name;
+  let end = MAX_NAME_CHARS - 1;
+  const last = name.charCodeAt(end - 1);
+  if (last >= 0xd800 && last <= 0xdbff) end -= 1;
+  return `${name.slice(0, end)}…`;
+}
+
+/** The workbook does not have the columns or values this tool reads: a new release is needed. */
 export class LayoutError extends Error {
   constructor(readonly reason: string) {
     super(`layout changed: ${reason}`);
@@ -464,7 +473,7 @@ export async function curitibaRows(inner: ByteSource, edition: number): Promise<
     if (schools.length >= MAX_SCHOOLS) throw new LayoutError(`more than ${MAX_SCHOOLS} Curitiba rows`);
     schools.push({
       inep_code: code,
-      name: name.length > MAX_NAME_CHARS ? `${name.slice(0, MAX_NAME_CHARS - 1)}…` : name,
+      name: cutName(name),
       network: network as Network,
       observed: cols.obs.map(([, c]) => idebValue(row.get(c))),
       target: cols.obs.map(([y]) => {
