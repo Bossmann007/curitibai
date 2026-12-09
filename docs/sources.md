@@ -23,6 +23,7 @@
   - [Credit to the Instituto Municipal de Turismo in the published files (since 0.21.2)](#credit-to-the-instituto-municipal-de-turismo-in-the-published-files-since-0212)
   - [Monthly check of the Receita Federal calculator version (since 0.21.1)](#monthly-check-of-the-receita-federal-calculator-version-since-0211)
   - [`fuel_prices`: ANP fuel price survey, weekly copy (since 0.106.0)](#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01060)
+  - [Clique Economia: SMSAN grocery prices (local files)](#clique-economia-smsan-grocery-prices-local-files)
   - [`vaccination_sites_search`: Prefeitura "Imuniza Já" vaccination sites page](#vaccination_sites_search-prefeitura-imuniza-já-vaccination-sites-page)
   - [`city_facilities_search`: IPPUC GeoCuritiba urban equipment, parks and bike lanes](#city_facilities_search-ippuc-geocuritiba-urban-equipment-parks-and-bike-lanes)
   - [`place_at_point`: IPPUC GeoCuritiba cadastral map (since 0.22.0)](#place_at_point-ippuc-geocuritiba-cadastral-map-since-0220)
@@ -1009,6 +1010,23 @@ changes (owner request, 2026-11-23: monthly and automatic).
   when an open issue already has the same title (up to 1,000 open issues read; more fails the run). The issue is opened before the file is written, so a failed issue (exit 1) is retried
   the next run. The MCP server never reads this file.
 - **Turn it off:** see [docs/development.md](development.md#scheduled-workflows).
+
+### Clique Economia: SMSAN grocery prices (local files)
+
+- Dataset page (allowed host, robots.txt 404): <https://dadosabertos.curitiba.pr.gov.br/conjuntodado/detalhe?chave=245ef1b9-f82a-42ed-a711-1dec4ccd4be1>,
+  read 2026-12-09: "Clique Economia", publisher SMSAN, daily; prices of about 750 items in medium and large markets.
+  Its data dictionary and preview give the 12 columns the reader requires (`data_pesquisa`, `id_empresa`, `rede`,
+  `endereco_completo`, `codigo_categoria`, `id_produto`, `descricao`, `preco_regular`, `preco_atacado`,
+  `preco_atacado_qtd`, `preco_promocao`, `preco_fidelidade`), dot decimals and `0.00` where no such price applies;
+  `id_produto` holds 13-digit barcodes and 6-digit codes, so it is read as text.
+- Files `YYYY-MM-DD_Clique_Economia_-_Cotacoes_-_Base_de_Dados.csv` (455 to 867 KB, none on weekends, as listed on
+  2026-12-09) are served from `mid-dadosabertos.curitiba.pr.gov.br`, whose robots.txt disallows everything: never
+  requested ([ADR 0004](adr/0004-user-downloads-for-blocked-hosts.md)); nor the c3sl mirror or its RSYNC route. The
+  user saves them in `CURITIBAI_DATA_DIR/clique_economia/`; `scripts/check-no-catalog` refuses a tracked copy.
+- Licence: CC BY 4.0, linked from the page footer, as `PORTAL_LICENSE_NOTE`; credit SMSAN and the portal, with the
+  portal's notice ([ADR 0017](adr/0017-clique-economia-grocery-prices.md)).
+- Not verified: the real file's separator, encoding and quoting (`;` and `,`, UTF-8 and Latin-1 are read), that
+  `0.00` means "not offered", and stores per file. Tests use synthetic files only.
 
 ### `fuel_prices`: ANP fuel price survey, weekly copy (since 0.106.0)
 

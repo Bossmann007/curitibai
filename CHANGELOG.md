@@ -2,6 +2,13 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## Unreleased
+
+- Clique Economia reader (`src/sources/cliqueEconomia.ts`): the dated daily files the user saves in
+  `CURITIBAI_DATA_DIR/clique_economia/`, a day window, the newest survey per chain, store and product, prices in `.` or
+  `,`, 0 or empty as "not offered". Not yet used by a tool (`grocery_prices` follows, ADR 0017). `scripts/check-no-catalog`
+  refuses a tracked `*Clique_Economia*.csv`. Docs: ADR 0017, `docs/sources.md`.
+
 ## 0.121.0 - 2026-12-09
 
 `tax_reform_curitiba` `rates` returns the Receita's own CBS rate next to the reference rate, and warns when 2026 values

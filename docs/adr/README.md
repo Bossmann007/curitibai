@@ -22,3 +22,4 @@ a new record that supersedes the old one; the old one stays, marked "Superseded 
 | [0013](0013-direct-bus-lines-between-two-points.md) | `bus_route_between`: direct lines between two points from the stops file (same itinerary, SEQ order); no transfers | Accepted, amended by 0014 |
 | [0014](0014-bus-route-one-transfer.md) | `bus_route_between`: one transfer from the local itineraries (`max_transfers` 1, 200 m change), not a planner | Accepted |
 | [0015](0015-realtime-buses-guide-to-itibus.md) | Real-time buses: a `city_service_guide` guide (`itibus`) with the official no-login ItiBus link; no network call, no data tool | Accepted |
+| [0017](0017-clique-economia-grocery-prices.md) | Clique Economia prices: `grocery_prices` returns store rows from the user's known daily files; no location, no download | Accepted |
