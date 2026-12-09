@@ -37,5 +37,3 @@ unreadable, and ten services read but deferred by the 400-line PR limit (docs/so
 
 `scripts/verify` exit 0; `node scripts/coverage-report.mjs --carta <copy>`: Alvarás e Licenças generated guides go from
 65 to 53, no other category changes.
-
-Approved: Enzo 2026-12-09

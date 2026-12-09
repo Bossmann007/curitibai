@@ -2468,9 +2468,9 @@ read and falls back to the Carta step and the Central 156. Used:
   `br.org.curitiba.ici.appcuritiba`. The Lê Digital guide (step 4) asks the citizen to check the seller in the store;
   no store link is given.
 
-<a id="procec-guides-alvaras-e-licencas-since-01300"></a>
+<a id="procec-guides-alvaras-e-licencas"></a>
 
-PROCEC guides of Alvarás e Licenças (9 guides for 12 Carta services, since 0.130.0, written 2026-12-09), asked by the
+PROCEC guides of Alvarás e Licenças (9 guides for 12 Carta services, written 2026-12-09), asked by the
 owner for services of that category reached only by the generated guide. Source: the Prefeitura's PROCEC
 (`https://procec.curitiba.pr.gov.br/`, robots.txt 404), requested by hand on 2026-12-09 with curl, about one request a
 second, with a browser User-Agent; one GET and one POST repeated with curl's default User-Agent got the same answers.

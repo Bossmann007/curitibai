@@ -212,8 +212,8 @@ const SEND_156_REQUEST: StepDef = {
   consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
 };
 
-/** Date the PROCEC guides were written from each PROCEC subject's public detail (since 0.130.0; docs/sources.md). */
-export const GUIDES_0_130_CHECKED_AT = "2026-12-09";
+/** Date the PROCEC guides were written from each PROCEC subject's public detail (docs/sources.md). */
+export const GUIDES_PROCEC_CHECKED_AT = "2026-12-09";
 const procecSubjectUrl = (code: number) => `https://procec.curitiba.pr.gov.br/Home/Index/${code}`;
 
 interface ProcecGuide {
@@ -240,15 +240,15 @@ const procecGuide = (p: ProcecGuide): GuideDef => ({
   carta: p.carta,
   ...(p.notFor === undefined ? {} : { notFor: p.notFor }),
   fromDocument: {
-    checkedAt: GUIDES_0_130_CHECKED_AT,
+    checkedAt: GUIDES_PROCEC_CHECKED_AT,
     licenseNote:
-      `Guide written by this project on ${GUIDES_0_130_CHECKED_AT} from the public detail of the PROCEC subject it ` +
+      `Guide written by this project on ${GUIDES_PROCEC_CHECKED_AT} from the public detail of the PROCEC subject it ` +
       "links (procec.curitiba.pr.gov.br, the text shown before login), in this project's own words. Carta links come " +
       "from your local copy of the Prefeitura's Carta de Serviços. ",
   },
   note:
     `Guide note (${p.id}): written from PROCEC subject ${p.subjects.map((s) => s[0]).join(" and ")} as read on ` +
-    `${GUIDES_0_130_CHECKED_AT}. The screens after the e-Cidadão login were not seen here, so the fill-in, send and ` +
+    `${GUIDES_PROCEC_CHECKED_AT}. The screens after the e-Cidadão login were not seen here, so the fill-in, send and ` +
     "follow-up steps are generic; documents and rules may change: follow what the PROCEC page says. " +
     (p.byName === undefined ? "" : `Matched by name, not by a code in its Carta link: ${p.byName}. `) +
     "If a link fails, open procec.curitiba.pr.gov.br and pick the subject, or use the Central 156 (phone 156). ",
