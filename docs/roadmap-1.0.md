@@ -446,3 +446,9 @@ de Ação Social, Arte e Cultura, Educação, Meio Ambiente) and the Distritos S
 status: 18 rows, 17 gated, 16 covered (94.1%; 88.9% over all 18); real-time buses stays not covered; the Carta part was
 not run (no local copy). The citizen eval answers 149 of 153 questions (q153); 4 are gaps (real-time buses 2, other
 cities 2).
+
+At v0.103.0 (phase B) six more `type` values of `city_facilities_search` cover the head offices of the Fundação de Ação
+Social and the Fundação Cultural de Curitiba, the Unidade de Atendimento Social, the Centro-Dia and the specialised and
+themed libraries. No Curitiba App row changes status: 18 rows, 17 gated, 16 covered (94.1%; 88.9% over all 18);
+real-time buses stays not covered; the Carta part was not run (no local copy). The citizen eval answers 150 of 154
+questions (q154); 4 are gaps (real-time buses 2, other cities 2).

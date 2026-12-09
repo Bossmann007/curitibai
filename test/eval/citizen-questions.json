@@ -151,5 +151,6 @@
   {"id":"q150","question":"A Farmácia Curitibana tem o remédio Xyzzyfarma?","tool":"sus_medicines","args":{"query":"xyzzyfarma"},"expect":{"status":"not_found","fields":["note"]}},
   {"id":"q151","question":"Qual é a população estimada de Curitiba hoje?","tool":"city_statistics","args":{"topic":"population"},"expect":{"status":"ok","fields":["data.indicators.0.label","data.indicators.0.values.0.value","data.note"]}},
   {"id":"q152","question":"Quanto ganha em média um trabalhador de Curitiba, em salários mínimos?","tool":"city_statistics","args":{"topic":"work_income"},"expect":{"status":"ok","fields":["data.indicators.1.label","data.indicators.1.unit","data.indicators.1.values.0.value","data.note"]}},
-  {"id":"q153","question":"Qual o horário do Núcleo Regional do Urbanismo?","tool":"city_facilities_search","args":{"type":"nucleo regional do urbanismo"},"expect":{"status":"ok","fields":["data.items.0.name","data.items.0.address","data.items.0.hours.1","data.items.0.hours.3","note"]}}
+  {"id":"q153","question":"Qual o horário do Núcleo Regional do Urbanismo?","tool":"city_facilities_search","args":{"type":"nucleo regional do urbanismo"},"expect":{"status":"ok","fields":["data.items.0.name","data.items.0.address","data.items.0.hours.1","data.items.0.hours.3","note"]}},
+  {"id":"q154","question":"Qual o horário de atendimento da sede da FAS?","tool":"city_facilities_search","args":{"type":"fas"},"expect":{"status":"ok","fields":["data.items.0.name","data.items.0.address","data.items.0.emails.0","data.items.0.hours.1","note"]}}
 ]
