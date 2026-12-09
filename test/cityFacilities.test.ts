@@ -1416,6 +1416,13 @@ describe("v0.53.0: escolas municipais, CMEIs, CMAEEs and contracted CEIs", () =>
       ["agencia do trabalhador", "person"],
       ["liceu de oficios", "person"],
       ["inss", "person"],
+      ["prefeitura", "person"],
+      ["secretaria municipal", "person"],
+      ["autarquia municipal", "person"],
+      ["empresa municipal", "person"],
+      ["procuradoria geral do municipio", "person"],
+      ["arquivo publico", "person"],
+      ["conselho municipal de educacao", "person"],
     ]);
     for (const t of FACILITY_TYPES.filter((t) => t.hideLine === isPersonInChargeLine || t.hideLine === isGardenPersonLine || t.hideLine === isWorkPersonLine)) {
       expect(t.nameLines, t.id).toBe("person");
@@ -3159,5 +3166,119 @@ describe("v0.88.0: senha follow-ups (the fourth-line known limit; weekday shapes
     expect(lines(id, "Responsável: Beltrano.\nAgendamento com senha numerada\nSegunda a sexta\nFulana").join("\n")).not.toContain("Fulana");
     expect(lines(id, "Responsável: Beltrano.\nAgendamento com senha numerada\nFulana").join("\n")).not.toContain("Fulana");
     expect(lines(id, "Agendamento com senha numerada\nSegunda a sexta\ndas 8h às 17h\nFulana")).toEqual([HIDDEN_PERSON_LINE]);
+  });
+});
+
+describe("v0.95.0: administrative types (layers 12, 13, 16, 18, 22, 23 and 82)", () => {
+  const EQUIPMENT = "https://geocuritiba.ippuc.org.br/server/rest/services/Publico_GeoCuritiba_Equipamentos_Urbanos/MapServer";
+  const LONG_LINE =
+    "Pesquisa e visita: solicitar por escrito, com antecedência, informando o assunto, o nome da instituição, o período " +
+    "desejado, o número de pessoas e o contato do responsável pela solicitação, para análise e resposta da equipe.";
+
+  const NEW_TYPES: [id: string, layer: number, label: string, aliases: string[]][] = [
+    ["prefeitura", 12, "Prefeitura Municipal de Curitiba", ["prefeitura de curitiba", "prefeitura municipal", "prefeitura municipal de curitiba", "sede da prefeitura"]],
+    ["secretaria municipal", 13, "Secretaria Municipal", ["secretarias municipais", "secretaria da prefeitura", "secretarias da prefeitura"]],
+    ["autarquia municipal", 16, "Autarquia", ["autarquias municipais", "autarquia", "autarquias"]],
+    ["empresa municipal", 18, "Sociedade de Economia Mista", ["empresas municipais", "sociedade de economia mista", "sociedades de economia mista"]],
+    ["procuradoria geral do municipio", 22, "Procuradoria-Geral do Município", ["procuradoria do municipio", "procuradoria geral do municipio de curitiba", "pgm"]],
+    ["arquivo publico", 23, "Arquivo Público", ["arquivo publico municipal", "arquivo municipal", "arquivo publico de curitiba"]],
+    ["conselho municipal de educacao", 82, "Conselho Municipal da Educação de Curitiba", ["conselho municipal de educacao de curitiba"]],
+  ];
+
+  it.each(NEW_TYPES)("%s and its aliases map to layer %i", (id, layer, label, aliases) => {
+    for (const name of [id, ...aliases]) expect(resolveType(name), name).toMatchObject({ id, label, kind: "facility", layerUrl: `${EQUIPMENT}/${layer}` });
+  });
+
+  it("no type points at the administrative layers left out (17, 20, 24, 26, 27), and a bare secretaria or nucleo stays unresolved", () => {
+    const layers = FACILITY_TYPES.filter((t) => t.layerUrl.startsWith(EQUIPMENT)).map((t) => Number(t.layerUrl.split("/").pop()));
+    for (const left of [17, 20, 24, 26, 27]) expect(layers, `layer ${left}`).not.toContain(left);
+    for (const name of ["secretaria", "nucleo", "nucleo regional"]) {
+      expect(resolveType(name), name).toBeNull();
+    }
+  });
+
+  it("the administrative types hide a person in charge; only secretaria municipal and arquivo publico wrap long lines", () => {
+    for (const [id] of NEW_TYPES) {
+      const t = type(id);
+      expect(t.hideLine, id).toBe(isPersonInChargeLine);
+      expect(t.nameLines, id).toBe("person");
+      expect(t.wrapLines === true, id).toBe(id === "secretaria municipal" || id === "arquivo publico");
+    }
+  });
+
+  const record = (n: number, extra: Record<string, unknown> = {}) => ({
+    attributes: {
+      objectid: n,
+      nome: `Órgão Inventado ${n}`,
+      nome_completo: `Órgão Inventado ${n}`,
+      nome_rua: "R. INVENTADA",
+      num_pred: String(100 + n),
+      compl_end: "CEP: 80.000-000",
+      divulgar_endereco: "Sim",
+      bairro: "Centro",
+      regional: "Matriz",
+      func_manha: "Sim",
+      func_tarde: "Sim",
+      func_noite: "Não",
+      func_24hr: "Não",
+      telefone: "(41) 3333-0001 / (41) 99999-0001",
+      email: "orgao@curitiba.pr.gov.br; contato@exemplo.com.br",
+      dt_atualiz: 1791990507000,
+      observacao: "Atendimento:\r\n-2ª a 6ª feira, das 8h às 17h\r\nResponsável: Fulana de Tal\r\n" + LONG_LINE,
+      ...extra,
+    },
+    geometry: { x: -49.27, y: -25.43 },
+  });
+  const layerBody = (...records: ReturnType<typeof record>[]) =>
+    JSON.stringify({ geometryType: "esriGeometryPoint", spatialReference: { wkid: 4326 }, features: records });
+
+  it.each(NEW_TYPES)("%s: address, hours and a landline are kept; a mobile, a non-city e-mail and a named person are not", async (id, layer) => {
+    const calls = stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1)), contentType: JSON_TYPE } });
+    const out = await search({ type: id });
+    expect(calls).toHaveLength(1);
+    expect(out.source_url).toBe(`${EQUIPMENT}/${layer}`);
+    expect(out.data).toMatchObject({ type: id, total: 1, skipped_records: 0 });
+    const one = out.data.items[0]!;
+    expect(one).toMatchObject({
+      address: "R. INVENTADA, 101 - CEP: 80.000-000",
+      phones: ["(41) 3333-0001"],
+      emails: ["orgao@curitiba.pr.gov.br"],
+    });
+    expect(one.hours.slice(0, 2)).toEqual(["Atendimento:", "-2ª a 6ª feira, das 8h às 17h"]);
+    expect(one.hours[2]).toBe(HIDDEN_PERSON_LINE);
+    expect(JSON.stringify(out)).not.toMatch(/Fulana|99999-0001|exemplo\.com/);
+    expect(out.note).toMatch(/as listed by IPPUC/);
+  });
+
+  it.each(["secretaria municipal", "arquivo publico"])("%s: a line over 160 characters is split after its commas, not cut", async (id) => {
+    stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1)), contentType: JSON_TYPE } });
+    const hours = (await search({ type: id })).data.items[0]!.hours;
+    expect(hours.every((l) => l.length <= 160)).toBe(true);
+    expect(hours.slice(3).join(" ")).toBe(LONG_LINE);
+  });
+
+  it.each(["prefeitura", "autarquia municipal", "empresa municipal", "procuradoria geral do municipio", "conselho municipal de educacao"])(
+    "%s: a line over 160 characters is cut, as every type without wrapLines",
+    async (id) => {
+      stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1)), contentType: JSON_TYPE } });
+      const hours = (await search({ type: id })).data.items[0]!.hours;
+      expect(hours.every((l) => l.length <= 160)).toBe(true);
+      expect(hours.slice(3).join(" ")).not.toBe(LONG_LINE);
+    },
+  );
+
+  it.each([
+    ["prefeitura", /head office.*administracao regional|Regional offices are type `administracao regional`/s, /rua da cidadania/],
+    ["secretaria municipal", /A phone or e-mail inside `hours` is masked/, /Find one by `name`/],
+    ["autarquia municipal", /IPPUC, IMT, IMAP, IPMC/, /not at a curitiba\.pr\.gov\.br address are not shown/],
+    ["empresa municipal", /URBS, COHAB-CT/, /`posto urbs`.*`cohab`/],
+    ["procuradoria geral do municipio", /Dívida Ativa and protocolo/, /Debts and amounts are not in this tool/],
+    ["arquivo publico", /requested formally beforehand/, /call before going/],
+    ["conselho municipal de educacao", /when read the layer published no hours/, /Call before going/],
+  ])("%s: the note says what the layer publishes and what it does not", async (id, first, second) => {
+    stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1)), contentType: JSON_TYPE } });
+    const { note } = await search({ type: id });
+    expect(note).toMatch(first);
+    expect(note).toMatch(second);
   });
 });

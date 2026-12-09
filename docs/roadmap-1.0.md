@@ -434,3 +434,9 @@ decision of 2026-12-08: it is how the app answers, not a city service; the row s
 the new status. No new question, source or host. The Curitiba App rows are 18, 17 gated, 16 covered (94.1%; 88.9% over all 18); real-time
 buses stays not covered. The citizen eval answers 141 of 145 questions (no new question in this version); 4 are gaps
 (real-time buses 2, other cities 2).
+
+At v0.95.0 (phase B) seven more offices are `type` values of `city_facilities_search` (the Prefeitura's head office,
+secretariats, autarquias, municipal companies, the Procuradoria-Geral, the Arquivo Público and the Conselho Municipal de
+Educação). No Curitiba App row changes status: 18 rows, 17 gated, 16 covered (94.1%; 88.9% over all 18); real-time
+buses stays not covered; the Carta part was not run (no local copy). The citizen eval answers 142 of 146 questions (q146);
+4 are gaps (real-time buses 2, other cities 2).

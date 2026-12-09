@@ -1,7 +1,7 @@
 # SPEC: v0.96.0 `bus_route_between` with one transfer
 
 Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas"). Choices: the 3 decisions as written (extend with max_transfers 0|1, default 0; 200 m transfer rule).
-Base: drafted on origin/main 5edace8 (v0.91.0), built on e91f669 (v0.93.0) and merged with 6302cb8 (v0.94.0). Version 0.96.0 (0.94.0 and 0.95.0 are taken
+Base: drafted on origin/main 5edace8 (v0.91.0), built on e91f669 (v0.93.0) and merged with main up to c9a244b (v0.95.0). Version 0.96.0 (0.94.0 and 0.95.0 are taken
 by work in flight).
 Issue #128, item 2 ("bus routes with one transfer, plus URBS bulletins"): this version covers **one transfer only**.
 Bulletins are split off (last section before the record of what was verified).
@@ -278,7 +278,7 @@ existing points where possible.
      "grátis" / "integração gratuita".
 2. `npm run contracts:update` then `npx vitest run test/contracts.test.ts` exits 0; the snapshot diff touches only
    `bus_route_between` (new input `max_transfers`, new output fields).
-3. Citizen eval: add one question, e.g. q146 (next free id), "Qual ônibus eu pego da Rodoferroviária até o Parque
+3. Citizen eval: add one question, e.g. q146 (next free id; q147 at merge time, since 0.95.0 took q146), "Qual ônibus eu pego da Rodoferroviária até o Parque
    Barigui, mesmo com baldeação?", args q111's plus `max_transfers: 1`, expecting `data.transfers.0.first.line_code`,
    `data.transfers.0.change.kind`, `data.transfers.0.second.line_code`; `node scripts/eval-summary.mjs` prints answered
    = base answered + 1 of base total + 1 (base at 5edace8: 141 / 145).

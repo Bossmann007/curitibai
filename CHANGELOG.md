@@ -18,16 +18,48 @@ same local URBS itineraries. 27 tools. Publishes nothing.
   line with no more walking. Per pair of lines the least walking (origin + change + destination), then the shorter ride.
 - Not a trip planner: no times, waits, connection check or fares; whether the second bus needs another fare is not
   claimed. The note says so and points to `bus_departures` with `change.board.stop_number`.
-- Sizes (stdio smoke test, against 0.94.0): name, description and `inputSchema` 34,891 to 35,048 of 50,000; whole list
+- Sizes (stdio smoke test, against 0.95.0, same as 0.94.0): name, description and `inputSchema` 34,891 to 35,048 of 50,000; whole list
   115,449 to 117,902 of 160,000; descriptions sum 8,259 to 8,240 of 9,600 (description 355 to 336 characters; like
   0.94.0 it leaves the `radius_m` default to the `inputSchema`).
 - Timing (`scripts/perf-bus-route-between.mjs`, 17,496 generated rows plus 4 planted for one transfer pair, 1 km):
-  medians 27 to 43 ms with `max_transfers` 0 and 34 to 55 ms with 1 over four runs on an Apple M4 (the join adds about
+  medians 27 to 43 ms with `max_transfers` 0 and 34 to 55 ms with 1 over several runs on an Apple M4 (the join adds about
   7 to 12 ms); both fail over 400 ms.
 - Tests: new cases for each rule in `test/busRouteBetween.test.ts`; the shared synthetic fixture gains two fictitious
-  lines (904, 905) that give one transfer from the Rodoferroviária to the Parque Barigui; citizen eval q146 asks that
-  trip with a transfer (answered 142 / 146). `test/fixtures/structured-outputs.json` gets the three new fields on its
+  lines (904, 905) that give one transfer from the Rodoferroviária to the Parque Barigui; citizen eval q147 asks that
+  trip with a transfer (answered 143 / 147). `test/fixtures/structured-outputs.json` gets the three new fields on its
   recorded `bus_route_between` samples and one sample with a transfer.
+
+## 0.95.0 - 2026-12-09
+
+`city_facilities_search` covers seven more city offices as new `type` values: the Prefeitura's head office, its
+secretariats, autarquias, mixed-capital companies, the Procuradoria-Geral do Município, the Arquivo Público and the
+Conselho Municipal de Educação. No new tool, host or parser; `type` is a free string, so no description changes. 27
+tools. Publishes nothing.
+
+- Decision (Enzo, 2026-12-08, OpenBot card `curitibai-specs-2026-12-08`, "Aprovar com essas escolhas"): cover the
+  unused GeoCuritiba Equipamentos Urbanos layers in batches, as more `type` values
+  ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)). This is the first batch, the spec's 0.93.0 row
+  renumbered 0.95.0 (0.93.0 and 0.94.0, PR 133, are merged). Later batches come in later pull requests.
+- New types, one per layer (read live on 2026-12-09, record counts as the spec's): `prefeitura` (layer 12, 1 record),
+  `secretaria municipal` (13, 17), `autarquia municipal` (16, 4), `empresa municipal` (18, 4),
+  `procuradoria geral do municipio` (22, 1), `arquivo publico` (23, 1) and `conselho municipal de educacao` (82, 1),
+  each with the aliases listed in [docs/tools.md](docs/tools.md); no bare `secretaria` alias. All seven hide a line naming who is in charge (the filter of
+  `administracao regional`); `secretaria municipal` and `arquivo publico` split lines over 160 characters after their
+  commas.
+- Layers left out: 17 Fundação (two of its three records repeat the FAS and Fundação Cultural layers), 20 Organização
+  Social, 24 Núcleo Regional de Planejamento, Finanças e Orçamento (Enzo's decision), 26 Distrito de Manutenção Urbana
+  and 27 Usina de Asfalto (the layers say they do not serve the public). Layer 19 (Instituto Curitiba de Saúde, approved
+  as `ics`) is not in this batch: the spec gives it no batch, aliases or note.
+- Measured on a rebuilt `dist` over stdio, main at 0.94.0 before and this version after: descriptions sum 8,259 of
+  9,600 (unchanged), name + description + `inputSchema` 34,891 of 50,000 (unchanged), whole list 115,449 of 160,000
+  (unchanged); 96 types to 103; the "list types" answer 25,516 to 27,456 bytes (a tool result, not the tool list). No
+  ceiling changed.
+- Tests: each new type and alias resolves to its layer, no type points at the layers left out, the person filter and
+  `wrapLines` flags are pinned, each note is checked against what the layer publishes, and a synthetic answer per type
+  keeps an address, hours and a landline and drops a mobile, a non-city e-mail and a named person. Citizen eval q146
+  ("Onde fica a Procuradoria do Município e qual o horário da Dívida Ativa?").
+- Docs: `docs/tools.md` (type list and a question row), `docs/sources.md` (a v0.95.0 block and the "layers left out"
+  sentence), the README City row, `docs/roadmap-1.0.md`. ADR 0005 does not change.
 
 ## 0.94.0 - 2026-12-09
 

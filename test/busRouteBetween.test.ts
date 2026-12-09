@@ -157,7 +157,7 @@ describe("bus_route_between", () => {
       o.data.items.map((i) => `${i.line_code} ${i.direction}: ${i.board.stop_number}>${i.alight.stop_number}`);
     expect(brief(await route({ from: rodo, to: barigui }))).toEqual(["903 Parque Barigui: 990101>990103"]);
     expect(brief(await route({ from: barigui, to: rodo }))).toEqual(["903 Rodoferroviária: 990103>990101"]);
-    // q146: the same trip with one transfer, 904 then 905 at the same stop; 903 stays the only direct line.
+    // q147: the same trip with one transfer, 904 then 905 at the same stop; 903 stays the only direct line.
     const one = await route({ from: rodo, to: barigui, max_transfers: 1 });
     expect(brief(one)).toEqual(["903 Parque Barigui: 990101>990103"]);
     expect(one.data.transfers_total).toBe(1);
