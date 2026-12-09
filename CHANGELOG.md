@@ -15,7 +15,7 @@ them. New host `servicodados.ibge.gov.br`. 28 tools. Publishes nothing.
   and [docs/licences.md](docs/licences.md). Version: main is 0.95.0; 0.96.0 (bus transfer, PR 135) and 0.97.0
   (`sus_medicines`, PR 136) are taken by open work.
 - Input: `topic`, one of six. Each topic is a fixed list of IBGE indicator ids (12 in all, each read for Curitiba on
-  2026-12-09); a request is two `GET`s at most (results, then labels), 5 s apart through a host gate, results cached 24 h
+  2026-12-09; the mapping is this build's proposal, pending Enzo, and has no PIB per capita: IBGE labels it only "Série revisada"); a request is two `GET`s at most (results, then labels), 5 s apart through a host gate, results cached 24 h
   and labels 7 days, body cap 512 KB, same-host redirects only. Nothing the user types reaches IBGE.
 - Output: values are IBGE's text ("-" and "..." kept), nothing is computed; `license_note` cites IBGE, the results URL and
   the extraction date; a missing id, a wrong `localidade` or an id with no label is named in `note`, never invented.

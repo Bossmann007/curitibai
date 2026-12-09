@@ -66,8 +66,6 @@ export const cityStatistics: ToolDef<typeof cityStatisticsInput, typeof cityStat
       if (indicators.length === 0) {
         return fail("data_not_available", `IBGE returned no figure for Curitiba for indicators ${missing.join(", ")} of this topic.`);
       }
-      // The oldest of the two reads (ISO times sort as text).
-      const fetchedAt = results.fetchedAt < metadata.fetchedAt ? results.fetchedAt : metadata.fetchedAt;
       return ok({
         data: {
           topic: args.topic,
@@ -78,7 +76,7 @@ export const cityStatistics: ToolDef<typeof cityStatisticsInput, typeof cityStat
               : NOTE,
         },
         source_url: resultsUrl(ids),
-        fetched_at: fetchedAt,
+        fetched_at: results.fetchedAt, // when the figures were read; the labels may be older (cached 7 days)
         license_note: ibgeLicenseNote(resultsUrl(ids), results.fetchedAt.slice(0, 10)),
       } satisfies z.infer<typeof cityStatisticsOutput>);
     } catch (err) {

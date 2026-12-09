@@ -1,6 +1,6 @@
 # SPEC: v0.98.0 `city_statistics`: Curitiba city-level IBGE indicators
 
-Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas": `city_statistics` only after the IBGE terms are read and recorded; topic mapping and version order as the spec recommends). Decision 5 (IBGE terms) was resolved on 2026-12-09 by the Research Desk (no API-specific terms found; rules recorded in `docs/sources.md` and `docs/licences.md`). The spec is section 3.4 of the OpenBot batch spec `SPEC-new-tools-batch.md`, which is not in this repository.
+Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas": `city_statistics` only after the IBGE terms are read and recorded; decisions 6 to 8 as the batch spec recommends, but the batch spec names only six indicator ids, so the topic mapping below is this build's proposal, pending Enzo). Decision 5 (IBGE terms) was resolved on 2026-12-09 by the Research Desk (no API-specific terms found; rules recorded in `docs/sources.md` and `docs/licences.md`). The spec is section 3.4 of the OpenBot batch spec `SPEC-new-tools-batch.md`, which is not in this repository.
 **This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.95.0 (main at 59bfcaf). The version is the next free minor above main: 0.96.0 (bus transfer, PR 135) and 0.97.0 (`sus_medicines`, PR 136) are taken by open work.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
@@ -30,13 +30,19 @@ nothing existing answers city totals: `place_at_point` `census` is the 2022 cens
    request log), `docs/licences.md`, `docs/privacy.md`, CHANGELOG 0.98.0, version in `package.json`, `package-lock.json`
    and `server.json`.
 
-Deviations from the batch spec's section 3.4, each found by reading the real API on 2026-12-09:
+Open decision for Enzo: **no PIB per capita.** Section 3.4's own question names it, but its indicator (47001) is labelled
+only "Série revisada" by IBGE, so the answer would not say what the number is. The topic map (12 ids) is this build's
+proposal: only ids whose own label, with its unit, says what is counted, each read for Curitiba on 2026-12-09 (list in
+`docs/sources.md`); the batch spec gave six ids and 60037 of them is left out (its meaning is in a dated note).
+
+Other deviations from the batch spec's section 3.4:
 
 - `localidade` is `"410690"` (six digits), not `4106902`: the parser accepts both and drops any other value.
-- The ids joined by `%7C`, not `|`: a raw `|` fails the `uri` format check that MCP clients run on `source_url`.
+- The ids are joined by `%7C`, not `|`: a raw `|` fails the `uri` format check that MCP clients run on `source_url`.
 - `note` is a field of `data` (as in `weather_alerts`): the envelope has none.
-- The topic map has 12 ids, not the draft's guess: only ids whose own label, with its unit, says what is counted, each
-  read for Curitiba (list in `docs/sources.md`). No PIB per capita (its label is "Série revisada").
+- `notes` of an indicator hold IBGE's general metadata notes (`periodo` "-") as well as the notes of the results.
+- The description differs from the batch spec's text: it adds "(not affiliated)" (300 characters, 302 as JSON; the batch spec's text is 283).
+- `data_not_available` when no indicator of the topic has a figure and a label for Curitiba; the spec has no such case.
 - Two citizen-eval questions, not one: `test/eval/citizenEval.test.ts` requires two per tool.
 
 ## Out of scope
