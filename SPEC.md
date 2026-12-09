@@ -24,7 +24,7 @@ nothing existing answers city totals: `place_at_point` `census` is the 2022 cens
 3. `src/config.ts`: `servicodados.ibge.gov.br` in `ALLOWED_HOSTS` (robots.txt 404, read 2026-12-09 and at the build).
 4. Wiring: `src/tools/index.ts`, `src/server.ts` instructions (IBGE named as a source and in the not-affiliated list),
    `scripts/smoke.mjs`, `scripts/verify`, `test/fixtures/tool-contracts.json`, `test/fixtures/structured-outputs.json`,
-   two citizen-eval questions (q147, q148), `test/setup.ts`.
+   two citizen-eval questions (q151, q152), `test/setup.ts`.
 5. Tests: `test/ibge.test.ts`, `test/cityStatistics.test.ts`, synthetic `test/fixtures/ibge/`.
 6. Docs: README (row, tool count, IBGE in the not-affiliated list), `docs/tools.md`, `docs/sources.md` (robots row, section,
    request log), `docs/licences.md`, `docs/privacy.md`, CHANGELOG 0.98.0, version in `package.json`, `package-lock.json`

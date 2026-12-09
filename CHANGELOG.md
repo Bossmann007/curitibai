@@ -40,7 +40,7 @@ them. New host `servicodados.ibge.gov.br`. 29 tools. Publishes nothing.
 - Tests: `test/ibge.test.ts` (parsers, URLs, allowlist, cache, gate, 429/403/5xx, redirects, size cap) and
   `test/cityStatistics.test.ts` (each topic, shape, missing ids, failures, each own label through the tool with IBGE's raw
   one kept, dated notes only for relabelled ids, the IDH and IDEB no-figure notes, 29169 in `territory`, 29170 nowhere);
-  citizen eval q147 and q148; synthetic
+  citizen eval q151 and q152; synthetic
   fixtures in `test/fixtures/ibge/`, no IBGE response is committed.
 - Docs: README, `docs/tools.md`, `docs/sources.md` (robots row, source section and request log), `docs/licences.md`,
   `docs/privacy.md`. ADR 0005 does not change.
