@@ -2,13 +2,36 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.109.0 - 2026-12-09
+## 0.113.0 - 2026-12-09
 
 Tests only, no change in `src`: the "input validation" table in `test/tools.test.ts` now has a bad-input case for the two
 tools merged without one (principles audit, Part A). `school_ideb`: `inep_code` with 7 digits, `query` of 1 character,
 `stage` "medio", `limit` 0 and 51. `fuel_prices`: no `product`, `product` "querosene", `bairro` of 1 character, `limit`
-101. Each is rejected by the current input schema before any request is made. Version: main is 0.107.0 (PR 144); 0.108.0 is reserved
-for another open change, so this takes 0.109.0.
+101. Each is rejected by the current input schema before any request is made. Version: main is 0.110.0 (PR 147); 0.111.0 is PR 146 and 0.112.0 is PR 148, so this takes
+0.113.0.
+
+## 0.110.0 - 2026-12-09
+
+One publish script for the two single-file writers of the `data` branch. `receita-version.yml` and `fuel-prices.yml`
+now run `scripts/publish-data-file.sh FILE LABEL CMD...` instead of `scripts/publish-receita-version.sh` and
+`scripts/publish-fuel-prices.sh`, which were copies that differed only in the file, the commit label and the command
+(principles audit of PR 141). No change to the server or the tools. Version: main is 0.107.0 (PR 144); 0.108.0 and
+0.109.0 (PR 145) are taken by open work, so this takes 0.110.0.
+
+- Same steps as before, checked by running the old and new scripts against a local bare repository with stubbed
+  `node` in eight cases (no branch, changed, unchanged, nothing written, push rejected once, twice, `ls-remote`
+  failing, command exiting 3): the same git and node commands, files pushed and exit codes. `GH_TOKEN` stays unset for
+  the fuel collector (`env -u GH_TOKEN` is now on the workflow's `run:` line) and set for the Receita checker, which
+  needs it for its issue.
+- Visible differences, all in text no code reads: the job log prefix is `publish-data-file:` (the lines `pushed to
+  'data'` and `nothing changed; no commit` are unchanged); the `data` commit message ends `(exit N)` instead of
+  `(checker exit N)` / `(collector exit N)`; an `ls-remote` failure says `nothing run`; a second push rejection names
+  the full path (`receita/version.json not published`); the temporary directory is `curitibai-publish.XXXXXX` instead of
+  `curitibai-receita.XXXXXX` / `curitibai-fuel.XXXXXX`.
+- New guard: FILE must be `receita/version.json` or `fuel/curitiba.json`, and fewer than three arguments are refused;
+  both exit 2 before any git command. `test/workflows.test.ts` checks each workflow's exact `run:` line, runs both
+  with stubbed `git` and `node` (token absent for fuel, present for Receita, the command's exit code kept) and checks
+  the refusals. ADR 0007, `docs/development.md` and `docs/sources.md` name the new script.
 
 ## 0.107.0 - 2026-12-09
 
