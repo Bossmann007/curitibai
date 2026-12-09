@@ -55,12 +55,12 @@ function isDate(s: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(s);
 }
 
-/** The dated files of the newest `days` calendar days ending at the newest file's date, newest first. */
+/** The dated price files (not the daily data dictionary) of the `days` ending at the newest file's date, newest first. */
 export function filesInWindow(names: readonly string[], days: number): { name: string; date: string }[] {
   const dated = names
     .flatMap((name) => {
       const m = NAME_RE.exec(name);
-      return m && isDate(m[1]!) ? [{ name, date: m[1]! }] : [];
+      return m && isDate(m[1]!) && !/dicionario/i.test(name) ? [{ name, date: m[1]! }] : [];
     })
     .sort((a, b) => (a.date === b.date ? (a.name < b.name ? -1 : 1) : a.date < b.date ? 1 : -1));
   if (dated.length === 0) return [];
