@@ -15,12 +15,12 @@ fast-forward. Before v0.21.1 they used different concurrency groups, and only th
 
 - Both workflows use the concurrency group `data-branch` with `cancel-in-progress: false`, so they never run at the
   same time.
-- Both publish scripts (`scripts/publish-data.sh`, `scripts/publish-receita-version.sh`) redo a rejected push once:
+- Both publish scripts (`scripts/publish-data.sh`, `scripts/publish-receita-version.sh` until 0.110.0) redo a rejected push once:
   fetch the new tip, reset to it, copy their own files again, commit, push. A second rejection fails the run (exit 1).
 - No force-push, ever; each script adds only its own files.
 
 Since 0.106.0 a third writer follows the same rules: `.github/workflows/fuel-prices.yml` (weekly, Saturday 11:41 UTC
-and a Monday retry; `fuel/curitiba.json`, ANP fuel prices for Curitiba) with `scripts/publish-fuel-prices.sh`, in the
+and a Monday retry; `fuel/curitiba.json`, ANP fuel prices for Curitiba) with `scripts/publish-fuel-prices.sh` (until 0.110.0), in the
 group `data-branch`, `cancel-in-progress: false`, `contents: write` on its job only, one retry, never forced, only its
 own file. `test/workflows.test.ts` checks that every workflow with `contents: write` is in that group.
 

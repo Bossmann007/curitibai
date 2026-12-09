@@ -15,7 +15,6 @@ const collect = readFileSync(new URL("collect.yml", DIR), "utf8");
 const publish = readFileSync(new URL("../scripts/publish-data.sh", import.meta.url), "utf8");
 const publishFile = readFileSync(new URL("../scripts/publish-data-file.sh", import.meta.url), "utf8");
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-/** The `- run:` line of a workflow, without the prefix. */
 const runLine = (name: string) => {
   const runs = code(readFileSync(new URL(name, DIR), "utf8")).filter((l) => /^\s*- run: /.test(l));
   expect(runs, name).toHaveLength(1);
@@ -24,10 +23,6 @@ const runLine = (name: string) => {
 const FUEL_RUN = 'scripts/publish-data-file.sh fuel/curitiba.json "ANP fuel prices for Curitiba" env -u GH_TOKEN node scripts/fetch-fuel-prices.mjs';
 const RECEITA_RUN = 'scripts/publish-data-file.sh receita/version.json "Receita calculator version" node scripts/check-receita-version.mjs';
 
-/**
- * Runs a command line from the repository root with `git` and `node` replaced by stubs: git answers `ls-remote` with 2
- * (no `data` branch) and does nothing else; node records whether it saw GH_TOKEN and exits 7.
- */
 function runStubbed(line: string) {
   const dir = mkdtempSync(join(tmpdir(), "curitibai-publish-test-"));
   try {

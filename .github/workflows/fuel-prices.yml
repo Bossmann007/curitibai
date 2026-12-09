@@ -43,7 +43,6 @@ jobs:
         with:
           node-version-file: .nvmrc
       # No npm ci: the collector uses Node built-ins only, so no dependency code runs with contents: write.
-      # env -u GH_TOKEN: the token goes to git only, never to the collector.
       - run: scripts/publish-data-file.sh fuel/curitiba.json "ANP fuel prices for Curitiba" env -u GH_TOKEN node scripts/fetch-fuel-prices.mjs
         env:
           GH_TOKEN: ${{ github.token }}

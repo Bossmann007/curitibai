@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Usage: scripts/publish-data-file.sh FILE LABEL CMD [ARG...]
 # Run by .github/workflows/receita-version.yml and .github/workflows/fuel-prices.yml (never by hand). Same mechanism as
 # scripts/publish-data.sh, for one file (docs/adr/0007):
 #   1. fetch the `data` branch (when it exists) and copy its FILE into a temporary CURITIBAI_DATA_DIR;
