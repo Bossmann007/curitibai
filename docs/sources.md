@@ -849,7 +849,7 @@ in the city's own categories. Built.
   nothing. Since v0.19.4, with the same switch, a refusal (`http_error` 401, 403 or 429, or `robots_changed`) recorded in either status file on the UTC date ends the night:
   later runs stop with `refused_tonight`, make no request, write nothing and exit as `window_closed` does; the next
   night tries again. `status.json` records `attempt`, `success` (the last successful run) and
-  `code` (and `http_status` when one stopped the run). Since v0.113.0 a `redirect` also records `redirect_from`, the
+  `code` (and `http_status` when one stopped the run). Since v0.114.0 a `redirect` also records `redirect_from`, the
   path of the request that got it, and `redirect_to`, its Location resolved against that request as scheme + host +
   path only (no query or fragment, URL-safe characters, at most 200; null when absent or not http/https), in the status
   file and the log line; nothing is followed. Output is limited to fixed status lines.
@@ -983,7 +983,7 @@ changes (owner request, 2026-11-23: monthly and automatic).
   `workflow_dispatch`, `ubuntu-latest`, timeout 5 minutes, concurrency group `data-branch` (shared with `collect.yml` since 0.21.1), job permissions
   `contents: write` (push to `data`) and `issues: write` (workflow default `contents: read`), actions pinned by full
   commit SHA, only on `Bossmann007/curitibai` `main`. No `npm ci`: Node built-ins only. The job runs
-  `scripts/publish-receita-version.sh`, which runs `scripts/check-receita-version.mjs` once.
+  `scripts/publish-data-file.sh` (since 0.110.0; before, `scripts/publish-receita-version.sh`), which runs `scripts/check-receita-version.mjs` once.
 - **Requests (3 per run):** one GET to
   `https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/dados-abertos/versao` (answer on
   2026-11-23: `versaoApp` `1.7.2-0d9b30c1`, `versaoDb` `V0073`, `dataVersaoDb` `2026-11-09`; its `/robots.txt` was 404,

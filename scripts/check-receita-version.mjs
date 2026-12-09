@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Monthly check of the Receita Federal "calculadora de tributos do consumo" version, run by
-// .github/workflows/receita-version.yml through scripts/publish-receita-version.sh (never by the MCP server).
+// .github/workflows/receita-version.yml through scripts/publish-data-file.sh (never by the MCP server).
 // One GET to the Receita open-data "versao" endpoint, one GET per ReceitaFederal calculator repository (latest
 // release, GitHub API), then: no previous CURITIBAI_DATA_DIR/receita/version.json -> write it (baseline, no issue);
 // same versions -> write nothing; changed -> open one issue in GITHUB_REPOSITORY (unless an open issue has the same

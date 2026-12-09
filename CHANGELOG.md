@@ -2,11 +2,12 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.113.0 - 2026-12-09
+## 0.114.0 - 2026-12-09
 
 Diagnosis for the nightly events collector, which has stopped with `redirect` (HTTP 302) since 2026-11-23 without saying
 where it pointed. Nothing is followed and no guard changes; the stop now records its source and target. 31 tools, no
-description change. Publishes nothing. (Built on main at 0.107.0; 0.108.0 to 0.112.0 are held by other branches.)
+description change. Publishes nothing. (Built on main at 0.110.0; 0.111.0 and 0.112.0 are held by open PRs 146 and
+148 and by `fix/clean-field-utf16`, so this takes 0.114.0.)
 
 - `scripts/fetch-events.mjs`: on a 3xx, `events/status.json` and `phones/status.json` gain `redirect_from` (the request
   path, e.g. `/robots.txt`) and `redirect_to` (the Location resolved against the request, scheme + host + path only, no
@@ -16,6 +17,29 @@ description change. Publishes nothing. (Built on main at 0.107.0; 0.108.0 to 0.1
 - Tests: the sanitizer on absolute, relative, query, fragment, userinfo, quoted, overlong, newline, `javascript:`,
   `data:`, empty and missing Locations; a redirect on `/robots.txt`, a list page, the longest detail path (218
   characters) and the phones page end to end.
+
+## 0.110.0 - 2026-12-09
+
+One publish script for the two single-file writers of the `data` branch. `receita-version.yml` and `fuel-prices.yml`
+now run `scripts/publish-data-file.sh FILE LABEL CMD...` instead of `scripts/publish-receita-version.sh` and
+`scripts/publish-fuel-prices.sh`, which were copies that differed only in the file, the commit label and the command
+(principles audit of PR 141). No change to the server or the tools. Version: main is 0.107.0 (PR 144); 0.108.0 and
+0.109.0 (PR 145) are taken by open work, so this takes 0.110.0.
+
+- Same steps as before, checked by running the old and new scripts against a local bare repository with stubbed
+  `node` in eight cases (no branch, changed, unchanged, nothing written, push rejected once, twice, `ls-remote`
+  failing, command exiting 3): the same git and node commands, files pushed and exit codes. `GH_TOKEN` stays unset for
+  the fuel collector (`env -u GH_TOKEN` is now on the workflow's `run:` line) and set for the Receita checker, which
+  needs it for its issue.
+- Visible differences, all in text no code reads: the job log prefix is `publish-data-file:` (the lines `pushed to
+  'data'` and `nothing changed; no commit` are unchanged); the `data` commit message ends `(exit N)` instead of
+  `(checker exit N)` / `(collector exit N)`; an `ls-remote` failure says `nothing run`; a second push rejection names
+  the full path (`receita/version.json not published`); the temporary directory is `curitibai-publish.XXXXXX` instead of
+  `curitibai-receita.XXXXXX` / `curitibai-fuel.XXXXXX`.
+- New guard: FILE must be `receita/version.json` or `fuel/curitiba.json`, and fewer than three arguments are refused;
+  both exit 2 before any git command. `test/workflows.test.ts` checks each workflow's exact `run:` line, runs both
+  with stubbed `git` and `node` (token absent for fuel, present for Receita, the command's exit code kept) and checks
+  the refusals. ADR 0007, `docs/development.md` and `docs/sources.md` name the new script.
 
 ## 0.107.0 - 2026-12-09
 
