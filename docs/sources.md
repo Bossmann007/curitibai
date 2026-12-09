@@ -1939,6 +1939,16 @@ this one; the first scheduled run after merge shows it.
     "Atendimento Secretária: <name>" and "Atendimento Secretaria: <name>" are still hidden. The six layers as read live
     for 0.103.0 (2026-12-09, kept out of the repository; no new request), run through the new filters give exactly the hours of 0.103.0 for all six
     layers, with no marker. The filter functions themselves did not change.
+  - **v0.107.0** (the Security Reviewer's F1 on 0.104.0): the layer 65 desk label is kept only when everything after its
+    colon, to the end of the text the filter reads, is hours: day numbers (2ª), times (9h, 8h30, 12:00), "às", "a",
+    "à", "e", "das", "de", "feira" and punctuation, and it starts with a digit (a dash before it allowed). Since 0.104.0
+    one digit was enough, so "Atendimento Secretaria: 9h Fulana de Tal", ": 9h às 12h - Fulana", ": 9h às 12h com a
+    Fulana" and ": 2ª a 6ª feira Fulana" showed a name; they are now hidden. Each word is checked on its own (no
+    letter class), so a name spelled only with the letters of those words ("Edda") is hidden too. Layer 65 as read for
+    0.103.0 gives the same hours. Known per-line limit, as for every type with the person filter: a name alone on its
+    own line, two or more lines after the label, after the hours lines, passes when another line of the record was
+    already hidden (otherwise the whole record falls back to one marker); weekday-first hours ("-Sábado, …") after
+    the label still fail closed to one marker.
   - Left out: 17 Fundação (two of its three records repeat layers 31 and 48), 42 Unidade População em Situação de Rua
     and 43 Unidade de Atendimento ao Migrante e Itinerante (a transit house in substance), as the approved spec says.
 - **Query:** one fixed URL per layer: `where=1=1` (since v0.60 `horta comunitaria` sends a fixed `tipo_equi` filter instead), a fixed `outFields` list (`indfiscal`, `dep_admin`, `site`,

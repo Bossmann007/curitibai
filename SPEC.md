@@ -2,7 +2,8 @@
 
 Asked by the principles Part A audit of merged PR 141 (FAIL, reuse): `scripts/publish-fuel-prices.sh` was a copy of
 `scripts/publish-receita-version.sh` that changed only the file, the commit label and the command, and ADR 0007 gave no
-reason for one script per writer. **This change publishes nothing**: no workflow run, no tag, no merge.
+reason for one script per writer. **This change publishes nothing**: no workflow run, no tag, no merge. Merged with main at 668f2cf (0.107.0); 0.108.0
+and 0.109.0 (PR 145) are taken by open work, so 0.110.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
