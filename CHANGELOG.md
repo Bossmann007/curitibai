@@ -46,7 +46,7 @@ main is 0.100.0 (PR 140) and 0.101.0 is taken by the open `school_ideb` pull req
   No ANP file or real subset on `main`; `scripts/check-no-catalog` and `.gitignore` now also cover `fuel/`.
 - Size, measured on a rebuilt `dist/` over stdio, main 0.100.0 (`cc33470`) before and this version after: descriptions 8,886 to 9,178 of 9,600 (`fuel_prices` 292; no other description cut);
   name, description and `inputSchema` 36,416 to 37,259 of 50,000; whole `tools/list` 121,656 to 123,859 of 160,000;
-  packed 194,584 to 198,510 of 252,000 bytes. No ceiling changed.
+  packed 194,584 to 198,527 of 252,000 bytes. No ceiling changed.
 - Tests: the collector against a synthetic CSV in the real header layout (BOM, CRLF, quotes, a planted company name and
   CNPJ, a non-Curitiba row, a Curitiba of another state, a malformed price, an impossible date): only Curitiba PR rows
   and the listed fields, GET only with the project User-Agent and no redirect, robots first, 5 s gaps, a 403 stops the
