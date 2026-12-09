@@ -199,7 +199,7 @@ export function inDir(dir: string, name: string): string {
 
 const EXCLUSIVE = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0);
 const READ = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0);
-/** The lock only: read its pid and set its mtime (Windows needs write access for that); never creates or truncates. */
+/** The lock only: read its pid and set its mtime; never creates or truncates. */
 const LOCK_RW = constants.O_RDWR | (constants.O_NOFOLLOW ?? 0);
 
 function removeQuietly(path: string): void {

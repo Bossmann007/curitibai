@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { X509Certificate } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import type { RequestListener } from "node:http";
 import { createServer, type Server } from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -82,11 +83,11 @@ describe("TLS with a server that sends only its leaf (synthetic chain)", () => {
     csr(name, host);
     sign(name, signer, `subjectAltName=DNS:${host}\nextendedKeyUsage=serverAuth\nauthorityKeyIdentifier=keyid\n`, ++serial);
   }
-  async function serve(leafName: string): Promise<number> {
-    const server = createServer({ key: pem(`${leafName}.key`), cert: pem(`${leafName}.pem`) }, (_req, res) => {
-      res.writeHead(200, { "content-length": "2" });
-      res.end("ok");
-    });
+  async function serve(leafName: string, handler: RequestListener = (_req, res) => {
+    res.writeHead(200, { "content-length": "2" });
+    res.end("ok");
+  }): Promise<number> {
+    const server = createServer({ key: pem(`${leafName}.key`), cert: pem(`${leafName}.pem`) }, handler);
     servers.push(server);
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
     return (server.address() as { port: number }).port;
@@ -105,6 +106,19 @@ describe("TLS with a server that sends only its leaf (synthetic chain)", () => {
   afterAll(() => {
     for (const s of servers) s.close();
     rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("ends a download whose body stalls at the timeout: a total deadline, not an idle one (the ideb lock relies on it)", async () => {
+    const port = await serve("leaf", (_req, res) => {
+      res.writeHead(200, { "content-length": "1000" });
+      res.write("x".repeat(10));
+    });
+    const res = await inepRequest(URL_, "GET", 300, { ca: [pem("root.pem"), pem("inter.pem")], connect: { host: "127.0.0.1", port } });
+    const started = Date.now();
+    await expect((async () => {
+      for await (const _chunk of res.body) void _chunk;
+    })()).rejects.toThrow();
+    expect(Date.now() - started).toBeLessThan(2000);
   });
 
   it("verifies with the extra intermediate added to the roots", async () => {

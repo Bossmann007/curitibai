@@ -22,7 +22,8 @@ nothing. (Main is 0.107.0; PR 145 takes 0.109.0.)
   pid, through a new tests-only `pid` hook) asking mid-download: its `.part` stays and the second process makes no
   request (failed before the fix; passes at 6 minutes per download before the fix, so it is the staleness that fails);
   and a lock taken over by another live pid mid-job is left in place (failed before the fix). `test/no-writes.test.ts`
-  allows `futimesSync` in `src/sources/ideb.ts`.
+  allows `futimesSync` in `src/sources/ideb.ts`. `test/inepTls.test.ts`: a body that stalls after its first bytes ends
+  at the request's timeout (a total deadline, which the stamp interval relies on).
 
 ## 0.107.0 - 2026-12-09
 

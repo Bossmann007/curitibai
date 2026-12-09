@@ -18,7 +18,8 @@ minutes each), the lock was stamped only when taken, and the job removed it at i
 1. `src/sources/ideb.ts`: the lock is stamped with the module clock when taken and before each download, only while it
    still holds our pid; the job's end removes it only when it still holds our pid. `LOCK_STALE_MS` is unchanged.
 2. A tests-only `pid` field in `setIdebTestHooks`, so a test can act as a second live process.
-3. `test/no-writes.test.ts` allows `futimesSync` in `src/sources/ideb.ts`.
+3. `test/no-writes.test.ts` allows `futimesSync` in `src/sources/ideb.ts`; `test/inepTls.test.ts` pins that a stalled
+   body ends at the request's timeout.
 4. Version 0.108.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.108.0.
 
 ## Out of scope

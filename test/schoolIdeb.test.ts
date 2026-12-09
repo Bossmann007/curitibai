@@ -41,7 +41,6 @@ import { makeInepZip, makeSheet, makeXlsx, makeZip, SCHOOLS, YEARS } from "./ide
 
 const ZIP_2025 = makeInepZip("anos_iniciais", 2025, makeXlsx(SCHOOLS));
 const LM = "Wed, 05 Aug 2026 20:14:35 GMT";
-/** Stands for another live process that shares the temp folder. */
 const OTHER_LIVE_PID = process.ppid;
 
 interface Served {
