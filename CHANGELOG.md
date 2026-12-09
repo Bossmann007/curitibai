@@ -2,6 +2,22 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.119.0 - 2026-12-09
+
+Checks the Receita Federal pilot calculator 1.7.3 / base V0074 (issue 108) against `tax_reform_curitiba`. Same tool
+code; its live 2026 rates changed (below). 31 tools. Publishes nothing. (Merged with main at 0.118.0, `44f6a2b`, so 0.119.0.)
+
+- The public 1.7.3 code changes nothing the tool reads. Its diff is a version bump and migration V0074, which only moves validity dates
+  in two tables used by the NFS-e service, not by the open-data routes. Live `versao`, NBS and cClassTrib lists match
+  what the tool parses. Recorded in `docs/sources.md`.
+- Found while checking, not in the public 1.7.3 diff (cause not verified): between 2026-11-23 and 2026-12-09 the hosted
+  rates for 2026 became CBS 11.3 (with `aliquotaPropria` 11.2, `formaAplicacao` `SUBSTITUICAO`), IBS UF 0.05 and IBS
+  municipal 0.05 (checked for 2026-12-09), against 0.9 / 0.1 / 0.0 before. The repo's base at tag 1.7.3 still has the
+  old values. So `cbs_pct` for a 2026 date is now 11.3, with `simulated: false`. The municipal 2027 rate, missing before, is now served and still
+  flagged as simulated. The tool still returns the reference rate; the own rate is not returned (open, owner's call).
+- A test pins that a federal answer with `aliquotaPropria` and `formaAplicacao` still yields `cbs_pct` from
+  `aliquotaReferencia`.
+
 ## 0.118.0 - 2026-12-09
 
 Closes the three low residuals the Change Reviewer and the Security Reviewer left on the `school_ideb` download lock

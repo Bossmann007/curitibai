@@ -1,37 +1,32 @@
-# SPEC: v0.118.0 The `school_ideb` lock release and removals check ownership, and a leftover side file does not stop the take
+# SPEC: v0.119.0 Receita calculator 1.7.3 / V0074 checked against `tax_reform_curitiba`
 
-Asked by the low residuals the Change Reviewer and the Security Reviewer left on merged PR 152 (`school_ideb` lock,
-0.117.0), availability only. **This change publishes nothing**: no workflow run, no tag, no merge.
+Asked by issue 108, which the monthly `receita-version` workflow opened. The Receita Federal pilot calculator moved
+from app 1.7.2-0d9b30c1 (base V0073, 2026-11-09, regular 1.7.2, simples 1.0.2) to app 1.7.3-a286b4b3 (base V0074,
+2026-11-26, regular 1.7.3, simples 1.0.2). **This change publishes nothing**: no workflow run, no tag, no merge.
+It is merged with main at 44f6a2b (0.118.0), so 0.119.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-R1: releasing the lock must never remove a lock another process took after this one read the pid. R2: a job that lost
-its lock must not remove the zip or older editions' cache files. R3: a lock side file a crashed process with this pid
-left must not stop the take.
+Find out whether 1.7.3 / V0074 changed anything `tax_reform_curitiba` depends on: the 2027+ rates (flagged as simulated),
+the codes, or the answer shape. Record what was compared and when.
 
 ## Changes
 
-1. `src/sources/ideb.ts` `releaseOwnLock`: the lock is opened (`READ`), its pid read and the fd held open; when the pid
-   is ours, `removeIfJudged` renames it aside and removes it only when the moved file has the inode and device of the
-   open one, else links it back. `takeLock` uses the same `removeIfJudged` for its takeover.
-2. `fetchEdition`: `ownLockOrAbort` before removing the zip after extraction and before removing older editions' cache
-   files.
-3. `createSideFile`: `createExclusive` failing with `EEXIST` on a side name tries the next sequence number, up to 64
-   names; any other error still fails the take. The leftover file is not removed.
-4. Version 0.118.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.118.0.
+1. `docs/sources.md`, `tax_reform_curitiba` table: a "Checked on 2026-12-09" row with the release diff, the live answers,
+   the rate drift that the public 1.7.3 diff does not contain (cause not verified), and the open item on `aliquotaPropria` / `formaAplicacao`.
+2. `test/taxReform.test.ts`: a federal answer that also carries `aliquotaPropria` and `formaAplicacao` (the shape served
+   on 2026-12-09, with invented values) still gives `cbs_pct` from `aliquotaReferencia`.
+3. Version 0.119.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.119.0.
 
 ## Out of scope
 
-The INEP extra-CA code (`inepRequest`, `inepTrustedCas`), `LOCK_STALE_MS`, the tool's answers and descriptions, a
-fallback for file systems without hard links, and the small window between a job's ownership check and its next
-rename or removal (no cross-process lock primitive in Node without a native module).
+Returning `aliquotaPropria` / `formaAplicacao`: that changes the output schema, so it waits for the owner. The tool
+code (its live 2026 rates changed at the source, not here). The calculation `POST`. The NCM list, which was not fetched live.
 
 ## Check
 
 - `scripts/verify` exit 0.
-- The test commit fails before the fix (four tests: a lock replaced after the release reads its pid is removed; the
-  other process's zip and an older edition's file are removed after the lock is lost; a leftover side file with this
-  pid leaves the stage downloading). All four pass after it.
+- The new test passes: the tool reads the served shape without a code change, so no test fails before this PR.
