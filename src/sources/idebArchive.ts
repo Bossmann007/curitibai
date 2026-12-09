@@ -182,35 +182,59 @@ export async function* elements(bytes: AsyncIterable<Buffer>, tag: string): Asyn
   const close = `</${tag}>`;
   let buf = "";
   let carry = "";
+  // For an unfinished element at buf[0]: the index of its opening tag's `>` once seen (-1 before), and where to resume
+  // searching, so a large element arriving in many chunks is scanned once, not once per chunk.
+  let gtAt = -1;
+  let resume = 0;
   const scan = function* (final: boolean): Generator<string> {
     for (;;) {
       const s = findOpen(buf, open);
       if (s < 0) {
         // Keep a tail that may hold the start of an opening tag.
         buf = final ? "" : buf.slice(Math.max(0, buf.length - open.length));
+        gtAt = -1;
+        resume = 0;
         return;
       }
-      const gt = buf.indexOf(">", s);
-      if (gt < 0) break;
+      if (s > 0) {
+        buf = buf.slice(s);
+        gtAt = -1;
+        resume = 0;
+      }
+      let gt = gtAt;
+      if (gt < 0) {
+        gt = buf.indexOf(">", resume);
+        if (gt < 0) {
+          resume = buf.length;
+          break;
+        }
+      }
       if (buf[gt - 1] === "/") {
-        yield buf.slice(s, gt + 1);
+        yield buf.slice(0, gt + 1);
         buf = buf.slice(gt + 1);
+        gtAt = -1;
+        resume = 0;
         continue;
       }
-      const e = buf.indexOf(close, gt);
-      if (e < 0) break;
-      yield buf.slice(s, e + close.length);
+      const e = buf.indexOf(close, Math.max(gt + 1, resume));
+      if (e < 0) {
+        gtAt = gt;
+        resume = Math.max(gt + 1, buf.length - close.length + 1);
+        break;
+      }
+      yield buf.slice(0, e + close.length);
       buf = buf.slice(e + close.length);
+      gtAt = -1;
+      resume = 0;
     }
-    const s = findOpen(buf, open);
-    if (s > 0) buf = buf.slice(s);
     if (buf.length > MAX_ELEMENT_CHARS) throw new ArchiveError("element too large");
     if (final && buf.length > 0) throw new ArchiveError("truncated XML");
   };
   for await (const chunk of bytes) {
     const text = decoder.write(chunk);
     if (DECLARATION.test(carry + text)) throw new ArchiveError("XML declares a DTD or entity");
-    carry = text.slice(-16);
+    // The tail of everything seen so far, so a marker split over several small chunks is still caught.
+    carry = (carry + text).slice(-16);
     buf += text;
     yield* scan(false);
   }
@@ -221,8 +245,8 @@ export async function* elements(bytes: AsyncIterable<Buffer>, tag: string): Asyn
 }
 
 /** Index of `<tag` followed by whitespace, `>` or `/` (so `<row` does not match `<rows`), or -1. */
-function findOpen(buf: string, open: string): number {
-  let from = 0;
+function findOpen(buf: string, open: string, start = 0): number {
+  let from = start;
   for (;;) {
     const i = buf.indexOf(open, from);
     if (i < 0) return -1;
@@ -233,15 +257,60 @@ function findOpen(buf: string, open: string): number {
   }
 }
 
+/** One child element found by `children`: its attributes text, its content (undefined when self-closing), its span. */
+interface Child {
+  attrs: string;
+  inner: string | undefined;
+  start: number;
+  end: number;
+}
+
+/**
+ * Each `<tag …>…</tag>` or `<tag …/>` in `xml`, in order, found with indexOf only: every search starts after the last
+ * match, so the work is linear in the input (no backtracking regex on untrusted XML). The tag must not nest in
+ * itself (true of `<c>`, `<v>`, `<t>`, `<rPh>`). An unclosed one is refused.
+ */
+function* children(xml: string, tag: string): Generator<Child> {
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
+  let from = 0;
+  for (;;) {
+    const s = findOpen(xml, open, from);
+    if (s < 0) return;
+    const gt = xml.indexOf(">", s);
+    if (gt < 0) throw new ArchiveError("malformed XML");
+    if (xml[gt - 1] === "/") {
+      yield { attrs: xml.slice(s + open.length, gt - 1), inner: undefined, start: s, end: gt + 1 };
+      from = gt + 1;
+      continue;
+    }
+    const e = xml.indexOf(close, gt + 1);
+    if (e < 0) throw new ArchiveError("malformed XML");
+    yield { attrs: xml.slice(s + open.length, gt), inner: xml.slice(gt + 1, e), start: s, end: e + close.length };
+    from = e + close.length;
+  }
+}
+
+/** The text of every `<t>` in `xml`, joined and decoded. */
+function textRuns(xml: string): string {
+  let s = "";
+  for (const t of children(xml, "t")) s += xmlText(t.inner ?? "");
+  return s;
+}
+
 /** Shared strings (`xl/sharedStrings.xml`): the text of each `<si>`, runs joined, phonetic runs left out. */
 export async function sharedStrings(bytes: AsyncIterable<Buffer>, maxCount: number): Promise<string[]> {
   const out: string[] = [];
   for await (const si of elements(bytes, "si")) {
     if (out.length >= maxCount) throw new ArchiveError("too many shared strings");
-    const body = si.replace(/<rPh\b[\s\S]*?<\/rPh>/g, "");
-    let s = "";
-    for (const m of body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)) s += xmlText(m[1]!);
-    out.push(s);
+    // Phonetic runs (`<rPh>`) are left out.
+    let body = "";
+    let from = 0;
+    for (const r of children(si, "rPh")) {
+      body += si.slice(from, r.start);
+      from = r.end;
+    }
+    out.push(textRuns(body + si.slice(from)));
   }
   return out;
 }
@@ -252,19 +321,17 @@ export type Row = Map<string, { text: string; isString: boolean }>;
 /** The cells of one `<row>` element, shared strings resolved. */
 export function parseRow(row: string, strings: string[]): Row {
   const cells: Row = new Map();
-  for (const m of row.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-    const attrs = m[1]!;
+  for (const c of children(row, "c")) {
+    const attrs = c.attrs;
     const ref = /\br="([A-Z]{1,3})\d+"/.exec(attrs)?.[1];
     if (!ref) continue;
     const type = /\bt="([a-zA-Z]+)"/.exec(attrs)?.[1] ?? "n";
-    const inner = m[2] ?? "";
+    const inner = c.inner ?? "";
     if (type === "inlineStr") {
-      let s = "";
-      for (const t of inner.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)) s += xmlText(t[1]!);
-      cells.set(ref, { text: s, isString: true });
+      cells.set(ref, { text: textRuns(inner), isString: true });
       continue;
     }
-    const v = /<v>([\s\S]*?)<\/v>/.exec(inner)?.[1];
+    const v = children(inner, "v").next().value?.inner;
     if (v === undefined) continue;
     if (type === "s") {
       const idx = Number(v);
@@ -320,6 +387,10 @@ export interface IdebTable {
 }
 
 /** The workbook does not have the columns or values this tool reads: a new release is needed. */
+/** Cache bounds (the cache reader refuses more): a longer name is cut, more Curitiba rows is a layout change. */
+export const MAX_NAME_CHARS = 300;
+export const MAX_SCHOOLS = 5000;
+
 export class LayoutError extends Error {
   constructor(readonly reason: string) {
     super(`layout changed: ${reason}`);
@@ -390,9 +461,10 @@ export async function curitibaRows(inner: ByteSource, edition: number): Promise<
     if (!/^\d{8}$/.test(code)) throw new LayoutError("ID_ESCOLA is not 8 digits");
     if (name.trim() === "") throw new LayoutError("NO_ESCOLA empty");
     if (!(NETWORKS as readonly string[]).includes(network)) throw new LayoutError("unknown REDE");
+    if (schools.length >= MAX_SCHOOLS) throw new LayoutError(`more than ${MAX_SCHOOLS} Curitiba rows`);
     schools.push({
       inep_code: code,
-      name,
+      name: name.length > MAX_NAME_CHARS ? `${name.slice(0, MAX_NAME_CHARS - 1)}…` : name,
       network: network as Network,
       observed: cols.obs.map(([, c]) => idebValue(row.get(c))),
       target: cols.obs.map(([y]) => {

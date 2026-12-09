@@ -21,7 +21,10 @@ import {
 import {
   ArchiveError,
   bufferSource,
+  elements,
   extractCuritiba,
+  MAX_NAME_CHARS,
+  parseRow,
   findEntry,
   inflateEntry,
   listEntries,
@@ -131,6 +134,64 @@ describe("school_ideb archive reading (synthetic zip)", () => {
     expect(xmlText("A &amp; B &boom; &#65; &nbsp;")).toBe("A & B &boom; A &nbsp;");
     const strings = await sharedStrings(Readable.from([Buffer.from("<sst><si><t>x &boom; y</t></si></sst>")]), 10);
     expect(strings).toEqual(["x &boom; y"]);
+  });
+
+  it("reads hostile XML in linear time: a 1 MiB row of unclosed or tiny cells takes well under a second", async () => {
+    const unclosed = "<row>" + "<c>".repeat(340_000) + "</row>"; // about 1 MiB, under MAX_ELEMENT_CHARS
+    let t = performance.now();
+    expect(() => parseRow(unclosed, [])).toThrow(ArchiveError);
+    expect(performance.now() - t).toBeLessThan(1000);
+    const openV = "<row>" + '<c r="A1"><v>'.repeat(80_000) + "</row>";
+    t = performance.now();
+    expect(() => parseRow(openV, [])).toThrow(ArchiveError);
+    expect(performance.now() - t).toBeLessThan(1000);
+    const openT = "<si>" + "<t>".repeat(340_000) + "</si>";
+    t = performance.now();
+    await expect(sharedStrings(Readable.from([Buffer.from(`<sst>${openT}</sst>`)]), 10)).rejects.toBeInstanceOf(ArchiveError);
+    expect(performance.now() - t).toBeLessThan(1000);
+    // Well-formed but large: 30 rows of about 1 MiB each, arriving in 16 KiB chunks, parse in linear time overall.
+    const row = "<row>" + '<c r="A1" t="n"><v>1</v></c>'.repeat(37_000) + "</row>";
+    const sheet = Buffer.from(`<sheetData>${row.repeat(30)}</sheetData>`);
+    const chunks = Array.from({ length: Math.ceil(sheet.length / 16_384) }, (_, i) => sheet.subarray(i * 16_384, (i + 1) * 16_384));
+    t = performance.now();
+    let rows = 0;
+    for await (const r of elements(Readable.from(chunks), "row")) {
+      expect(parseRow(r, []).get("A")?.text).toBe("1");
+      rows++;
+    }
+    expect(rows).toBe(30);
+    expect(performance.now() - t).toBeLessThan(3000);
+  });
+
+  it("gives the same elements whatever the chunk size (elements split mid-tag, with self-closing children)", async () => {
+    const xml = Buffer.from(
+      '<sst><si><t xml:space="preserve">a &amp; b</t><rPh sb="0"><t>x</t></rPh></si><si><r><rPr><b/></rPr><t>c</t></r><r><t>d</t></r></si>' +
+        "<si><t/></si><si><t>é ç ã</t></si></sst>",
+    );
+    const whole = await sharedStrings(Readable.from([xml]), 10);
+    expect(whole).toEqual(["a & b", "cd", "", "é ç ã"]);
+    for (const size of [1, 2, 3, 5, 7, 13]) {
+      const parts = Array.from({ length: Math.ceil(xml.length / size) }, (_, i) => xml.subarray(i * size, (i + 1) * size));
+      expect(await sharedStrings(Readable.from(parts), 10), `chunk ${size}`).toEqual(whole);
+    }
+    const sheet = Buffer.from(makeSheet(SCHOOLS).sheet);
+    const all: string[] = [];
+    for await (const r of elements(Readable.from([sheet]), "row")) all.push(r);
+    for (const size of [1, 7, 64]) {
+      const parts = Array.from({ length: Math.ceil(sheet.length / size) }, (_, i) => sheet.subarray(i * size, (i + 1) * size));
+      const got: string[] = [];
+      for await (const r of elements(Readable.from(parts), "row")) got.push(r);
+      expect(got, `chunk ${size}`).toEqual(all);
+    }
+  });
+
+  it("refuses a DTD marker split across three or more small chunks", async () => {
+    const parts = ["<?xml?>", "<!D", "OC", "TY", "PE w>", "<row><c/></row>"].map((s) => Buffer.from(s));
+    await expect(
+      (async () => {
+        for await (const _ of elements(Readable.from(parts), "row")) void _;
+      })(),
+    ).rejects.toThrow(/DTD or entity/);
   });
 
   it("finds columns by INEP's header names and fails layout_changed when one is missing", async () => {
@@ -328,6 +389,45 @@ describe("school_ideb tool", () => {
     calls.length = 0;
     await call({ stage: "anos_iniciais" });
     await idebJobDone();
+    expect(calls).toEqual([]);
+  });
+
+  it("a school name over 300 characters is cut, so the cache reads back and is not downloaded again", async () => {
+    const long = [{ ...SCHOOLS[0]!, name: "ESCOLA " + "LONGA ".repeat(80) }];
+    const calls = fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: makeInepZip("anos_iniciais", 2025, makeXlsx(long)) } });
+    const out = await ready({ stage: "anos_iniciais" });
+    expect(out.data.schools[0]!.name).toHaveLength(MAX_NAME_CHARS);
+    expect(out.data.schools[0]!.name.endsWith("…")).toBe(true);
+    calls.length = 0;
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(calls).toEqual([]);
+  });
+
+  it("more Curitiba rows than the cache holds is a layout change, not a file written and downloaded on every call", async () => {
+    const many = Array.from({ length: 5001 }, (_, i) => ({ ...SCHOOLS[1]!, code: String(41100000 + i) }));
+    const calls = fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: makeInepZip("anos_iniciais", 2025, makeXlsx(many)) } });
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    const res = await call({ stage: "anos_iniciais" });
+    expect(errorOf(res), JSON.stringify(res.content)).toMatchObject({ error: "layout_changed" });
+    expect(readdirSync(idebDir()).filter((f) => f.endsWith(".json"))).toEqual([]);
+    calls.length = 0;
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(calls).toEqual([]);
+  });
+
+  it("a filtered table over the cache file's 1 MiB is refused before it is written, then not downloaded again at once", async () => {
+    const big = Array.from({ length: 4000 }, (_, i) => ({ ...SCHOOLS[1]!, code: String(41100000 + i), name: "N".repeat(290) }));
+    const calls = fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: makeInepZip("anos_iniciais", 2025, makeXlsx(big)) } });
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    const res = await call({ stage: "anos_iniciais" });
+    expect(errorOf(res), JSON.stringify(res.content)).toMatchObject({ error: "layout_changed" });
+    expect(readdirSync(idebDir())).toEqual([]);
+    calls.length = 0;
+    await call({ stage: "anos_iniciais" });
     expect(calls).toEqual([]);
   });
 

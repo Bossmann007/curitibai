@@ -13,6 +13,8 @@ import {
   curitibaRows,
   inflateEntry,
   LayoutError,
+  MAX_NAME_CHARS,
+  MAX_SCHOOLS,
   MAX_XLSX_BYTES,
   NETWORKS,
   STAGES,
@@ -245,19 +247,44 @@ const CacheFile = z.object({
     .array(
       z.object({
         inep_code: z.string().regex(/^\d{8}$/),
-        name: z.string().min(1).max(300),
+        name: z.string().min(1).max(MAX_NAME_CHARS),
         network: z.enum(NETWORKS),
         observed: z.array(Value),
         target: z.array(Value),
       }),
     )
-    .max(5000),
+    .max(MAX_SCHOOLS),
 });
 export type IdebCache = z.infer<typeof CacheFile>;
 export type RefreshError = NonNullable<IdebCache["refresh_error"]>;
 
 /** After a failed refresh the cache is used as it is and INEP is asked again only after this long. */
 export const REFRESH_RETRY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The cache in `json` if the reader accepts it, else null. Every write goes through the same check, so a file that
+ * is written is a file that reads back (one that did not would be downloaded again on every call).
+ */
+function acceptedCache(json: string, stage: Stage, edition: number): IdebCache | null {
+  if (Buffer.byteLength(json, "utf8") > MAX_CACHE_BYTES) return null;
+  let parsed: IdebCache;
+  try {
+    parsed = CacheFile.parse(JSON.parse(json));
+  } catch {
+    return null;
+  }
+  if (parsed.stage !== stage || parsed.edition !== edition) return null;
+  if (parsed.schools.some((s) => s.observed.length !== parsed.years.length || s.target.length !== parsed.years.length)) return null;
+  if (parsed.source_url !== zipUrl(stage, parsed.edition)) return null;
+  return parsed;
+}
+
+/** Writes the cache file, refusing (LayoutError) one the reader would not accept. */
+async function writeCache(dir: string, cache: IdebCache): Promise<void> {
+  const json = JSON.stringify(cache);
+  if (!acceptedCache(json, cache.stage, cache.edition)) throw new LayoutError("the filtered table does not fit the cache file");
+  await writeAtomic(dir, `ideb-${cache.stage}-${cache.edition}.json`, json);
+}
 
 /** The newest valid cache for the stage, or null. An unreadable or invalid file is removed and treated as missing. */
 function readCache(dir: string, stage: Stage): IdebCache | null {
@@ -274,10 +301,8 @@ function readCache(dir: string, stage: Stage): IdebCache | null {
         if (!st.isFile() || st.size > MAX_CACHE_BYTES) throw new Error("bad cache");
         const buf = Buffer.alloc(st.size);
         readSync(fd, buf, 0, st.size, 0);
-        const parsed = CacheFile.parse(JSON.parse(buf.toString("utf8")));
-        if (parsed.stage !== stage || parsed.edition !== Number(m[2])) throw new Error("bad cache");
-        if (parsed.schools.some((s) => s.observed.length !== parsed.years.length || s.target.length !== parsed.years.length)) throw new Error("bad cache");
-        if (parsed.source_url !== zipUrl(stage, parsed.edition)) throw new Error("bad cache");
+        const parsed = acceptedCache(buf.toString("utf8"), stage, Number(m[2]));
+        if (!parsed) throw new Error("bad cache");
         return parsed;
       } finally {
         closeSync(fd);
@@ -488,7 +513,7 @@ async function fetchEdition(dir: string, stage: Stage, edition: number): Promise
     years: table.years,
     schools: table.schools,
   };
-  await writeAtomic(dir, `ideb-${stage}-${edition}.json`, JSON.stringify(cache));
+  await writeCache(dir, cache);
   // Older editions of this stage are replaced.
   for (const f of readdirSync(dir)) {
     const m = /^ideb-(anos_iniciais|anos_finais)-(20\d{2})\.json$/.exec(f);
@@ -517,7 +542,7 @@ function refreshCode(err: unknown): RefreshError {
 
 /** Rewrites the stage's cache with these fields changed (checked_at, retry and error marks). */
 async function updateCache(dir: string, cache: IdebCache, fields: Partial<IdebCache>): Promise<void> {
-  await writeAtomic(dir, `ideb-${cache.stage}-${cache.edition}.json`, JSON.stringify({ ...cache, ...fields }));
+  await writeCache(dir, { ...cache, ...fields });
 }
 
 /**
