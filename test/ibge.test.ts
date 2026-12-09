@@ -28,12 +28,14 @@ const rowOf = (localidade: string | number, year: Record<string, unknown>, notas
 });
 
 describe("topics", () => {
-  it("map six topics to a few distinct indicator ids each", () => {
+  // 20 at most: territory holds 19 since 0.98.1 (every Panorama, Sinopse and Frota indicator with a Curitiba figure); its
+  // answer is about 19 KB as a whole tools/call result, measured live (CHANGELOG 0.98.1).
+  it("map six topics to at most 20 distinct indicator ids each", () => {
     expect([...TOPICS]).toEqual(["population", "work_income", "economy", "education", "health", "territory"]);
     const all = TOPICS.flatMap((t) => TOPIC_INDICATORS[t]);
     for (const t of TOPICS) {
       expect(TOPIC_INDICATORS[t].length, t).toBeGreaterThan(0);
-      expect(TOPIC_INDICATORS[t].length, t).toBeLessThanOrEqual(12);
+      expect(TOPIC_INDICATORS[t].length, t).toBeLessThanOrEqual(20);
     }
     expect(new Set(all).size).toBe(all.length);
     expect(all.every((id) => Number.isSafeInteger(id) && id > 0)).toBe(true);
@@ -49,8 +51,51 @@ describe("topics", () => {
     expect(TOPIC_INDICATORS.economy).toContain(47001); // PIB per capita
     expect(TOPIC_INDICATORS.work_income).toContain(60037); // rendimento de até 1/2 salário mínimo
     expect(TOPIC_INDICATORS.education).toEqual(expect.arrayContaining([60045, 30277, 78187, 78192, 78197]));
-    expect(TOPIC_INDICATORS.population).toContain(30255); // IDH, no Curitiba row
+    expect(TOPIC_INDICATORS.population).toContain(329756); // IDHM (pesquisa 10111)
     expect(TOPIC_INDICATORS.territory).toContain(29169); // código do município
+  });
+
+  // The pesquisa of every id, from IBGE's metadata route (`pesquisa_id`, read 2026-12-09), and the pesquisas checked that
+  // day to publish municipal figures (`/pesquisas/{id}`: `contexto` with the municipal level, and a Curitiba row read).
+  // 0.98.0 listed 30255, the IDH of pesquisa 37 "Índice de Desenvolvimento Humano", whose `contexto` "1000" is countries
+  // only: it could never have a Curitiba row, and the answer said IBGE had no IDH for Curitiba. A new id must be added
+  // here with its pesquisa, so a country-level one cannot slip in again.
+  const PESQUISA_OF: Readonly<Record<number, number>> = {
+    5908: 13, 5913: 13, // Censo escolar - sinopse
+    29763: 19, 29765: 19, // Cadastro Central de Empresas
+    28141: 21, 29749: 21, // Finanças públicas
+    28120: 22, 28122: 22, 28128: 22, 28130: 22, // Frota de veículos
+    25207: 23, // Censo 2010
+    29167: 33, 29168: 33, 29169: 33, 29171: 33, 77861: 33, 60409: 33, 91245: 33, 91247: 33, // Sinopse municipal
+    47001: 38, // Produto Interno Bruto dos Municípios
+    30279: 39, // Taxa de mortalidade infantil
+    30277: 40, 78187: 40, 78188: 40, 78189: 40, 78192: 40, 78193: 40, 78194: 40, 78195: 40, 78197: 40, 78199: 40, 78200: 40, // IDEB
+    // Panorama municipal
+    60029: 10058, 60030: 10058, 60031: 10058, 60032: 10058, 60036: 10058, 60037: 10058, 60045: 10058, 60048: 10058,
+    87529: 10058, 87530: 10058, 93371: 10058, 95335: 10058, 95336: 10058, 95337: 10058,
+    329756: 10111, // Índice de Desenvolvimento Humano municipal
+  };
+  // Curitiba's latest value of each id added in 0.98.1, read live 2026-12-09 (`/{ids}/resultados/4106902`):
+  // 329756 2010 0.823 | 60036 2022 66.90 | 60048 2025 40.46 | 29749 2025 14541135875.9 | 78195 2025 7.2 | 78200 2023 6.7
+  // (2025 "-") | 60032 2024 31.9 | 60029 2022 85.38 | 60030 2022 96.91 | 60031 2010 59.1 | 93371 2010 1288 | 95336 2019
+  // 332.69 | 95337 2019 0.00 | 87529, 87530 2018 (text) | 60409 2017 curitibano | 91245, 91247 2024 Curitiba | 28120 2025
+  // 2003699 | 28122 2025 1207523 | 28128 2025 310972 | 28130 2025 7936. No Curitiba row: 78190, 78191, 78196, 78201.
+  const MUNICIPAL_PESQUISAS = new Set([13, 19, 21, 22, 23, 33, 38, 39, 40, 10058, 10111]);
+
+  it("take every id from a pesquisa with municipal figures, never a country-level one (30255, pesquisa 37)", () => {
+    const all = TOPICS.flatMap((t) => TOPIC_INDICATORS[t]);
+    expect(all).not.toContain(30255);
+    expect(Object.keys(NO_FIGURE_NOTES).map(Number)).not.toContain(30255);
+    for (const id of all) {
+      expect(PESQUISA_OF[id], `${id} has no recorded pesquisa`).toBeDefined();
+      expect(MUNICIPAL_PESQUISAS.has(PESQUISA_OF[id]!), `${id} is from pesquisa ${PESQUISA_OF[id]}`).toBe(true);
+    }
+    expect(MUNICIPAL_PESQUISAS.has(37)).toBe(false);
+  });
+
+  it("include the municipal IDH (329756) under population, labelled IDHM", () => {
+    expect(TOPIC_INDICATORS.population).toContain(329756);
+    expect(OWN_LABELS[329756]).toBe("Índice de Desenvolvimento Humano Municipal (IDHM)");
   });
 
   it("every relabelled id and every no-figure note belongs to a topic", () => {
@@ -135,6 +180,26 @@ describe("parseResults", () => {
   it("returns no rows for an id with no `res` list, and drops a year key that is empty", () => {
     expect(parseResults([{ id: 29171 }, { id: 25207, res: "x" }], IDS)).toEqual([]);
     expect(parseResults([rowOf("410690", { "": "1", "2024": "2" })], IDS)[0]!.values).toEqual([{ year: "2024", value: "2" }]);
+  });
+
+  it("reads the municipal IDH (329756) as IBGE serves it, and keeps only the ids asked for", () => {
+    // Shape and values of IBGE's answer for 329756, read live 2026-12-09 (`/329756/resultados/4106902`): localidade 410690,
+    // 1991 0.640, 2000 0.750, 2010 0.823. The second item (another id, same locality) must be dropped.
+    const live = [
+      { id: 329756, res: [{ localidade: "410690", res: { "1991": "0.640", "2000": "0.750", "2010": "0.823" }, notas: { "1991": null, "2000": null, "2010": null } }] },
+      { id: 30255, res: [{ localidade: "410690", res: { "2010": "0.999" }, notas: {} }] },
+    ];
+    expect(parseResults(live, [329756])).toEqual([
+      {
+        id: 329756,
+        values: [
+          { year: "1991", value: "0.640" },
+          { year: "2000", value: "0.750" },
+          { year: "2010", value: "0.823" },
+        ],
+        notes: [],
+      },
+    ]);
   });
 
   it("anything but an array is a format change: source_unavailable", () => {

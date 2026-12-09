@@ -1,83 +1,50 @@
-# SPEC: v0.98.0 `city_statistics`: Curitiba city-level IBGE indicators
+# SPEC: v0.98.1 `city_statistics`: the municipal IDH and the Panorama indicators left out
 
-Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas": `city_statistics` only after the IBGE terms are read and recorded; decisions 6 to 8 as the batch spec recommends). Decision 5 (IBGE terms) was resolved on 2026-12-09 by the Research Desk (no API-specific terms found; rules recorded in `docs/sources.md` and `docs/licences.md`). Topic mapping, decided by Enzo on 2026-12-09 in chat to Boss ("Traz todos os que ficaram de fora deve ter algum jeito"): bring back every indicator the first build left out. The spec is section 3.4 of the OpenBot batch spec `SPEC-new-tools-batch.md`, which is not in this repository.
-**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.97.0 (main at 8cbca68: bus transfer, PR 135, and `sus_medicines`, PR 136, are merged). The version is the next free minor above main: 0.98.0.
+Approved: Enzo 2026-12-09, in chat to Boss ("traz todos os que ficaram de fora"), after finding the IDH that the 0.98.0
+answer said IBGE did not have. Brief from Boss, 2026-12-09 (bug verified against `servicodados.ibge.gov.br`), with an
+addendum the same day (text values, fragment labels, failure-mode tests). **This change publishes nothing**: no workflow
+run, no tag, no merge. Based on main at 7333a7a (0.98.0); a patch, so 0.98.1.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-Answer "Qual a população / o salário médio de Curitiba?" with Curitiba's city-level figures from IBGE's indicators API,
-as IBGE publishes them, by topic. One new tool and one new host (`servicodados.ibge.gov.br`); the tool is new because
-nothing existing answers city totals: `place_at_point` `census` is the 2022 census of one sector
-([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)).
+`city_statistics` returns Curitiba's municipal IDH (IDHM) and every IBGE "Panorama" indicator with a Curitiba figure.
+0.98.0 listed 30255, the IDH of pesquisa 37, which covers countries only, and said IBGE had no IDH for Curitiba; the
+municipal IDH is 329756 (pesquisa 10111): 2010 0.823.
 
 ## Changes
 
-1. `src/sources/ibge.ts`: topic to indicator-id map (`TOPIC_INDICATORS`), the two URL builders (`{ids}/resultados/4106902`
-   and `{ids}`, ids joined by `%7C`), parsers for results and metadata, one host gate (5 s apart, 30 s queue limit), results
-   cached 24 h and metadata 7 days, cap 512 KB, same-host redirects on the indicators path only.
-2. `src/tools/cityStatistics.ts`: `city_statistics {topic}` with `topic` one of `population`, `work_income`, `economy`,
-   `education`, `health`, `territory`; answer `{data: {topic, indicators: [{id, label, unit, values: [{year, value}],
-   notes}], note}, source_url, fetched_at, license_note}`. Values are IBGE's text ("-" and "..." included), nothing computed.
-3. `src/config.ts`: `servicodados.ibge.gov.br` in `ALLOWED_HOSTS` (robots.txt 404, read 2026-12-09 and at the build).
-4. Wiring: `src/tools/index.ts`, `src/server.ts` instructions (IBGE named as a source and in the not-affiliated list),
-   `scripts/smoke.mjs`, `scripts/verify`, `test/fixtures/tool-contracts.json`, `test/fixtures/structured-outputs.json`,
-   two citizen-eval questions (q151, q152), `test/setup.ts`.
-5. Tests: `test/ibge.test.ts`, `test/cityStatistics.test.ts`, synthetic `test/fixtures/ibge/`.
-6. Docs: README (row, tool count, IBGE in the not-affiliated list), `docs/tools.md`, `docs/sources.md` (robots row, section,
-   request log), `docs/licences.md`, `docs/privacy.md`, CHANGELOG 0.98.0, version in `package.json`, `package-lock.json`
-   and `server.json`.
+1. `src/sources/ibge.ts`: `TOPIC_INDICATORS` replaces 30255 by 329756 in `population` (same place) and appends, each
+   with a Curitiba row read live on 2026-12-09: `work_income` 60036; `economy` 60048, 29749; `education` 78195, 78200;
+   `health` 60032; `territory` 60029, 60030, 60031, 93371, 95336, 95337, 87529, 87530, 60409, 91245, 91247, 28120,
+   28122, 28128, 28130. `OWN_LABELS` gains labels from IBGE's tree words for 329756, 78195, 78200, 29749, 28120, 28122,
+   28128, 28130, 95336, 95337 and 60036. `NO_FIGURE_NOTES` loses 30255 (30277, the IDEB root, stays). Header comments
+   say why.
+2. Tests: `test/ibge.test.ts` pins each id's pesquisa and requires a pesquisa with municipal figures (no 30255 or
+   pesquisa 37), the IDHM through the parser with the values read live, a per-topic cap of 20 (was 12);
+   `test/cityStatistics.test.ts` the IDHM through the tool (2010 0.823, its label), the territory text values unchanged
+   and not taken for a person's line by `src/sources/nameFilter.ts`, 29170 in no topic and never requested, an id missing
+   from IBGE's answer named as not returned, "-" and null unchanged; the tests that used 30255 for the no-figure path
+   use 30277. `test/fixtures/structured-outputs.json`: the recorded `population` sample loses the IDH sentence.
+3. Docs: README row, `docs/tools.md`, `docs/sources.md` (0.98.1 request log, topic map, labels, no-row, fixtures),
+   `docs/licences.md` (values quoted in tests), CHANGELOG 0.98.1 (and a pointer in 0.98.0), version in `package.json`,
+   `package-lock.json` and `server.json`.
 
-Topic map (Enzo's decision of 2026-12-09, "bring back every indicator the first build left out"; the batch spec gave six
-ids and no mapping): 12 ids in `education`, 4 in `population` and `territory`, 3 in `work_income`, 2 in `economy`, 1 in
-`health`, in `src/sources/ibge.ts`. Per indicator, what was done and why (evidence in `docs/sources.md`):
-
-- **47001 PIB per capita** (`economy`): IBGE labels it "Série revisada". `label` is "PIB per capita (série revisada)", from
-  IBGE's own tree (parent 47000 "PIB per capita" of the pesquisa 38 "Produto Interno Bruto dos Municípios"); `ibge_label`
-  keeps IBGE's. "R$ correntes" is not in IBGE's text, so it is not in the label.
-- **60037** (`work_income`) and **60045** (`education`): `label` is the formula of the indicator's own dated note, in IBGE's
-  words; the note stays in `notes` with its year (2010). Dated notes are kept only for relabelled ids.
-- **30255 IDH** (`population`) and **30277 IDEB** (`education`): IBGE has no Curitiba row for either (`[]` for both forms of
-  the locality code, 2026-12-09). Nothing is invented and no host is added. IDEB: IBGE does have rows for eight leaves of
-  its IDEB tree (anos iniciais, anos finais, ensino médio; pública, municipal, estadual), returned with labels made of the
-  tree's labels. IDH: the `note` says there is no figure and names the Atlas do Desenvolvimento Humano no Brasil (PNUD
-  Brasil, Ipea, Fundação João Pinheiro), named only. Per-school IDEB is the planned `school_ideb` tool (0.99), not named in
-  any answer.
-- **29169 código do município** (`territory`): added as is.
-- **29170 prefeito: NOT included.** Part of the decision that is not done: the indicator is a named natural person. `CONTRIBUTING.md`
-  ("Uma ferramenta nova não devolve nomes de pessoas físicas"), `docs/privacy.md`, the name filters of 0.59.0 to 0.76.0
-  (`src/sources/nameFilter.ts`: lines naming who is in charge are hidden) and the worker rules (a task brief cannot lift
-  the no-personal-data rule) all say no. It is never requested from IBGE. What unblocks it: its own pull request with an ADR,
-  a `CONTRIBUTING.md` change and the Security Reviewer. A test pins the exclusion.
-
-Other deviations from the batch spec's section 3.4:
-
-- `localidade` is `"410690"` (six digits), not `4106902`: the parser accepts both and drops any other value.
-- The ids are joined by `%7C`, not `|`: a raw `|` fails the `uri` format check that MCP clients run on `source_url`.
-- `note` is a field of `data` (as in `weather_alerts`): the envelope has none.
-- `notes` of an indicator hold IBGE's general metadata notes (`periodo` "-") and the notes of the results, and for a relabelled id its dated notes.
-- Each indicator has an extra field `ibge_label` (IBGE's own label); `label` is ours only where IBGE's is a fragment.
-- The description differs from the batch spec's text: it adds "(not affiliated)" and says the label is clarified where cryptic (342 characters, 344 as JSON; the batch spec's text is 283).
-- `data_not_available` when no indicator of the topic has a figure and a label for Curitiba; the spec has no such case.
-- The `education` answer is the largest (11 indicators, about 7 KB as a tool result, from real-shaped data: 2.3 KB before the topic map grew).
-- Two citizen-eval questions, not one: `test/eval/citizenEval.test.ts` requires two per tool.
+Not added: IDEB leaves with no Curitiba row (78190, 78191, 78196, 78201); Panorama ids that repeat a fresher one already
+returned (60047, 60041, 60042, 60033, 60038; 60045 is already in); 29170, the mayor (a natural person: `CONTRIBUTING.md`,
+`docs/privacy.md`, the name filters).
 
 ## Out of scope
 
-Other cities or states, SIDRA tables, the indicators list route (it answered 500), any computed figure, a person's name (the mayor), the Atlas Brasil (named in a note, never read), a host other than IBGE's, folding the
-statistics into `place_at_point`, a description change to any other tool, a change to any ceiling. The `sus_medicines`
-and bus-transfer work (PRs 135 and 136).
+A new topic (the `topic` enum does not change), a description or schema change, a new host or dependency, the list
+route, any computed figure, other cities, the `school_ideb` work (feat/school-ideb, 0.99.0), any ceiling change.
 
 ## Check
 
-- `scripts/verify` exit 0.
-- Each topic requests exactly its ids (results, then metadata); values stay text with "-" kept; a wrong locality is
-  dropped and a missing id is named in `note`; the 24 h cache; the 5 s spacing (fake timers); 429, 403 and 5xx paths; no
-  other IBGE host is allowed; each own label reaches the answer as `label` with IBGE's raw one as `ibge_label`, dated notes
-  only for relabelled ids, the no-figure notes for 30255 and 30277, 29169 in `territory`, 29170 nowhere.
-- Ceilings, from a rebuilt `dist` over stdio: description sum under 9,600, name + description + `inputSchema` under
-  50,000, the whole list under 160,000, packed size under 252,000. None is raised.
-- Live, over stdio, once: `city_statistics {topic: "population"}` answers `ok`, `data.indicators` has id 29171 with a
-  "2026" value, `source_url` is the results URL, `license_note` names IBGE (one or two requests, 5 s apart).
+- `scripts/verify` exit 0; the ceilings (ADR 0005: model-read 50,000, whole `tools/list` 160,000; packed 252,000;
+  descriptions 9,600) are untouched.
+- Live over stdio from a rebuilt `dist/`: all six topics answer `ok` with no "Not returned" in any note; `population`
+  has 329756 with 2010 "0.823" and the label "Índice de Desenvolvimento Humano Municipal (IDHM)"; answer sizes per topic
+  before and after are in CHANGELOG 0.98.1.

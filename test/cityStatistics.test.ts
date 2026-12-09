@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clearIbgeState, IBGE_GATE, metadataUrl, NO_FIGURE_NOTES, OWN_LABELS, resultsUrl, TOPIC_INDICATORS, TOPICS } from "../src/sources/ibge.js";
+import { isMaintainerLine, isPersonInChargeLine } from "../src/sources/nameFilter.js";
 import { cityStatistics, cityStatisticsOutput } from "../src/tools/cityStatistics.js";
 import { connectClient, errorOf, fixture, ibgeRoutes, ibgeSynthMetadata, ibgeSynthResults, stubFetch, type Route } from "./helpers.js";
 
@@ -133,17 +134,42 @@ describe("city_statistics", () => {
 
     it("a dated note of an id this project did not relabel stays out", async () => {
       const ids = TOPIC_INDICATORS.population;
-      stubFetch(ibgeRoutes("population", [30255], {}, { 29171: "nota datada que não deve aparecer" }));
+      stubFetch(ibgeRoutes("population", [], {}, { 29171: "nota datada que não deve aparecer" }));
       const out = await stats({ topic: "population" });
       expect(out.data.indicators.find((i) => i.id === 29171)!.notes).toEqual([]);
-      expect(out.data.indicators.map((i) => i.id)).toEqual(ids.filter((id) => id !== 30255));
+      expect(out.data.indicators.map((i) => i.id)).toEqual([...ids]);
+    });
+
+    it("population: the municipal IDH (329756) is returned as IBGE serves it, 2010 0.823, labelled IDHM", async () => {
+      // Values and IBGE's label "IDH" (no unit) read live 2026-12-09 for 4106902; the other ids are synthetic.
+      const ids = TOPIC_INDICATORS.population;
+      const results = (synthResults(ids) as { id: number }[]).map((r) =>
+        r.id === 329756 ? { id: 329756, res: [{ localidade: "410690", res: { "1991": "0.640", "2000": "0.750", "2010": "0.823" }, notas: {} }] } : r,
+      );
+      const metadata = (synthMetadata(ids, { 329756: "IDH" }) as { id: number }[]).map((m) => (m.id === 329756 ? { ...m, pesquisa_id: 10111, unidade: undefined } : m));
+      stubFetch({ [`GET ${resultsUrl(ids)}`]: json(results), [`GET ${metadataUrl(ids)}`]: json(metadata) });
+      const out = await stats({ topic: "population" });
+      const idhm = out.data.indicators.find((i) => i.id === 329756)!;
+      expect(idhm).toEqual({
+        id: 329756,
+        label: "Índice de Desenvolvimento Humano Municipal (IDHM)",
+        ibge_label: "IDH",
+        unit: null,
+        values: [
+          { year: "1991", value: "0.640" },
+          { year: "2000", value: "0.750" },
+          { year: "2010", value: "0.823" },
+        ],
+        notes: [],
+      });
+      expect(out.data.note).not.toMatch(/IDH|Atlas|Not returned/);
     });
 
     it("every label of OWN_LABELS reaches the answer as `label`, never `ibge_label`", async () => {
       for (const topic of TOPICS) {
         const own = TOPIC_INDICATORS[topic].filter((id) => OWN_LABELS[id] !== undefined);
         if (own.length === 0) continue;
-        stubFetch(ibgeRoutes(topic, [30255, 30277]));
+        stubFetch(ibgeRoutes(topic, [30277]));
         const out = await stats({ topic });
         for (const id of own) {
           const i = out.data.indicators.find((x) => x.id === id)!;
@@ -157,37 +183,105 @@ describe("city_statistics", () => {
   });
 
   describe("indicators IBGE has no Curitiba figure for", () => {
-    it("IDH (30255): no figure invented; the note names the Atlas do Desenvolvimento Humano no Brasil, dated, no other host asked", async () => {
-      const calls = stubFetch(ibgeRoutes("population", [30255]));
-      const out = await stats({ topic: "population" });
-      expect(out.data.indicators.map((i) => i.id)).not.toContain(30255);
-      expect(out.data.note).toContain("IDH");
-      expect(out.data.note).toContain("Atlas do Desenvolvimento Humano no Brasil");
-      expect(out.data.note).toContain("PNUD");
+    it("IDEB root (30277): no figure invented; the note says the rows above are IBGE's breakdown, dated, no other host asked", async () => {
+      const calls = stubFetch(ibgeRoutes("education", [30277]));
+      const out = await stats({ topic: "education" });
+      expect(out.data.indicators.map((i) => i.id)).not.toContain(30277);
+      expect(out.data.note).toContain("30277");
       expect(out.data.note).toContain("2026-12-09");
+      expect(out.data.note).toMatch(/breakdown by stage and school network/);
+      expect(out.data.note).not.toContain("school_ideb");
       expect(out.data.note).not.toMatch(/Not returned/); // explained, so not also listed as unexplained
       expect(calls.every((c) => new URL(c.url).hostname === "servicodados.ibge.gov.br")).toBe(true);
     });
 
-    it("IDEB root (30277): the note says the rows above are IBGE's breakdown, and names no tool that does not exist", async () => {
-      stubFetch(ibgeRoutes("education", [30277]));
-      const out = await stats({ topic: "education" });
-      expect(out.data.note).toContain("30277");
-      expect(out.data.note).toMatch(/breakdown by stage and school network/);
-      expect(out.data.note).not.toContain("school_ideb");
+    it("no topic's note says IBGE has no IDH for Curitiba", () => {
+      expect(Object.values(NO_FIGURE_NOTES).join(" ")).not.toMatch(/IDH|Atlas/);
     });
 
     it("if IBGE does publish a row for them, it is returned and no 'no figure' note is added", async () => {
-      stubFetch(ibgeRoutes("population"));
-      const out = await stats({ topic: "population" });
-      expect(out.data.indicators.map((i) => i.id)).toContain(30255);
-      expect(out.data.note).not.toContain(NO_FIGURE_NOTES[30255]);
+      stubFetch(ibgeRoutes("education"));
+      const out = await stats({ topic: "education" });
+      expect(out.data.indicators.map((i) => i.id)).toContain(30277);
+      expect(out.data.note).not.toContain(NO_FIGURE_NOTES[30277]);
     });
 
     it("an id with no note still goes in the generic 'Not returned' list", async () => {
-      stubFetch(ibgeRoutes("population", [29168, 30255]));
-      const out = await stats({ topic: "population" });
-      expect(out.data.note).toMatch(/Not returned .*: indicator 29168\./);
+      stubFetch(ibgeRoutes("education", [5913, 30277]));
+      const out = await stats({ topic: "education" });
+      expect(out.data.note).toMatch(/Not returned .*: indicator 5913\./);
+    });
+  });
+
+  describe("text values and failure modes (real values read live 2026-12-09 for 4106902)", () => {
+    // IBGE's text values for these territory ids, as read live: place names and a demonym, never a person.
+    const TEXT: Record<number, Record<string, string>> = {
+      87529: { "2018": "Metrópole (1C) - Município integrante do Arranjo Populacional de Curitiba/PR" },
+      87530: { "2018": "Arranjo Populacional de Curitiba/PR - Metrópole (1C)" },
+      60409: { "2017": "curitibano" },
+      91245: { "2019": "Curitiba", "2024": "Curitiba" },
+      91247: { "2019": "Curitiba", "2024": "Curitiba" },
+    };
+    const ids = TOPIC_INDICATORS.territory;
+    const withText = () =>
+      (synthResults(ids) as { id: number }[]).map((r) =>
+        TEXT[r.id] === undefined ? r : { id: r.id, res: [{ localidade: "410690", res: TEXT[r.id], notas: {} }] },
+      );
+
+    it("place names and the demonym pass through unchanged; the name filters would not take them for a person's line", async () => {
+      stubFetch({ [`GET ${resultsUrl(ids)}`]: json(withText()), [`GET ${metadataUrl(ids)}`]: json(synthMetadata(ids)) });
+      const out = await stats({ topic: "territory" });
+      for (const [id, years] of Object.entries(TEXT)) {
+        const i = out.data.indicators.find((x) => x.id === Number(id))!;
+        expect(i.values, id).toEqual(Object.entries(years).map(([year, value]) => ({ year, value })));
+        for (const v of Object.values(years)) {
+          expect(isPersonInChargeLine(v), v).toBe(false);
+          expect(isMaintainerLine(v), v).toBe(false);
+        }
+      }
+    });
+
+    it("the mayor (29170) is in no topic and never requested", async () => {
+      for (const topic of TOPICS) {
+        expect(TOPIC_INDICATORS[topic], topic).not.toContain(29170);
+        const calls = stubFetch(ibgeRoutes(topic));
+        await stats({ topic });
+        for (const c of calls) expect(decodeURIComponent(c.url), topic).not.toMatch(/(^|[/|])29170([/|]|$)/);
+        vi.unstubAllGlobals();
+        clearIbgeState();
+      }
+    });
+
+    it("an id IBGE leaves out of its answer is named as not returned; the rest still come back", async () => {
+      stubFetch({
+        [`GET ${resultsUrl(ids)}`]: json(withText().filter((r) => r.id !== 28130)),
+        [`GET ${metadataUrl(ids)}`]: json(synthMetadata(ids)),
+      });
+      const out = await stats({ topic: "territory" });
+      expect(out.data.indicators.map((i) => i.id)).toEqual(ids.filter((id) => id !== 28130));
+      expect(out.data.note).toMatch(/Not returned .*: indicator 28130\./);
+    });
+
+    it("'-' and null values pass through unchanged (78200 as IBGE serves it, plus a null)", async () => {
+      const edu = TOPIC_INDICATORS.education;
+      const results = (synthResults(edu) as { id: number }[]).map((r) =>
+        r.id === 78200
+          ? { id: 78200, res: [{ localidade: "410690", res: { "2017": "6.5", "2019": "6.6", "2021": "-", "2023": "6.7", "2025": "-", "2027": null }, notas: {} }] }
+          : r,
+      );
+      stubFetch({ [`GET ${resultsUrl(edu)}`]: json(results), [`GET ${metadataUrl(edu)}`]: json(synthMetadata(edu, { 78200: "Federal" })) });
+      const out = await stats({ topic: "education" });
+      const i = out.data.indicators.find((x) => x.id === 78200)!;
+      expect(i.label).toBe("Índice de Desenvolvimento da Educação Básica (IDEB), ensino médio, pública, federal");
+      expect(i.ibge_label).toBe("Federal");
+      expect(i.values).toEqual([
+        { year: "2017", value: "6.5" },
+        { year: "2019", value: "6.6" },
+        { year: "2021", value: "-" },
+        { year: "2023", value: "6.7" },
+        { year: "2025", value: "-" },
+        { year: "2027", value: null },
+      ]);
     });
   });
 
