@@ -6,6 +6,7 @@ import {
   getFacilityLayer,
   HIDDEN_NAME_LINE,
   HIDDEN_SHELTER_LINE,
+  HIDDEN_SHELTER_OR_PERSON_LINE,
   hourLines,
   institutionalEmails,
   institutionalPhones,
@@ -1428,6 +1429,12 @@ describe("v0.53.0: escolas municipais, CMEIs, CMAEEs and contracted CEIs", () =>
       ["nucleo regional da educacao", "person"],
       ["nucleo regional do meio ambiente", "person"],
       ["distrito sanitario", "person"],
+      ["fas", "person"],
+      ["unidade de atendimento social", "person"],
+      ["centro dia", "person"],
+      ["fundacao cultural de curitiba", "person"],
+      ["biblioteca especializada", "person"],
+      ["biblioteca tematica", "person"],
     ]);
     for (const t of FACILITY_TYPES.filter((t) => t.hideLine === isPersonInChargeLine || t.hideLine === isGardenPersonLine || t.hideLine === isWorkPersonLine)) {
       expect(t.nameLines, t.id).toBe("person");
@@ -2045,7 +2052,8 @@ describe("v0.63.0: the garden filter is an allowlist; social types carry a shelt
 
   it("the shelter flag, not which hideLine a type uses, skips a shelter record and drops shelter e-mails", () => {
     const flagged = FACILITY_TYPES.filter((f) => f.shelter === true).map((f) => f.id);
-    expect(flagged).toEqual(FACILITY_TYPES.filter((f) => f.hideLine === isShelterLine).map((f) => f.id));
+    expect(FACILITY_TYPES.filter((f) => f.hideLine === isShelterLine).every((f) => f.shelter === true)).toBe(true);
+    for (const f of FACILITY_TYPES.filter((t) => t.shelter === true)) expect(f.hideLine?.("Encaminhamento para o Abrigo Inventado"), f.id).toBe(true);
     expect(flagged).toContain("cras");
     expect(FACILITY_TYPES.filter((f) => f.allowlist === true).map((f) => f.id)).toEqual(["horta comunitaria"]);
   });
@@ -3389,11 +3397,10 @@ describe("v0.100.0: regional núcleos and district offices (layers 25, 32, 49, 7
     expect(out.note).toMatch(/Shelters and transit houses are not listed by this tool/);
   });
 
-  it("\"list types\" returns the six new types and 109 in all, with no network call", async () => {
+  it("\"list types\" returns the six new types, with no network call (the total is pinned by the newest batch)", async () => {
     const calls = stubFetch({});
     const names = (await search({ type: "list types" })).data.types!.map((t) => t.type);
     for (const [id] of NEW_TYPES) expect(names, id).toContain(id);
-    expect(names).toHaveLength(109);
     expect(calls).toHaveLength(0);
   });
 
@@ -3428,5 +3435,222 @@ describe("v0.100.0: regional núcleos and district offices (layers 25, 32, 49, 7
     const hours = (await search({ type: id })).data.items[0]!.hours;
     expect(hours.join(" ")).not.toMatch(/3333-0002|protocolo@/);
     expect(hours.filter((l) => /\[masked\]/.test(l))).toHaveLength(2);
+  });
+});
+
+describe("v0.103.0: social and culture head offices and specialised libraries (layers 31, 35, 41, 48, 65 and 66)", () => {
+  const EQUIPMENT = "https://geocuritiba.ippuc.org.br/server/rest/services/Publico_GeoCuritiba_Equipamentos_Urbanos/MapServer";
+
+  const NEW_TYPES: [id: string, layer: number, label: string, aliases: string[]][] = [
+    ["fas", 31, "Fundação de Ação Social", ["fundacao de acao social", "sede da fas"]],
+    ["unidade de atendimento social", 35, "Unidade de Atendimento Social", ["unidades de atendimento social"]],
+    ["centro dia", 41, "Centro-Dia", ["centros dia"]],
+    ["fundacao cultural de curitiba", 48, "Fundação Cultural de Curitiba", ["fcc", "fundacao cultural", "sede da fundacao cultural"]],
+    ["biblioteca especializada", 65, "Biblioteca Especializada", ["bibliotecas especializadas"]],
+    ["biblioteca tematica", 66, "Biblioteca Temática", ["bibliotecas tematicas"]],
+  ];
+  const SHELTER_TYPES = ["fas", "unidade de atendimento social", "centro dia"];
+  const PERSON_TYPES = ["fundacao cultural de curitiba", "biblioteca tematica"];
+
+  it.each(NEW_TYPES)("%s and its aliases map to layer %i", (id, layer, label, aliases) => {
+    for (const name of [id, ...aliases]) expect(resolveType(name), name).toMatchObject({ id, label, kind: "facility", layerUrl: `${EQUIPMENT}/${layer}` });
+  });
+
+  it("\"Centro-Dia\" resolves through the folded id, so it needs no alias of its own", () => {
+    for (const name of ["Centro-Dia", "CENTRO-DIA", "centros-dia"]) expect(resolveType(name)?.id, name).toBe("centro dia");
+  });
+
+  it("bare biblioteca stays layer 64, bare fundacao and the left-out layers' names stay unresolved, and no type points at 17, 42, 43, 45, 46 or 164", () => {
+    for (const name of ["biblioteca", "bibliotecas", "biblioteca geral"]) expect(resolveType(name), name).toMatchObject({ id: "biblioteca", layerUrl: `${EQUIPMENT}/64` });
+    for (const name of ["fundacao", "fundacoes", "curitibaprev", "casa da acolhida", "migrante", "unidade de atendimento ao migrante", "populacao em situacao de rua"]) {
+      expect(resolveType(name), name).toBeNull();
+    }
+    const layers = FACILITY_TYPES.filter((t) => t.layerUrl.startsWith(EQUIPMENT)).map((t) => Number(t.layerUrl.split("/").pop()));
+    for (const left of [17, 42, 43, 45, 46, 164]) expect(layers, `layer ${left}`).not.toContain(left);
+  });
+
+  it("the three social types carry the shelter flag and hide shelter and person-in-charge lines, the culture types the person filter", () => {
+    for (const id of SHELTER_TYPES) {
+      expect(type(id), id).toMatchObject({ hiddenLineMarker: HIDDEN_SHELTER_OR_PERSON_LINE, shelter: true, nameLines: "person" });
+      expect(type(id).hideLine?.("Encaminhamento para o Abrigo Inventado"), id).toBe(true);
+      expect(type(id).hideLine?.("Responsável: Fulana de Tal"), id).toBe(true);
+    }
+    for (const id of PERSON_TYPES) {
+      expect(type(id), id).toMatchObject({ hideLine: isPersonInChargeLine, hiddenLineMarker: HIDDEN_PERSON_LINE, nameLines: "person" });
+      expect(type(id).shelter, id).toBeUndefined();
+    }
+    const lib = type("biblioteca especializada");
+    expect(lib).toMatchObject({ hiddenLineMarker: HIDDEN_PERSON_LINE, nameLines: "person" });
+    expect(lib.hideLine?.("Responsável: Fulana de Tal")).toBe(true);
+    expect(lib.shelter).toBeUndefined();
+    for (const [id] of NEW_TYPES) expect(type(id).wrapLines, id).toBeUndefined();
+  });
+
+  const record = (n: number, extra: Record<string, unknown> = {}) => ({
+    attributes: {
+      objectid: n,
+      nome: `Unidade Inventada ${n}`,
+      nome_completo: `Unidade Inventada ${n}`,
+      nome_rua: "R. INVENTADA",
+      num_pred: String(100 + n),
+      compl_end: "CEP: 80.000-000",
+      divulgar_endereco: "Sim",
+      bairro: "Centro",
+      regional: "Matriz",
+      func_manha: "Sim",
+      func_tarde: "Sim",
+      func_noite: "Não",
+      func_24hr: "Não",
+      telefone: "(41) 3333-0001 / (41) 99999-0001",
+      email: "unidade@curitiba.pr.gov.br; contato@exemplo.com.br",
+      dt_atualiz: 1791990507000,
+      observacao: "Atendimento:\r\n-2ª a 6ª feira, das 8h às 17h",
+      ...extra,
+    },
+    geometry: { x: -49.27, y: -25.43 },
+  });
+  const layerBody = (...records: ReturnType<typeof record>[]) =>
+    JSON.stringify({ geometryType: "esriGeometryPoint", spatialReference: { wkid: 4326 }, features: records });
+
+  it.each(SHELTER_TYPES)("%s: hours and a landline pass; a shelter line is replaced by a marker, a record naming a shelter is left out, a mobile and a non-city e-mail are dropped", async (id) => {
+    const calls = stubFetch({
+      [`GET ${url(id)}`]: {
+        body: layerBody(
+          record(1, { observacao: "Atendimento:\r\n-2ª a 6ª feira, das 8h às 12h e das 13h às 17h\r\nEncaminhamento para a Casa de Passagem Inventada" }),
+          record(2, { nome: "Abrigo Inventado 2", nome_completo: "Abrigo Inventado 2" }),
+          record(3, { nome_rua: "R. DO ALBERGUE INVENTADO" }),
+        ),
+        contentType: JSON_TYPE,
+      },
+    });
+    const out = await search({ type: id });
+    expect(calls).toHaveLength(1);
+    expect(out.data).toMatchObject({ type: id, total: 1, skipped_records: 2 });
+    const one = out.data.items[0]!;
+    expect(one).toMatchObject({ address: "R. INVENTADA, 101 - CEP: 80.000-000", phones: ["(41) 3333-0001"], emails: ["unidade@curitiba.pr.gov.br"] });
+    expect(one.hours).toEqual(["Atendimento:", "-2ª a 6ª feira, das 8h às 12h e das 13h às 17h", HIDDEN_SHELTER_OR_PERSON_LINE]);
+    expect(JSON.stringify(out)).not.toMatch(/Casa de Passagem|Abrigo Inventado|ALBERGUE|99999-0001|exemplo\.com/);
+    expect(out.note).toMatch(/Shelters and transit houses are not listed by this tool/);
+  });
+
+  it.each(PERSON_TYPES)("%s: hours and a landline pass; a named person in charge is hidden, a mobile and a non-city e-mail are dropped", async (id) => {
+    stubFetch({
+      [`GET ${url(id)}`]: {
+        body: layerBody(record(1, { observacao: "Atendimento:\r\n-2ª a 6ª feira, das 8h às 12h e das 14h às 18h\r\nResponsável: Fulana de Tal" })),
+        contentType: JSON_TYPE,
+      },
+    });
+    const out = await search({ type: id });
+    expect(out.data).toMatchObject({ type: id, total: 1, skipped_records: 0 });
+    const one = out.data.items[0]!;
+    expect(one).toMatchObject({ phones: ["(41) 3333-0001"], emails: ["unidade@curitiba.pr.gov.br"] });
+    expect(one.hours).toEqual(["Atendimento:", "-2ª a 6ª feira, das 8h às 12h e das 14h às 18h", HIDDEN_PERSON_LINE]);
+    expect(JSON.stringify(out)).not.toMatch(/Fulana|99999-0001|exemplo\.com/);
+  });
+
+  it("biblioteca tematica: a session label and its school-booking hours pass the person filter", async () => {
+    const id = "biblioteca tematica";
+    const observacao = "Atendimento Hora do Conto:\r\n-3ª a 6ª feira, às 9h e 14h - somente com agendamento escolar\r\n-Sábado, às 10h";
+    stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao })), contentType: JSON_TYPE } });
+    expect((await search({ type: id })).data.items[0]!.hours).toEqual(observacao.split("\r\n"));
+  });
+
+  it("biblioteca especializada: an \"Atendimento Secretaria:\" label and its hours are kept (the plain person filter would hide them); contacts are still filtered", async () => {
+    const id = "biblioteca especializada";
+    const observacao = "Atendimento Recepção:\r\n-2ª a 6ª feira, das 9h às 12h\r\nAtendimento Secretaria:\r\n-2ª a 6ª feira, das 14h às 18h";
+    stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao })), contentType: JSON_TYPE } });
+    const out = await search({ type: id });
+    expect(out.data.items[0]!.hours).toEqual(observacao.split("\r\n"));
+    expect(out.data.items[0]).toMatchObject({ phones: ["(41) 3333-0001"], emails: ["unidade@curitiba.pr.gov.br"] });
+    expect(JSON.stringify(out)).not.toMatch(/99999-0001|exemplo\.com/);
+    const person = type("fundacao cultural de curitiba");
+    expect(hourLines(observacao, 30, false, person.hideLine, person.hiddenLineMarker, person.nameLines)).toContain(HIDDEN_PERSON_LINE);
+  });
+
+  it("fas: with no phone of its own, the protocolo phone inside the hours stays masked and the note says to use e-mail or the 156", async () => {
+    const id = "fas";
+    const observacao = "Atendimento Geral:\r\n-2ª a 6ª feira, das 8h às 18h\r\nAtendimento Protocolo:\r\n-Telefone: (41) 3333-0002\r\n-2ª a 6ª feira, das 8h às 18h";
+    stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { telefone: null, observacao })), contentType: JSON_TYPE } });
+    const out = await search({ type: id });
+    const one = out.data.items[0]!;
+    expect(one.phones).toEqual([]);
+    expect(one.hours).toContain("-Telefone: [masked]");
+    expect(JSON.stringify(out)).not.toMatch(/3333-0002/);
+    expect(out.note).toMatch(/no phone of its own.*use `emails` or the 156/s);
+  });
+
+  it.each([
+    ["fas", /CRAS units are type `cras`, the FAS regional núcleos type `nucleo regional da fas`/, /Shelters and transit houses/],
+    ["unidade de atendimento social", /one when read, linked to a CRAS/, /Shelters and transit houses/],
+    ["centro dia", /no hours, only `open_periods`.*ask a CRAS \(type `cras`\) or the 156/s, /Shelters and transit houses/],
+    ["fundacao cultural de curitiba", /general and protocolo hours/, /Programmes and events are not in this tool/],
+    ["biblioteca especializada", /one was marked temporarily closed when read/, /General libraries are type `biblioteca`/],
+    ["biblioteca tematica", /only by school booking/, /General libraries are type `biblioteca`/],
+  ])("%s: the note says what the layer publishes and what it does not", async (id, first, second) => {
+    stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1)), contentType: JSON_TYPE } });
+    const { note } = await search({ type: id });
+    expect(note).toMatch(first);
+    expect(note).toMatch(second);
+  });
+
+  it("\"list types\" returns the six new types and 115 in all, with no network call", async () => {
+    const calls = stubFetch({});
+    const names = (await search({ type: "list types" })).data.types!.map((t) => t.type);
+    for (const [id] of NEW_TYPES) expect(names, id).toContain(id);
+    expect(names).toHaveLength(115);
+    expect(calls).toHaveLength(0);
+  });
+
+  describe("v0.104.0: person-in-charge lines on the social types and the specialised libraries", () => {
+    const PERSON_LINES = ["Responsável: Fulana de Tal", "Coordenadora Fulana de Tal", "Coordenadora: Fulana de Tal"];
+
+    it.each(SHELTER_TYPES.flatMap((id) => PERSON_LINES.map((who) => [id, who] as const)))("%s: \"%s\" is hidden; hours and a landline stay", async (id, who) => {
+      stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao: `Atendimento:\r\n-2ª a 6ª feira, das 8h às 17h\r\n${who}` })), contentType: JSON_TYPE } });
+      const out = await search({ type: id });
+      expect(out.data).toMatchObject({ total: 1, skipped_records: 0 });
+      expect(out.data.items[0]!.hours).toEqual(["Atendimento:", "-2ª a 6ª feira, das 8h às 17h", HIDDEN_SHELTER_OR_PERSON_LINE]);
+      expect(out.data.items[0]!.phones).toEqual(["(41) 3333-0001"]);
+      expect(JSON.stringify(out)).not.toMatch(/Fulana/);
+    });
+
+    it.each(PERSON_LINES)("biblioteca especializada: \"%s\" is hidden; hours and a landline stay", async (who) => {
+      const id = "biblioteca especializada";
+      stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao: `Atendimento:\r\n-2ª a 6ª feira, das 8h às 17h\r\n${who}` })), contentType: JSON_TYPE } });
+      const out = await search({ type: id });
+      expect(out.data.items[0]!.hours).toEqual(["Atendimento:", "-2ª a 6ª feira, das 8h às 17h", HIDDEN_PERSON_LINE]);
+      expect(out.data.items[0]!.phones).toEqual(["(41) 3333-0001"]);
+      expect(JSON.stringify(out)).not.toMatch(/Fulana/);
+    });
+
+    it.each([
+      ["Secretaria: Fulana de Tal"],
+      ["Atendimento Secretária: Fulana de Tal"],
+      ["Atendimento Secretaria: Fulana de Tal"],
+      ["Atendimento Secretaria:\r\nFulana de Tal"],
+      ["Atendimento Secretaria:\r\n-Fulana de Tal"],
+      ["Atendimento Secretaria: - Fulana de Tal"],
+      ["Atendimento Secretaria: -Fulana de Tal"],
+    ])("biblioteca especializada: the desk label is kept only with hours after it, never a name (%j)", async (tail) => {
+      const id = "biblioteca especializada";
+      stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao: `Atendimento Recepção:\r\n-2ª a 6ª feira, das 9h às 12h\r\n${tail}` })), contentType: JSON_TYPE } });
+      const out = await search({ type: id });
+      expect(out.data.items[0]!.hours).toContain(HIDDEN_PERSON_LINE);
+      expect(JSON.stringify(out)).not.toMatch(/Fulana/);
+    });
+
+    it("biblioteca especializada: a desk label followed by weekday-first hours fails closed to one marker (known limit)", async () => {
+      const id = "biblioteca especializada";
+      const observacao = "Atendimento Recepção:\r\n-2ª a 6ª feira, das 9h às 12h\r\nAtendimento Secretaria:\r\n-Sábado, das 9h às 13h";
+      stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao })), contentType: JSON_TYPE } });
+      expect((await search({ type: id })).data.items[0]!.hours).toEqual([HIDDEN_PERSON_LINE]);
+    });
+
+    it.each(SHELTER_TYPES)("%s still skips a record naming a shelter and keeps the CRAS hours lines the live layers carry", async (id) => {
+      const observacao = "Atendimento:\r\n-2ª a 6ª feira, das 8h às 12h e das 13h às 17h\r\nVinculado ao CRAS Inventado.\r\nAntigo CRAS Inventado.";
+      stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1, { observacao }), record(2, { nome: "Casa de Passagem Inventada", nome_completo: "Casa de Passagem Inventada" })), contentType: JSON_TYPE } });
+      const out = await search({ type: id });
+      expect(out.data).toMatchObject({ total: 1, skipped_records: 1 });
+      expect(out.data.items[0]!.hours).toEqual(observacao.split("\r\n"));
+    });
   });
 });

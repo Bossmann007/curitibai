@@ -13,7 +13,9 @@ export const MAX_REDIRECTS = 3;
  * piloto-cbs.tributos.gov.br's robots.txt returns 404 (checked 2026-11-23) and is asked only for fixed open-data routes
  * (src/sources/receita.ts) (docs/sources.md);
  * servicodados.ibge.gov.br's robots.txt returns 404 (checked 2026-12-09) and is asked only for the two per-indicator routes
- * of the indicators API (src/sources/ibge.ts); no other IBGE host is allowed.
+ * of the indicators API (src/sources/ibge.ts); no other IBGE host is allowed;
+ * download.inep.gov.br's robots.txt returns 404 (checked 2026-12-09) and is asked only for INEP's per-school IDEB zips,
+ * through src/sources/ideb.ts's own big-file path, never fetchText (docs/sources.md).
  * The file hosts mid-dadosabertos.curitiba.pr.gov.br and dadosabertos.c3sl.ufpr.br are excluded on purpose:
  * their robots.txt says `Disallow: /`. www.urbs.curitiba.pr.gov.br is out of scope. overpass-api.de is excluded too:
  * its robots.txt disallows /api/.
@@ -31,4 +33,5 @@ export const ALLOWED_HOSTS = [
   "raw.githubusercontent.com",
   "piloto-cbs.tributos.gov.br",
   "servicodados.ibge.gov.br",
+  "download.inep.gov.br",
 ] as const;

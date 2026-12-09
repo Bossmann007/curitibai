@@ -6,7 +6,7 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 
 New tool `fuel_prices`: fuel prices per Curitiba station from ANP's weekly "Levantamento de Preços de Combustíveis"
 (last 4 weeks): brand, address, bairro, sale price and collection date, newest first, as published. Gasolina,
-gasolina aditivada, etanol, diesel, diesel S10, GNV and GLP (13 kg). 30 tools. The data comes from a new weekly GitHub
+gasolina aditivada, etanol, diesel, diesel S10, GNV and GLP (13 kg). 31 tools. The data comes from a new weekly GitHub
 Actions collector that publishes a Curitiba-only file on the `data` branch; the server reads only that file. Version:
 main is 0.100.0 (PR 140); PR 142 (0.103.0), a follow-up (0.104.0) and `school_ideb` (PR 139, 0.105.0) land before this one, so it takes 0.106.0.
 
@@ -45,9 +45,9 @@ main is 0.100.0 (PR 140); PR 142 (0.103.0), a follow-up (0.104.0) and `school_id
   values unchanged, nothing computed, attribution "Fonte: ANP, Levantamento de Preços de Combustíveis, CC BY
   (dados.gov.br), filtrado por CuritibAI"). Not verified: that the three files are resources of that catalogue entry.
   No ANP file or real subset on `main`; `scripts/check-no-catalog` and `.gitignore` now also cover `fuel/`.
-- Size, measured on a rebuilt `dist/` over stdio, main 0.100.0 (`cc33470`) before and this version after: descriptions 8,886 to 9,178 of 9,600 (`fuel_prices` 292; no other description cut);
-  name, description and `inputSchema` 36,416 to 37,259 of 50,000; whole `tools/list` 121,656 to 123,859 of 160,000;
-  packed 194,584 to 198,528 of 252,000 bytes. No ceiling changed.
+- Size, measured on a rebuilt `dist/` over stdio, main 0.105.0 (`dba21c1`) before and this version after: descriptions 9,150 to 9,442 of 9,600 (`fuel_prices` 292; no other description cut);
+  name, description and `inputSchema` 37,257 to 38,100 of 50,000; whole `tools/list` 124,025 to 126,228 of 160,000;
+  packed 210,539 to 214,387 of 252,000 bytes. No ceiling changed.
 - Tests: the collector against a synthetic CSV in the real header layout (BOM, CRLF, quotes, a planted company name and
   CNPJ, a non-Curitiba row, a Curitiba of another state, a malformed price, an impossible date): only Curitiba PR rows
   and the listed fields, GET only with the project User-Agent and no redirect, robots first, 5 s gaps, a 403 stops the
@@ -56,6 +56,138 @@ main is 0.100.0 (PR 140); PR 142 (0.103.0), a follow-up (0.104.0) and `school_id
   `CURITIBAI_REMOTE_DATA=0` with no request, extra keys refused; the planted name and CNPJ appear in neither the
   collector output, the parsed value the server caches nor any tool result. Workflow tests: schedule, permissions,
   group, no `npm ci`, the publish script's single file, single push and token-free collector.
+## 0.105.0 - 2026-12-09
+
+New tool `school_ideb`: the IDEB results of Curitiba's public schools from INEP, per school, downloaded live on the
+user's own computer. 30 tools. Publishes nothing.
+
+- Decision (Enzo, 2026-12-09, OpenBot card `curitibai-school-ideb-live-2026-12-09`, "Aprovar"): "precisamos que ele seja
+  baixado ao vivo por quem usar o nosso CuritibaAI e que baixa em pasta temp para o usuario". It replaces the bundled
+  copy of the earlier draft; the INEP licence question (spec decision 4) no longer blocks the tool, because no INEP row
+  is committed or packed.
+- How it works: the first call answers `data.status: "downloading"` at once and downloads INEP's per-school zip of the
+  stage (anos iniciais 112,185,922 bytes, anos finais 80,112,586) into `os.tmpdir()/curitibai/ideb/`, reads only the
+  xlsx entry of INEP's exact name, keeps Curitiba's rows (`CO_MUNICIPIO` 4106902) and the columns `ID_ESCOLA`,
+  `NO_ESCOLA`, `REDE`, `VL_OBSERVADO_*`, `VL_PROJECAO_*` in a small JSON file, and deletes the zip and the xlsx. Later
+  calls answer `ready` from that file. Every 30 days a HEAD checks the ETag or Last-Modified and the next edition
+  (`..._escolas_<edition+2>.zip`). A failed refresh keeps the copy with a note and waits 24 hours (kept in the cache
+  file); a newer edition this version cannot read is downloaded once, not on every call.
+- Output: schools sorted by folded name, then stage, never by score; `ideb` as published, `null` for INEP's `-` and
+  `ND` markers (legend in `note`); `target` INEP's first-cycle goal, `null` after 2021; `edition`,
+  `file_last_modified`; attribution "INEP, Ideb resultados por escola; filtered to Curitiba by CuritibAI" with the link.
+- TLS: `download.inep.gov.br` sends only its leaf certificate, so stock Node fails. INEP's public intermediate
+  "RNP ICPEdu GR46 OV TLS CA 2025" (SHA-256 `E1:07:47:D4:…:59:DD`, to 2030-11-19, from its AIA URL) is bundled in
+  `src/sources/inepCa.ts` and added, next to Node's default roots, to the INEP requests only. Certificate checks are
+  never turned off; a changed or expired intermediate answers `source_unavailable` with a note.
+- New big-file path for the INEP zip URLs only (`src/sources/ideb.ts`, `node:https`): 128 MiB cap per zip, 10 minute
+  timeout, no redirect, one download at a time behind a lock file, `.part` then rename, files created exclusive and
+  no-follow in a private (0700) folder that must belong to the user. `MAX_RESPONSE_BYTES` (8 MiB) and `fetchText` are
+  unchanged for every other request. Untrusted archive: central directory read, exact entry names, inflated bytes
+  counted against caps (xlsx 128 MiB, sheet 600 MB), CRC checked, DTD and entity declarations refused. No new
+  dependency. `ALLOWED_HOSTS` gains `download.inep.gov.br` (robots.txt 404).
+- `test/no-writes.test.ts` now allows file writes and `node:https` in `src/sources/ideb.ts` only, with the exact fs
+  names pinned, and checks that no source turns certificate checks off. The README and `docs/privacy.md` say the server
+  writes no files except this one.
+- Gate 0 (2026-12-09, this laptop, line about 38 Mbit/s): peak RSS of the server 210,223,104 to 242,401,280 bytes over three runs (stop line 300 MB);
+  largest unpacked entry 367,362,133 bytes (stop line 600 MB); first call to `ready` in 35 to 60 s through the server,
+  worst download seen 194 s (curl, anos iniciais, INEP sending 0.58 MB/s on a line that does about 4.8 MB/s), plus about 3 s
+  to filter (stop line 5 minutes).
+- Measured on a rebuilt `dist` over stdio, main 0.104.0 (`82398eb`) before and this version after: descriptions sum
+  8,886 to 9,150 of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 36,416 to 37,257 of
+  50,000; whole list 121,656 to 124,025 of 160,000; packed 195,374 to 210,539 of 252,000. No ceiling changed.
+- Security review, round 1 (on `21a22f5`), fixed: the untrusted sheet XML is read with indexOf scans only, in linear
+  time (the lazy `[\s\S]*?` regexes took 44.6 s on one hostile 1 MiB row), and an element arriving in many chunks is
+  scanned once; a DTD or entity marker split over three or more chunks is still refused; the cache file is checked by
+  the reader's own rules (schema, 1 MiB) before it is written, a school name over 300 characters is cut, and more than
+  5,000 Curitiba rows is a layout change, so no file is written that would be refused and downloaded again on every call.
+- Tests: synthetic zips only (no INEP row): filters, order independent of score, null markers, comma decimals,
+  `downloading`, both stages when `stage` is omitted (one stage's failure keeps the other's rows, with a note), an
+  over-long ETag not kept, cache reuse and revalidation by HEAD (same ETag, changed ETag,
+  5xx, then no request for 24 hours even after a restart), next edition, an unreadable next edition downloaded once
+  (and, with no cache, the fallback to the known one), zip and xlsx
+  deleted, cache under 200 KB, unexpected entry name, duplicate and encrypted entries, uncompressed cap, entity not
+  expanded, layout change, lock held by a live process and taken over from a dead one, unsafe temp folder, 128 MiB cap,
+  the bundled intermediate's fingerprint and its link to GlobalSign Root R46, and a local TLS server that sends only
+  its leaf (passes with the intermediate; fails without it, with a wrong one, with the intermediate alone, and for
+  another host's certificate). Citizen eval q156 and q157.
+- Docs: README (row, count, not-affiliated list), `docs/tools.md` (reference row and a download section),
+  `docs/sources.md` (robots row, files, sizes, certificate), `docs/licences.md` (INEP), `docs/privacy.md`, server
+  instructions (INEP).
+
+## 0.104.0 - 2026-12-09
+
+Defense in depth for four types of 0.103.0 (the Security Reviewer's G1): `fas`, `unidade de atendimento social` and
+`centro dia` (layers 31, 35 and 41) also hide a line naming who is in charge, besides a shelter line, and
+`biblioteca especializada` (layer 65) gets the person filter it lacked. Same tool, no new filter function, no
+description change. 29 tools. Publishes nothing. (0.101.0 and 0.102.0 are taken by
+the `school_ideb` and `fuel_prices` work; renumber at merge if needed.)
+
+- Layers 31, 35 and 41: one preset, `HIDE_SHELTER_PERSON`, hides a line that `isShelterLine` or `isPersonInChargeLine`
+  flags, with the person label and split-name rules (`nameLines: "person"`) and one marker naming both reasons; the
+  shelter flag still skips a record naming a shelter and drops shelter e-mails. Other `social()` types (`creas`,
+  `centro pop` and the rest of v0.52.0), `cras` and `nucleo regional da fas` are unchanged.
+- Layer 65: the person filter of `administracao regional`, read with "Atendimento Secretaria:" taken as a service-desk
+  label (rewritten to "Atendimento:" before the check) only when nothing or hours starting with a digit (a dash before it allowed) follow the colon, so the
+  Conservatório record keeps its secretariat hours. "Secretaria: <name>", "Atendimento Secretária: <name>" (the accent
+  makes it the role) and "Atendimento Secretaria: <name>" stay hidden; a name on the line after the bare label is hidden
+  by the split-name rule. `isPersonInChargeLine`, `PERSON_LOCAL` and `src/sources/nameFilter.ts` are unchanged.
+- No false positive on the live text: the six layers as read for 0.103.0 (no new request) give, through the new
+  filters, exactly the hours of 0.103.0 and no marker.
+- Measured on a rebuilt `dist` over stdio: descriptions sum 8,886 of 9,600, name + description + `inputSchema` 36,416 of
+  50,000, whole list 121,656 of 160,000 (all unchanged); packed 195,215 to 195,374 of 252,000. No ceiling changed.
+- Tests: on 31, 35, 41 and 65 "Responsável: <name>", "Coordenadora <name>" and "Coordenadora: <name>" are hidden while
+  hours and a landline stay; layer 65 keeps "Atendimento Secretaria:" and its hours and hides the four name shapes
+  above and a name after a dash, on the label line or the next; the social types still skip a shelter record and keep their CRAS lines; the shelter-flag pin now checks that
+  every flagged type hides a shelter line instead of that it uses `isShelterLine` itself; the `nameLines` pin lists the
+  four types.
+- Known gap, unchanged and out of scope: "Contato: <name>, [masked]" passes the person filter on 48 and 66 (and on every
+  other type with it), as before.
+- Known limits of the layer 65 desk label: it is kept only before hours starting with a digit; before weekday-first
+  hours ("-Sábado, das 9h às 13h") the record's hours fail closed to one marker (tested). A bare "Atendimento:" followed
+  by "-<name>" passes the person filter on every type, as before.
+
+## 0.103.0 - 2026-12-09
+
+`city_facilities_search` covers six more city services as new `type` values: the head offices of the Fundação de Ação
+Social and the Fundação Cultural de Curitiba, the Unidade de Atendimento Social, the Centro-Dia and the specialised and
+themed libraries. No new tool, host or parser; `type` is a free string, so no description changes. 29 tools. Publishes
+nothing. (0.101.0 is taken by the open `school_ideb` pull request and 0.102.0 by the `fuel_prices` work; renumber at merge if
+needed.)
+
+- Decision (Enzo, 2026-12-08, OpenBot card `curitibai-specs-2026-12-08`, "Aprovar com essas escolhas"): cover the
+  unused GeoCuritiba Equipamentos Urbanos layers in batches, as more `type` values
+  ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)). This is the third batch, the spec's 0.95.0 rows
+  renumbered 0.103.0 (the first two, 0.95.0 and 0.100.0, are merged).
+- New types, one per layer (read live on 2026-12-09, record counts as the spec's): `fas` (layer 31, 1 record),
+  `unidade de atendimento social` (35, 1), `centro dia` (41, 1), `fundacao cultural de curitiba` (48, 1),
+  `biblioteca especializada` (65, 10) and `biblioteca tematica` (66, 2), each with the aliases listed in
+  [docs/tools.md](docs/tools.md). The three social types keep the shelter-line filter and shelter flag of the CRAS
+  (`social()`); `fundacao cultural de curitiba` and `biblioteca tematica` hide a line naming who is in charge (the
+  filter of `administracao regional`); `biblioteca especializada` has no line filter, since the person filter hides
+  one record's "Atendimento Secretaria:" label and its hours. No filter function changed.
+- Where the live layers differ from the spec: the spec's `centro-dia` alias is left out (it folds to the id, so
+  "Centro-Dia" resolves without it); layer 65 has one record marked temporarily closed, not "some", five of its ten
+  records are documentation or research centres and two of its e-mails are not on a city domain, so its note does not
+  say "the Prefeitura's"; the FAS head office publishes no `telefone`, only a protocolo phone inside its hours, which the
+  server masks, so its note says to use the e-mail or the 156; the Centro-Dia publishes no hours but does set the morning
+  and afternoon flags, so its note points at `open_periods`.
+- Layers left out: 17 Fundação (it repeats 31 and 48), 42 and 43 (approved spec). No bare `fundacao` alias; `biblioteca`
+  stays layer 64.
+- Measured on a rebuilt `dist` over stdio, main at 0.100.0 before and this version after: descriptions sum 8,886 of
+  9,600 (unchanged), name + description + `inputSchema` 36,416 of 50,000 (unchanged), whole list 121,656 of 160,000
+  (unchanged); 109 types to 115; the "list types" answer 29,187 to 30,578 bytes (a tool result, not the tool list);
+  packed 194,584 to 195,215 of 252,000. No ceiling changed.
+- Tests: each new type and alias resolves to its layer, and "Centro-Dia" through the folded id; bare `biblioteca` stays
+  layer 64, a bare `fundacao` and the left-out layers' names stay unresolved, and no type points at 17, 42, 43, 45, 46
+  or 164; the filters are pinned per type; per shelter type a synthetic answer keeps hours and a landline and hides a
+  shelter line, skips records naming a shelter in the name or address, and drops a mobile and a non-city e-mail; per
+  person-filter type it keeps hours and a landline and hides a named person; the themed libraries' session label
+  passes; the specialised libraries keep the "Atendimento Secretaria:" label the person filter would hide; the FAS
+  protocolo phone stays masked; each note is checked; "list types" returns 115 (the v0.100.0 test no longer pins the
+  total). Citizen eval q154 ("Qual o horário de atendimento da sede da FAS?").
+- Docs: `docs/tools.md` (type list and a question row), `docs/sources.md` (a v0.103.0 block and the "layers left out"
+  sentence), the README City row, `docs/roadmap-1.0.md`. ADR 0005 does not change.
+
 ## 0.100.0 - 2026-12-09
 
 `city_facilities_search` covers six more city offices as new `type` values: the regional núcleos of the Urbanismo, the

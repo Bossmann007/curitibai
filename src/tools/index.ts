@@ -22,6 +22,7 @@ import { openDatasetsSearch } from "./openDatasetsSearch.js";
 import { placeAtPoint } from "./placeAtPoint.js";
 import { placesSearch } from "./placesSearch.js";
 import { procurementSearch } from "./procurementSearch.js";
+import { schoolIdeb } from "./schoolIdeb.js";
 import { riverLevels } from "./riverLevels.js";
 import { taxReformCuritiba } from "./taxReformCuritiba.js";
 import { usefulPhones } from "./usefulPhones.js";
@@ -59,5 +60,6 @@ export const tools = [
   cityCalendar,
   cityStatistics,
   susMedicines,
+  schoolIdeb,
   fuelPrices,
 ] as const;

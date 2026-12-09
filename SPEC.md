@@ -3,11 +3,12 @@
 Approved: Enzo 2026-12-08 (OpenBot card `curitibai-specs-2026-12-08`, batch SPEC §3.3), with decision 2 changed by Enzo
 on 2026-12-09 (chat question, "Coletor semanal (Recomendado)") to option (B): a weekly collector to the `data` branch,
 no server cap or host change. Brief from Boss, 2026-12-09. **This change publishes nothing**: no workflow run, no tag,
-no merge. Built on main at 99a2d6f (0.98.1), then merged with main at cc33470 (0.100.0); PR 142 (0.103.0), a
+no merge. Built on main at 99a2d6f (0.98.1), then merged with main at cc33470 (0.100.0) and dba21c1 (0.105.0); PR 142 (0.103.0), a
 follow-up (0.104.0) and `school_ideb` (PR 139, 0.105.0) land before this one, so 0.106.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
-versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
+versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`. Source: section 3.2 of the
+approved batch spec (`SPEC-new-tools-batch.md`, 2026-12-09), with section 5 decision 4 and its evidence.
 
 ## Goal
 
