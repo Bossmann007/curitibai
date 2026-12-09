@@ -50,7 +50,7 @@ user's own computer. 30 tools. Publishes nothing.
   expanded, layout change, lock held by a live process and taken over from a dead one, unsafe temp folder, 128 MiB cap,
   the bundled intermediate's fingerprint and its link to GlobalSign Root R46, and a local TLS server that sends only
   its leaf (passes with the intermediate; fails without it, with a wrong one, with the intermediate alone, and for
-  another host's certificate). Citizen eval q153 and q154.
+  another host's certificate). Citizen eval q154 and q155.
 - Docs: README (row, count, not-affiliated list), `docs/tools.md` (reference row and a download section),
   `docs/sources.md` (robots row, files, sizes, certificate), `docs/licences.md` (INEP), `docs/privacy.md`, server
   instructions (INEP).

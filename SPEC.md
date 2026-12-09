@@ -92,7 +92,7 @@ Measured 2026-12-09 on this laptop (line about 38 Mbit/s to a reference host):
    with the fs names pinned; no source may turn certificate checks off.
 6. Version 0.101.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.101.0; README, `docs/tools.md`,
    `docs/sources.md`, `docs/licences.md`, `docs/privacy.md`; server instructions; smoke, contracts snapshot, output
-   samples and citizen eval (q153, q154).
+   samples and citizen eval (q154, q155).
 
 ## Ceilings (none changed)
 
