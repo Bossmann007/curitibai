@@ -37,13 +37,15 @@ mudança que contraria uma delas traz uma ADR nova no mesmo pull request.
 
 1. Crie um branch a partir de `main`.
 2. Faça a mudança com teste. Comportamento novo vem com teste que falhava antes.
-3. Atualize README, `docs/tools.md` (e os outros arquivos de `docs/` afetados), `docs/sources.md` e `CHANGELOG.md`
-   quando o comportamento mudar.
+3. Atualize README, `docs/tools.md` (e os outros arquivos de `docs/` afetados) e `docs/sources.md` quando o
+   comportamento mudar, e adicione um fragmento `changes/<branch>.md` (entrada do CHANGELOG e spec). Não mude a versão,
+   o `CHANGELOG.md` nem o `SPEC.md`: isso fica para o pull request de release
+   ([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md), em `docs/development.md`).
 4. Rode `scripts/verify`.
 5. Abra o pull request para `main` com o modelo preenchido e o fim da saída do `scripts/verify`. O
    `scripts/verify` local é a verificação obrigatória; o workflow `.github/workflows/verify.yml` está configurado para
    rodar o mesmo script em pull requests.
-6. Depois do merge de um pull request que muda a versão (`package.json` e um novo `## X.Y.Z` no `CHANGELOG.md`),
+6. Depois do merge de um pull request de release, que muda a versão (`package.json` e um novo `## X.Y.Z` no `CHANGELOG.md`),
    quem faz o merge cria a tag no commit de merge e a envia: `git tag vX.Y.Z && git push origin vX.Y.Z`
    ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Até a tag existir, `scripts/verify` falha na `main`
    de um clone com tags (`main is at X.Y.Z with no tag vX.Y.Z`), e a versão seguinte falha em qualquer branch.
@@ -56,7 +58,8 @@ Pull requests pequenos, até cerca de 400 linhas alteradas (adicionadas mais rem
 gerados `test/fixtures/tool-contracts.json` e `test/fixtures/structured-outputs.json`. Um arquivo renomeado ou movido
 (por exemplo dentro de `docs/`) conta só as linhas editadas, porque o git detecta a renomeação; um arquivo movido de um
 caminho que não conta (lockfile ou snapshot) para fora conta inteiro. Texto copiado de um arquivo para outro novo (por
-exemplo um trecho do README que vira um arquivo em `docs/`) não é renomeação e conta inteiro.
+exemplo um trecho do README que vira um arquivo em `docs/`) não é renomeação e conta inteiro. Linhas apagadas em
+`changes/` não contam: o pull request de release só move os fragmentos para o `CHANGELOG.md` e o `SPEC.md`.
 
 Acima de 400, só passa com uma linha visível no corpo do pull request (dentro de um comentário HTML ou de um bloco de
 código ela não vale), e só por dois motivos que o script confere:
