@@ -2,13 +2,13 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.102.0 - 2026-12-09
+## 0.106.0 - 2026-12-09
 
 New tool `fuel_prices`: fuel prices per Curitiba station from ANP's weekly "Levantamento de Preços de Combustíveis"
 (last 4 weeks): brand, address, bairro, sale price and collection date, newest first, as published. Gasolina,
 gasolina aditivada, etanol, diesel, diesel S10, GNV and GLP (13 kg). 30 tools. The data comes from a new weekly GitHub
 Actions collector that publishes a Curitiba-only file on the `data` branch; the server reads only that file. Version:
-main is 0.100.0 (PR 140) and 0.101.0 is taken by the open `school_ideb` pull request (PR 139), so this takes 0.102.0.
+main is 0.100.0 (PR 140); PR 142 (0.103.0), a follow-up (0.104.0) and `school_ideb` (PR 139, 0.105.0) land before this one, so it takes 0.106.0.
 
 - Decision (Enzo, 2026-12-09, chat question "Coletor semanal (Recomendado)"): option (B) of the batch SPEC, a weekly
   collector to the `data` branch, instead of a per-source 16 MiB cap in the server. So: no new host in
@@ -37,7 +37,7 @@ main is 0.100.0 (PR 140) and 0.101.0 is taken by the open `school_ideb` pull req
   turns the published copy off.
 - Gate 0, the collector once against the live files (2026-12-09 05:22-05:23 UTC, from the owner's machine): 7,966,000,
   3,565,109 and 2,207,983 bytes; 475, 106 and 159 Curitiba rows; 0 skipped; 22.6 s; output 146,355 bytes (cap 512 KB).
-  Details in [docs/sources.md](docs/sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01020). Over that
+  Details in [docs/sources.md](docs/sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01060). Over that
   output, `fuel_prices` answered `glp` with 159 rows (30 returned), 10,958 bytes as a whole `tools/call` result;
   `gasolina` with `limit` 100, 29,722 bytes.
 - Licence: CC BY per the dados.gov.br entry of the series (the gov.br page footer says CC BY-ND 3.0; both are met:

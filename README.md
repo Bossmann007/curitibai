@@ -191,7 +191,7 @@ schedule, the published files, how to turn it back on and how to run the collect
 
 ### Fuel prices
 
-**Since 0.102.0.** [`.github/workflows/fuel-prices.yml`](.github/workflows/fuel-prices.yml) runs
+**Since 0.106.0.** [`.github/workflows/fuel-prices.yml`](.github/workflows/fuel-prices.yml) runs
 `scripts/fetch-fuel-prices.mjs` every Saturday at 11:41 UTC (retried Monday at the same time). It downloads ANP's three
 "last 4 weeks" survey files from `www.gov.br` (GET only), keeps the Curitiba rows and, of each, only the product, unit,
 brand, street, number, complement, bairro, collection date and sale price, and publishes `fuel/curitiba.json` (about

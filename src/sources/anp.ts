@@ -69,7 +69,7 @@ const FuelFileEntry = z
     skipped: z.number().int().min(0),
   });
 
-/** `format` 1: the shape written by scripts/fetch-fuel-prices.mjs since 0.102.0. The tool answers with its own licence
+/** `format` 1: the shape written by scripts/fetch-fuel-prices.mjs since 0.106.0. The tool answers with its own licence
  * line and link, so the file's may be corrected later without breaking installed servers. */
 export const FuelFile = z.object({
   format: z.literal(1),
