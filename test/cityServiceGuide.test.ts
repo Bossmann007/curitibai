@@ -1103,3 +1103,66 @@ describe("Assistência Social guides: CadÚnico, BPC, CRAS", () => {
     for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
   });
 });
+
+const DISQUE_100 = "https://www.gov.br/pt-br/servicos/denunciar-violacao-de-direitos-humanos";
+
+async function expectEmergencyFirst(id: AssistenciaId, numbers: string[]) {
+  const o = await assistencia(id);
+  expect(o.data.what, id).toMatch(/^Emergência: /);
+  const first = allSteps(o)[0]!;
+  expect(first.action, id).toMatch(/^Primeiro, /);
+  expect(first).toMatchObject({ needs_consent: false, url: null, citizen_types_on_site: [] });
+  for (const n of numbers) {
+    expect(o.data.what.slice(0, 200), `${id} ${n}`).toContain(n);
+    expect(first.action.split("Depois,")[0], `${id} ${n}`).toContain(n);
+  }
+  expect(first.action, id).toMatch(/não peça o relato do que aconteceu/);
+}
+
+describe("Assistência Social guides: CREAS, women in violence", () => {
+  it("each guide links exactly the official pages it was written from", async () => {
+    expect(await fixedLinks("creas")).toEqual([
+      `${FAS}protecao-social-especial-de-media-complexidade/2637`,
+      `${FAS}protecao-social-especial-de-alta-complexidade/2638`,
+      DISQUE_100,
+    ]);
+    expect(await fixedLinks("mulher_violencia")).toEqual([
+      "https://locais.curitiba.pr.gov.br/centro-de-referencia-de-atendimento-a-mulher-casa-da-mulher-brasileira/2117/",
+      "https://mid.curitiba.pr.gov.br/2026/00465493.pdf",
+      "https://www.gov.br/mulheres/pt-br/ligue180",
+    ]);
+  });
+
+  it("a guide about violence or risk starts with the emergency numbers, in the summary and in step 1", async () => {
+    await expectEmergencyFirst("creas", ["190", "100"]);
+    await expectEmergencyFirst("mulher_violencia", ["190", "153", "180"]);
+  });
+
+  it("women: 153 is the Guarda Municipal, the shelter address is never given, the Delegacia Eletrônica is text only", async () => {
+    const o = await assistencia("mulher_violencia");
+    const text = [o.data.what, ...allSteps(o).map((s) => s.action)].join(" ");
+    expect(text).toMatch(/Guarda Municipal \/ Patrulha Maria da Penha 153/);
+    expect(text).toMatch(/sigiloso[^.]*não procure nem diga endereço de abrigo/);
+    expect(text).toMatch(/natureza sexual e tentativa de feminicídio são registrados só de forma presencial/);
+    expect(allSteps(o).every((s) => s.url === null || !s.url.includes("delegaciaeletronica"))).toBe(true);
+    expect(o.note).toMatch(/gives no shelter address/);
+  });
+
+  it("written 2026-12-09 from the pages they name; the licence note says the Carta page was not read", async () => {
+    for (const id of ["creas", "mulher_violencia"] as const) await expectWrittenFromPages(id);
+  });
+
+  it("Carta words: each guide's services route to it, and neighbouring titles keep the generated guide", () => {
+    const routes: [string, string | undefined][] = [
+      ["CREAS sintético", "creas"],
+      ["PAEFI sintético", "creas"],
+      ["Acolhimento Institucional sintético para Pessoas Idosas", "creas"],
+      ["Proteção Social Especial sintética", undefined],
+      ["Mulheres em situação de violência: serviço sintético", "mulher_violencia"],
+      ["Mulher e violência doméstica sintética", "mulher_violencia"],
+      ["Casa da Mulher Brasileira sintética", "mulher_violencia"],
+      ["CRAM CIC sintético - Mulheres em situação de violência", undefined],
+    ];
+    for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
+  });
+});

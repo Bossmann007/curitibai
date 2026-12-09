@@ -39,12 +39,15 @@ export const GUIDE_TERMS = {
   cadunico: [["cadunico"], ["cadastro", "unico"]],
   bpc: [["bpc"], ["beneficio", "prestacao", "continuada"]],
   cras: [["cras"], ["paif"], ["scfv"], ["protecao", "social", "basica"], ["fas", "para", "elas"]],
+  creas: [["creas"], ["paefi"], ["acolhimento", "institucional", "pessoas", "idosas"]],
+  mulher_violencia: [["mulher", "violencia"], ["mulheres", "violencia"], ["casa", "mulher", "brasileira"]],
 };
 
 /** city_service_guide's notFor words (GUIDES[id].notFor; a test keeps them equal): such a title skips that guide. */
 export const GUIDE_NOT_FOR = {
   156: ["ouvidoria"],
   creche: ["vale"],
+  mulher_violencia: ["cic"],
   estar: [
     "aviso", "avisos", "irregularidade", "irregularidades", "recurso", "recursos", "notificacao", "notificacoes",
     "multa", "multas", "defesa", "credencial", "credenciais",

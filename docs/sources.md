@@ -2482,7 +2482,7 @@ Used:
 - `https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde` (2024-10-02):
   a third-party post that measured about 60 s between updates on the page. Not used in the guide's text.
 
-Assistência Social guides (`cadunico`, `bpc`, `cras`; written 2026-12-09). Each page was requested with curl on 2026-12-09 (a few more than
+Assistência Social guides (`cadunico`, `bpc`, `cras`, `creas`, `mulher_violencia`; written 2026-12-09). Each page was requested with curl on 2026-12-09 (a few more than
 once, while reading) and read; the server never contacts these hosts. The Carta pages on `servicos.curitiba.pr.gov.br`
 (robots Disallow) were not read, so each licence note says so. Facts and links only, in this project's own words; no
 staff names or personal phone lines are copied.
@@ -2497,6 +2497,18 @@ staff names or personal phone lines are copied.
   (an MDS page) answered 404 that day.
 - `https://fas.curitiba.pr.gov.br/conteudo/protecao-social-basica/2635` and
   `https://fas.curitiba.pr.gov.br/conteudo/fas-para-elas/2038`: `cras`.
+- `https://fas.curitiba.pr.gov.br/conteudo/protecao-social-especial-de-media-complexidade/2637` and
+  `https://fas.curitiba.pr.gov.br/conteudo/protecao-social-especial-de-alta-complexidade/2638`: `creas` (CREAS and its
+  services; older people's shelter starts at a CREAS) and `mulher_violencia` (the women's shelter is confidential).
+- `https://www.gov.br/pt-br/servicos/denunciar-violacao-de-direitos-humanos` (Disque 100, last modified 2025-12-15):
+  `creas`.
+- `https://mid.curitiba.pr.gov.br/2026/00465493.pdf` (the Prefeitura's folder for women, Assessoria de Direitos
+  Humanos, PDF of 2026-06-15, 2 pages, read rendered so each number keeps its heading): 153 Guarda Municipal / Patrulha
+  Maria da Penha, 180, 190 Polícia Militar, the Casa da Mulher Brasileira (24 h), the Delegacia Eletrônica caveat and
+  the Botão do Pânico Virtual. Also the source of 190 in the other risk guides.
+- `https://locais.curitiba.pr.gov.br/centro-de-referencia-de-atendimento-a-mulher-casa-da-mulher-brasileira/2117/`
+  and `https://www.gov.br/mulheres/pt-br/ligue180`: `mulher_violencia`. CRAM CIC keeps the generated guide (`notFor`
+  "cic"): no page of that unit was read.
 
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
