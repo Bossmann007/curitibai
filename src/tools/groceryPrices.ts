@@ -1,16 +1,8 @@
 import { z } from "zod";
 import { CsvLimitError } from "../csv.js";
 import { LocalFileError } from "../localfs.js";
-import {
-  CLIQUE_DATASET_URL,
-  CLIQUE_LICENSE_NOTE,
-  CLIQUE_MAX_DAYS,
-  CLIQUE_SUBDIR,
-  CliqueDataError,
-  CliqueMissingError,
-  loadClique,
-  type Offer,
-} from "../sources/cliqueEconomia.js";
+import { CLIQUE_DATASET_URL, CLIQUE_LICENSE_NOTE, CLIQUE_MAX_DAYS, CLIQUE_SUBDIR } from "../sources/cliqueEconomia.js";
+import { CliqueDataError, CliqueMissingError, loadClique, type Offer } from "../sources/cliqueEconomia.js";
 import { fold } from "../text.js";
 import { guardedSummary } from "./cityServicesSearch.js";
 import { fail, Int, IsoDate, ok, type ToolDef } from "./common.js";
@@ -39,19 +31,9 @@ export const groceryPricesOutput = z.object({
     products: z.array(z.object({ product_id: z.string(), description: z.string(), offers: Int, min_price: z.number() })),
     offers: z.array(
       z.object({
-        product_id: z.string(),
-        description: z.string(),
-        category_code: z.string(),
-        chain: z.string(),
-        address: z.string(),
-        survey_date: IsoDate,
-        regular: Price,
-        promotion: Price,
-        loyalty: Price,
-        wholesale: Price,
-        wholesale_min_qty: z.number().nullable(),
-        lowest: z.number(),
-        lowest_kind: z.enum(["regular", "promotion", "loyalty", "wholesale"]),
+        product_id: z.string(), description: z.string(), category_code: z.string(), chain: z.string(), address: z.string(),
+        survey_date: IsoDate, regular: Price, promotion: Price, loyalty: Price, wholesale: Price,
+        wholesale_min_qty: z.number().nullable(), lowest: z.number(), lowest_kind: z.enum(["regular", "promotion", "loyalty", "wholesale"]),
       }),
     ),
   }),
@@ -63,10 +45,7 @@ export const groceryPricesOutput = z.object({
 });
 
 const words = (s: string | undefined) => (s === undefined ? [] : fold(s).split(/[^a-z0-9]+/).filter(Boolean));
-const hasAll = (text: string, ws: string[]) => {
-  const f = fold(text);
-  return ws.every((w) => f.includes(w));
-};
+const hasAll = (text: string, ws: string[]) => ws.every((w) => fold(text).includes(w));
 
 const NOTE =
   "Prices as SMSAN's Clique Economia survey published them, each with its survey_date; the shelf price may differ or " +
@@ -101,17 +80,10 @@ export const groceryPrices: ToolDef<typeof groceryPricesInput, typeof groceryPri
       if (err instanceof CsvLimitError) return fail("invalid_data", "a field or line is too long for a Clique Economia file");
       throw err;
     }
-    const q = words(query);
-    const ch = words(chain);
-    const ad = words(address);
+    const [q, ch, ad] = [words(query), words(chain), words(address)];
+    const id = product_id?.trim();
     const hits = loaded.offers
-      .filter(
-        (o) =>
-          (product_id === undefined || o.product_id === product_id.trim()) &&
-          hasAll(o.description, q) &&
-          hasAll(o.chain, ch) &&
-          hasAll(o.address, ad),
-      )
+      .filter((o) => (id === undefined || o.product_id === id) && hasAll(o.description, q) && hasAll(o.chain, ch) && hasAll(o.address, ad))
       .sort((a, b) => a.lowest - b.lowest || (a.chain < b.chain ? -1 : a.chain > b.chain ? 1 : a.address < b.address ? -1 : 1));
     const products = new Map<string, { product_id: string; description: string; offers: number; min_price: number }>();
     for (const o of hits) {
@@ -125,12 +97,7 @@ export const groceryPrices: ToolDef<typeof groceryPricesInput, typeof groceryPri
       notes.push(`The newest file is more than ${STALE_DAYS} days old: download a newer one.`);
     }
     if (products.size > 1) notes.push("Several products matched: their prices are not comparable; ask which product_id is meant.");
-    const show = (o: Offer) => ({
-      ...o,
-      description: guardedSummary(o.description),
-      chain: guardedSummary(o.chain),
-      address: guardedSummary(o.address),
-    });
+    const show = (o: Offer) => ({ ...o, description: guardedSummary(o.description), chain: guardedSummary(o.chain), address: guardedSummary(o.address) });
     return ok({
       data: {
         files: loaded.files,

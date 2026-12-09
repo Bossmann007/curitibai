@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DATA_DIR_ENV } from "../src/localfs.js";
+import { groceryPricesOutput } from "../src/tools/groceryPrices.js";
 import { connectClient, errorOf } from "./helpers.js";
 
 // Invented chains, addresses and barcodes (test/fixtures/clique_economia), copied under the dated names the tool reads.
@@ -41,19 +42,7 @@ async function call(args: Record<string, unknown>) {
   return client.callTool({ name: "grocery_prices", arguments: args });
 }
 
-interface Out {
-  data: {
-    files: { file: string; date: string; rows: number; skipped: number }[];
-    newest_date: string;
-    total: number;
-    products_matched: number;
-    products: { product_id: string; offers: number; min_price: number }[];
-    offers: { chain: string; address: string; survey_date: string; lowest: number; lowest_kind: string; wholesale_min_qty: number | null; regular: number | null }[];
-  };
-  checked_at: string;
-  license_note: string;
-  note: string;
-}
+type Out = import("zod").infer<typeof groceryPricesOutput>;
 const out = (res: unknown) => (res as { structuredContent: Out }).structuredContent;
 const brief = (o: Out) => o.data.offers.map((x) => [x.chain, x.lowest, x.lowest_kind]);
 
