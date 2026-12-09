@@ -2193,7 +2193,16 @@
             "defesa_civil",
             "vale_creche",
             "ouvidoria",
-            "itibus"
+            "itibus",
+            "alvara_pj",
+            "alvara_autonomo",
+            "taxas_alvara",
+            "calcada",
+            "mesas_cadeiras",
+            "remanso",
+            "bloqueio_parcial",
+            "guarita",
+            "comercio_ambulante"
           ]
         },
         "topic": {
@@ -2254,7 +2263,16 @@
                     "defesa_civil",
                     "vale_creche",
                     "ouvidoria",
-                    "itibus"
+                    "itibus",
+                    "alvara_pj",
+                    "alvara_autonomo",
+                    "taxas_alvara",
+                    "calcada",
+                    "mesas_cadeiras",
+                    "remanso",
+                    "bloqueio_parcial",
+                    "guarita",
+                    "comercio_ambulante"
                   ]
                 },
                 {
@@ -2440,7 +2458,16 @@
                       "defesa_civil",
                       "vale_creche",
                       "ouvidoria",
-                      "itibus"
+                      "itibus",
+                      "alvara_pj",
+                      "alvara_autonomo",
+                      "taxas_alvara",
+                      "calcada",
+                      "mesas_cadeiras",
+                      "remanso",
+                      "bloqueio_parcial",
+                      "guarita",
+                      "comercio_ambulante"
                     ]
                   },
                   "title": {

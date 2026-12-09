@@ -36,6 +36,15 @@ export const GUIDE_TERMS = {
   vale_creche: [["vale", "creche"]],
   ouvidoria: [["ouvidoria", "cgm"], ["ouvidoria", "controladoria"], ["ouvidoria", "geral", "municipio"], ["curitiba", "ouve"]],
   itibus: [["itibus"]],
+  alvara_pj: [["alvara", "pessoas", "juridicas"]],
+  alvara_autonomo: [["alvara", "comercial", "pessoa", "fisica"]],
+  taxas_alvara: [["taxas", "expediente", "localizacao"]],
+  calcada: [["licenca", "calcada", "meio", "fio"]],
+  mesas_cadeiras: [["mesas", "cadeiras"]],
+  remanso: [["remanso"]],
+  bloqueio_parcial: [["bloqueio", "parcial"]],
+  guarita: [["guarita"], ["guaritas"]],
+  comercio_ambulante: [["licenca", "comercio", "ambulante"], ["autorizacao", "vendedor", "ambulante"]],
 };
 
 /** city_service_guide's notFor words (GUIDES[id].notFor; a test keeps them equal): such a title skips that guide. */
@@ -46,6 +55,8 @@ export const GUIDE_NOT_FOR = {
     "aviso", "avisos", "irregularidade", "irregularidades", "recurso", "recursos", "notificacao", "notificacoes",
     "multa", "multas", "defesa", "credencial", "credenciais",
   ],
+  mesas_cadeiras: ["galerias"],
+  comercio_ambulante: ["transferencia"],
 };
 
 /**

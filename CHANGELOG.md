@@ -2,6 +2,26 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.130.0 - 2026-12-09
+
+`city_service_guide` gets 9 hand-written guides for 12 services of the Carta category Alvarás e Licenças that were
+reached only by the generated guide (owner's request of 2026-12-09; hand-written guides win, ADR 0012). Each is written
+from the public detail of its PROCEC subject (procec.curitiba.pr.gov.br, read 2026-12-09) and links that subject for
+the citizen to open. No network call is added. 31 tools. Publishes nothing. (Version set by the owner; main is 0.121.0.)
+
+- `src/tools/cityServiceGuide.ts`: `procecGuide` builds guides `alvara_pj`, `alvara_autonomo`, `taxas_alvara`,
+  `calcada`, `mesas_cadeiras`, `remanso`, `bloqueio_parcial`, `guarita`, `comercio_ambulante`: open the PROCEC subject (`/Home/Index/<code>`), e-Cidadão login, fill in and attach
+  (the page's documents, summarized), send only on confirmation, follow up in PROCEC; a payment step only where the page
+  names a fee, no amount. `checked_at` 2026-12-09; the note says the screens after login were not seen and when a
+  service was matched by name. `notFor`: `galerias` (Plano Massa), `transferencia` (ambulante).
+- `scripts/coverage-report.mjs` mirrors the new words; on the owner's Carta copy, Alvarás e Licenças goes from 65 to 53
+  generated guides and no other category changes. `test/fixtures/tool-contracts.json` regenerated. tools/list: 38,312
+  of 50,000 bytes and 126,834 of 160,000 (smoke test); packed 220,058 of 252,000.
+- `docs/tools.md`, `docs/sources.md` (codes, Carta mapping, deferred and skipped services with reasons), README, SPEC.
+- Tests: each new key routes from its titles, links its PROCEC subjects as consent steps, keeps login, fill-in and send
+  as ordered consent steps, pays only where a fee is named and carries the 2026-12-09 envelope; other titles keep the
+  generated guide.
+
 ## 0.121.0 - 2026-12-09
 
 `tax_reform_curitiba` `rates` returns the Receita's own CBS rate next to the reference rate, and warns when 2026 values
