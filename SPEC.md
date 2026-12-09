@@ -3,7 +3,7 @@
 Asked by issue 108, which the monthly `receita-version` workflow opened. The Receita Federal pilot calculator moved
 from app 1.7.2-0d9b30c1 (base V0073, 2026-11-09, regular 1.7.2, simples 1.0.2) to app 1.7.3-a286b4b3 (base V0074,
 2026-11-26, regular 1.7.3, simples 1.0.2). **This change publishes nothing**: no workflow run, no tag, no merge.
-PR 153 (0.118.0) is still open, so this is 0.119.0.
+It is merged with main at 44f6a2b (0.118.0), so 0.119.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.

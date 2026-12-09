@@ -5,7 +5,7 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 ## 0.119.0 - 2026-12-09
 
 Checks the Receita Federal pilot calculator 1.7.3 / base V0074 (issue 108) against `tax_reform_curitiba`. Same tool
-code; its live 2026 rates changed (below). 31 tools. Publishes nothing. (PR 153, 0.118.0, is still open, so 0.119.0.)
+code; its live 2026 rates changed (below). 31 tools. Publishes nothing. (Merged with main at 0.118.0, `44f6a2b`, so 0.119.0.)
 
 - The public 1.7.3 code changes nothing the tool reads. Its diff is a version bump and migration V0074, which only moves validity dates
   in two tables used by the NFS-e service, not by the open-data routes. Live `versao`, NBS and cClassTrib lists match
@@ -17,6 +17,25 @@ code; its live 2026 rates changed (below). 31 tools. Publishes nothing. (PR 153,
   flagged as simulated. The tool still returns the reference rate; the own rate is not returned (open, owner's call).
 - A test pins that a federal answer with `aliquotaPropria` and `formaAplicacao` still yields `cbs_pct` from
   `aliquotaReferencia`.
+
+## 0.118.0 - 2026-12-09
+
+Closes the three low residuals the Change Reviewer and the Security Reviewer left on the `school_ideb` download lock
+(merged PR 152, 0.117.0). Availability only. Same tool and answers. 31 tools. Publishes nothing.
+
+- Releasing the lock (`src/sources/ideb.ts`, `releaseOwnLock`) uses the takeover's rename-aside and inode/device compare:
+  the lock is opened, its pid read and the file held open, then moved aside and removed only when the file moved is the
+  one read; a lock another process took in between is linked back. Before, the pid check and the unlink were separate,
+  so a lock taken in between was removed.
+- Removing the zip after extraction and the older editions' cache files after the new cache is written now run only
+  while the lock is ours (`ownLockOrAbort`), like the renames. Before, a job that had just lost its lock could remove
+  the other process's zip or files.
+- A lock side file (`download.lock.<pid>.<n>`) a crashed process with the same pid left no longer stops the take:
+  `createExclusive` failing with `EEXIST` moves on to the next sequence number (up to 64 names). Before, the take failed
+  and no download started until the file was removed. The file left is not removed (it may not be ours).
+- Tests (`test/schoolIdeb.test.ts`, each failed before the fix): a lock replaced right after the release reads its pid
+  stays; a lock lost right after extraction leaves the other process's zip; a lock lost right after the cache write
+  leaves the older edition's file; a leftover side file with this pid does not stop the download.
 
 ## 0.117.0 - 2026-12-09
 
