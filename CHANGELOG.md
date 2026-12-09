@@ -2,6 +2,13 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.115.0 - 2026-12-09
+
+Test only: a fuel row with a field of 120 emoji passes whole through `cleanField` and the collector, and `buildFuel`
+(the reader's `z.string().max(120)`) accepts the file, so `scripts/verify` fails if a future zod counts UTF-16 code
+units instead of code points (zod 4.6.7 counts code points). The Change Reviewer's finding on PR 141 did not reproduce.
+No change to `src/`, the tools or the server. Version: main is 0.110.0; 0.111.0 to 0.114.0 are taken by open PRs.
+
 ## 0.110.0 - 2026-12-09
 
 One publish script for the two single-file writers of the `data` branch. `receita-version.yml` and `fuel-prices.yml`
