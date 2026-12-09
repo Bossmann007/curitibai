@@ -14,7 +14,8 @@ description change. Publishes nothing. (Built on main at 0.107.0; 0.108.0 to 0.1
   http/https). The skipped phones step records the events step's redirect. The log lines print the same fields.
 - `useful_phones`: its strict status schema accepts the two optional fields.
 - Tests: the sanitizer on absolute, relative, query, fragment, userinfo, quoted, overlong, newline, `javascript:`,
-  `data:`, empty and missing Locations; a redirect on `/robots.txt`, a list page and the phones page end to end.
+  `data:`, empty and missing Locations; a redirect on `/robots.txt`, a list page, the longest detail path (218
+  characters) and the phones page end to end.
 
 ## 0.107.0 - 2026-12-09
 

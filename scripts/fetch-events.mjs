@@ -96,7 +96,7 @@ const SLUG = /^[a-z0-9-]{1,200}$/;
 const ID = /^[1-9]\d{0,8}$/;
 
 export class StopError extends Error {
-  /** @param {string} code @param {number} [httpStatus] @param {{ from: string, to: string | null }} [redirect] */
+  /** @param {string} code @param {number} [httpStatus] */
   constructor(code, httpStatus, redirect) {
     super(code);
     this.name = "StopError";
@@ -108,11 +108,6 @@ export class StopError extends Error {
 
 export const REDIRECT_TARGET_MAX = 200;
 
-/**
- * A redirect's Location as it may go into a public status file and a log line: resolved against the request URL,
- * http or https only, scheme + host + path (no userinfo, query or fragment), URL-safe characters only, at most
- * REDIRECT_TARGET_MAX characters. Null when absent, blank, unparsable or another scheme.
- */
 export function redirectTarget(location, requestUrl) {
   if (typeof location !== "string" || location.trim() === "") return null;
   let url;
@@ -122,12 +117,15 @@ export function redirectTarget(location, requestUrl) {
     return null;
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-  return `${url.protocol}//${url.host}${url.pathname}`.replace(/[^A-Za-z0-9\-._~:/%=@+,;]/g, "").slice(0, REDIRECT_TARGET_MAX);
+  return `${url.protocol}//${url.host}${url.pathname}`.replace(/[^A-Za-z0-9\-._~:/%=@+,;[\]]/g, "").slice(0, REDIRECT_TARGET_MAX);
 }
 
-/** The status-file fields of a redirect stop. */
 function redirectFields(redirect) {
   return redirect === undefined ? {} : { redirect_from: redirect.from, redirect_to: redirect.to };
+}
+
+function redirectLog(redirect, prefix) {
+  return redirect === undefined ? "" : ` ${prefix}redirect_from=${redirect.from} ${prefix}redirect_to=${redirect.to}`;
 }
 
 // ---------- time ----------
@@ -848,7 +846,7 @@ export function readPreviousPhones(dir) {
  * The phones step: one GET of PHONES_PATH with the run's client (same window, deadline, robots rules, gap and
  * User-Agent), then phones/phones.json only when the page parsed and the count is within 0.3x–3x of the previous copy;
  * phones/status.json tried unless the window stopped the request (then it is left as it was). `skipCode` (the events
- * step ended with a code other than ok or layout_changed) makes no request; `skipRedirect` is that step's redirect.
+ * step ended with a code other than ok or layout_changed) makes no request.
  */
 export async function runPhones({ client, now, env, attempt, skipCode, skipRedirect }) {
   const out = { code: "ok", httpStatus: undefined, redirect: undefined, entries: 0, dropped: 0 };
@@ -1130,7 +1128,6 @@ export async function run({ fetch, now, sleep, env, log, recordedRobots = RECORD
       : code === "already_collected" || (code === "ok" && phones.code === "ok") || (settled(code) && settled(phones.code) && recent)
         ? 0
         : 1;
-  const redirectLog = (r, prefix) => (r === undefined ? "" : ` ${prefix}redirect_from=${r.from} ${prefix}redirect_to=${r.to}`);
   log(`fetch-events: code=${code}${httpStatus === undefined ? "" : ` http_status=${httpStatus}`}${redirectLog(redirect, "")}`);
   log(
     `fetch-events: pages=${counts.pages} listed=${counts.listed} details_fetched=${counts.fetched} ` +

@@ -18,7 +18,7 @@ fixed log lines now say which request got it and where it pointed, in a form saf
 
 1. `scripts/fetch-events.mjs`: `redirectTarget(location, requestUrl)` resolves the Location against the request URL and
    keeps scheme + host + path only (no userinfo, query or fragment), http or https only, the characters
-   `A-Za-z0-9-._~:/%=@+,;` only, at most 200 characters; null when absent, blank, unparsable or another scheme. A
+   `A-Za-z0-9-._~:/%=@+,;[]` only (brackets for an IPv6 host), at most 200 characters; null when absent, blank, unparsable or another scheme. A
    `redirect` stop writes `redirect_from` (the request path, from the client's allowlist) and `redirect_to` to the
    status file of its step; when the events step stops so, the skipped phones step records the same two fields. The
    log lines add `redirect_from=… redirect_to=…` (and `phones_redirect_from=… phones_redirect_to=…`).
@@ -36,4 +36,4 @@ Following any redirect, changing the site URL, another runner, and any request t
 - `scripts/verify` exit 0.
 - New tests (failing on 0.107.0): absolute, relative, query and fragment, userinfo and port, quotes, overlong,
   `javascript:`, `data:`, empty, blank, unparsable, missing and newline Locations; a redirect on `/robots.txt`, on a list
-  page (with and without Location) and on the phones page, asserted in both status files, `PhonesStatus` and the log.
+  page (with and without Location), on the longest detail path and on the phones page, asserted in both status files, `PhonesStatus` and the log.
