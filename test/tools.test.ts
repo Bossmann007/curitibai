@@ -291,6 +291,29 @@ describe("input validation", () => {
   });
 });
 
+describe("input schema", () => {
+  it.each([
+    { name: "school_ideb", arguments: { inep_code: "1234567" } },
+    { name: "school_ideb", arguments: { query: "a" } },
+    { name: "school_ideb", arguments: { stage: "medio" } },
+    { name: "school_ideb", arguments: { limit: 0 } },
+    { name: "school_ideb", arguments: { limit: 51 } },
+    { name: "fuel_prices", arguments: {} },
+    { name: "fuel_prices", arguments: { product: "querosene" } },
+    { name: "fuel_prices", arguments: { product: "gasolina", bairro: "a" } },
+    { name: "fuel_prices", arguments: { product: "gasolina", limit: 101 } },
+  ])("rejects $name $arguments with the MCP input validation error", async (call) => {
+    const calls = stubFetch({});
+    const client = await connectClient();
+    const res = await client.callTool(call);
+    expect(res.isError).toBe(true);
+    expect((res.content as { text: string }[])[0]?.text).toMatch(
+      new RegExp(`^MCP error -32602: Input validation error: Invalid arguments for tool ${call.name}:`),
+    );
+    expect(calls).toHaveLength(0);
+  });
+});
+
 describe("source down", () => {
   const down: Record<string, Route> = {
     [`POST ${PORTAL_SEARCH_URL}`]: { error: true },

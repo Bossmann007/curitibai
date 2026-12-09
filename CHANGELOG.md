@@ -28,6 +28,40 @@ ahead, so main is not merged again here.)
   old test "does not delete a lock that another process holds" is replaced by the second one, since such a job now
   aborts. `test/no-writes.test.ts` allows `linkSync` in `src/sources/ideb.ts`.
 
+## 0.116.0 - 2026-12-09
+
+Security fix (repository tooling only, no server or tool change): two low findings the Security Reviewer left on PR 147.
+Version: merged with main at 0.115.0, so this takes 0.116.0.
+
+- `scripts/publish-data-file.sh`: no `GH_TOKEN` in CMD's environment by default. A caller that needs it passes
+  `--pass-gh-token` as the first argument; only `receita-version.yml` does (the Receita checker opens its issue).
+  `fuel-prices.yml` drops its `env -u GH_TOKEN` prefix, now the default. An unknown flag exits 2 before any git command.
+  This protects against accidental inheritance, not hostile code in CMD (the job still holds the token; the
+  collect/publish job split is the later fix). CMD runs through `env`, so it must be an executable.
+- `scripts/publish-data-file.sh` and `scripts/publish-data.sh` exit 1 and publish nothing when a file they copy between
+  the `data` checkout and the data folder, its folder, or either root folder is a symlink. Before, a dangling symlink on the `data` branch
+  was written through after the collector ran, and a symlink left by the collector was followed and its target published.
+- `test/workflows.test.ts`: CMD sees no `GH_TOKEN` without the flag and sees it with it; only the Receita workflow passes
+  it; for both scripts, a symlinked file on either side, a dangling one, a symlinked folder and a data folder replaced by a
+  symlink are refused, while a regular file still publishes. ADR 0007 updated.
+
+## 0.115.0 - 2026-12-09
+
+Test only: a fuel row with a field of 120 emoji passes whole through `cleanField` and the collector, and `buildFuel`
+(the reader's `z.string().max(120)`) accepts the file, so `scripts/verify` fails if a future zod counts UTF-16 code
+units instead of code points (zod 4.6.7 counts code points). The Change Reviewer's finding on PR 141 did not reproduce.
+No change to `src/`, the tools or the server. Version: main is 0.114.0.
+
+## 0.114.0 - 2026-12-09
+
+Tests only, no change in `src`: the "input validation" table in `test/tools.test.ts` now has a bad-input case for the two
+tools merged without one (principles audit, Part A). `school_ideb`: `inep_code` with 7 digits, `query` of 1 character,
+`stage` "medio", `limit` 0 and 51. `fuel_prices`: no `product`, `product` "querosene", `bairro` of 1 character, `limit`
+101. The nine cases sit in their own `input schema` table, and each must fail with the MCP input validation error
+(`MCP error -32602: Input validation error: Invalid arguments for tool <name>`), not only with `isError` and no request:
+the INEP transport is fail-closed in `test/setup.ts`, so a loosened schema would otherwise still give an error. Checked by
+loosening `limit` to 500 once: the `limit: 51` case fails. Version: main is 0.113.0 (PR 148); this PR takes 0.114.0.
+
 ## 0.113.0 - 2026-12-09
 
 Fix of the `school_ideb` download lock (principles Part A audit of PR 139). Same tool and answers. 31 tools. Publishes

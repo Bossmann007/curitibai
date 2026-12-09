@@ -28,9 +28,14 @@ Since 0.110.0 `receita-version.yml` and `fuel-prices.yml` both run `scripts/publ
 instead of `scripts/publish-receita-version.sh` and `scripts/publish-fuel-prices.sh`, which differed only in the file,
 the commit label and the command (principles audit of PR 141: one script per writer had no reason). FILE must be
 `receita/version.json` or `fuel/curitiba.json` (anything else exits 2 before any git command), so each writer still
-adds only its own file. CMD inherits `GH_TOKEN`: the Receita checker needs it to open its issue; the fuel workflow
-runs its collector under `env -u GH_TOKEN`, as before. `scripts/publish-data.sh` (four files, once-a-day skip) stays
-separate.
+adds only its own file. `scripts/publish-data.sh` (four files, once-a-day skip) stays separate.
+
+Since 0.116.0 CMD's environment has no `GH_TOKEN` unless the first argument is `--pass-gh-token`; only
+`receita-version.yml` passes it (the Receita checker opens its issue). This guards against a new writer inheriting the
+token by accident, not against hostile code in CMD, which still runs in the job that holds `contents: write`; splitting
+each job into an unprivileged collector and a privileged publisher is the later fix. CMD runs through `env`, so it must
+be an executable, not a shell function or builtin. Both publish scripts exit 1, publishing nothing, when a file they
+copy between the `data` checkout and the data folder, that file's folder, or either root folder is a symlink.
 
 Where it is written: `.github/workflows/collect.yml`, `.github/workflows/receita-version.yml`,
 `.github/workflows/fuel-prices.yml`, `scripts/publish-data.sh`, `scripts/publish-data-file.sh`, `test/workflows.test.ts`,
