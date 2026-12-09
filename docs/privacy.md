@@ -134,7 +134,7 @@ behind it.
   (`scripts/fetch-fuel-prices.mjs`, run by GitHub Actions) builds each Curitiba row from a list of named columns
   (product, unit, brand, street, number, complement, bairro, collection date, sale price), so those columns, the CEP
   and the purchase price are dropped as each record is read and never reach the published file, the server's cache, a
-  log line or a result. The server refuses a published file whose rows carry any other key (`layout_changed`) and drops unknown keys elsewhere in the file, and passes the text
+  log line or a result. The collector passes each kept text field through the repository's `cleanField` before writing, so a CPF, CNPJ, phone or e-mail typed into free text (such as `Complemento`) is published as `[masked]`. The server refuses a published file whose rows carry any other key (`layout_changed`) and drops unknown keys elsewhere in the file, and passes the text
   fields through the same masking as PNCP objects. A test plants a CNPJ and a company name in the synthetic CSV and
   checks that neither reaches the collector output, the parsed value the server caches or the tool result. The user's
   query (product, bairro) is never sent anywhere: the server reads one whole published file and filters it.

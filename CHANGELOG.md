@@ -18,7 +18,8 @@ main is 0.100.0 (PR 140); PR 142 (0.103.0), a follow-up (0.104.0) and `school_id
   files with GET only (HEAD answers 403 there), at least 5 s apart, no redirect followed, 32 MB and 120 s per file. It
   streams the `;` CSV (BOM stripped), keeps rows with `Municipio` CURITIBA and `Estado - Sigla` PR, and builds each row
   from a list of named columns, so the station's company name (`Revenda`), `CNPJ da Revenda`, `Cep` and `Valor de
-  Compra` are dropped as each record is read. Fails closed (refusal, robots, changed header, no Curitiba row, over a cap:
+  Compra` are dropped as each record is read; each kept text field passes through the repository's `cleanField`
+  (`src/mask.ts`), so a CPF, CNPJ, phone or e-mail in free text such as `Complemento` is written as `[masked]`. Fails closed (refusal, robots, changed header, no Curitiba row, over a cap:
   nothing written, exit 1, the previous copy stays). Unchanged rows: nothing written, so no commit.
 - Workflow `.github/workflows/fuel-prices.yml` and `scripts/publish-fuel-prices.sh`: Saturday 11:41 UTC, Monday 11:41
   UTC retry and manual runs; concurrency group `data-branch` (`cancel-in-progress: false`), `contents: read` at the top

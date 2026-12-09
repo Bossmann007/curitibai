@@ -100,6 +100,20 @@ describe("scripts/fetch-fuel-prices.mjs (weekly collector)", () => {
     expect(text).not.toMatch(/CURITIBANOS|HOMONIMA|ASPAS/);
   });
 
+  it("masks a CNPJ, a CPF, a phone and an e-mail in free text (Complemento) before anything is written", async () => {
+    const header = CSV.split("\r\n")[0]!;
+    const planted = ["12.345.678/0001-95", "123.456.789-09", "(41) 99999-8888", "contato.posto@exemplo.com.br"];
+    const row = `S;PR;CURITIBA;X LTDA;11.111.111/0001-11;RUA A;1;CNPJ ${planted[0]} CPF ${planted[1]} TEL ${planted[2]} ${planted[3]};CENTRO;80000-000;GASOLINA;01/12/2026;6,49;;R$ / litro;BRANCA`;
+    const { rows } = await parseAnpCsv([Buffer.from(`${header}\r\n${row}\r\n`)]);
+    expect(rows).toHaveLength(1);
+    const complement = rows[0]!.complement;
+    for (const p of planted) expect(complement).not.toContain(p);
+    expect(complement.match(/\[masked\]/g)).toHaveLength(4);
+    expect(complement).toMatch(/^CNPJ \[masked\] CPF \[masked\] TEL \[masked\] \[masked\]$/);
+    // The other fields are unchanged.
+    expect(rows[0]).toMatchObject({ street: "RUA A", number: "1", bairro: "CENTRO", brand: "BRANCA", price_brl: 6.49 });
+  });
+
   it("parses the same rows whatever the chunk boundaries (one byte at a time)", async () => {
     const bytes = Buffer.from(CSV);
     const oneByOne = Array.from(bytes, (b) => Buffer.from([b]));

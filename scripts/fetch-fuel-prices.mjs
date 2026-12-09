@@ -6,10 +6,12 @@
 // the CEP and the purchase price are never read into the output. Writes CURITIBAI_DATA_DIR/fuel/curitiba.json.
 // Fails closed: robots.txt disallowing the path, any refusal (401, 403, 429: the run stops there, no further request),
 // another status, a redirect, a changed header, a body over the cap, no Curitiba row, or an output over OUTPUT_MAX_BYTES
-// writes nothing and exits 1, so the previous published copy stays. Node built-ins only. Prints fixed status lines and
-// counts, never row text. See docs/sources.md "fuel_prices".
+// writes nothing and exits 1, so the previous published copy stays. Prints fixed status lines and counts, never row
+// text. Node built-ins plus the repository's src/mask.ts (erasable TypeScript, loaded by type stripping, as
+// scripts/fetch-events.mjs does); no npm dependency. See docs/sources.md "fuel_prices".
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { cleanField } from "../src/mask.ts";
 import { parseRobots, robotsAllows, robotsGroupFor } from "./fetch-events.mjs";
 
 export const HOST = "www.gov.br";
@@ -63,9 +65,13 @@ class StopError extends Error {
   }
 }
 
-/** Trimmed, control characters and runs of spaces collapsed, cut at FIELD_MAX. */
+/**
+ * The repository's cleanField (src/mask.ts, as scripts/fetch-events.mjs uses it): control and format characters
+ * removed, whitespace collapsed, CPF/CNPJ-shaped numbers, phones and e-mails masked as "[masked]", cut at FIELD_MAX.
+ * Applied before anything is written to the public `data` branch; the server applies it again on reading.
+ */
 function clean(value) {
-  return value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, FIELD_MAX);
+  return cleanField(value, FIELD_MAX);
 }
 
 /** "6,49" -> 6.49; null for anything else. */
