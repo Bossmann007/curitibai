@@ -18,7 +18,9 @@ import {
   GUIDES,
   handWrittenFor,
   isAllowedUrl,
+  topic156Result,
 } from "../src/tools/cityServiceGuide.js";
+import { TOPIC_156_IDS } from "../src/tools/guide156Topics.js";
 import { connectClient, errorOf } from "./helpers.js";
 
 // Invented services in the real file shape (no real catalog text); written to a temp folder, never committed.
@@ -66,6 +68,12 @@ async function everyOutput(): Promise<Output[]> {
       if (!res.ok) throw new Error(res.message);
       out.push(cityServiceGuideOutput.parse(res.payload));
     }
+  }
+  // The 156 categories (since 0.92.0).
+  for (const topic of TOPIC_156_IDS) {
+    const res = await topic156Result(topic, undefined, CATALOG, undefined);
+    if (!res.ok) throw new Error(res.message);
+    out.push(cityServiceGuideOutput.parse(res.payload));
   }
   // Generated guides (since 0.37.0): with and without an online link, a bare item, and a hostile one.
   const generated = buildCatalog({
@@ -476,11 +484,11 @@ describe("guide invariants (every guide, with and without the Carta copy, and ge
     }
   });
 
-  it("the input accepts only a guide id, a Carta id and a step number: no free text can carry personal data", async () => {
+  it("the input accepts only a guide id, a topic id, a Carta id and a step number: no free text can carry personal data", async () => {
     const client = await connectClient();
     const tool = (await client.listTools()).tools.find((t) => t.name === "city_service_guide")!;
     const props = tool.inputSchema.properties as Record<string, { type?: string; enum?: string[] }>;
-    expect(Object.keys(props).sort()).toEqual(["carta_id", "open_step", "service"]);
+    expect(Object.keys(props).sort()).toEqual(["carta_id", "open_step", "service", "topic"]);
     expect(props.carta_id!.type).toBe("integer");
     expect(props.service!.enum).toEqual([...GUIDE_IDS]);
     expect(props.open_step!.type).toBe("integer");

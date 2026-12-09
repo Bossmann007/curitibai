@@ -1,9 +1,8 @@
-# SPEC: v0.90.0 Flood and landslide susceptibility at a point
+# SPEC: v0.92.0 The 156 guide by category
 
-Approved: task brief from Boss (routine run under Enzo's standing go-ahead of 2026-11-25, "continua até pelo menos a 0.60"), not reviewed by Enzo
-Continued 2026-12-01 on a task brief that relays Enzo's order "review dele dai faz o merge" for this change (written as
-0.54.0, commit ef44be8, paused on a package-size overflow and the SGB licence question): ported onto main (0.89.0) and
-renumbered to 0.90.0; both questions decided below.
+Approved: task brief from Boss (Enzo's choice of item 1 on issue 128, 2026-12-08, and his poteto-mode go-ahead "seguimos com tudo"), not reviewed by Enzo
+Scope widened by Boss on 2026-12-09 from the six categories first briefed (coleta, iluminação pública, árvore,
+trânsito, abordagem social, pavimentação) to all 14 "Principais Serviços" categories and every type on their pages.
 **This change publishes nothing**: no workflow run, no tag, no merge.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
@@ -11,69 +10,62 @@ versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/ad
 
 ## Goal
 
-Phase B of [docs/roadmap-1.0.md](docs/roadmap-1.0.md): answer "A minha rua no Cajuru tem risco de alagamento?" with the
-flood and landslide susceptibility class of the Serviço Geológico do Brasil maps at a point. It is a susceptibility map,
-not an official risk-area designation and not a technical report: the answer never says "área de risco", says "não é
-laudo; em emergência, Defesa Civil 199", and points to `weather_alerts` for current warnings.
+Issue 128, item 1 of the ranked backlog of map 123: "the 156's most common requests as guide options". Today
+`city_service_guide` with `service` `156` gives one generic guide (open the site, log in, "Abrir Pedido", write, send).
+A citizen asking about a fallen tree, a street light or a missed rubbish collection needs the right 156 category and
+type, and what the official page says to inform and its limits. The guide gets an optional sub-option for that.
 
-## Source (read 2026-11-26 UTC, licence rechecked 2026-12-01 UTC)
+No source gives how often each request is made, so the guide never says "most common" or "most requested": it says
+"Principais Serviços", the site's own heading for the 14 categories.
 
-IPPUC GeoCuritiba, `Publico_Interno_GeoCuritiba_BaseTematica/MapServer` layers 47 "Suscetibilidade à Inundação" (2,088
-polygons) and 48 "Suscetibilidade a Movimentos de Massa" (50), group "Cartas de Suscetibilidade - Serv. Geológico do
-Brasil", Curitiba only. robots.txt 404. No new server host, no new link. Details:
-[docs/sources.md](docs/sources.md#place_at_point-part-risk-sgb-susceptibility-maps-via-ippuc-geocuritiba-since-0900).
+## Source (read 2026-12-09 UTC)
 
-**Licence decision: no licence found, nothing found forbids reuse (RIGeo's terms body is unread), so ADR 0001 applies as written.**
-
-- RIGeo (SGB's repository) marks the Curitiba map (IPT, 2015) `dc.rights` "open": an access flag, no licence URI.
-- The item's `LICENSE` bundle is DSpace's unedited sample deposit text (depositor to repository), silent on reuse.
-- SGB's "Dados Abertos" page (2026-12-01): "O Serviço Geológico do Brasil - SGB, por não estar no escopo definido pelo
-  Decreto nº 8.777/2016, não possui Plano de Dados Abertos (PDA)." The site footer: "© Copyright 2024 SGB. Todos os
-  direitos reservados."
-- RIGeo's terms page is client-rendered and its body was not read; the map PDF was not downloaded.
-- So: facts only (class, year), SGB, IPT and IPPUC cited, `license_note` "No licence found; facts only; IPPUC, SGB and
-  IPT cited.", no copied text, no data file, no SGB link. If SGB's terms are later found to forbid reuse, the part is
-  removed (ADR 0001: removal on request).
-
-What the read showed and how this version handles it:
-
-- Layer 48 has no `ano`, `fonte` or `executor`: it is asked for `classe` only and its `map_year` is null.
-- Layer 47 says `ano` 2019 (execution "IPT (2014)", RIGeo citation 2015): the layer's year is returned as published.
-- Layer 48 spells "Media" without the accent: returned as "Média".
-- `geometriaaproximada` is 0 on every record: not returned; "approximate boundaries" comes from the 1:25,000 scale.
+`156.curitiba.pr.gov.br`: robots.txt is `User-agent: *` / `Disallow: /APP/` (read twice, unchanged); the services
+index, its 14 category pages (51 request types) and the "Abrir Pedido" page were requested once each by hand, 2 s apart,
+User-Agent `curitibai-research`, all 200. Nothing under `/APP/` was requested. Details, ids, counts and what each guide
+takes from its page: [docs/sources.md](docs/sources.md#central-156-category-pages-since-0920). The server never fetches
+these pages: the text is hand-written in this project's words (facts and links only, [ADR 0001](docs/adr/0001-facts-and-links-from-unlicensed-sources.md)).
 
 ## Changes
 
-1. **Layers** `flood_susceptibility` (47, `classe,ano`) and `mass_movement` (48, `classe`) in `POINT_LAYERS`
-   (`src/sources/geocuritiba.ts`): same point query, host gate, cache and fail-closed parser as the other areas.
-2. **Part `risk`** in `place_at_point` (`src/tools/placeAtPoint.ts`), only when in `include` (the default stays
-   `place`, `service_areas`, `census`: two more gated requests would slow every cold call). The bairro layer decides
-   `inside_curitiba`; outside, neither map is asked and both lists are null. `flood` and `mass_movement`: distinct
-   `{class, map_year}`, at most 3; `[]` = none mapped (the note says "not no risk"); null = not read (`partial`). A risk part whose maps are both unread rejects like any part (an error when alone).
-3. **Notes**: "suscetibilidade (carta do Serviço Geológico do Brasil, <ano>)", 1:25,000, approximate boundaries, not an
-   official risk area, "não é laudo; em emergência, Defesa Civil 199", `weather_alerts`, no licence found, facts only,
-   SGB, IPT and IPPUC cited. `source` credits SGB/CPRM, IPT and IPPUC/GeoCuritiba. The call's `license_note` cites SGB
-   and IPT when `risk` is answered.
-4. **Contract**: `include` enum and description, `data.risk`, tool description (at most 400 characters; the sum stays
-   at most 9,600). Snapshot regenerated with `npm run contracts:update`; only `place_at_point` changed.
-5. **Eval**: q145 "A minha rua no Cajuru tem risco de alagamento?" → `place_at_point` `{lat: -25.4517, lon: -49.2158,
-   include: ["risk"]}`, expecting `data.risk.flood`; synthetic layers in `test/eval/world.ts`.
-6. **Docs and version**: README, docs/tools.md, docs/sources.md, docs/licences.md, docs/roadmap-1.0.md, CHANGELOG
-   0.90.0, version 0.90.0 in `package.json`, `package-lock.json`, `server.json`. The Curitiba App table is unchanged.
-7. **Package size**: no trimming needed on main. `MAX_PACKED_BYTES` stays 252,000 (not raised); packed size before and
-   after is in the PR body.
+1. **`topic` input** on `city_service_guide` (`src/tools/cityServiceGuide.ts`): an optional enum of the 14 category
+   slugs, only with `service` `156`. With any other `service`, or with `carta_id`, the answer is `invalid_argument`
+   ("topic only works with service \"156\""). Without `topic` the 156 guide is byte-for-byte the one it was. The request
+   types are in the answer, not more enum values, so `inputSchema` grows by 402 bytes only.
+2. **Data table** `TOPICS_156` (`src/tools/guide156Topics.ts`): per category its page link, a description, its types
+   (the page's own names, what each covers, what the page says to inform, limits), notices the page gives for the whole
+   category (SAMU 192 for an unconscious or hurt person on Abordagem Social; PROCEC for IPTU revision, benefits and
+   change of owner or address), and the official pages the category page itself names (alvará FAQ, PROCEC, Finanças,
+   débitos), told as text and never a step, so no consent step depends on a page the project did not read. A test checks 14 categories, 51 types, the id and count of each page and that every link
+   passes `allowedUrl`.
+3. **The topic guide**: the 156 guide with `title`, `what`, `note` and the envelope (`checked_at` 2026-12-09, a licence
+   note naming the category pages) for the category, and the middle steps replaced: an explanation step, the category
+   page (step 3), the e-Cidadão login, the citizen choosing the type on the page, then the 156 guide's
+   own write and send steps. Consent at every step stays as [ADR 0010](docs/adr/0010-service-guides-consent-at-every-step.md):
+   no CPF, address or other personal data in the conversation; for Abordagem Social the step also says not to ask for the
+   person's name, description or location in the conversation. No deadline is promised: the pages give none.
+4. **No new guide id**: a new id would pull Carta titles away from the generated guides and change the routing of
+   [ADR 0012](docs/adr/0012-generated-carta-guides.md); [ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)
+   says to extend a tool before adding one.
+5. **Contract and size**: `test/fixtures/tool-contracts.json` gains `topic`; `outputSchema` and the tool's description
+   (398 of 400 characters; the description sum is 9,595 of 9,600) are unchanged. Smoke: name, description and
+   inputSchema 35,776 to 36,178 of 50,000 bytes; whole list 137,666 to 138,068 of 160,000.
+6. **Docs**: `docs/tools.md` (the tool's row, the fixed-link table, the 156 row of the comparison table),
+   `docs/sources.md` (robots row, "Central 156 category pages"), README, CHANGELOG 0.92.0, version 0.92.0 in
+   `package.json`, `package-lock.json` and `server.json`. ADR 0005: the `outputSchema` size is the measured 94,086 bytes,
+   not "about 100 KB".
 
 ## Out of scope
 
-Official risk areas (Defesa Civil), any laudo, live flood alerts (stay in `weather_alerts`), the `fonte` and `projeto`
-sentences, the maps of other cities, any new host or link, any SGB data file.
+- Fetching any 156 page at runtime, reading the forms behind the login or `/APP/`, or following a protocol.
+- A frequency or ranking of requests; the site gives none.
+- Opening or linking as a step the pages the category pages name (they are told as text, not read).
+- Publishing: no npm, no MCP Registry, no tag, no merge, no `publish.yml` change; no change to `MAX_PACKED_BYTES` or the
+  tool-list ceilings.
 
 ## Check
 
-- `npx vitest run test/placeFacade.test.ts test/contracts.test.ts test/eval`: `include: ["risk"]` asks bairro, 47, 48
-  in that order; classes and year as published, "Media" accented; the note has the wording above and never "área de
-  risco"; `license_note` cites SGB and IPT; empty polygons give `[]` and "not no risk"; outside Curitiba asks only the
-  bairro layer and gives null; a failed flood layer (the host gate then cuts the landslide one) is `source_unavailable` when `risk` is alone and a null part with `partial` when other parts answered; a failed landslide layer alone keeps the flood classes, `mass_movement` null and `partial`; the default call does not ask the maps; q145
-  answered; descriptions ≤ 400 each and ≤ 9,600 in total.
-- `node scripts/eval-summary.mjs`: `answered 141 / 145`.
-- `scripts/verify` exits 0 on the PR head; packed size under `MAX_PACKED_BYTES`.
+- `scripts/verify` exits 0 (typecheck, lint, tests, build, pack size, stdio smoke with the tool-list size line).
+- `npx vitest run test/guide156Topics.test.ts`: every category path, the facts each page gives, the invalid
+  combinations and the unchanged default.
+- `grep -n '^Approved:' SPEC.md`.

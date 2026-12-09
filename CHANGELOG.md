@@ -2,8 +2,31 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## Unreleased
+## 0.92.0 - 2026-12-09
 
+`city_service_guide` can narrow the 156 guide to one of the Central 156's "Principais Serviços" categories. 27 tools.
+Publishes nothing.
+
+- New optional input `topic` on `city_service_guide`, only with `service` `156`: one of the 14 categories of the Central
+  156's "Principais Serviços" list (`abordagem_social`, `acessibilidade`, `alvara_comercial`, `animais`,
+  `armazem_da_familia`, `calcadas`, `coleta`, `disque_solidariedade`, `fiscalizacao_comercio`, `iptu`,
+  `iluminacao_publica`, `pavimentacao`, `transito`, `arvore`). Decision (Enzo, 2026-12-08, issue 128, item 1, widened
+  from six categories to all 14 on 2026-12-09): an optional selector on the existing tool, not new guide ids, which
+  would pull Carta titles away from the generated guides and change the routing of ADR 0012 (ADR 0005 says extend).
+- The answer is the 156 guide with the category named: an explanation step with the category's request types (51 in all,
+  as the 14 pages list them), what each page says to inform, its limits and its notices, and the official pages that
+  page names (alvará comercial, IPTU), told as text, never opened; then the category page link, then the 156 guide's own login, choose, write and send steps,
+  every one with consent as in ADR 0010. The notices are kept: Abordagem Social says to call SAMU 192 for a person who
+  is unconscious or hurt; IPTU revision, tax benefits and change of owner or address go only through PROCEC. No
+  deadline is promised (the pages give none) and nothing says a category is the most requested one: the site's heading
+  is "Principais Serviços" and no source ranks the categories. `checked_at` is 2026-12-09.
+- `topic` with another `service`, or with `carta_id`, is `invalid_argument` ("topic only works with service \"156\"").
+  Without `topic` the guide is unchanged. The server fetches nothing: the text is hand-written from pages read by hand
+  on 2026-12-09 (robots.txt `Disallow: /APP/` only), recorded in `docs/sources.md`.
+- Contract: `inputSchema` of `city_service_guide` gains `topic` (snapshot `test/fixtures/tool-contracts.json`);
+  `outputSchema` is unchanged. Tool list size: name, description and inputSchema 35,776 to 36,178 of 50,000 bytes,
+  whole list 137,666 to 138,068 of 160,000. The tool's description is unchanged (398 of 400 characters).
+- Docs: ADR 0005 gives the measured `outputSchema` size, 94,086 bytes, where it said about 100 KB.
 - The npm package no longer ships `CHANGELOG.md`: it was 212 KB of the 845 KB unpacked and grew with each release,
   leaving 4,396 bytes under the 252,000-byte packed ceiling. Packed size drops from 247,604 to 177,470 bytes. The full
   history stays in the repository. `scripts/check-pack.mjs` now refuses the file.
