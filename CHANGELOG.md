@@ -5,8 +5,7 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 ## 0.117.0 - 2026-12-09
 
 Closes the three low residuals the Security Reviewer left on the `school_ideb` download lock (merged PR 148). Same tool
-and answers. 31 tools. Publishes nothing. (Branched from main at 0.113.0, `28daf17`; 0.114.0 to 0.116.0 are queued
-ahead, so main is not merged again here.)
+and answers. 31 tools. Publishes nothing. (Merged with main at 0.116.0, `2f3be77`, so 0.117.0.)
 
 - Two takers of a dead lock (`src/sources/ideb.ts`, `takeLock`): the pid is written to a side file
   (`download.lock.<pid>.<n>`) and hard-linked as `download.lock`, so the lock never exists empty. A stale lock is moved

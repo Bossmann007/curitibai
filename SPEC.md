@@ -1,8 +1,8 @@
 # SPEC: v0.117.0 The `school_ideb` download lock is taken atomically and a job that lost it stops
 
 Asked by the Security Reviewer's three low residuals on merged PR 148 (`school_ideb` lock, 0.113.0), availability only.
-**This change publishes nothing**: no workflow run, no tag, no merge. Branched from main at 28daf17 (0.113.0);
-0.114.0 to 0.116.0 are queued ahead.
+**This change publishes nothing**: no workflow run, no tag, no merge. It is merged with main at 2f3be77
+(0.116.0), so 0.117.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
