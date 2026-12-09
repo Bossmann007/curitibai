@@ -1,57 +1,42 @@
-# SPEC: v0.106.0 `fuel_prices`: ANP fuel prices per Curitiba station, from a weekly collector
+# SPEC: v0.107.0 The layer 65 desk label is kept only before hours
 
-Approved: Enzo 2026-12-08 (OpenBot card `curitibai-specs-2026-12-08`, batch SPEC §3.3), with decision 2 changed by Enzo
-on 2026-12-09 (chat question, "Coletor semanal (Recomendado)") to option (B): a weekly collector to the `data` branch,
-no server cap or host change. Brief from Boss, 2026-12-09. **This change publishes nothing**: no workflow run, no tag,
-no merge. Built on main at 99a2d6f (0.98.1), then merged with main at cc33470 (0.100.0) and dba21c1 (0.105.0); PR 142 (0.103.0), a
-follow-up (0.104.0) and `school_ideb` (PR 139, 0.105.0) land before this one, so 0.106.0.
+Asked by the Security Reviewer (F1 and F2 on 0.104.0). **This change publishes nothing**: no workflow run, no tag, no
+merge. It is merged with main at c36dc30 (0.106.0: `school_ideb` is 0.105.0, `fuel_prices` 0.106.0; PR 143 is 0.104.0).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
-versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`. Source: section 3.2 of the
-approved batch spec (`SPEC-new-tools-batch.md`, 2026-12-09), with section 5 decision 4 and its evidence.
+versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-Answer "quanto está a gasolina / o botijão em Curitiba, e onde?" with ANP's weekly station survey, returned as
-published (no average, minimum or ranking), without the station's company name or CNPJ, and without the server ever
-downloading ANP's 8 MB files.
+On layer 65 (`biblioteca especializada`), "Atendimento Secretaria:" is read as a service-desk label so its hours stay.
+Since 0.104.0 one digit after the colon was enough, so a name after the hours was shown. Keep the label only when the
+rest is hours and nothing else (fail closed).
 
 ## Changes
 
-1. Collector `scripts/fetch-fuel-prices.mjs` (+ `.d.mts`): robots.txt, then the three fixed ANP CSV URLs, GET only, 5 s
-   apart; streaming `;` parse, BOM stripped; Curitiba PR rows, built from named columns only; writes
-   `fuel/curitiba.json` (license line, source URLs, fetch date, rows) or nothing. Fails closed.
-2. Workflow `.github/workflows/fuel-prices.yml` and `scripts/publish-fuel-prices.sh`: Saturday 11:41 UTC plus a Monday
-   retry, group `data-branch`, `contents: write` on the job only, no `npm ci`, one file, one retry, never forced.
-   ADR 0007 amended (three writers).
-3. Server: `src/sources/anp.ts` (strict file schema, local reader), `src/tools/fuelPrices.ts`, `fuel/curitiba.json`
-   added to `PUBLISHED_FILES`, ANP in the server instructions. No change to `ALLOWED_HOSTS`, `MAX_RESPONSE_BYTES` or
-   `src/http.ts`.
-4. Tests: `test/fetchFuelPrices.test.ts`, `test/fuelPrices.test.ts`, synthetic `test/fixtures/anp/synthetic.csv`,
-   workflow tests, eval questions q158-q159, structured-output samples, contracts fixture, smoke list,
-   `scripts/check-no-catalog` and `.gitignore` cover `fuel/`.
-5. Docs: README, `docs/tools.md`, `docs/sources.md` (section, Gate 0 log, `www.gov.br` robots row), `docs/licences.md`,
-   `docs/privacy.md`, `docs/local-data.md`, `docs/development.md`, ADR 0007, CHANGELOG 0.106.0; version in
-   `package.json`, `package-lock.json` and `server.json`.
-
-## Adapted from §3.3 (written for option A)
-
-- No `www.gov.br` in `ALLOWED_HOSTS`, no per-source cap, no host gate or 24 h cache for ANP in the server.
-- `layout_changed` is split: the collector stops on a CSV header without a needed column; the tool answers
-  `layout_changed` when the published JSON is not `format` 1 or a row has a key other than the collector's (unknown
-  keys elsewhere in the file are dropped, so the collector can add one later).
-- The stale note uses the newest collection date (over 14 days), since an unchanged survey week writes no new file.
-- Licence wording: CC BY (dados.gov.br) per the 2026-12-09 licence check, with the CC BY-ND handling kept.
+1. `src/sources/geocuritiba.ts`, `HIDE_PERSON_KEEP_DESK` only: the label is rewritten to "Atendimento:" before
+   `isPersonInChargeLine` only when everything after its colon, to the end of the text read, starts with a digit (a dash
+   before it allowed) and splits (on spaces and `,.;:–-`) into words that are each a day number or time (`\d+`, `\d+ª`,
+   `\d+h\d*`) or one of "às", "as", "à", "a", "e", "das", "de", "feira". Whole words, not a letter class: a name spelled
+   only with those letters ("Edda") is not hours. Otherwise the line reaches `isPersonInChargeLine` unchanged.
+2. **No filter function changes**: `src/sources/nameFilter.ts`, `isPersonInChargeLine`, `isShelterLine` and
+   `PERSON_LOCAL` are untouched; no other type changes.
+3. No description changes; descriptions sum 9,442 of 9,600, name + description + `inputSchema` 38,100 of 50,000, whole
+   list 126,228 of 160,000; packed 214,543 of 252,000. No ceiling is raised.
+4. Version 0.107.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.107.0; `docs/sources.md` states
+   what the label check does and its known per-line limit. No citizen eval question is added.
 
 ## Out of scope
 
-Averages, minimums, rankings or any computed figure; other cities; the historical series; station names; any ceiling
-change; the open PRs' files (`feat/school-ideb`, `feat/facility-types-batch2`).
+The person filter's general per-line limit (a name alone on its own line, after hours lines, when another line was
+already hidden), weekday-first hours after the label (fail closed to one marker), "Contato: <name>, [masked]", and every
+other type.
 
 ## Check
 
-- `scripts/verify` exit 0; ceilings untouched (ADR 0005 model-read 50,000, whole `tools/list` 160,000; packed 252,000;
-  descriptions 9,600).
-- Gate 0 (collector once against the live files) and a stdio run of the tool over its output: in CHANGELOG 0.106.0.
-- After merge: the first scheduled run (Saturday 11:41 UTC) or a manual `gh workflow run fuel-prices.yml --ref main` by
-  the owner must be checked: `code=ok`, one commit on `data` with only `fuel/curitiba.json`.
+- `scripts/verify` exit 0.
+- Hidden on layer 65: "Atendimento Secretaria: 9h Fulana de Tal", ": 9h às 12h - Fulana", ": 9h às 12h com a Fulana",
+  ": 2ª a 6ª feira Fulana" (each shown on 0.104.0), and the name shapes of 0.104.0.
+- Kept: ": 9h", ": 9h às 12h", ": 8h30 às 12h e das 13h às 17h", ": - 9h", ":-9h", a label alone then "-2ª a 6ª feira,
+  das 14h às 18h", ": 2ª a 6ª, 9h às 18h", ": 2ª a 6ª feira, 9h às 18h".
+- The known per-line limit is pinned by a test; layer 65 as read for 0.103.0 gives the same hours.
