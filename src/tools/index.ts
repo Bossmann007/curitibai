@@ -1,5 +1,6 @@
 import { busDepartures } from "./busDepartures.js";
 import { cityCalendar } from "./cityCalendar.js";
+import { susMedicines } from "./susMedicines.js";
 import { busLineStops } from "./busLineStops.js";
 import { busLinesSearch } from "./busLinesSearch.js";
 import { busRouteBetween } from "./busRouteBetween.js";
@@ -8,6 +9,7 @@ import { cityFacilitiesSearch } from "./cityFacilitiesSearch.js";
 import { cityPointsSearch } from "./cityPointsSearch.js";
 import { cityServiceGuide } from "./cityServiceGuide.js";
 import { cityServicesSearch } from "./cityServicesSearch.js";
+import { cityStatistics } from "./cityStatistics.js";
 import { datasetFiles } from "./datasetFiles.js";
 import { detranPrInfo } from "./detranPrInfo.js";
 import { eventsSearch } from "./eventsSearch.js";
@@ -55,5 +57,7 @@ export const tools = [
   taxReformCuritiba,
   placeAtPoint,
   cityCalendar,
+  cityStatistics,
+  susMedicines,
   schoolIdeb,
 ] as const;

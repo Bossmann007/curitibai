@@ -5,8 +5,7 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 ## 0.99.0 - 2026-12-09
 
 New tool `school_ideb`: the IDEB results of Curitiba's public schools from INEP, per school, downloaded live on the
-user's own computer. 28 tools. Publishes nothing. Numbered 0.99.0 because PRs for 0.96.0 to 0.98.0 are open; the number
-may change at merge.
+user's own computer. 30 tools. Publishes nothing.
 
 - Decision (Enzo, 2026-12-09, OpenBot card `curitibai-school-ideb-live-2026-12-09`, "Aprovar"): "precisamos que ele seja
   baixado ao vivo por quem usar o nosso CuritibaAI e que baixa em pasta temp para o usuario". It replaces the bundled
@@ -39,9 +38,9 @@ may change at merge.
   largest unpacked entry 367,362,133 bytes (stop line 600 MB); first call to `ready` in 35 to 60 s through the server,
   worst download seen 194 s (curl, anos iniciais, INEP sending 0.58 MB/s on a line that does about 4.8 MB/s), plus about 3 s
   to filter (stop line 5 minutes).
-- Measured on a rebuilt `dist` over stdio, main 0.95.0 before and this version after: descriptions sum 8,259 to 8,523
-  of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 34,891 to 35,732 of 50,000; whole list
-  115,449 to 117,818 of 160,000; packed 183,515 to 197,482 of 252,000. No ceiling changed.
+- Measured on a rebuilt `dist` over stdio, main 0.98.0 (`7333a7a`) before and this version after: descriptions sum
+  8,886 to 9,150 of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 36,416 to 37,257 of
+  50,000; whole list 121,656 to 124,025 of 160,000; packed 193,803 to 208,265 of 252,000. No ceiling changed.
 - Tests: synthetic zips only (no INEP row): filters, order independent of score, null markers, comma decimals,
   `downloading`, both stages when `stage` is omitted, cache reuse and revalidation by HEAD (same ETag, changed ETag,
   5xx, then no request for 24 hours even after a restart), next edition, an unreadable next edition downloaded once
@@ -50,10 +49,109 @@ may change at merge.
   expanded, layout change, lock held by a live process and taken over from a dead one, unsafe temp folder, 128 MiB cap,
   the bundled intermediate's fingerprint and its link to GlobalSign Root R46, and a local TLS server that sends only
   its leaf (passes with the intermediate; fails without it, with a wrong one, with the intermediate alone, and for
-  another host's certificate). Citizen eval q147 and q148.
+  another host's certificate). Citizen eval q153 and q154.
 - Docs: README (row, count, not-affiliated list), `docs/tools.md` (reference row and a download section),
   `docs/sources.md` (robots row, files, sizes, certificate), `docs/licences.md` (INEP), `docs/privacy.md`, server
   instructions (INEP).
+## 0.98.0 - 2026-12-09
+
+New tool `city_statistics`: Curitiba's city-level figures from IBGE's indicators API by topic (population, work and
+income, economy, education, health, territory), with each indicator's label (IBGE's own kept as `ibge_label`), unit and values by year as IBGE publishes
+them. New host `servicodados.ibge.gov.br`. 29 tools. Publishes nothing.
+
+- Decision (Enzo, 2026-12-08, OpenBot card `curitibai-specs-2026-12-08`, "Aprovar com essas escolhas"): build
+  `city_statistics` once the IBGE terms are read and recorded; decision 5 was resolved on 2026-12-09: the API has no
+  terms of its own that were found, so IBGE is cited as the source (Decreto 8.777/2016, the IBGE Plano de Dados Abertos
+  2024-2025, the Biblioteca IBGE rule by analogy). Recorded in [docs/sources.md](docs/sources.md#city_statistics-ibge-indicators-api-since-0980)
+  and [docs/licences.md](docs/licences.md). Version: main is 0.97.0 (bus transfer, PR 135, and
+  `sus_medicines`, PR 136, are merged), so this is the next free minor.
+- Decision (Enzo, 2026-12-09, in chat to Boss: "Traz todos os que ficaram de fora deve ter algum jeito"): bring back every
+  indicator the first build left out. Done: 47001 PIB per capita (`economy`, label "PIB per capita (série revisada)" from
+  IBGE's own indicator tree), 60037 and 60045 (labels spelled out from their dated notes, which stay in the answer), IDEB
+  (IBGE has no Curitiba row for the root 30277, but has one for eight leaves of its tree, returned with labels made of the
+  tree's labels), 29169 (código do município, `territory`). IDH (30255) has no Curitiba row at IBGE (`[]` for both forms
+  of the locality code): a dated `note` says so and names the Atlas do Desenvolvimento Humano no Brasil (PNUD) as the
+  place, nothing invented. **Not done: 29170, the mayor's name**: a natural person, which `CONTRIBUTING.md`, `docs/privacy.md`,
+  the name filters and the worker rules do not let a tool return; it needs its own pull request (ADR, `CONTRIBUTING.md`,
+  Security Reviewer). New output field `ibge_label` (IBGE's raw label; `label` is ours only where IBGE's is a fragment).
+- Input: `topic`, one of six. Each topic is a fixed list of IBGE indicator ids (26 in all, each read for Curitiba on
+  2026-12-09 except 30255 and 30277); a request is two `GET`s at most (results, then labels), 5 s apart through a host gate, results cached 24 h
+  and labels 7 days, body cap 512 KB, same-host redirects only. Nothing the user types reaches IBGE.
+- Output: values are IBGE's text ("-" and "..." kept), nothing is computed; `license_note` cites IBGE, the results URL and
+  the extraction date; a missing id, a wrong `localidade` or an id with no label is named in `note`, never invented.
+  Errors: HTTP 5xx is `source_unavailable` naming the status (the list route answered 500 on 2026-12-09; it is never
+  asked), 429 `rate_limited`, 401/403 a final refusal, no figure at all `data_not_available`.
+- Found against the real API, differing from the batch spec: `localidade` is "410690" (six digits; the parser accepts it and
+  the seven-digit code, and drops any other), and the ids are joined by `%7C` because a raw `|` fails the `uri` format
+  check clients run on `source_url`.
+- Size, measured over stdio from a rebuilt `dist/`, 0.97.0 (main) to 0.98.0: descriptions sum 8,542 to 8,886 of 9,600; name,
+  description and `inputSchema` 35,782 to 36,416 of 50,000; whole list 119,778 to 121,656 of 160,000; packed 189,729 to
+  193,803 of 252,000 bytes. No ceiling changed. The largest topic answer (`education`, a tool result, from real-shaped data)
+  is 7,104 bytes, up from 2,321 before the topic map grew.
+- Tests: `test/ibge.test.ts` (parsers, URLs, allowlist, cache, gate, 429/403/5xx, redirects, size cap) and
+  `test/cityStatistics.test.ts` (each topic, shape, missing ids, failures, each own label through the tool with IBGE's raw
+  one kept, dated notes only for relabelled ids, the IDH and IDEB no-figure notes, 29169 in `territory`, 29170 nowhere);
+  citizen eval q151 and q152; synthetic
+  fixtures in `test/fixtures/ibge/`, no IBGE response is committed.
+- Docs: README, `docs/tools.md`, `docs/sources.md` (robots row, source section and request log), `docs/licences.md`,
+  `docs/privacy.md`. ADR 0005 does not change.
+
+## 0.97.0 - 2026-12-09
+
+New tool `sus_medicines`: the medicines on the Farmácia Curitibana standard list of the Secretaria Municipal da Saúde, with the condition printed next to each. 28 tools.
+Publishes nothing.
+
+- Decision (owner approval 2026-12-08 of the new-tools SPEC, section 3.1; decision 3 = hand-transcribe the annex with a
+  second check; the batch is built one tool at a time, so this is the first of them): bundled, no network call,
+  `openWorldHint: false`. Version note: the SPEC's label 0.94.0 is taken by the description slim; 0.95.0 and 0.96.0 are
+  merged (facility types, bus transfer), so this is 0.97.0.
+- Input: optional `query` (2 to 60 characters, accents and case ignored, matched against the name and the strength text, so a
+  second ingredient of a combined product is found) and `limit` (1 to 150, default 30). Output: `list_version`, `list_date`,
+  `total` (the match count before `limit`), `items` (`name`, `strength`, `form`, `condition`, each null when the list prints
+  none) and `pickup`; `source_url`, `checked_at` and `note`. No stock, price, dosage or medical advice.
+- **The list is dated 2024-02-28, not 2026** (deviation from the SPEC, which expected a 2026 list). The source is Anexo 3
+  of a 2026 SMS document (`mid.curitiba.pr.gov.br/2026/00464535.pdf`), but its list pages are images of an older leaflet,
+  each stamped "v.4 - 28.02.2024". `list_version` is `v.4` and `list_date` `2024-02-28`; the note warns that the list may be
+  outdated once more than 365 days have passed since that date, which is already the case, so every real answer says it.
+- Transcription: **128 items**, hand-transcribed and checked by a second independent reader that had not seen the first
+  list; **1 mismatch** (a missing form), settled on the page image; a third, independent reading of all five pages found one accent
+  both had missed ("distribuida" is printed without it, and is kept so). The SPEC expected 136 to 137 items (a city-news
+  figure); the annex has 128 and no printed line was skipped. Method, requests (robots.txt 404, one PDF, 2026-12-09) and
+  the split rule are in [docs/sources.md](docs/sources.md#sus_medicines-farmácia-curitibana-medicine-list-bundled-since-0970).
+- Facts only (ADR 0001): none of the PDF's prose or front matter (which names municipal staff) is copied; a test checks
+  that nothing shaped like a CPF, e-mail or phone number is in the data.
+- Result, measured over stdio from a rebuilt `dist/`: descriptions sum 8,240 to 8,542 of 9,600 (the new one is 300 characters, 302 as JSON).
+  Name, description and `inputSchema` 35,048 to 35,782 of 50,000. Whole list 117,902 to 119,778 of 160,000. Packed
+  189,729 of 252,000 bytes (was 185,641 on 0.96.0). No ceiling changed.
+- Also: `src/server.ts` instructions name the SMS; `README.md`, `docs/tools.md`, `docs/sources.md` and
+  `docs/licences.md` describe the tool; `test/fixtures/tool-contracts.json` regenerated (new tool only); two recorded
+  `structuredContent` samples; three citizen-eval questions (q148 to q150).
+## 0.96.0 - 2026-12-09
+
+`bus_route_between` can answer with one transfer: `max_transfers` 1 adds two-bus options with one change, from the
+same local URBS itineraries. 27 tools. Publishes nothing.
+
+- Decision (issue #128 item 2, owner approval 2026-12-08, [ADR 0014](docs/adr/0014-bus-route-one-transfer.md), amends
+  ADR 0013): extend `bus_route_between` with an optional `max_transfers` (0 or 1, default 0), not a new tool. With 0
+  (or omitted) the answer is the same as before plus `max_transfers: 0`, `transfers: null`, `transfers_total: null`;
+  the note now points to `max_transfers` 1 instead of saying transfers are not modelled.
+- With 1: `transfers` (at most 10; `transfers_total` gives the count) joins a stop reached by a first line after
+  boarding near `from` to a stop where a second, different line boards before alighting near `to`, the two at most
+  200 m apart in a straight line. `change.kind` is `same_stop`, `same_group` (the stops share a `GRUPO` in the URBS file;
+  a label only) or `walk`. Dropped: a ride over 3x the straight-line trip, or a pair with a line that is itself a direct
+  line with no more walking. Per pair of lines the least walking (origin + change + destination), then the shorter ride.
+- Not a trip planner: no times, waits, connection check or fares; whether the second bus needs another fare is not
+  claimed. The note says so and points to `bus_departures` with `change.board.stop_number`.
+- Sizes (stdio smoke test, against 0.95.0, same as 0.94.0): name, description and `inputSchema` 34,891 to 35,048 of 50,000; whole list
+  115,449 to 117,902 of 160,000; descriptions sum 8,259 to 8,240 of 9,600 (description 355 to 336 characters; like
+  0.94.0 it leaves the `radius_m` default to the `inputSchema`).
+- Timing (`scripts/perf-bus-route-between.mjs`, 17,496 generated rows plus 4 planted for one transfer pair, 1 km):
+  medians 27 to 43 ms with `max_transfers` 0 and 34 to 55 ms with 1 over several runs on an Apple M4 (the join adds about
+  7 to 12 ms); both fail over 400 ms.
+- Tests: new cases for each rule in `test/busRouteBetween.test.ts`; the shared synthetic fixture gains two fictitious
+  lines (904, 905) that give one transfer from the Rodoferroviária to the Parque Barigui; citizen eval q147 asks that
+  trip with a transfer (answered 143 / 147). `test/fixtures/structured-outputs.json` gets the three new fields on its
+  recorded `bus_route_between` samples and one sample with a transfer.
 
 ## 0.95.0 - 2026-12-09
 

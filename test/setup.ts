@@ -13,6 +13,7 @@ import { clearVaccinationCache } from "../src/sources/imunizaja.js";
 import { clearPublishedState } from "../src/sources/publishedData.js";
 import { resetOverpassCooldown } from "../src/sources/osm.js";
 import { clearReceitaState, RECEITA_GATE } from "../src/sources/receita.js";
+import { clearIbgeState, IBGE_GATE } from "../src/sources/ibge.js";
 import { resetIdebState, setIdebTestHooks } from "../src/sources/ideb.js";
 
 // school_ideb downloads over node:https (not fetch) into a temp folder: every test gets its own empty folder and a
@@ -30,6 +31,8 @@ beforeEach(() => {
   PNCP_GATE.minIntervalMs = 0;
   clearReceitaState();
   RECEITA_GATE.minIntervalMs = 0;
+  clearIbgeState();
+  IBGE_GATE.minIntervalMs = 0;
   sharedCache.clear();
   resetOverpassCooldown();
   clearVaccinationCache();

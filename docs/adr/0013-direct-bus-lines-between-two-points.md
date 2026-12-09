@@ -32,7 +32,7 @@ the order.
 - When the two points are within twice the radius, the note gives their straight-line distance: walking may be
   shorter than any bus listed.
 - Direct lines only: no transfers, no integration terminals, no times, no fares. The note says so and points to
-  `bus_departures`, `next_buses_near` and `city_facilities_search` `terminal`.
+  `bus_departures`, `next_buses_near` and `city_facilities_search` `terminal`. (Amended by [ADR 0014](0014-bus-route-one-transfer.md): one transfer, on request.)
 - Data: the newest local `pontosLinha` and `linhas` files, through `loadUrbsOrFail`; a missing file is
   `data_not_available`, as in `next_buses_near`. No GeoCuritiba fallback (that layer has no lines per stop) and no new
   host.
@@ -48,5 +48,5 @@ Where it is written: `src/tools/busRouteBetween.ts`, `test/busRouteBetween.test.
   both points taken from the URBS `pois` file of that day: at 500 m, one line, 979 TURISMO (the Linha Turismo, a
   loop), and the way back none in order (979 in `other_lines`); at 1000 m, 979 and 464 A. MUNHOZ / JD. BOTÂNICO one
   way (alighting 913 m from the park), 464 back. Trips like this one mostly need a transfer, which this tool does
-  not model; transfers would be a later, separate decision.
+  not model; transfers would be a later, separate decision. (Amended by [ADR 0014](0014-bus-route-one-transfer.md).)
 - A circular line whose itinerary starts after `from` and ends before `to` is missed; `other_lines` names it.

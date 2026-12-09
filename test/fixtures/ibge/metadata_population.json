@@ -1,0 +1,45 @@
+[
+  {
+    "id": 29171,
+    "pesquisa_id": 33,
+    "posicao": "1",
+    "indicador": "População estimada",
+    "classe": "I",
+    "unidade": { "id": "pessoas", "classe": "N", "multiplicador": 1 },
+    "children": [],
+    "nota": [{ "periodo": "2024", "notas": ["Nota sintética."] }]
+  },
+  {
+    "id": 25207,
+    "pesquisa_id": 23,
+    "posicao": "1",
+    "indicador": "População residente",
+    "classe": "I",
+    "unidade": { "id": "pessoas", "classe": "N", "multiplicador": 1 },
+    "children": [],
+    "nota": [
+      { "periodo": "-", "notas": ["Nota geral sintética.", "Nota geral sintética."] },
+      { "periodo": "2010", "notas": ["Nota datada sintética."] }
+    ]
+  },
+  {
+    "id": 77861,
+    "pesquisa_id": 10069,
+    "posicao": "1",
+    "indicador": "Bioma",
+    "classe": "I",
+    "children": [],
+    "nota": []
+  },
+  {
+    "id": 99999999,
+    "pesquisa_id": 1,
+    "posicao": "1",
+    "indicador": "Indicador fora do mapa",
+    "classe": "I",
+    "unidade": { "id": "x", "classe": "N", "multiplicador": 1 },
+    "children": [],
+    "nota": []
+  },
+  { "id": 12345, "pesquisa_id": 1, "posicao": "1", "classe": "I", "children": [], "nota": [] }
+]
