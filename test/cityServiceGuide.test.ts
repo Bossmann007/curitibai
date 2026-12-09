@@ -1045,7 +1045,7 @@ describe("LEGISLADOC and Ipardes guides (since 0.127.0)", () => {
     expect(links(o).map((s) => s.url)).toEqual([LEGISLADOC_URL, DATASET_URL]);
     for (const s of links(o)) expect(s).toMatchObject({ needs_consent: true, link_source: "official_allowlist" });
     expect(links(o).map((s) => s.url_host)).toEqual(["legisladoc.curitiba.pr.gov.br", "dadosabertos.curitiba.pr.gov.br"]);
-    expect(allSteps(o).flatMap((s) => s.citizen_types_on_site)).toEqual(["palavras da busca ou número do ato"]);
+    expect(allSteps(o).flatMap((s) => s.citizen_types_on_site)).toEqual(["o que a busca do site pedir"]);
   });
 
   it("LEGISLADOC: never links the blocked file host and says the CuritibAI reads no act and gives no file", async () => {
@@ -1053,7 +1053,9 @@ describe("LEGISLADOC and Ipardes guides (since 0.127.0)", () => {
     for (const s of allSteps(o)) expect(s.url ?? "").not.toMatch(/mid-dadosabertos/);
     const text = [o.data.what, o.note, ...allSteps(o).map((s) => `${s.action} ${s.consent ?? ""}`)].join(" ");
     expect(text).toMatch(/O CuritibAI não lê nem baixa/);
-    expect(text).toMatch(/1,35 GB/);
+    expect(text).toMatch(/1,35 GB em 2026-12-09/);
+    expect(text).toMatch(/não foi verificado/);
+    expect(text).toMatch(/Pelo conjunto de dados abertos, cada ato tem tipo/);
     expect(text).toMatch(/nomes de pessoas/);
     expect(o.note).toMatch(/never fetched/);
     expect(o.note).toMatch(/LEGISLADOC site was not opened here/);

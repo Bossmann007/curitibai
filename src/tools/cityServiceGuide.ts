@@ -803,14 +803,15 @@ export const GUIDES = {
         link: { fixed: LEGISLADOC_URL },
       },
       {
-        action: "Procurar a lei ou o decreto pelo número, pelo ano ou por palavras do assunto.",
+        action:
+          "Procurar a lei ou o decreto no site. O que a busca do site aceita e mostra não foi verificado pelo CuritibAI.",
         consent: "O cidadão digita a busca no site do LEGISLADOC. Nada é enviado nesta conversa.",
-        types: ["palavras da busca ou número do ato"],
+        types: ["o que a busca do site pedir"],
       },
       {
         action:
-          "Conferir no resultado o tipo do ato (lei, decreto...), a data de publicação e a situação. O conjunto de dados " +
-          "abertos lista situações como Em Vigor, Alterado e Revogado: antes de usar o ato, ver se ele ainda vale.",
+          "Pelo conjunto de dados abertos, cada ato tem tipo (lei, decreto...), data de publicação e situação (Em Vigor, " +
+          "Alterado, Revogado...). Antes de usar um ato, conferir no site oficial se ele ainda vale.",
       },
       {
         action:
@@ -821,7 +822,7 @@ export const GUIDES = {
       },
       {
         action:
-          "Avisar que o arquivo de atos tem 1,35 GB e que quem quiser baixa no navegador, por conta própria. O CuritibAI " +
+          "Avisar que o arquivo de atos tinha 1,35 GB em 2026-12-09 e que quem quiser baixa no navegador, por conta própria. O CuritibAI " +
           "não lê nem baixa esse arquivo. Ao usar os dados, citar a SGM como fonte e dizer que vieram do Portal de Dados " +
           "Abertos de Curitiba (CC BY 4.0).",
       },
@@ -1486,8 +1487,8 @@ export const cityServiceGuide: ToolDef<typeof cityServiceGuideInput, typeof city
   title: "Guide to a Curitiba service (login, sign-up or phone alerts)",
   description:
     "Steps and official links for a city service with login or sign-up, Defesa Civil alerts, Vale-Creche (no value or " +
-    "promise), Ouvidoria channels (no phone), the ItiBus link, LEGISLADOC (municipal laws) or Ipardes (Paraná " +
-    "statistics): hand-written (service) or from the user's Carta (carta_id). Never logs in, submits or sends. " +
+    "promise), Ouvidoria channels (2024 guide: no phone), the ItiBus link, LEGISLADOC (city laws) or Ipardes " +
+    "(statistics): hand-written (service) or from the user's Carta (carta_id). Never logs in, submits or sends. " +
     "Ask before each needs_consent step; never type passwords or payment data.",
   inputSchema: cityServiceGuideInput,
   outputSchema: cityServiceGuideOutput,

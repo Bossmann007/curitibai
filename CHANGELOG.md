@@ -13,7 +13,7 @@ and that page's robots.txt allows visits only from 02:00 to 06:00 UTC.
   with its daily CSV, a warning that the 1,35 GB file is on a host that disallows automated access) and `ipardes` (Caderno
   Estatístico Municipal, Perfil dos Municípios, BDE, and the citation rule in its own words; the answer cites
   www.ipardes.pr.gov.br and the date read). `www.ipardes.pr.gov.br` joins `EXACT_HOSTS`: an exact host, not the `pr.gov.br`
-  zone. The description names both and stays under 400 characters. No act text, no person's name, no Ipardes figure.
+  zone (a Carta `online` link to it passes too). The description names both and stays under 400 characters: to make room, "Defesa Civil phone alerts" is "Defesa Civil alerts", "the Vale-Creche rules (no value, no promise)" is "Vale-Creche (no value or promise)", "the Ouvidoria's channels" is "Ouvidoria channels", "the ItiBus live-bus link" is "the ItiBus link" and "generated from the user's Carta copy" is "from the user's Carta"; "2024 guide: no phone" is kept. The LEGISLADOC steps say how the site's search works was not verified. No act text, no person's name, no Ipardes figure.
 - Carta words: `legisladoc` and `ipardes` only (`scripts/coverage-report.mjs` `GUIDE_TERMS`), so "lei" or "estatística"
   routes nothing.
 - Citizen eval q160 to q165 (a bad-input question, `open_step` on a step with no link). 162 of 164 answered; the 2 gaps are

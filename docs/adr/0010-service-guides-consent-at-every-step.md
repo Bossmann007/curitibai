@@ -1,6 +1,6 @@
 # 0010. Guides to services that need a login: the citizen acts, with consent at every step
 
-Status: Accepted (v0.28.0 brief, owner approval 2026-11-24: "sim mas apenas se ele autorizar"). Amended by [ADR 0015](0015-realtime-buses-guide-to-itibus.md): a guide also covers an official live page with no login. Amended again in 0.127.0 (owner brief of 2026-12-09, issue 128): a guide also covers where to find a public record or statistic on an official site (`legisladoc`, `ipardes`), and `www.ipardes.pr.gov.br` joins the exact hosts (not the `pr.gov.br` zone). The sites are named, never called; an act's text names people, so no data tool.
+Status: Accepted (v0.28.0 brief, owner approval 2026-11-24: "sim mas apenas se ele autorizar"). Amended by [ADR 0015](0015-realtime-buses-guide-to-itibus.md): a guide also covers an official live page with no login. Amended again in 0.127.0 (task brief of 2026-12-09 for issue 128, not reviewed by Enzo; Enzo to confirm): a guide also covers where to find a public record or statistic on an official site (`legisladoc`, `ipardes`), and `www.ipardes.pr.gov.br` joins the exact hosts (not the `pr.gov.br` zone; the brief named the guide, the host is the author's call). A Carta `online` link to that host now passes too. The sites are named, never called; an act's text names people, so no data tool.
 
 ## Context
 
