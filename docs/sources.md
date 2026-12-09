@@ -22,7 +22,7 @@
   - [Published nightly copy of the events and phones files (since 0.18.0)](#published-nightly-copy-of-the-events-and-phones-files-since-0180)
   - [Credit to the Instituto Municipal de Turismo in the published files (since 0.21.2)](#credit-to-the-instituto-municipal-de-turismo-in-the-published-files-since-0212)
   - [Monthly check of the Receita Federal calculator version (since 0.21.1)](#monthly-check-of-the-receita-federal-calculator-version-since-0211)
-  - [`fuel_prices`: ANP fuel price survey, weekly copy (since 0.101.0)](#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01010)
+  - [`fuel_prices`: ANP fuel price survey, weekly copy (since 0.102.0)](#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01020)
   - [`vaccination_sites_search`: Prefeitura "Imuniza Já" vaccination sites page](#vaccination_sites_search-prefeitura-imuniza-já-vaccination-sites-page)
   - [`city_facilities_search`: IPPUC GeoCuritiba urban equipment, parks and bike lanes](#city_facilities_search-ippuc-geocuritiba-urban-equipment-parks-and-bike-lanes)
   - [`place_at_point`: IPPUC GeoCuritiba cadastral map (since 0.22.0)](#place_at_point-ippuc-geocuritiba-cadastral-map-since-0220)
@@ -117,7 +117,7 @@ not even inside the visit hours they list. The browser User-Agent is never imita
 | `www.normasbrasil.com.br` (copy of Decreto 2.385/2025) | 404 (HTML "Página não encontrada", checked 2026-11-24 21:2x UTC with curl, User-Agent `curitibai-mcp/0.7`) | No restriction (RFC 9309). Read by hand once (one page, `/norma/decreto-2385-2025-curitiba_486274.html`). **The server never contacts it**: `city_calendar` carries the dated list |
 | `www.legisweb.com.br` (Legisweb news, IPTU 2026 notes) | 200 (checked 2026-11-24 with curl): `User-Agent: *`, `Disallow:` (empty: everything allowed), `Crawl-delay: 10` | Allowed. Read by hand once (`/noticia/?id=32497` and `?id=32939`, 11 s apart). **The server never contacts it**: `city_calendar` carries the dated rule |
 | `cvv.org.br` (Centro de Valorização da Vida, CVV; the 188 number in the `caps` and `estabilizacao psiquiatrica` notes, since 0.46.0) | 200, `text/plain; charset=utf-8` (checked 2026-11-25 22:51:21 UTC with curl, User-Agent `curitibai-mcp/0.46 (+https://github.com/Bossmann007/curitibai)`): `User-agent: *`, `Disallow: /wp-admin/`, `Allow: /wp-admin/admin-ajax.php`, a `Sitemap` | `/` is allowed. Read by hand once (the home page `/`, 22:51:32 UTC): "Nosso atendimento é realizado pelo telefone 188 (24 horas por dia e sem custo de ligação)", "Converse gratuitamente com um dos nossos voluntários, em todo o Brasil, 24 horas por dia LIGUE 188". **The server never contacts it** and no link to it is returned: the notes carry the number only |
-| `www.gov.br` (Governo Federal portal; the Ministério das Mulheres' "Ligue 180" page, for the 180 and 190 numbers in the `centro de referencia da mulher` note, since 0.52.0) | 200, `text/plain; charset=utf-8` (checked 2026-11-26 00:56:51 UTC with curl, User-Agent `curitibai-mcp/0.52 (+https://github.com/Bossmann007/curitibai)`): a `Sitemap` line, a `Yandex` group and a `User-Agent: *` group whose rules disallow `/economia/pt-br/internet/*`, `/*sendto_form$`, `/*folder_factories$` and paths under `/ebserh/` and `/mre/`; no `Crawl-delay` | `/mulheres/pt-br/ligue180` is not disallowed. Read by hand once (that page, 00:57:01 UTC, 200): "A ligação é gratuita e o serviço funciona 24 horas por dia, todos os dias da semana" and "Em casos de emergência, deve ser acionada a Polícia Militar, por meio do 190"; the page footer says the site's content is under Creative Commons Atribuição-SemDerivações 3.0 (CC BY-ND 3.0). Only the two numbers and their labels are used, the ministry cited. **The server never contacts it** and no link to it is returned; the copy was deleted after reading. Reread 2026-11-27 01:01:44 UTC with User-Agent `curitibai-mcp/0.68 (+https://github.com/Bossmann007/curitibai)` (200, same groups): `/pncp/` is not disallowed; the gov.br/pncp "Dados Abertos" page was read by hand once for the PNCP terms ([v0.89](#procurement_search-mode-plan-pncp-annual-procurement-plans-since-0890)). **Since 0.101.0 contacted by the weekly fuel collector (`scripts/fetch-fuel-prices.mjs`, run by GitHub Actions), never by the MCP server**: robots.txt, then three files under `/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/shpc/qus/`, GET only (HEAD answers 403 there). Read 2026-12-09 05:22:51 UTC by that collector, User-Agent `curitibai-mcp/0.101 (+https://github.com/Bossmann007/curitibai)`: 200, 671 bytes, `Last-Modified` 2024-04-15; its `User-Agent: *` rules do not disallow those paths; the collector checks this on every run and stops before any file when they do ([fuel_prices](#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01010)) |
+| `www.gov.br` (Governo Federal portal; the Ministério das Mulheres' "Ligue 180" page, for the 180 and 190 numbers in the `centro de referencia da mulher` note, since 0.52.0) | 200, `text/plain; charset=utf-8` (checked 2026-11-26 00:56:51 UTC with curl, User-Agent `curitibai-mcp/0.52 (+https://github.com/Bossmann007/curitibai)`): a `Sitemap` line, a `Yandex` group and a `User-Agent: *` group whose rules disallow `/economia/pt-br/internet/*`, `/*sendto_form$`, `/*folder_factories$` and paths under `/ebserh/` and `/mre/`; no `Crawl-delay` | `/mulheres/pt-br/ligue180` is not disallowed. Read by hand once (that page, 00:57:01 UTC, 200): "A ligação é gratuita e o serviço funciona 24 horas por dia, todos os dias da semana" and "Em casos de emergência, deve ser acionada a Polícia Militar, por meio do 190"; the page footer says the site's content is under Creative Commons Atribuição-SemDerivações 3.0 (CC BY-ND 3.0). Only the two numbers and their labels are used, the ministry cited. **The server never contacts it** and no link to it is returned; the copy was deleted after reading. Reread 2026-11-27 01:01:44 UTC with User-Agent `curitibai-mcp/0.68 (+https://github.com/Bossmann007/curitibai)` (200, same groups): `/pncp/` is not disallowed; the gov.br/pncp "Dados Abertos" page was read by hand once for the PNCP terms ([v0.89](#procurement_search-mode-plan-pncp-annual-procurement-plans-since-0890)). **Since 0.102.0 contacted by the weekly fuel collector (`scripts/fetch-fuel-prices.mjs`, run by GitHub Actions), never by the MCP server**: robots.txt, then three files under `/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/shpc/qus/`, GET only (HEAD answers 403 there). Read 2026-12-09 05:22:51 UTC by that collector, User-Agent `curitibai-mcp/0.101 (+https://github.com/Bossmann007/curitibai)`: 200, 671 bytes, `Last-Modified` 2024-04-15; its `User-Agent: *` rules do not disallow those paths; the collector checks this on every run and stops before any file when they do ([fuel_prices](#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01020)) |
 | `www.legislacao.pr.gov.br` (Paraná legislation) | 404 (checked 2026-11-19 with curl) | No restriction (RFC 9309). Read by hand once (Portaria DETRAN 907/2025 page and its annex PDF). **The server never contacts it** |
 
 Some requests were made to `mid-dadosabertos` and the UFPR mirror while these sources were evaluated, before this rule
@@ -1004,7 +1004,7 @@ changes (owner request, 2026-11-23: monthly and automatic).
   the next run. The MCP server never reads this file.
 - **Turn it off:** see [docs/development.md](development.md#scheduled-workflows).
 
-### `fuel_prices`: ANP fuel price survey, weekly copy (since 0.101.0)
+### `fuel_prices`: ANP fuel price survey, weekly copy (since 0.102.0)
 
 Decision (Enzo, 2026-12-09, chat question "Coletor semanal (Recomendado)"): option (B) of the batch SPEC, a weekly
 collector to the `data` branch, instead of letting the server download ANP's 8 MB file on each call (which would have
@@ -1119,7 +1119,7 @@ this one; the first scheduled run after merge shows it.
   56 Cinema (19), 59 Espaço para Espetáculos ao Ar Livre (4), 62 Gibiteca (1); FeatureServer 0 Estrutura
   Cicloviária (838, all `operacional` 1 and `situacaofisica` 5 "Construída") and 1 Parques e Bosques (53). The
   largest answer was about 250 KB (layer 0 with simplified geometry). Layers left out on purpose: health units (see
-  `health_units_search`; layer 134 added in v0.44.0, layers 130, 129 and 131 in v0.45.0, layers 135, 132 and 133 in v0.46.0 and layers 167, 136 and 112 in v0.47.0, below), schools (but the layers 80, 78, 81 and 79, added in v0.53.0, below), bus terminals, police (but the Guarda Municipal layers 139 and 138, added in v0.48.0, and the police layers 143, 146, 147 and 145, added in v0.49.0, and the Instituto de Identificação layer 168, added in v0.50.0, and the registro civil, Junta Militar, Defensoria and Fórum layers 99, 21, 105 and 106, added in v0.51.0, and the social assistance layers 38, 40, 39, 36, 108 and 109, added in v0.52.0, below; the shelter and transit-house layers 45, 46 and 164 are never types, their addresses being sensitive), administrative offices (but the layers 12, 13, 16, 18, 22, 23 and 82, added in v0.95.0, below; layers 17, 20, 24, 26 and 27 stay out) and every other layer not in the
+  `health_units_search`; layer 134 added in v0.44.0, layers 130, 129 and 131 in v0.45.0, layers 135, 132 and 133 in v0.46.0 and layers 167, 136 and 112 in v0.47.0, below), schools (but the layers 80, 78, 81 and 79, added in v0.53.0, below), bus terminals, police (but the Guarda Municipal layers 139 and 138, added in v0.48.0, and the police layers 143, 146, 147 and 145, added in v0.49.0, and the Instituto de Identificação layer 168, added in v0.50.0, and the registro civil, Junta Militar, Defensoria and Fórum layers 99, 21, 105 and 106, added in v0.51.0, and the social assistance layers 38, 40, 39, 36, 108 and 109, added in v0.52.0, below; the shelter and transit-house layers 45, 46 and 164 are never types, their addresses being sensitive), administrative offices (but the layers 12, 13, 16, 18, 22, 23 and 82, added in v0.95.0, and the regional núcleos and district offices 25, 32, 49, 77, 111 and 128, added in v0.100.0, below; layers 17, 20, 24, 26 and 27 stay out) and every other layer not in the
   list (not surveyed).
 - **Added in v0.24.0** (checked 2026-11-23, one request every 5 s at most):
   - Sport and leisure, MapServer group 83 "Esporte e Lazer": 84 Núcleo Regional do Esporte, Lazer e Juventude (10),
@@ -1862,6 +1862,37 @@ this one; the first scheduled run after merge shows it.
     Planejamento, Finanças e Orçamento (no citizen service stated; Enzo's decision of 2026-12-08), 26 Distrito de
     Manutenção Urbana and 27 Usina de Asfalto (the layers say they do not serve the public). Layer 19 (Instituto
     Curitiba de Saúde, approved as `ics`) comes in a later batch.
+- **Added in v0.100.0** (types `nucleo regional do urbanismo`, `nucleo regional da fas`, `nucleo regional de arte e
+  cultura`, `nucleo regional da educacao`, `nucleo regional do meio ambiente` and `distrito sanitario`): urban-equipment
+  MapServer layers 25 "Núcleo Regional do Urbanismo", 32 "Núcleo Regional da Fundação de Ação Social", 49 "Núcleo
+  Regional de Arte e Cultura", 77 "Núcleo Regional da Educação", 111 "Núcleo Regional do Meio Ambiente" and 128
+  "Distrito Sanitário": the second batch of the plan to cover the unused Equipamentos Urbanos layers as more `type`
+  values of this tool (no new tool, host or parser, [ADR 0005](adr/0005-extend-a-tool-before-adding-one.md)). Read on
+  2026-12-09 (UTC) through the built server itself (its own query, whole layer, `outSR=4326`, its host gate: one
+  request at a time, at least 5 s apart; User-Agent `curitibai-mcp/0.7 (+https://github.com/Bossmann007/curitibai)`),
+  one call per type issued from 05:20:01 to 05:20:21 (the gate held each request at least 5 s after the one before),
+  all answered `ok`, no skipped record; the tool answers (not the raw layers) were 8,220, 7,097, 7,779, 7,146, 4,756
+  and 6,972 bytes. After the last label change the same six calls were made again on the final build, issued from
+  05:26:11 to 05:26:31: the same counts and bytes, except 7,121 for layer 32 (its label). Then, with
+  curl and the same User-Agent, 7 GET requests by hand, 6 s apart: `/robots.txt` at 05:20:59 (404, `text/html;
+  charset=utf-8`, 4,857 bytes: no rules, RFC 9309) and the metadata (`<layer>?f=json`) of the six layers, 05:21:05 to
+  05:21:38, all 200 and about 10 KB: Feature Layers, `maxRecordCount` 2,000, `copyrightText` and `description` empty, so
+  **no licence found** (facts only, IPPUC cited, as for the other GeoCuritiba layers). The reads were inspected offline
+  and kept out of the repository; the test fixtures are synthetic. The `label` of each type is the layer's own name from
+  that metadata.
+  - Records (all with an address and a position): 25: 9 (updated 2026-02-02; "Atendimento Geral" and "Atendimento do
+    Plantão Técnico" hours and a line saying service is booked in advance through the Agenda Online, in all 9); 32: 10
+    (2026-04-29; one hours line each); 49: 10 (2025-03 to 2025-11; a line saying it has a room for culture courses, in
+    all 10); 77: 10 (2025-11; two records carry a previous-address line); 111: 5, not one per regional (2025-11; the
+    Agenda Online line in all 5); 128: 10 (2025-08 to 2026-04; up to 7 lines, 3 phone or e-mail lines masked by the
+    server, two previous-address lines).
+  - Contacts kept: landlines 13, 10, 10, 11, 8 and 15 and city e-mail addresses 9, 9, 10, 10, 5 and 10 (layers 25, 32,
+    49, 77, 111 and 128; layer 128's are on `sms.curitiba.pr.gov.br`). Every phone in the answers is a landline; no mobile
+    number was in them.
+  - No hidden-line marker appeared and no line names a person in charge, on any of the six (the previous-address lines carry street names only); layer 32 carries the shelter filter
+    (`HIDE_SHELTER`, as the CRAS) and not the person filter, which the other five use as `administracao regional`
+    (since v0.59). No bare `nucleo` or `nre` alias: the Paraná state Núcleo Regional de Educação is another body.
+  - Left out: 24 Núcleo Regional de Planejamento, Finanças e Orçamento (Enzo's decision of 2026-12-08), as in v0.95.0.
 - **Query:** one fixed URL per layer: `where=1=1` (since v0.60 `horta comunitaria` sends a fixed `tipo_equi` filter instead), a fixed `outFields` list (`indfiscal`, `dep_admin`, `site`,
   `globalid`, edit users and every other field are never asked for), `outSR=4326` (WGS84), `f=json`; points with
   `returnGeometry=true`; parks with `returnCentroid=true` and no geometry; bike lanes with geometry simplified

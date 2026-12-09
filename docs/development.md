@@ -118,12 +118,12 @@ Every later release:
 | `.github/workflows/collect.yml` | Nightly, 02:37 UTC plus four retries | Events and useful phones to the `data` branch ([docs/sources.md](sources.md#published-nightly-copy-of-the-events-and-phones-files-since-0180)) |
 | `.github/workflows/receita-version.yml` | Days 1 and 2 of each month, 09:23 UTC (day 2 is a retry; no change since day 1 means no commit, no issue) | Receita calculator version check: `receita/version.json` on `data`, one issue when it changed ([docs/sources.md](sources.md#monthly-check-of-the-receita-federal-calculator-version-since-0211)) |
 
-| `.github/workflows/fuel-prices.yml` | Saturday 11:41 UTC, Monday 11:41 UTC (retry; unchanged rows mean no commit) | ANP fuel prices for Curitiba: `fuel/curitiba.json` on `data` ([docs/sources.md](sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01010)) |
+| `.github/workflows/fuel-prices.yml` | Saturday 11:41 UTC, Monday 11:41 UTC (retry; unchanged rows mean no commit) | ANP fuel prices for Curitiba: `fuel/curitiba.json` on `data` ([docs/sources.md](sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01020)) |
 
 All three also run by hand (Actions, "Run workflow", or `gh workflow run <file>`) and only on `Bossmann007/curitibai`
 `main`.
 
-What to expect in the job log of `scripts/publish-fuel-prices.sh` (since 0.101.0): one `fetch-fuel-prices: file=...`
+What to expect in the job log of `scripts/publish-fuel-prices.sh` (since 0.102.0): one `fetch-fuel-prices: file=...`
 line per ANP file (bytes, records, Curitiba rows kept, skipped), then `code=ok exit=0` and `pushed to 'data'`; with no
 new survey week since the last run, `code=unchanged exit=0` and `nothing changed; no commit`. A refusal by `www.gov.br`
 (`code=refused detail=HTTP 403`), a robots.txt change (`robots_disallowed`), a changed header (`layout_changed`) or any

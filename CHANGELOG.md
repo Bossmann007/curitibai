@@ -2,14 +2,13 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.101.0 - 2026-12-09
+## 0.102.0 - 2026-12-09
 
 New tool `fuel_prices`: fuel prices per Curitiba station from ANP's weekly "Levantamento de Preços de Combustíveis"
 (last 4 weeks): brand, address, bairro, sale price and collection date, newest first, as published. Gasolina,
 gasolina aditivada, etanol, diesel, diesel S10, GNV and GLP (13 kg). 30 tools. The data comes from a new weekly GitHub
 Actions collector that publishes a Curitiba-only file on the `data` branch; the server reads only that file. Version:
-0.99.0 and 0.100.0 are open pull requests (`school_ideb`, the second facility-types batch), so this takes 0.101.0; the
-owner renumbers at merge.
+main is 0.100.0 (PR 140) and 0.101.0 is taken by the open `school_ideb` pull request (PR 139), so this takes 0.102.0.
 
 - Decision (Enzo, 2026-12-09, chat question "Coletor semanal (Recomendado)"): option (B) of the batch SPEC, a weekly
   collector to the `data` branch, instead of a per-source 16 MiB cap in the server. So: no new host in
@@ -35,17 +34,16 @@ owner renumbers at merge.
   turns the published copy off.
 - Gate 0, the collector once against the live files (2026-12-09 05:22-05:23 UTC, from the owner's machine): 7,966,000,
   3,565,109 and 2,207,983 bytes; 475, 106 and 159 Curitiba rows; 0 skipped; 22.6 s; output 146,355 bytes (cap 512 KB).
-  Details in [docs/sources.md](docs/sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01010). Over that
+  Details in [docs/sources.md](docs/sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01020). Over that
   output, `fuel_prices` answered `glp` with 159 rows (30 returned), 10,958 bytes as a whole `tools/call` result;
   `gasolina` with `limit` 100, 29,722 bytes.
 - Licence: CC BY per the dados.gov.br entry of the series (the gov.br page footer says CC BY-ND 3.0; both are met:
   values unchanged, nothing computed, attribution "Fonte: ANP, Levantamento de Preços de Combustíveis, CC BY
   (dados.gov.br), filtrado por CuritibAI"). Not verified: that the three files are resources of that catalogue entry.
   No ANP file or real subset on `main`; `scripts/check-no-catalog` and `.gitignore` now also cover `fuel/`.
-- Size, measured on a rebuilt `dist/` over stdio, main 0.98.1 (its CHANGELOG figures, descriptions re-measured here)
-  before and this version after: descriptions 8,886 to 9,178 of 9,600 (`fuel_prices` 292; no other description cut);
+- Size, measured on a rebuilt `dist/` over stdio, main 0.100.0 (`cc33470`) before and this version after: descriptions 8,886 to 9,178 of 9,600 (`fuel_prices` 292; no other description cut);
   name, description and `inputSchema` 36,416 to 37,259 of 50,000; whole `tools/list` 121,656 to 123,859 of 160,000;
-  packed 193,984 to 197,913 of 252,000 bytes. No ceiling changed.
+  packed 194,584 to 198,510 of 252,000 bytes. No ceiling changed.
 - Tests: the collector against a synthetic CSV in the real header layout (BOM, CRLF, quotes, a planted company name and
   CNPJ, a non-Curitiba row, a Curitiba of another state, a malformed price, an impossible date): only Curitiba PR rows
   and the listed fields, GET only with the project User-Agent and no redirect, robots first, 5 s gaps, a 403 stops the
@@ -54,6 +52,40 @@ owner renumbers at merge.
   `CURITIBAI_REMOTE_DATA=0` with no request, extra keys refused; the planted name and CNPJ appear in neither the
   collector output, the parsed value the server caches nor any tool result. Workflow tests: schedule, permissions,
   group, no `npm ci`, the publish script's single file, single push and token-free collector.
+## 0.100.0 - 2026-12-09
+
+`city_facilities_search` covers six more city offices as new `type` values: the regional núcleos of the Urbanismo, the
+Fundação de Ação Social, Arte e Cultura, the Educação and the Meio Ambiente, and the Distritos Sanitários. No new tool,
+host or parser; `type` is a free string, so no description changes. 29 tools. Publishes nothing. (0.99.0 is taken by the
+open `school_ideb` pull request; renumber at merge if needed.)
+
+- Decision (Enzo, 2026-12-08, OpenBot card `curitibai-specs-2026-12-08`, "Aprovar com essas escolhas"): cover the
+  unused GeoCuritiba Equipamentos Urbanos layers in batches, as more `type` values
+  ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)). This is the second batch, the spec's 0.94.0 row
+  renumbered 0.100.0 (the first, 0.95.0, is merged). Later batches come in later pull requests.
+- New types, one per layer (read live on 2026-12-09, record counts as the spec's): `nucleo regional do urbanismo`
+  (layer 25, 9 records), `nucleo regional da fas` (32, 10), `nucleo regional de arte e cultura` (49, 10),
+  `nucleo regional da educacao` (77, 10), `nucleo regional do meio ambiente` (111, 5) and `distrito sanitario` (128, 10),
+  each with the aliases listed in [docs/tools.md](docs/tools.md); no bare `nucleo`, `nre` or `distrito` alias (the
+  Paraná state Núcleo Regional de Educação is another body). Five hide a line naming who is in charge (the filter of
+  `administracao regional`); `nucleo regional da fas` keeps the shelter-line filter of the social types, as the CRAS.
+  No filter function changed.
+- Layer left out: 24 Núcleo Regional de Planejamento, Finanças e Orçamento (Enzo's decision). The notes say what each
+  layer publishes: the Agenda Online booking (25, 111), the room for culture courses (49), the municipal and not the
+  state núcleo (77), 5 núcleos and not one per regional (111), and that care is at the health units (128).
+- Measured on a rebuilt `dist` over stdio, main at 0.98.1 before and this version after: descriptions sum 8,886 of
+  9,600 (unchanged), name + description + `inputSchema` 36,416 of 50,000 (unchanged), whole list 121,656 of 160,000
+  (unchanged); 103 types to 109; the "list types" answer 27,456 to 29,187 bytes (a tool result, not the tool list);
+  packed 193,984 to 194,584 of 252,000. No ceiling changed.
+- Tests: each new type and alias resolves to its layer; a bare `nucleo`, `nre`, the state's `nucleo regional de
+  educacao` and layer 24's names stay unresolved, and no type points at 24, 42, 43, 45, 46 or 164; the person filter
+  and shelter flag are pinned, with the shelter marker and a skipped shelter record tested on the FAS núcleo; each
+  note is checked against what the layer publishes; "list types" holds the six (109 in all); a synthetic answer per
+  person-filter type (five) keeps an address, hours and a landline and drops a mobile, a non-city e-mail and a named
+  person, and the FAS núcleo's drops the mobile and the non-city e-mail and hides a shelter line; masked inline
+  contacts on `distrito sanitario`. Citizen eval q153 ("Qual o horário do Núcleo Regional do Urbanismo?").
+- Docs: `docs/tools.md` (type list and a question row), `docs/sources.md` (a v0.100.0 block and the "layers left out"
+  sentence), the README City row, `docs/roadmap-1.0.md`. ADR 0005 does not change.
 
 ## 0.98.1 - 2026-12-09
 

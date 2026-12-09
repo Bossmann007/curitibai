@@ -1,6 +1,6 @@
 # 0007. Writers of the `data` branch: one concurrency group, one retry, never forced
 
-Status: Accepted (v0.21.1 brief, owner approval 2026-11-23). Amended in 0.101.0: a third writer, `fuel-prices.yml`
+Status: Accepted (v0.21.1 brief, owner approval 2026-11-23). Amended in 0.102.0: a third writer, `fuel-prices.yml`
 (owner decision 2026-12-09, option (B) of the batch SPEC).
 
 ## Context
@@ -18,13 +18,13 @@ fast-forward. Before v0.21.1 they used different concurrency groups, and only th
   fetch the new tip, reset to it, copy their own files again, commit, push. A second rejection fails the run (exit 1).
 - No force-push, ever; each script adds only its own files.
 
-Since 0.101.0 a third writer follows the same rules: `.github/workflows/fuel-prices.yml` (weekly, Saturday 11:41 UTC
+Since 0.102.0 a third writer follows the same rules: `.github/workflows/fuel-prices.yml` (weekly, Saturday 11:41 UTC
 and a Monday retry; `fuel/curitiba.json`, ANP fuel prices for Curitiba) with `scripts/publish-fuel-prices.sh`, in the
 group `data-branch`, `cancel-in-progress: false`, `contents: write` on its job only, one retry, never forced, only its
 own file. `test/workflows.test.ts` checks that every workflow with `contents: write` is in that group.
 
 Where it is written: `.github/workflows/collect.yml`, `.github/workflows/receita-version.yml`,
-`.github/workflows/fuel-prices.yml`, the three publish scripts, `test/workflows.test.ts`, `SPEC.md` (v0.21.1, v0.101.0).
+`.github/workflows/fuel-prices.yml`, the three publish scripts, `test/workflows.test.ts`, `SPEC.md` (v0.21.1, v0.102.0).
 
 ## Consequences
 

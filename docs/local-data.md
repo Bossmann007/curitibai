@@ -311,7 +311,7 @@ Ask, for example: "Defesa Civil phone number in Curitiba" or "telefone da Guarda
 
 ## Fuel prices (ANP survey, collected weekly)
 
-`fuel_prices` (since 0.101.0) reads `CURITIBAI_DATA_DIR/fuel/curitiba.json` when it exists, otherwise the copy that
+`fuel_prices` (since 0.102.0) reads `CURITIBAI_DATA_DIR/fuel/curitiba.json` when it exists, otherwise the copy that
 `.github/workflows/fuel-prices.yml` publishes every Saturday at 11:41 UTC on the `data` branch (cached 1 hour;
 `CURITIBAI_REMOTE_DATA=0` turns that off). Nobody has to run anything. To write the file yourself:
 `CURITIBAI_DATA_DIR=/absolute/path/to/a/folder node scripts/fetch-fuel-prices.mjs` (about 13 MB downloaded from

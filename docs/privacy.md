@@ -129,7 +129,7 @@ behind it.
   listed body CNPJs and a year; nothing the user typed is sent. It returns totals only (item counts and planned values
   per category and per requesting unit): no item text and no supplier. Unit and body names pass through the same mask
   as objects (CPF/CNPJ-shaped numbers, e-mails, phones) and the 300-character cap.
-- `fuel_prices` (since 0.101.0) never returns, keeps or logs a station's company name (`Revenda`, the razão social,
+- `fuel_prices` (since 0.102.0) never returns, keeps or logs a station's company name (`Revenda`, the razão social,
   which for a sole trader can be a person's name) or its `CNPJ da Revenda`: the weekly collector
   (`scripts/fetch-fuel-prices.mjs`, run by GitHub Actions) builds each Curitiba row from a list of named columns
   (product, unit, brand, street, number, complement, bairro, collection date, sale price), so those columns, the CEP

@@ -1,10 +1,10 @@
-# SPEC: v0.101.0 `fuel_prices`: ANP fuel prices per Curitiba station, from a weekly collector
+# SPEC: v0.102.0 `fuel_prices`: ANP fuel prices per Curitiba station, from a weekly collector
 
 Approved: Enzo 2026-12-08 (OpenBot card `curitibai-specs-2026-12-08`, batch SPEC §3.3), with decision 2 changed by Enzo
 on 2026-12-09 (chat question, "Coletor semanal (Recomendado)") to option (B): a weekly collector to the `data` branch,
 no server cap or host change. Brief from Boss, 2026-12-09. **This change publishes nothing**: no workflow run, no tag,
-no merge. Based on main at 99a2d6f (0.98.1); 0.99.0 and 0.100.0 are open pull requests, so 0.101.0 (renumbered at
-merge).
+no merge. Built on main at 99a2d6f (0.98.1), then merged with main at cc33470 (0.100.0); 0.101.0 is taken by the
+open `school_ideb` pull request (PR 139), so 0.102.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
@@ -30,7 +30,7 @@ downloading ANP's 8 MB files.
    workflow tests, eval questions q153-q154, structured-output samples, contracts fixture, smoke list,
    `scripts/check-no-catalog` and `.gitignore` cover `fuel/`.
 5. Docs: README, `docs/tools.md`, `docs/sources.md` (section, Gate 0 log, `www.gov.br` robots row), `docs/licences.md`,
-   `docs/privacy.md`, `docs/local-data.md`, `docs/development.md`, ADR 0007, CHANGELOG 0.101.0; version in
+   `docs/privacy.md`, `docs/local-data.md`, `docs/development.md`, ADR 0007, CHANGELOG 0.102.0; version in
    `package.json`, `package-lock.json` and `server.json`.
 
 ## Adapted from §3.3 (written for option A)
@@ -50,6 +50,6 @@ change; the open PRs' files (`feat/school-ideb`, `feat/facility-types-batch2`).
 
 - `scripts/verify` exit 0; ceilings untouched (ADR 0005 model-read 50,000, whole `tools/list` 160,000; packed 252,000;
   descriptions 9,600).
-- Gate 0 (collector once against the live files) and a stdio run of the tool over its output: in CHANGELOG 0.101.0.
+- Gate 0 (collector once against the live files) and a stdio run of the tool over its output: in CHANGELOG 0.102.0.
 - After merge: the first scheduled run (Saturday 11:41 UTC) or a manual `gh workflow run fuel-prices.yml --ref main` by
   the owner must be checked: `code=ok`, one commit on `data` with only `fuel/curitiba.json`.
