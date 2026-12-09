@@ -38,6 +38,11 @@ The ceiling counts bytes, not tools. A new service of the coverage backlog becom
 or part of a facade ([ADR 0011](0011-one-place-facade.md)) first. When a new tool would pass a ceiling, two tools are
 merged before it is added. Trimming `outputSchema` waits until the second ceiling gets close.
 
+Note 2026-12-09 (0.93.0, task brief from Boss for Enzo's target of at least 35 tools, not reviewed by Enzo): the trim did not
+wait. `outputSchema` went from 94,086 to 72,754 bytes and the whole list from 138,118 to 116,786 of 160,000 (86% to 73%)
+with no change to any answer or input; the model-read part stays 36,228 of 50,000. Both ceilings are unchanged. Enzo to
+confirm that trimming ahead of the ceiling is accepted.
+
 ## Consequences
 
 - Tool descriptions grow (the selector values and their notes); `docs/tools.md` lists them in the tool's row.

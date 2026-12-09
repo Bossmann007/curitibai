@@ -15,7 +15,7 @@ import {
 import { groupStops, type Stop } from "./busStopsNear.js";
 import { distanceM } from "./cityPointsSearch.js";
 import { guardedSummary } from "./cityServicesSearch.js";
-import { ok, type ToolDef } from "./common.js";
+import { Int, ok, type ToolDef } from "./common.js";
 
 export const ROUTE_RADIUS_DEFAULT_M = 500;
 export const ROUTE_RADIUS_MAX_M = 1000;
@@ -29,9 +29,7 @@ const point = (what: string) =>
 export const busRouteBetweenInput = {
   from: point("Where the trip starts"),
   to: point("Where the trip ends"),
-  radius_m: z
-    .number()
-    .int()
+  radius_m: z.number().int()
     .min(1)
     .max(ROUTE_RADIUS_MAX_M)
     .default(ROUTE_RADIUS_DEFAULT_M)
@@ -41,7 +39,7 @@ export const busRouteBetweenInput = {
   ...pagingInput,
 };
 
-const RouteStop = z.object({ stop_number: z.string(), stop_name: z.string(), distance_m: z.number().int() });
+const RouteStop = z.object({ stop_number: z.string(), stop_name: z.string(), distance_m: Int });
 
 const Route = z.object({
   line_code: z.string(),
@@ -50,17 +48,17 @@ const Route = z.object({
   itinerary_id: z.string(),
   board: RouteStop.describe("Stop near `from`; distance_m from `from`, straight line."),
   alight: RouteStop.describe("Stop near `to`, after `board` in the itinerary (SEQ); distance_m from `to`, straight line."),
-  walk_m: z.number().int().describe("board.distance_m + alight.distance_m."),
+  walk_m: Int.describe("board.distance_m + alight.distance_m."),
 });
 
 export const busRouteBetweenOutput = busEnvelope(
   z.object({
-    radius_m: z.number().int(),
-    origin_stops: z.number().int().describe("Stops with coordinates within radius_m of `from` (any line)."),
-    destination_stops: z.number().int().describe("Stops with coordinates within radius_m of `to` (any line)."),
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
+    radius_m: Int,
+    origin_stops: Int.describe("Stops with coordinates within radius_m of `from` (any line)."),
+    destination_stops: Int.describe("Stops with coordinates within radius_m of `to` (any line)."),
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
     skipped_rows: skippedRowsOutput,
     items: z.array(Route),
     other_lines: z

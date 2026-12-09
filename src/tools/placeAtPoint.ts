@@ -16,7 +16,7 @@ import {
 } from "../sources/geocuritiba.js";
 import { distanceToPaths, FACILITIES_LICENSE_NOTE } from "./cityFacilitiesSearch.js";
 import { OutOfTimeError } from "../hostGate.js";
-import { callStartBy, fail, failFrom, ok, type ToolDef } from "./common.js";
+import { callStartBy, fail, failFrom, Int, IsoDateTime, ok, type ToolDef } from "./common.js";
 import { censusAt, censusAtPointOutput, MIN_HOUSEHOLDS } from "./censusAtPoint.js";
 import { missingNote, serviceAreasAt, serviceAreasAtPointOutput } from "./serviceAreasAtPoint.js";
 
@@ -47,7 +47,7 @@ const Zone = z.object({
   name: z.string().nullable().describe("Zone name as published (nm_zona)."),
   law: z.string().nullable().describe("Law or decree as published (legislacao)."),
   version: z.string().nullable().describe("Version date of the zoning map as published (data_versao), e.g. \"2020-08\"."),
-  layer: z.number().int().describe("41 (zoning with Decree 297/2026 areas) or 36 (zoning, Lei 15.511/2019) when 41 has nothing here."),
+  layer: Int.describe("41 (zoning with Decree 297/2026 areas) or 36 (zoning, Lei 15.511/2019) when 41 has nothing here."),
 });
 
 const MicroRegion = z.object({
@@ -55,12 +55,12 @@ const MicroRegion = z.object({
   zone_name: z.string().nullable().describe("PGV fiscal zone name as published (nm_zona)."),
   bairro: z.string().nullable().describe("Bairro as the PGV layer names it (nm_bairro)."),
   microbairro: z.string().nullable().describe("Micro-bairro code (cd_microbairro), e.g. \"27\": a number in its JSON form, text of 1 to 6 digits without a trailing \".0\", other text unchanged."),
-  microregion: z.number().int().nullable().describe("Micro-region code inside the zone and micro-bairro (cd_microrregiao); 0 is a code."),
+  microregion: Int.nullable().describe("Micro-region code inside the zone and micro-bairro (cd_microrregiao); 0 is a code."),
 });
 
 const placeResult = z.object({
   data: z.object({
-    lat: z.number().describe("The point rounded to 4 decimals (about 11 m): the only precision sent to the source."),
+    lat: z.number().describe("The point rounded to 4 decimals (about 11 m)."),
     lon: z.number(),
     inside_curitiba: z.boolean().describe("False when no Curitiba neighbourhood contains the point (a neighbouring city)."),
     bairro: z.string().nullable(),
@@ -68,7 +68,7 @@ const placeResult = z.object({
     boundary: z.boolean().describe("The point touches more than one neighbourhood; `bairro` is the first by name."),
     zoning: z.array(Zone).nullable().describe("Zones containing the point (distinct, at most 5; two on a boundary); null when the layer could not be read or was not asked (outside Curitiba)."),
     nearest_street: z
-      .object({ name: z.string(), distance_m: z.number().int() })
+      .object({ name: z.string(), distance_m: Int })
       .nullable()
       .describe(`Nearest street line within ${STREET_RADIUS_M} m, straight-line distance; null when none.`),
     pgv: z
@@ -82,7 +82,7 @@ const placeResult = z.object({
   }),
   source: z.string(),
   source_url: z.string().url(),
-  checked_at: z.string().datetime().describe("When the server read the oldest layer used (cached for up to 6 hours)."),
+  checked_at: IsoDateTime.describe("When the server read the oldest layer used (cached for up to 6 hours)."),
   license_note: z.string(),
   note: z.string(),
 });
@@ -255,7 +255,7 @@ async function placeAt(p: Point, reads: PointReads): Promise<PlaceResult> {
   };
 }
 
-const Susc = z.object({ class: z.string(), map_year: z.number().int().nullable() });
+const Susc = z.object({ class: z.string(), map_year: Int.nullable() });
 const susc = (what: string) =>
   z.array(Susc).nullable().describe(`${what} classes as published; [] none mapped, not "no risk"; null not read or outside Curitiba`);
 const RiskData = z.object({
@@ -330,7 +330,7 @@ type Result = PlaceResult | AreasResult | CensusResult | RiskResult;
 const attribution = {
   source: z.string(),
   source_url: z.string().url(),
-  checked_at: z.string().datetime().describe("When the server read the oldest layer used for this part (cached for up to 6 hours)."),
+  checked_at: IsoDateTime.describe("Oldest layer read for this part (cached up to 6 hours)."),
 };
 const PlacePart = placeResult.shape.data.omit({ lat: true, lon: true }).extend(attribution);
 const AreasPart = serviceAreasAtPointOutput.shape.data.omit({ lat: true, lon: true }).extend(attribution);
@@ -342,7 +342,7 @@ export const placeAtPointOutput = z.object({
   data: z.object({
     point: z
       .object({ lat: z.number(), lon: z.number() })
-      .describe("The point rounded to 4 decimals (about 11 m): the only precision sent to the source."),
+      .describe("The point rounded to 4 decimals (about 11 m)."),
     place: PlacePart.nullable().describe(`Bairro, regional, zoning, nearest street and IPTU PGV micro-region${notRead}`),
     service_areas: AreasPart.nullable().describe(`Areas that cover the point${notRead}`),
     census: CensusPart.nullable().describe(`IBGE 2022 census sector and neighbourhood${notRead}`),

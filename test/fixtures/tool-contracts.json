@@ -52,32 +52,21 @@
           "type": "object",
           "properties": {
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "skipped_rows": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "description": "Rows of the file left out because they did not match the expected shape (also stated in `note`)."
+              "description": "Rows left out: not the expected shape (see `note`)."
             },
             "items": {
               "type": "array",
@@ -146,8 +135,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "license_note": {
           "type": "string"
@@ -222,9 +210,7 @@
                     "type": "string"
                   },
                   "stop_count": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   }
                 },
                 "required": [
@@ -236,32 +222,21 @@
               }
             },
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "skipped_rows": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "description": "Rows of the file left out because they did not match the expected shape (also stated in `note`)."
+              "description": "Rows left out: not the expected shape (see `note`)."
             },
             "items": {
               "type": "array",
@@ -275,9 +250,7 @@
                     "type": "string"
                   },
                   "seq": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   },
                   "stop_number": {
                     "type": "string"
@@ -336,8 +309,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "license_note": {
           "type": "string"
@@ -396,32 +368,21 @@
           "type": "object",
           "properties": {
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "skipped_rows": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "description": "Rows of the file left out because they did not match the expected shape (also stated in `note`)."
+              "description": "Rows left out: not the expected shape (see `note`)."
             },
             "items": {
               "type": "array",
@@ -466,9 +427,7 @@
                     "type": "string"
                   },
                   "count": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   }
                 },
                 "required": [
@@ -494,8 +453,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "license_note": {
           "type": "string"
@@ -594,49 +552,32 @@
           "type": "object",
           "properties": {
             "radius_m": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "origin_stops": {
               "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991,
               "description": "Stops with coordinates within radius_m of `from` (any line)."
             },
             "destination_stops": {
               "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991,
               "description": "Stops with coordinates within radius_m of `to` (any line)."
             },
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "skipped_rows": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "description": "Rows of the file left out because they did not match the expected shape (also stated in `note`)."
+              "description": "Rows left out: not the expected shape (see `note`)."
             },
             "items": {
               "type": "array",
@@ -669,9 +610,7 @@
                         "type": "string"
                       },
                       "distance_m": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
+                        "type": "integer"
                       }
                     },
                     "required": [
@@ -692,9 +631,7 @@
                         "type": "string"
                       },
                       "distance_m": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
+                        "type": "integer"
                       }
                     },
                     "required": [
@@ -707,8 +644,6 @@
                   },
                   "walk_m": {
                     "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991,
                     "description": "board.distance_m + alight.distance_m."
                   }
                 },
@@ -767,8 +702,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "license_note": {
           "type": "string"
@@ -859,32 +793,21 @@
               "description": "urbs_export: the user's local URBS files; geocuritiba_layer: IPPUC's GeoCuritiba stop layer, used when no local stops file exists."
             },
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "skipped_rows": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "description": "Rows of the file left out because they did not match the expected shape (also stated in `note`)."
+              "description": "Rows left out: not the expected shape (see `note`)."
             },
             "items": {
               "type": "array",
@@ -904,9 +827,7 @@
                     "type": "number"
                   },
                   "distance_m": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   },
                   "type": {
                     "type": "string"
@@ -975,8 +896,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "license_note": {
           "type": "string"
@@ -1055,13 +975,11 @@
                     "properties": {
                       "from": {
                         "type": "string",
-                        "format": "date",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        "format": "date"
                       },
                       "to": {
                         "type": "string",
                         "format": "date",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
                         "description": "Same as `from` for a single day."
                       },
                       "name": {
@@ -1136,13 +1054,11 @@
                       },
                       "first_day_with_students": {
                         "type": "string",
-                        "format": "date",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        "format": "date"
                       },
                       "last_day_with_students": {
                         "type": "string",
-                        "format": "date",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        "format": "date"
                       },
                       "periods": {
                         "type": "array",
@@ -1151,13 +1067,11 @@
                           "properties": {
                             "from": {
                               "type": "string",
-                              "format": "date",
-                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              "format": "date"
                             },
                             "to": {
                               "type": "string",
-                              "format": "date",
-                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              "format": "date"
                             },
                             "kind": {
                               "type": "string",
@@ -1203,16 +1117,12 @@
                       "school_days_per_month": {
                         "type": "array",
                         "items": {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
+                          "type": "integer"
                         },
                         "description": "Dias letivos per month, January first, as printed."
                       },
                       "total_school_days": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
+                        "type": "integer"
                       },
                       "on_date": {
                         "anyOf": [
@@ -1221,8 +1131,7 @@
                             "properties": {
                               "date": {
                                 "type": "string",
-                                "format": "date",
-                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                "format": "date"
                               },
                               "school_day": {
                                 "description": "Null when the date is not in 2026.",
@@ -1272,13 +1181,11 @@
                         "format": "uri"
                       },
                       "sha256": {
-                        "type": "string",
-                        "description": "sha256 of the PDF read."
+                        "type": "string"
                       },
                       "signed": {
                         "type": "string",
-                        "format": "date",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        "format": "date"
                       }
                     },
                     "required": [
@@ -1326,21 +1233,17 @@
                 },
                 "cash_due_date": {
                   "type": "string",
-                  "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  "format": "date"
                 },
                 "max_instalments": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 },
                 "instalments": {
                   "type": "string"
                 },
                 "automatic_debit_first_date": {
                   "type": "string",
-                  "format": "date",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  "format": "date"
                 },
                 "payment": {
                   "type": "array",
@@ -1387,8 +1290,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "note": {
           "type": "string"
@@ -1503,31 +1405,19 @@
               ]
             },
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "skipped_records": {
               "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991,
               "description": "Records of the layer left out: no name, a bike lane not operational, or a social-assistance record whose name or address mentions a shelter."
             },
             "items": {
@@ -1648,17 +1538,11 @@
                     ]
                   },
                   "sections": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Voting places only: número de seções as published; null for other types."
+                    "description": "Voting places only: número de seções as published; null for other types.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   },
                   "electoral_zone": {
                     "description": "Voting places only: zona eleitoral as published, e.g. \"1ª\"; null for other types.",
@@ -1680,17 +1564,11 @@
                     ]
                   },
                   "distance_m": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Straight-line distance from `near`, in metres; null without `near`."
+                    "description": "Straight-line distance from `near`, in metres; null without `near`.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   },
                   "lookup": {
                     "description": "Only for \"ponto turistico\": call this tool with this `type` and `name` for the place's address, hours as published and phone; null when no layer of this tool holds the place.",
@@ -1794,7 +1672,6 @@
         "checked_at": {
           "type": "string",
           "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
           "description": "When the server read the layer (it is cached for up to 6 hours)."
         },
         "license_note": {
@@ -1905,32 +1782,21 @@
           "type": "object",
           "properties": {
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "skipped_rows": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "description": "Rows of the file left out because they did not match the expected shape (also stated in `note`)."
+              "description": "Rows left out: not the expected shape (see `note`)."
             },
             "items": {
               "type": "array",
@@ -1987,9 +1853,7 @@
                     "type": "string"
                   },
                   "distance_m": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   }
                 },
                 "required": [
@@ -2045,9 +1909,7 @@
                           "type": "string"
                         },
                         "count": {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
+                          "type": "integer"
                         }
                       },
                       "required": [
@@ -2058,9 +1920,7 @@
                     }
                   },
                   "count": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   }
                 },
                 "required": [
@@ -2087,8 +1947,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "license_note": {
           "type": "string"
@@ -2209,9 +2068,7 @@
                 "type": "object",
                 "properties": {
                   "step": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   },
                   "action": {
                     "type": "string"
@@ -2284,9 +2141,7 @@
                   "const": "carta_copy"
                 },
                 "carta_id": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 },
                 "captured": {
                   "type": "string"
@@ -2459,9 +2314,7 @@
               "type": "object",
               "properties": {
                 "step": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 },
                 "result": {
                   "type": "string",
@@ -2515,8 +2368,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "license_note": {
           "type": "string"
@@ -2579,25 +2431,15 @@
           "type": "object",
           "properties": {
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "items": {
@@ -2606,9 +2448,7 @@
                 "type": "object",
                 "properties": {
                   "id": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   },
                   "title": {
                     "type": "string"
@@ -2655,9 +2495,7 @@
                     "type": "string"
                   },
                   "count": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   }
                 },
                 "required": [
@@ -2682,8 +2520,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "license_note": {
           "type": "string"
@@ -2742,19 +2579,13 @@
               ]
             },
             "page": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "total_pages": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "total_files": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "files": {
               "type": "array",
@@ -2830,8 +2661,7 @@
         },
         "fetched_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "license_note": {
           "type": "string"
@@ -2885,9 +2715,7 @@
                   "const": "licensing_calendar"
                 },
                 "year": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 },
                 "deadlines": {
                   "type": "array",
@@ -2895,14 +2723,11 @@
                     "type": "object",
                     "properties": {
                       "plate_final": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
+                        "type": "integer"
                       },
                       "due_date": {
                         "type": "string",
-                        "format": "date",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        "format": "date"
                       },
                       "past": {
                         "type": "boolean"
@@ -2913,8 +2738,7 @@
                       },
                       "checked_at": {
                         "type": "string",
-                        "format": "date",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        "format": "date"
                       }
                     },
                     "required": [
@@ -2939,8 +2763,7 @@
                     },
                     "checked_at": {
                       "type": "string",
-                      "format": "date",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      "format": "date"
                     }
                   },
                   "required": [
@@ -2999,8 +2822,7 @@
                       },
                       "checked_at": {
                         "type": "string",
-                        "format": "date",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        "format": "date"
                       }
                     },
                     "required": [
@@ -3028,8 +2850,7 @@
                     },
                     "checked_at": {
                       "type": "string",
-                      "format": "date",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      "format": "date"
                     }
                   },
                   "required": [
@@ -3059,8 +2880,7 @@
                           },
                           "checked_at": {
                             "type": "string",
-                            "format": "date",
-                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                            "format": "date"
                           }
                         },
                         "required": [
@@ -3095,8 +2915,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "note": {
           "type": "string"
@@ -3163,34 +2982,22 @@
           "properties": {
             "from": {
               "type": "string",
-              "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              "format": "date"
             },
             "to": {
               "type": "string",
-              "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              "format": "date"
             },
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "items": {
@@ -3199,9 +3006,7 @@
                 "type": "object",
                 "properties": {
                   "id": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   },
                   "title": {
                     "type": "string"
@@ -3260,8 +3065,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "stale": {
           "type": "boolean"
@@ -3340,13 +3144,11 @@
           "properties": {
             "from": {
               "type": "string",
-              "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              "format": "date"
             },
             "to": {
               "type": "string",
-              "format": "date",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              "format": "date"
             },
             "city": {
               "description": "The city filter; null for \"all\".",
@@ -3356,31 +3158,19 @@
               ]
             },
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "other_city_rows": {
               "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991,
               "description": "Rows in the date range left out because of `city`."
             },
             "truncated": {
@@ -3393,8 +3183,6 @@
             },
             "details_pending": {
               "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991,
               "description": "Items on this page whose event page was not read yet (details: \"not_read\") or failed in this call (a removed page is not counted): venue, age rating and price are an optional enrichment, filled by later calls."
             },
             "items": {
@@ -3496,7 +3284,6 @@
         "checked_at": {
           "type": "string",
           "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
           "description": "When the server read the calendar (it is cached for up to 1 hour)."
         },
         "license_note": {
@@ -3576,15 +3363,9 @@
                     "type": "string"
                   },
                   "unit_type_code": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                      },
-                      {
-                        "type": "null"
-                      }
+                    "type": [
+                      "integer",
+                      "null"
                     ]
                   },
                   "unit_type": {
@@ -3642,14 +3423,10 @@
               "type": "object",
               "properties": {
                 "from": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 },
                 "to": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 }
               },
               "required": [
@@ -3659,29 +3436,19 @@
               "additionalProperties": false
             },
             "next_page": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "next_skip": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "partial": {
               "type": "boolean"
             },
             "discarded": {
               "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991,
               "description": "Records dropped as non-public or incomplete on the pages this call scanned (a page resumed with skip is not counted again); a sudden jump can mean a format change."
             },
             "note": {
@@ -3705,8 +3472,7 @@
         },
         "fetched_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "license_note": {
           "type": "string"
@@ -3792,14 +3558,10 @@
               }
             },
             "row_count": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "malformed_rows": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "filter": {
               "anyOf": [
@@ -3815,9 +3577,7 @@
                     "matched_rows": {
                       "anyOf": [
                         {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
+                          "type": "integer"
                         },
                         {
                           "type": "string",
@@ -3847,9 +3607,7 @@
                       "type": "string"
                     },
                     "distinct_values": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "integer"
                     },
                     "distinct_capped": {
                       "type": "boolean"
@@ -3863,9 +3621,7 @@
                             "type": "string"
                           },
                           "count": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                            "type": "integer"
                           }
                         },
                         "required": [
@@ -3878,9 +3634,7 @@
                     "other_count": {
                       "anyOf": [
                         {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
+                          "type": "integer"
                         },
                         {
                           "type": "string",
@@ -3922,8 +3676,7 @@
         },
         "read_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "note": {
           "type": "string"
@@ -4069,27 +3822,20 @@
             },
             "stops_considered": {
               "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991,
               "description": "Stops with coordinates within radius_m (any line)."
             },
             "stops_with_times": {
               "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991,
               "description": "Of those, stops the timetable lists at any day and time (for line_code, when given)."
             },
             "total": {
               "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991,
               "description": "Departures in the windows, before `limit`."
             },
             "skipped_rows": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 9007199254740991,
-              "description": "Rows of the file left out because they did not match the expected shape (also stated in `note`)."
+              "description": "Rows left out: not the expected shape (see `note`)."
             },
             "items": {
               "type": "array",
@@ -4103,9 +3849,7 @@
                     "type": "string"
                   },
                   "minutes_from_now": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   },
                   "line_code": {
                     "type": "string"
@@ -4129,9 +3873,7 @@
                     "type": "string"
                   },
                   "distance_m": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   },
                   "adapt": {
                     "type": "string"
@@ -4179,8 +3921,7 @@
         },
         "checked_at": {
           "type": "string",
-          "format": "date",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          "format": "date"
         },
         "license_note": {
           "type": "string"
@@ -4230,15 +3971,9 @@
           "type": "object",
           "properties": {
             "total": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "partial": {
@@ -4314,8 +4049,7 @@
         },
         "fetched_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "license_note": {
           "type": "string"
@@ -4401,7 +4135,7 @@
                 "lon"
               ],
               "additionalProperties": false,
-              "description": "The point rounded to 4 decimals (about 11 m): the only precision sent to the source."
+              "description": "The point rounded to 4 decimals (about 11 m)."
             },
             "place": {
               "anyOf": [
@@ -4465,8 +4199,6 @@
                               },
                               "layer": {
                                 "type": "integer",
-                                "minimum": -9007199254740991,
-                                "maximum": 9007199254740991,
                                 "description": "41 (zoning with Decree 297/2026 areas) or 36 (zoning, Lei 15.511/2019) when 41 has nothing here."
                               }
                             },
@@ -4495,9 +4227,7 @@
                               "type": "string"
                             },
                             "distance_m": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991
+                              "type": "integer"
                             }
                           },
                           "required": [
@@ -4551,17 +4281,11 @@
                                     ]
                                   },
                                   "microregion": {
-                                    "anyOf": [
-                                      {
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ],
-                                    "description": "Micro-region code inside the zone and micro-bairro (cd_microrregiao); 0 is a code."
+                                    "description": "Micro-region code inside the zone and micro-bairro (cd_microrregiao); 0 is a code.",
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -4606,8 +4330,7 @@
                     "checked_at": {
                       "type": "string",
                       "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-                      "description": "When the server read the oldest layer used for this part (cached for up to 6 hours)."
+                      "description": "Oldest layer read for this part (cached up to 6 hours)."
                     }
                   },
                   "required": [
@@ -4680,7 +4403,7 @@
                                 ]
                               },
                               "source_agency": {
-                                "description": "Agency named by the area (`fonte`), e.g. \"SMS-PMC\" or \"Fundação de Ação Social - FAS\".",
+                                "description": "Agency as published (`fonte`), e.g. \"SMS-PMC\".",
                                 "type": [
                                   "string",
                                   "null"
@@ -4708,7 +4431,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "`care`: health unit areas containing the point (distinct, by name, at most 3). Empty: none covers the point. Null: not read (its group not asked, or its layer not read; see `partial`)."
+                      "description": "`care`: health unit areas containing the point (distinct, by name, at most 3). Empty: none covers it. Null: not asked or not read (see `partial`)."
                     },
                     "cras": {
                       "anyOf": [
@@ -4746,7 +4469,7 @@
                                 ]
                               },
                               "source_agency": {
-                                "description": "Agency named by the area (`fonte`), e.g. \"SMS-PMC\" or \"Fundação de Ação Social - FAS\".",
+                                "description": "Agency as published (`fonte`), e.g. \"SMS-PMC\".",
                                 "type": [
                                   "string",
                                   "null"
@@ -4775,7 +4498,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "`care`: CRAS territories containing the point (distinct, by name, at most 3). Empty: none covers the point. Null: not read (its group not asked, its layer not asked outside Curitiba, or not read; see `partial`)."
+                      "description": "`care`: CRAS territories containing the point (distinct, by name, at most 3). Empty: none covers it. Null: not asked or not read (see `partial`)."
                     },
                     "police_military": {
                       "anyOf": [
@@ -4820,7 +4543,7 @@
                                 ]
                               },
                               "source_agency": {
-                                "description": "Agency named by the area (`fonte`), e.g. \"SMS-PMC\" or \"Fundação de Ação Social - FAS\".",
+                                "description": "Agency as published (`fonte`), e.g. \"SMS-PMC\".",
                                 "type": [
                                   "string",
                                   "null"
@@ -4842,7 +4565,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "`safety`: Polícia Militar company areas containing the point (at most 3). Empty: none covers the point. Null: not read (its group not asked, or its layer not read; see `partial`)."
+                      "description": "`safety`: Polícia Militar company areas containing the point (at most 3). Empty: none covers it. Null: not asked or not read (see `partial`)."
                     },
                     "police_civil": {
                       "anyOf": [
@@ -4873,7 +4596,7 @@
                                 ]
                               },
                               "source_agency": {
-                                "description": "Agency named by the area (`fonte`), e.g. \"SMS-PMC\" or \"Fundação de Ação Social - FAS\".",
+                                "description": "Agency as published (`fonte`), e.g. \"SMS-PMC\".",
                                 "type": [
                                   "string",
                                   "null"
@@ -4893,7 +4616,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "`safety`: Polícia Civil district areas containing the point (at most 3). Empty: none covers the point. Null: not read (its group not asked, its layer not asked outside Curitiba, or not read; see `partial`)."
+                      "description": "`safety`: Polícia Civil district areas containing the point (at most 3). Empty: none covers it. Null: not asked or not read (see `partial`)."
                     },
                     "fire": {
                       "anyOf": [
@@ -4931,7 +4654,7 @@
                                 ]
                               },
                               "source_agency": {
-                                "description": "Agency named by the area (`fonte`), e.g. \"SMS-PMC\" or \"Fundação de Ação Social - FAS\".",
+                                "description": "Agency as published (`fonte`), e.g. \"SMS-PMC\".",
                                 "type": [
                                   "string",
                                   "null"
@@ -4952,7 +4675,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "`safety`: fire platoon areas containing the point (at most 3). Empty: none covers the point. Null: not read (its group not asked, its layer not asked outside Curitiba, or not read; see `partial`)."
+                      "description": "`safety`: fire platoon areas containing the point (at most 3). Empty: none covers it. Null: not asked or not read (see `partial`)."
                     },
                     "property_registry": {
                       "anyOf": [
@@ -4987,7 +4710,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "`registry`: circunscrição imobiliária areas containing the point (at most 3); null with `all` (ask `registry`). Empty: none covers the point. Null: not read (its group not asked, or its layer not read; see `partial`)."
+                      "description": "`registry`: circunscrição imobiliária areas containing the point (at most 3); null with `all` (ask `registry`). Empty: none covers it. Null: not asked or not read (see `partial`)."
                     },
                     "civil_registry": {
                       "anyOf": [
@@ -5022,7 +4745,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "`registry`: registro civil serviço areas containing the point (at most 3); null with `all`. Empty: none covers the point. Null: not read (its group not asked, its layer not asked outside Curitiba, or not read; see `partial`)."
+                      "description": "`registry`: registro civil serviço areas containing the point (at most 3); null with `all`. Empty: none covers it. Null: not asked or not read (see `partial`)."
                     },
                     "electoral_zones": {
                       "anyOf": [
@@ -5039,30 +4762,18 @@
                                 ]
                               },
                               "polling_places": {
-                                "anyOf": [
-                                  {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "description": "Voting places in the zone as published (`num_locais`)."
+                                "description": "Voting places in the zone as published (`num_locais`).",
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
                               },
                               "sections": {
-                                "anyOf": [
-                                  {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ],
-                                "description": "Voting sections in the zone as published (`num_secoes`)."
+                                "description": "Voting sections in the zone as published (`num_secoes`).",
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
                               },
                               "reference_date": {
                                 "description": "`data_alteracao` as published, day/month/year, e.g. \"31/08/2026\"; the counts are as of that date.",
@@ -5085,7 +4796,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "`civic`: TRE-PR electoral zones containing the point (at most 3); null with `all` (ask `civic`). Empty: none covers the point. Null: not read (its group not asked, or its layer not read; see `partial`)."
+                      "description": "`civic`: TRE-PR electoral zones containing the point (at most 3); null with `all` (ask `civic`). Empty: none covers it. Null: not asked or not read (see `partial`)."
                     },
                     "partial": {
                       "type": "boolean",
@@ -5101,8 +4812,7 @@
                     "checked_at": {
                       "type": "string",
                       "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-                      "description": "When the server read the oldest layer used for this part (cached for up to 6 hours)."
+                      "description": "Oldest layer read for this part (cached up to 6 hours)."
                     }
                   },
                   "required": [
@@ -5155,30 +4865,18 @@
                               ]
                             },
                             "persons": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "description": "Residents (v0001)."
+                              "description": "Residents (v0001).",
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
                             },
                             "households": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "description": "Occupied private households (v0007)."
+                              "description": "Occupied private households (v0007).",
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
                             },
                             "density_per_km2": {
                               "description": "Residents per km² as published (dens_pop_km2), 1 decimal.",
@@ -5224,40 +4922,22 @@
                               "description": "Neighbourhood as IBGE spells it (nm_bairro), e.g. \"Botiatuvinha\"."
                             },
                             "sectors": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "description": "Sectors counted: those with 20 or more households."
+                              "description": "Sectors counted: those with 20 or more households.",
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
                             },
                             "persons": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
+                              "type": [
+                                "integer",
+                                "null"
                               ]
                             },
                             "households": {
-                              "anyOf": [
-                                {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991
-                                },
-                                {
-                                  "type": "null"
-                                }
+                              "type": [
+                                "integer",
+                                "null"
                               ]
                             },
                             "area_km2": {
@@ -5305,8 +4985,7 @@
                     "checked_at": {
                       "type": "string",
                       "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-                      "description": "When the server read the oldest layer used for this part (cached for up to 6 hours)."
+                      "description": "Oldest layer read for this part (cached up to 6 hours)."
                     }
                   },
                   "required": [
@@ -5347,15 +5026,9 @@
                                 "type": "string"
                               },
                               "map_year": {
-                                "anyOf": [
-                                  {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
+                                "type": [
+                                  "integer",
+                                  "null"
                                 ]
                               }
                             },
@@ -5383,15 +5056,9 @@
                                 "type": "string"
                               },
                               "map_year": {
-                                "anyOf": [
-                                  {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
+                                "type": [
+                                  "integer",
+                                  "null"
                                 ]
                               }
                             },
@@ -5421,8 +5088,7 @@
                     "checked_at": {
                       "type": "string",
                       "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-                      "description": "When the server read the oldest layer used for this part (cached for up to 6 hours)."
+                      "description": "Oldest layer read for this part (cached up to 6 hours)."
                     }
                   },
                   "required": [
@@ -5542,20 +5208,12 @@
               ]
             },
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "places": {
@@ -5572,9 +5230,7 @@
                     ]
                   },
                   "osm_id": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
+                    "type": "integer"
                   },
                   "name": {
                     "type": [
@@ -5731,8 +5387,7 @@
         },
         "fetched_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "license_note": {
           "type": "string"
@@ -5850,15 +5505,9 @@
                         "type": "string"
                       },
                       "modality_code": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
-                          },
-                          {
-                            "type": "null"
-                          }
+                        "type": [
+                          "integer",
+                          "null"
                         ]
                       },
                       "modality": {
@@ -5894,15 +5543,9 @@
                         ]
                       },
                       "status_code": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
-                          },
-                          {
-                            "type": "null"
-                          }
+                        "type": [
+                          "integer",
+                          "null"
                         ]
                       },
                       "status": {
@@ -5961,22 +5604,16 @@
                   "type": "string"
                 },
                 "modality": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 },
                 "scanned_pages": {
                   "type": "object",
                   "properties": {
                     "from": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "integer"
                     },
                     "to": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "integer"
                     }
                   },
                   "required": [
@@ -5986,15 +5623,9 @@
                   "additionalProperties": false
                 },
                 "next_page": {
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    {
-                      "type": "null"
-                    }
+                  "type": [
+                    "integer",
+                    "null"
                   ]
                 },
                 "next_page_source": {
@@ -6006,17 +5637,13 @@
                   "description": "Which pages next_page counts (the site search or the Consulta page scan); pass it back as page_source."
                 },
                 "next_skip": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 },
                 "partial": {
                   "type": "boolean"
                 },
                 "discarded": {
                   "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991,
                   "description": "Records of a listed body dropped because a required field was missing or malformed."
                 },
                 "note": {
@@ -6046,9 +5673,7 @@
                   "const": "plan"
                 },
                 "year": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 },
                 "body_cnpj": {
                   "type": "string"
@@ -6063,9 +5688,7 @@
                   "type": "boolean"
                 },
                 "item_count": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 },
                 "total_value": {
                   "type": "number"
@@ -6093,9 +5716,7 @@
                         "type": "string"
                       },
                       "item_count": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
+                        "type": "integer"
                       },
                       "total_value": {
                         "type": "number"
@@ -6118,9 +5739,7 @@
                         "type": "string"
                       },
                       "item_count": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
+                        "type": "integer"
                       },
                       "total_value": {
                         "type": "number"
@@ -6143,14 +5762,10 @@
                   }
                 },
                 "units_total": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                  "type": "integer"
                 },
                 "discarded": {
                   "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991,
                   "description": "Rows dropped because of another body or year, or a missing or malformed field."
                 },
                 "note": {
@@ -6183,8 +5798,7 @@
         },
         "fetched_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "license_note": {
           "type": "string"
@@ -6241,9 +5855,7 @@
           "type": "object",
           "properties": {
             "total_matches": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "more_matches": {
               "type": "array",
@@ -6362,8 +5974,7 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        "format": "date-time"
                       },
                       {
                         "type": "null"
@@ -6437,7 +6048,6 @@
         "checked_at": {
           "type": "string",
           "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
           "description": "The oldest read time among the returned stations."
         },
         "license_note": {
@@ -6672,27 +6282,15 @@
               ]
             },
             "total": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "skipped": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "nfse": {
@@ -6836,14 +6434,10 @@
           "type": "object",
           "properties": {
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "skipped_rows": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "items": {
               "type": "array",
@@ -6885,13 +6479,11 @@
         },
         "fetched_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "checked_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "stale": {
           "type": "boolean"
@@ -6980,31 +6572,19 @@
           "type": "object",
           "properties": {
             "total": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "offset": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "next_offset": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
+              "type": [
+                "integer",
+                "null"
               ]
             },
             "skipped_units": {
               "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991,
               "description": "Units on the page that did not fit the known structure and were left out."
             },
             "items": {
@@ -7051,17 +6631,11 @@
                     ]
                   },
                   "distance_m": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Straight-line distance from `near`, in metres; null without `near`."
+                    "description": "Straight-line distance from `near`, in metres; null without `near`.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -7094,7 +6668,6 @@
         "checked_at": {
           "type": "string",
           "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
           "description": "When the server read the page (it is cached for up to 6 hours)."
         },
         "attribution": {
@@ -7159,9 +6732,7 @@
               ]
             },
             "count": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
+              "type": "integer"
             },
             "alerts": {
               "type": "array",
@@ -7169,15 +6740,9 @@
                 "type": "object",
                 "properties": {
                   "id": {
-                    "anyOf": [
-                      {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                      },
-                      {
-                        "type": "null"
-                      }
+                    "type": [
+                      "integer",
+                      "null"
                     ]
                   },
                   "listed_in": {
@@ -7277,8 +6842,7 @@
         },
         "fetched_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "license_note": {
           "type": "string"
@@ -7448,8 +7012,7 @@
         },
         "fetched_at": {
           "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          "format": "date-time"
         },
         "license_note": {
           "type": "string"

@@ -12,7 +12,7 @@ import { fold } from "../text.js";
 import { RateLimitedError, SourceRefusedError } from "../http.js";
 import { OutOfTimeError } from "../hostGate.js";
 import { HEALTH_NOTE } from "./cityPointsSearch.js";
-import { CALL_START_BUDGET_MS, envelope, failFrom, ok, rateLimitedMessage, refusedPageNote, type ToolDef } from "./common.js";
+import { CALL_START_BUDGET_MS, envelope, failFrom, Int, ok, rateLimitedMessage, refusedPageNote, type ToolDef } from "./common.js";
 
 /**
  * Upstream pages requested per call, at most (0.3–1.2 s each on 2026-11-19), and none starts after
@@ -35,16 +35,12 @@ export const healthUnitsSearchInput = {
     .optional()
     .describe("CNES unit type: a numeric code or text in its label (e.g. 'unidade basica', 'pronto atendimento', '2')."),
   limit: z.number().int().min(1).max(20).default(10),
-  page: z
-    .number()
-    .int()
+  page: z.number().int()
     .min(1)
     .max(1000)
     .default(1)
     .describe("Upstream page to start scanning from; pass the previous result's next_page to continue."),
-  skip: z
-    .number()
-    .int()
+  skip: z.number().int()
     .min(0)
     .max(20)
     .default(0)
@@ -54,7 +50,7 @@ export const healthUnitsSearchInput = {
 const unitSchema = z.object({
   cnes_code: z.string(),
   name: z.string(),
-  unit_type_code: z.number().int().nullable(),
+  unit_type_code: Int.nullable(),
   unit_type: z.string().nullable(),
   address: z.string().nullable(),
   neighbourhood: z.string().nullable(),
@@ -66,13 +62,11 @@ const unitSchema = z.object({
 export const healthUnitsSearchOutput = envelope(
   z.object({
     units: z.array(unitSchema),
-    scanned_pages: z.object({ from: z.number().int(), to: z.number().int() }),
-    next_page: z.number().int().nullable(),
-    next_skip: z.number().int(),
+    scanned_pages: z.object({ from: Int, to: Int }),
+    next_page: Int.nullable(),
+    next_skip: Int,
     partial: z.boolean(),
-    discarded: z
-      .number()
-      .int()
+    discarded: Int
       .describe(
         "Records dropped as non-public or incomplete on the pages this call scanned (a page resumed with skip is not " +
           "counted again); a sudden jump can mean a format change.",

@@ -12,7 +12,7 @@ import {
   PORTARIA_907_URL,
   dateInCuritiba,
 } from "../sources/detran.js";
-import { fail, ok, type ToolDef } from "./common.js";
+import { fail, Int, IsoDate, ok, type ToolDef } from "./common.js";
 
 export const DETRAN_BASE_NOTE =
   "Unofficial; not affiliated with Detran-PR. Public facts copied by hand from the Detran-PR and Paraná legislation " +
@@ -20,15 +20,13 @@ export const DETRAN_BASE_NOTE =
   "This tool makes no network call. " +
   "Confirm on the official channel before you go or act: https://www.detran.pr.gov.br/ (Detran-PR).";
 
-const Dated = { source_url: z.string().url(), checked_at: z.string().date() };
+const Dated = { source_url: z.string().url(), checked_at: IsoDate };
 
 export const detranPrInfoInput = {
   topic: z
     .enum(["licensing_calendar", "units"])
     .describe("licensing_calendar: annual licensing due dates and fee; units: Detran-PR units in Curitiba and nearby."),
-  plate_final: z
-    .number()
-    .int()
+  plate_final: z.number().int()
     .min(0)
     .max(9)
     .optional()
@@ -39,9 +37,9 @@ export const detranPrInfoOutput = z.object({
   data: z.discriminatedUnion("topic", [
     z.object({
       topic: z.literal("licensing_calendar"),
-      year: z.number().int(),
+      year: Int,
       deadlines: z.array(
-        z.object({ plate_final: z.number().int(), due_date: z.string().date(), past: z.boolean(), ...Dated }),
+        z.object({ plate_final: Int, due_date: IsoDate, past: z.boolean(), ...Dated }),
       ),
       fee: z.object({ amount_brl: z.number(), ...Dated }),
     }),
@@ -63,7 +61,7 @@ export const detranPrInfoOutput = z.object({
     }),
   ]),
   source_url: z.string().url(),
-  checked_at: z.string().date(),
+  checked_at: IsoDate,
   note: z.string(),
 });
 

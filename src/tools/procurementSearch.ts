@@ -15,7 +15,7 @@ import { fold } from "../text.js";
 import { answerPlan, CITY_CNPJ, planData } from "./procurementPlan.js";
 import { RateLimitedError, SourceRefusedError } from "../http.js";
 import { OutOfTimeError } from "../hostGate.js";
-import { CALL_START_BUDGET_MS, envelope, fail, failFrom, ok, rateLimitedMessage, refusedPageNote, type ToolDef } from "./common.js";
+import { CALL_START_BUDGET_MS, envelope, fail, failFrom, Int, ok, rateLimitedMessage, refusedPageNote, type ToolDef } from "./common.js";
 
 /**
  * Upstream pages requested per call, at most, and none starts after CALL_START_BUDGET_MS: at 8–13 s per page
@@ -48,9 +48,7 @@ export const procurementSearchInput = {
       "'search' (default): procurement published in a date range. 'plan': one body's Plano de Contratações Anual " +
         "(PCA) for `year`, as planned totals per category and per requesting unit (`limit` units, largest first).",
     ),
-  year: z
-    .number()
-    .int()
+  year: z.number().int()
     .min(2000)
     .max(2100)
     .optional()
@@ -76,9 +74,7 @@ export const procurementSearchInput = {
     ),
   from: isoDate.optional().describe(`First publication date, YYYY-MM-DD. Default: ${DEFAULT_DAYS} days before 'to'.`),
   to: isoDate.optional().describe("Last publication date, YYYY-MM-DD. Default: today (Brasília). Range ≤ 365 days."),
-  modality: z
-    .number()
-    .int()
+  modality: z.number().int()
     .min(1)
     .max(20)
     .default(DEFAULT_MODALITY)
@@ -90,9 +86,7 @@ export const procurementSearchInput = {
         `. Default ${DEFAULT_MODALITY}.`,
     ),
   limit: z.number().int().min(1).max(20).default(10),
-  page: z
-    .number()
-    .int()
+  page: z.number().int()
     .min(1)
     .max(1000)
     .default(1)
@@ -104,9 +98,7 @@ export const procurementSearchInput = {
       "Which pages 'page' counts: pass the previous result's next_page_source. Default: 'search' with query, 'scan' " +
         "without. 'scan' with query continues the fallback page scan; 'search' needs query.",
     ),
-  skip: z
-    .number()
-    .int()
+  skip: z.number().int()
     .min(0)
     .max(100)
     .default(0)
@@ -117,13 +109,13 @@ const itemSchema = z.object({
   pncp_id: z.string(),
   body_cnpj: z.string(),
   body_name: z.string(),
-  modality_code: z.number().int().nullable(),
+  modality_code: Int.nullable(),
   modality: z.string().nullable(),
   object: z.string().nullable(),
   object_withheld: z.literal("may_name_a_person").nullable(),
   object_truncated: z.boolean(),
   estimated_value: z.number().nullable(),
-  status_code: z.number().int().nullable(),
+  status_code: Int.nullable(),
   status: z.string().nullable(),
   published_at: z.string().nullable(),
   proposals_open_at: z.string().nullable(),
@@ -135,15 +127,15 @@ const searchData = z.object({
   items: z.array(itemSchema),
   from: z.string(),
   to: z.string(),
-  modality: z.number().int(),
-  scanned_pages: z.object({ from: z.number().int(), to: z.number().int() }),
-  next_page: z.number().int().nullable(),
+  modality: Int,
+  scanned_pages: z.object({ from: Int, to: Int }),
+  next_page: Int.nullable(),
   next_page_source: z
     .enum(["search", "scan"])
     .describe("Which pages next_page counts (the site search or the Consulta page scan); pass it back as page_source."),
-  next_skip: z.number().int(),
+  next_skip: Int,
   partial: z.boolean(),
-  discarded: z.number().int().describe("Records of a listed body dropped because a required field was missing or malformed."),
+  discarded: Int.describe("Records of a listed body dropped because a required field was missing or malformed."),
   note: z.string(),
 });
 

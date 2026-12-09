@@ -4,7 +4,7 @@ import { foldKey } from "../text.js";
 import { distanceM } from "./cityPointsSearch.js";
 import { OutOfTimeError } from "../hostGate.js";
 import { RateLimitedError, SourceRefusedError, SourceUnavailableError } from "../http.js";
-import { CALL_START_BUDGET_MS, callStartBy, fail, failFrom, ok, rateLimitedMessage, refusedStationsNote, type ToolDef } from "./common.js";
+import { CALL_START_BUDGET_MS, callStartBy, fail, failFrom, Int, IsoDateTime, ok, rateLimitedMessage, refusedStationsNote, type ToolDef } from "./common.js";
 
 export const RIVER_SOURCE = "ANA (Agência Nacional de Águas e Saneamento Básico) telemetry; stations operated by IAT-PR";
 export const RIVER_LICENSE_NOTE = "No licence found; facts only; ANA cited.";
@@ -54,7 +54,7 @@ const Item = z.object({
   rain_mm: z.number().nullable().describe("Rain (Chuva) of the latest reading (one 15-minute interval), in mm."),
   rain_1h_mm: z.number().nullable().describe("Sum of the rain values in the hour ending at the latest reading; null when none. A lower bound when readings are missing."),
   rain_24h_mm: z.number().nullable().describe("Sum of the rain values in the 24 hours ending at the latest reading; null when none or when that window starts before yesterday 00:00. A lower bound when readings are missing."),
-  checked_at: z.string().datetime().nullable().describe("When this server read the station (cached up to 15 minutes); null when unavailable."),
+  checked_at: IsoDateTime.nullable().describe("When this server read the station (cached up to 15 minutes); null when unavailable."),
   quality: z
     .enum(["ok", "suspect", "unknown"])
     .describe(
@@ -74,7 +74,7 @@ const Item = z.object({
 
 export const riverLevelsOutput = z.object({
   data: z.object({
-    total_matches: z.number().int(),
+    total_matches: Int,
     more_matches: z
       .array(z.object({ code: z.string(), name: z.string() }))
       .describe("Matching stations not read in this call (at most 3 per call; first those a source failure, the host gate or the time budget left out)."),
@@ -90,7 +90,7 @@ export const riverLevelsOutput = z.object({
   }),
   source: z.string(),
   source_url: z.string().url(),
-  checked_at: z.string().datetime().describe("The oldest read time among the returned stations."),
+  checked_at: IsoDateTime.describe("The oldest read time among the returned stations."),
   license_note: z.string(),
   note: z.string(),
 });

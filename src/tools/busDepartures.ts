@@ -2,7 +2,7 @@ import { z } from "zod";
 import { DAY_TYPE_NOTE, DAY_TYPES, URBS_SOURCE_URL, type Tabela } from "../sources/urbs.js";
 import { BUS_CONFIRM_NOTE, busEnvelope, isFailure, lineCodeInput, loadUrbsOrFail, page, pagingInput, urbsLicenseNote, skippedRowsOutput, urbsNote, type UrbsSource } from "./busCommon.js";
 import { guardedSummary } from "./cityServicesSearch.js";
-import { fail, ok, type ToolDef } from "./common.js";
+import { fail, Int, ok, type ToolDef } from "./common.js";
 
 export const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -79,9 +79,9 @@ const Departure = z.object({
 
 export const busDeparturesOutput = busEnvelope(
   z.object({
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
     skipped_rows: skippedRowsOutput,
     items: z.array(Departure),
   }),

@@ -3,7 +3,7 @@ import { URBS_SOURCE_URL, type Linha } from "../sources/urbs.js";
 import { fold } from "../text.js";
 import { busEnvelope, isFailure, loadUrbsOrFail, page, pagingInput, urbsLicenseNote, skippedRowsOutput, urbsNote, type UrbsSource } from "./busCommon.js";
 import { queryWords } from "./cityServicesSearch.js";
-import { fail, ok, type ToolDef } from "./common.js";
+import { fail, Int, ok, type ToolDef } from "./common.js";
 
 export const busLinesSearchInput = {
   query: z
@@ -32,12 +32,12 @@ const Line = z.object({
 
 export const busLinesSearchOutput = busEnvelope(
   z.object({
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
     skipped_rows: skippedRowsOutput,
     items: z.array(Line),
-    categories: z.array(z.object({ name: z.string(), count: z.number().int() })).optional(),
+    categories: z.array(z.object({ name: z.string(), count: Int })).optional(),
   }),
 );
 

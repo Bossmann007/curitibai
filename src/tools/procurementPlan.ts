@@ -2,16 +2,16 @@ import { z } from "zod";
 import { SourceUnavailableError } from "../http.js";
 import { OutOfTimeError } from "../hostGate.js";
 import { getPlanCategories, getPlanUnits, PCA_UNITS_PAGE_SIZE, pcaUnitsUrl, PNCP_PLAN_LICENSE_NOTE, type PlanCategory } from "../sources/pncp.js";
-import { CALL_START_BUDGET_MS, failFrom, ok } from "./common.js";
+import { CALL_START_BUDGET_MS, failFrom, Int, ok } from "./common.js";
 
 /** procurement_search mode "plan" (v0.89): a listed body's Plano de Contratações Anual (PCA) for one year. */
 export const CITY_CNPJ = "76417005000186";
 
-const amounts = { item_count: z.number().int(), total_value: z.number() };
+const amounts = { item_count: Int, total_value: z.number() };
 
 export const planData = z.object({
   mode: z.literal("plan"),
-  year: z.number().int(),
+  year: Int,
   body_cnpj: z.string(),
   body_name: z.string().nullable(),
   plan_found: z.boolean(),
@@ -20,8 +20,8 @@ export const planData = z.object({
   updated_at: z.string().nullable().describe("Latest update of a unit's plan."),
   categories: z.array(z.object({ category: z.string(), ...amounts })),
   units: z.array(z.object({ unit: z.string(), ...amounts, published_at: z.string(), updated_at: z.string() })),
-  units_total: z.number().int(),
-  discarded: z.number().int().describe("Rows dropped because of another body or year, or a missing or malformed field."),
+  units_total: Int,
+  discarded: Int.describe("Rows dropped because of another body or year, or a missing or malformed field."),
   note: z.string(),
 });
 

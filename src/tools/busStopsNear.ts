@@ -23,7 +23,7 @@ import { lineStops } from "./busLineStops.js";
 import { distanceM } from "./cityPointsSearch.js";
 import { guardedSummary } from "./cityServicesSearch.js";
 import { FACILITIES_LICENSE_NOTE } from "./cityFacilitiesSearch.js";
-import { callStartBy, fail, failFrom, ok, type ToolDef } from "./common.js";
+import { callStartBy, fail, failFrom, Int, ok, type ToolDef } from "./common.js";
 
 export const NEAR_RADIUS_DEFAULT_M = 400;
 export const NEAR_RADIUS_MAX_M = 2000;
@@ -32,9 +32,7 @@ export const busStopsNearInput = {
   near: z
     .object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) })
     .describe("The position to search around, in decimal degrees."),
-  radius_m: z
-    .number()
-    .int()
+  radius_m: z.number().int()
     .min(1)
     .max(NEAR_RADIUS_MAX_M)
     .default(NEAR_RADIUS_DEFAULT_M)
@@ -50,7 +48,7 @@ const NearStop = z.object({
   stop_name: z.string(),
   lat: z.number(),
   lon: z.number(),
-  distance_m: z.number().int(),
+  distance_m: Int,
   type: z.string(),
   lines: z
     .array(StopLine)
@@ -63,9 +61,9 @@ export const busStopsNearOutput = busEnvelope(
     source: z
       .enum(["urbs_export", "geocuritiba_layer"])
       .describe("urbs_export: the user's local URBS files; geocuritiba_layer: IPPUC's GeoCuritiba stop layer, used when no local stops file exists."),
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
     skipped_rows: skippedRowsOutput,
     items: z.array(NearStop),
   }),

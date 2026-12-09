@@ -18,6 +18,11 @@ a `CHANGELOG.md` entry in the same pull request. The same test prints the size o
 the descriptions sum is over its ceiling (`MAX_DESCRIPTION` and `MAX_DESCRIPTIONS_SUM` in the test; numbers and
 reason in `SPEC.md`). Move long notes to `docs/tools.md` or the response instead of raising the ceiling.
 
+In an output schema use `IsoDate`, `IsoDateTime` and `Int` from `src/tools/common.ts`, not `z.string().date()`,
+`.datetime()` or `z.number().int()`: zod writes a 259 to 423 byte pattern or a 53-byte range for each into every
+`tools/list`. They check the same rule at run time. `test/outputSchemas.test.ts` fails when an `outputSchema` has the long
+form; an `inputSchema` keeps zod's own.
+
 Tests run offline: every network call is stubbed, and an unstubbed call fails the test. Portal parser tests use
 trimmed real responses in `test/fixtures/`. CNES tests use **synthetic** fixtures (`test/fixtures/cnes_*_synthetic.json`:
 the real JSON shape with invented values), PNCP tests use a synthetic fixture with planted supplier keys, CPF, e-mail,

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { parseCoordinate, URBS_SOURCE_URL, type Ponto } from "../sources/urbs.js";
 import { busEnvelope, isFailure, lineCodeInput, loadUrbsOrFail, page, urbsLicenseNote, skippedRowsOutput, urbsNote, type UrbsSource } from "./busCommon.js";
 import { guardedSummary } from "./cityServicesSearch.js";
-import { fail, ok, type ToolDef } from "./common.js";
+import { fail, Int, ok, type ToolDef } from "./common.js";
 
 export const busLineStopsInput = {
   line_code: lineCodeInput,
@@ -19,7 +19,7 @@ export const busLineStopsInput = {
 const Stop = z.object({
   direction: z.string(),
   itinerary_id: z.string(),
-  seq: z.number().int(),
+  seq: Int,
   stop_number: z.string(),
   name: z.string(),
   lat: z.number().nullable(),
@@ -31,10 +31,10 @@ const Stop = z.object({
 export const busLineStopsOutput = busEnvelope(
   z.object({
     line_code: z.string(),
-    directions: z.array(z.object({ direction: z.string(), itinerary_id: z.string(), stop_count: z.number().int() })),
-    total: z.number().int(),
-    offset: z.number().int(),
-    next_offset: z.number().int().nullable(),
+    directions: z.array(z.object({ direction: z.string(), itinerary_id: z.string(), stop_count: Int })),
+    total: Int,
+    offset: Int,
+    next_offset: Int.nullable(),
     skipped_rows: skippedRowsOutput,
     items: z.array(Stop),
   }),

@@ -3,7 +3,7 @@ import { getSearchPage, PAGE_SIZE, PORTAL_LICENSE_NOTE, PORTAL_SEARCH_URL, type 
 import { PORTAL_SYNONYMS } from "../sources/portalSynonyms.js";
 import { RateLimitedError, SourceUnavailableError } from "../http.js";
 import { fold } from "../text.js";
-import { CALL_START_BUDGET_MS, envelope, failFrom, ok, rateLimitedMessage, type ToolDef } from "./common.js";
+import { CALL_START_BUDGET_MS, envelope, failFrom, Int, ok, rateLimitedMessage, type ToolDef } from "./common.js";
 
 export const openDatasetsSearchInput = {
   query: z
@@ -19,7 +19,7 @@ export const openDatasetsSearchInput = {
 };
 export const openDatasetsSearchOutput = envelope(
   z.object({
-    total: z.number().int().nullable(),
+    total: Int.nullable(),
     partial: z.boolean(),
     note: z
       .string()

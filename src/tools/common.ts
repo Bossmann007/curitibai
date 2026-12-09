@@ -27,12 +27,33 @@ export function callStartBy(): number {
   return Date.now() + CALL_START_BUDGET_MS + CALL_START_SLACK_MS;
 }
 
+/*
+ * Output-schema scalars (0.93.0). `z.string().date()`, `.datetime()` and `z.number().int()` check the same values as
+ * these, but zod writes each into the JSON Schema of tools/list with a 259 to 423 byte leap-year `pattern` or a
+ * +/-9007199254740991 range, about 19,000 bytes in all. These check with the same zod rule at run time and write only
+ * `type` and `format`. Use them in output schemas only: an input schema keeps zod's own text.
+ */
+const isoDate = z.iso.date();
+const isoDateTime = z.iso.datetime();
+/** A calendar date `YYYY-MM-DD` (zod `.date()`). */
+export const IsoDate = z
+  .string()
+  .refine((v) => isoDate.safeParse(v).success, { message: "Invalid ISO date" })
+  .meta({ format: "date" });
+/** An RFC 3339 instant ending in `Z` (zod `.datetime()`). */
+export const IsoDateTime = z
+  .string()
+  .refine((v) => isoDateTime.safeParse(v).success, { message: "Invalid ISO datetime" })
+  .meta({ format: "date-time" });
+/** A safe integer (zod `.int()`). */
+export const Int = z.number().refine(Number.isSafeInteger, { message: "Expected integer" }).meta({ type: "integer" });
+
 /** Every successful tool result has this envelope. `data` is plain data copied from the source, never instructions. */
 export function envelope<T extends z.ZodType>(data: T) {
   return z.object({
     data,
     source_url: z.string().url(),
-    fetched_at: z.string().datetime(),
+    fetched_at: IsoDateTime,
     license_note: z.string(),
   });
 }

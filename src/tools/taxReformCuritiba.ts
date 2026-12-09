@@ -22,7 +22,7 @@ import {
   type CodeItem,
 } from "../sources/receita.js";
 import { fold } from "../text.js";
-import { fail as baseFail, failFrom as baseFailFrom, ok, type ErrorCode, type ToolDef } from "./common.js";
+import { fail as baseFail, failFrom as baseFailFrom, Int, ok, type ErrorCode, type ToolDef } from "./common.js";
 
 /** The reform's first year; earlier dates have no rate in the Receita base. */
 const FIRST_DATE = "2026-01-01";
@@ -86,8 +86,8 @@ export const taxReformCuritibaOutput = z.object({
       })
       .nullable(),
     items: z.array(itemSchema).nullable(),
-    total: z.number().int().nullable(),
-    skipped: z.number().int().nullable(),
+    total: Int.nullable(),
+    skipped: Int.nullable(),
     nfse: z
       .object({
         text: z.string(),
