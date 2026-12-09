@@ -18,32 +18,54 @@ export const TOPICS = ["population", "work_income", "economy", "education", "hea
 export type Topic = (typeof TOPICS)[number];
 
 /**
- * Topic to IBGE indicator ids, in the order the answer lists them (IBGE's own order is not used). Every id was read live
- * for Curitiba on 2026-12-09 (results and metadata) except two that IBGE has no Curitiba figure for (30255, 30277: kept
- * so that a figure appears if IBGE adds one, and so that the answer says where the figure is). The mayor (29170) is not
- * here: a named person, and no tool of this project returns the name of a natural person (CONTRIBUTING.md, docs/privacy.md).
+ * Topic to IBGE indicator ids, in the order the answer lists them (IBGE's own order is not used; new ids are appended so
+ * that the first indicator of a topic stays its headline one). Every id was read live for Curitiba on 2026-12-09 (results
+ * and metadata) and has a Curitiba row, except the IDEB root 30277 (a title node: its leaves below carry the figures; kept
+ * so that the answer says where the figure is). Each id's pesquisa publishes municipal figures; 0.98.0 listed 30255, the
+ * IDH of the countries pesquisa (37), which can never have a Curitiba row: the municipal IDH is 329756 (pesquisa 10111).
+ * The mayor (29170) is not here: a named person, and no tool of this project returns the name of a natural person
+ * (CONTRIBUTING.md, docs/privacy.md).
  */
 export const TOPIC_INDICATORS: Record<Topic, readonly number[]> = {
-  population: [29171, 25207, 29168, 30255], // população estimada; população residente (Censo); densidade demográfica; IDH (no Curitiba row)
-  work_income: [29763, 29765, 60037], // pessoal ocupado; salário médio mensal (em salários mínimos); rendimento de até 1/2 salário mínimo (%)
-  economy: [28141, 47001], // receitas orçamentárias brutas realizadas (R$); PIB per capita
+  population: [29171, 25207, 29168, 329756], // população estimada; população residente (Censo); densidade demográfica; IDHM
+  // pessoal ocupado; salário médio mensal (em salários mínimos); rendimento de até 1/2 salário mínimo (%); população ocupada (%)
+  work_income: [29763, 29765, 60037, 60036],
+  // receitas orçamentárias brutas realizadas (R$); PIB per capita; transferências correntes (% das receitas correntes);
+  // despesas orçamentárias brutas empenhadas (R$)
+  economy: [28141, 47001, 60048, 29749],
   // matrículas no ensino fundamental e no médio; escolarização de 6 a 14 anos; IDEB (the root has no Curitiba row) and its
-  // eight leaves with one, in IBGE's tree order: anos iniciais, anos finais, ensino médio, each pública, municipal, estadual
-  education: [5908, 5913, 60045, 30277, 78187, 78188, 78189, 78192, 78193, 78194, 78197, 78199],
-  health: [30279], // taxa de mortalidade infantil
-  territory: [29167, 95335, 77861, 29169], // área da unidade territorial; área urbanizada; bioma; código do município
+  // ten leaves with one, in IBGE's tree order: anos iniciais (pública, municipal, estadual), anos finais (pública,
+  // municipal, estadual), ensino médio (pública, estadual), then the two federal leaves (anos finais, ensino médio)
+  education: [5908, 5913, 60045, 30277, 78187, 78188, 78189, 78192, 78193, 78194, 78197, 78199, 78195, 78200],
+  health: [30279, 60032], // taxa de mortalidade infantil; internações por diarreia pelo SUS
+  // área da unidade territorial; área urbanizada; bioma; código do município; arborização, esgotamento sanitário adequado
+  // e urbanização de vias públicas; população exposta ao risco; área densamente urbanizada; loteamentos vazios; hierarquia
+  // urbana; região de influência; gentílico; regiões geográficas intermediária e imediata; frota de veículos (total,
+  // automóveis, motocicletas, ônibus)
+  territory: [
+    29167, 95335, 77861, 29169, 60029, 60030, 60031, 93371, 95336, 95337, 87529, 87530, 60409, 91245, 91247, 28120, 28122,
+    28128, 28130,
+  ],
 };
 
 /**
  * Labels this project wrote where IBGE's own is only a fragment (a leaf of its indicator tree). Each is made of IBGE's
  * words, with these glosses of this project's own: the parenthesised "% do total ..." of 60037 and 60045 (the note's
- * formula as a sentence) and the acronym "(IDEB)" (IBGE's name for the indicator, not in the tree labels read): the parent labels of the indicator tree (`/pesquisas/{pesquisa}/indicadores/{position}`, read 2026-12-09:
- * pesquisa 38 position 2, "PIB per capita" over "Série revisada"; pesquisa 40 position 1, the IDEB tree) or the formula
- * in the indicator's dated note (60037, 60045). The answer keeps IBGE's raw label as `ibge_label` and, for these ids,
- * IBGE's dated notes.
+ * formula as a sentence), "(% da população total do município)" of 60036 (its general note's formula "[pessoal ocupado no
+ * município/população total do município] x 100", so that it does not read as the count 29763), "Área de" of 95337 (its
+ * unit is km², as for its sibling "Área urbanizada"), "tipo:" of the 2812x ids (the tree's "Tipo" node), the acronym "(IDEB)" (IBGE's name for the indicator, not in the tree labels read) and "(IDHM)"
+ * (the usual acronym, not in IBGE's labels). Sources: the parent labels of the indicator tree
+ * (`/pesquisas/{pesquisa}/indicadores/{position}` or `/pesquisas/{pesquisa}/indicadores`, read 2026-12-09: pesquisa 38
+ * position 2, "PIB per capita" over "Série revisada"; pesquisa 40, the IDEB tree; pesquisa 21, "Despesas orçamentárias
+ * brutas" over "empenhadas"; pesquisa 22, "Veículo" over "Tipo" over each type; pesquisa 10058, "Área urbanizada" over
+ * "Densamente urbanizada"), the pesquisa's own name (10111 "Índice de Desenvolvimento Humano municipal" for 329756 "IDH";
+ * 22 "Frota de veículos" for the 2812x ids) or the formula in the indicator's dated note (60037, 60045). The answer keeps
+ * IBGE's raw label as `ibge_label` and, for these ids, IBGE's dated notes.
  */
 export const OWN_LABELS: Readonly<Record<number, string>> = {
+  329756: "Índice de Desenvolvimento Humano Municipal (IDHM)",
   47001: "PIB per capita (série revisada)",
+  29749: "Despesas orçamentárias brutas empenhadas",
   60037: "População residente em domicílios particulares permanentes com rendimento mensal de até 1/2 salário mínimo (% do total de residentes em domicílios particulares permanentes)",
   60045: "População residente no município de 6 a 14 anos de idade matriculada no ensino regular (% do total de residentes de 6 a 14 anos de idade)",
   78187: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos iniciais, pública",
@@ -52,20 +74,24 @@ export const OWN_LABELS: Readonly<Record<number, string>> = {
   78192: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos finais, pública",
   78193: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos finais, pública, municipal",
   78194: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos finais, pública, estadual",
+  78195: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos finais, pública, federal",
   78197: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino médio, pública",
   78199: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino médio, pública, estadual",
+  78200: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino médio, pública, federal",
+  60036: "População ocupada (% da população total do município)",
+  95336: "Área urbanizada, densamente urbanizada",
+  95337: "Área de loteamentos vazios",
+  28120: "Frota de veículos",
+  28122: "Frota de veículos, tipo: automóvel",
+  28128: "Frota de veículos, tipo: motocicleta",
+  28130: "Frota de veículos, tipo: ônibus",
 };
 
 /**
  * What the answer says when IBGE has no Curitiba row for an indicator (checked 2026-12-09: the results route answered
- * `[]` for the seven-digit and the six-digit locality code, and the indicator's pesquisa has no other indicator). Never
- * a figure, and no host other than IBGE's.
+ * `[]` for the seven-digit and the six-digit locality code). Never a figure, and no host other than IBGE's.
  */
 export const NO_FIGURE_NOTES: Readonly<Record<number, string>> = {
-  30255:
-    "IDH (indicator 30255): IBGE's indicators API has no figure for Curitiba (checked 2026-12-09, with both forms of the " +
-    "locality code). The municipal HDI (IDHM) is published by the Atlas do Desenvolvimento Humano no Brasil (PNUD Brasil, Ipea " +
-    "and Fundação João Pinheiro); this tool does not read it.",
   30277:
     "IDEB as a whole (indicator 30277) has no figure for Curitiba in IBGE's API (checked 2026-12-09); the IDEB rows above are " +
     "IBGE's own breakdown by stage and school network.",

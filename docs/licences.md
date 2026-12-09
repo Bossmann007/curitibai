@@ -38,7 +38,8 @@
   returned, where IBGE's label is only a fragment of its indicator tree the answer carries a label this project wrote from
   IBGE's own words next to IBGE's (`ibge_label`) and IBGE's dated note, no name of a natural person is returned, and every result cites "IBGE (Instituto Brasileiro de Geografia e Estatística), API de indicadores", the
   results URL and the extraction date. No copy of IBGE data is in this repository: `test/fixtures/ibge/` holds the
-  real shape with invented figures. Unofficial; not affiliated with IBGE. See
+  real shape with invented figures (since 0.98.1 a few single values read live on 2026-12-09, such as the IDHM, are
+  quoted in tests). Unofficial; not affiliated with IBGE. See
   [sources.md](sources.md#city_statistics-ibge-indicators-api-since-0980).
 - **SMS Curitiba medicine list** (`sus_medicines`, 0.97.0): no licence found (checked 2026-12-09; the host's robots.txt
   is 404); facts only (names, strengths, forms and the conditions printed next to them), with the Secretaria Municipal da

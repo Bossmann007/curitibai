@@ -4,7 +4,8 @@ Approved: Enzo 2026-12-09 (OpenBot card curitibai-school-ideb-live-2026-12-09, "
 the big-file path for the INEP URLs only, the TLS extra CA for `download.inep.gov.br` only (still needs the Security
 Reviewer's approval of the exact head), gate 0 and the fallback.
 **This change publishes nothing**: no workflow run, no tag, no merge. Built on main `59bfcaf` (v0.95.0), then merged
-with main `7333a7a` (v0.98.0: `bus_route_between` transfers, `sus_medicines`, `city_statistics`); 30 tools.
+with main `7333a7a` (v0.98.0: `bus_route_between` transfers, `sus_medicines`, `city_statistics`) and main `20b3aeb`
+(v0.98.1: `city_statistics` municipal IDH and Panorama indicators); 30 tools.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`. Source: section 3.2 of the
@@ -94,14 +95,14 @@ Measured 2026-12-09 on this laptop (line about 38 Mbit/s to a reference host):
 
 ## Ceilings (none changed)
 
-Measured on a rebuilt `dist` over stdio; main 0.98.0 (`7333a7a`) before, this version after:
+Measured on a rebuilt `dist` over stdio; main 0.98.1 (`20b3aeb`) before, this version after:
 
 | Measure | Before | After | Ceiling |
 |---|---|---|---|
 | Descriptions sum (`MAX_DESCRIPTIONS_SUM`) | 8,886 | 9,150 | 9,600 |
 | name + description + inputSchema (ADR 0005) | 36,416 | 37,257 | 50,000 |
 | Whole tools/list (ADR 0005) | 121,656 | 124,025 | 160,000 |
-| Packed (`MAX_PACKED_BYTES`) | 193,803 | 208,418 | 252,000 |
+| Packed (`MAX_PACKED_BYTES`) | 193,984 | 208,592 | 252,000 |
 
 ## Fallback (not taken; Enzo's decision)
 

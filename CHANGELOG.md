@@ -38,9 +38,9 @@ user's own computer. 30 tools. Publishes nothing.
   largest unpacked entry 367,362,133 bytes (stop line 600 MB); first call to `ready` in 35 to 60 s through the server,
   worst download seen 194 s (curl, anos iniciais, INEP sending 0.58 MB/s on a line that does about 4.8 MB/s), plus about 3 s
   to filter (stop line 5 minutes).
-- Measured on a rebuilt `dist` over stdio, main 0.98.0 (`7333a7a`) before and this version after: descriptions sum
+- Measured on a rebuilt `dist` over stdio, main 0.98.1 (`20b3aeb`) before and this version after: descriptions sum
   8,886 to 9,150 of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 36,416 to 37,257 of
-  50,000; whole list 121,656 to 124,025 of 160,000; packed 193,803 to 208,418 of 252,000. No ceiling changed.
+  50,000; whole list 121,656 to 124,025 of 160,000; packed 193,984 to 208,592 of 252,000. No ceiling changed.
 - Tests: synthetic zips only (no INEP row): filters, order independent of score, null markers, comma decimals,
   `downloading`, both stages when `stage` is omitted (one stage's failure keeps the other's rows, with a note), an
   over-long ETag not kept, cache reuse and revalidation by HEAD (same ETag, changed ETag,
@@ -54,6 +54,41 @@ user's own computer. 30 tools. Publishes nothing.
 - Docs: README (row, count, not-affiliated list), `docs/tools.md` (reference row and a download section),
   `docs/sources.md` (robots row, files, sizes, certificate), `docs/licences.md` (INEP), `docs/privacy.md`, server
   instructions (INEP).
+
+## 0.98.1 - 2026-12-09
+
+Fix of `city_statistics`: it returns Curitiba's municipal IDH (IDHM) and every other IBGE "Panorama" indicator with a
+Curitiba figure that 0.98.0 left out. Same tool, same six topics, same host, no new dependency. Publishes nothing.
+
+- The bug: 0.98.0 listed 30255, the IDH of IBGE's pesquisa 37, which covers countries only (`contexto` "1000"), and its
+  answer said IBGE had no IDH for Curitiba. Enzo found the IDH that answer said did not exist. The municipal IDH is
+  329756 (pesquisa 10111 "Índice de Desenvolvimento Humano municipal"): 1991 0.640, 2000 0.750, 2010 0.823, read live
+  on 2026-12-09. It replaces 30255 in `population`, in the same place in the list, labelled "Índice de Desenvolvimento
+  Humano Municipal (IDHM)". The brief allowed economy (where it says IBGE's Panorama page shows it); `population` keeps it
+  where 0.98.0's users and docs looked for it. The no-figure note about the IDH and the Atlas Brasil is gone.
+- Decision (Enzo, 2026-12-09, "traz todos os que ficaram de fora"): added, each with a Curitiba row read live on
+  2026-12-09: `work_income` 60036 população ocupada (%); `economy` 60048 transferências correntes (% das receitas
+  correntes) and 29749 despesas orçamentárias brutas empenhadas (R$); `education` the IDEB federal leaves 78195 (anos
+  finais) and 78200 (ensino médio); `health` 60032 internações por diarreia pelo SUS; `territory` 60029, 60030 and 60031
+  (arborização, esgotamento sanitário adequado and urbanização de vias públicas), 93371 população exposta ao risco, 95336
+  área densamente urbanizada, 95337 loteamentos vazios, 87529 hierarquia urbana, 87530 região de influência, 60409
+  gentílico, 91245 and 91247 (regiões geográficas intermediária and imediata), and the vehicle fleet 28120 (total),
+  28122, 28128 and 28130 (automóveis, motocicletas, ônibus). Not added: the IDEB leaves with no Curitiba row (78190,
+  78191, 78196, 78201), the Panorama ids that repeat a fresher one already returned, and the mayor (29170, a natural
+  person). 47 ids in all (26 before). Every indicator leaf of pesquisa 10058 "Panorama municipal" (its tree, read
+  2026-12-09) is now returned or skipped for one of these reasons. New ids are appended to each topic, so each topic's first indicator is unchanged.
+- Labels this project wrote, from IBGE's tree words (`OWN_LABELS`): 329756, 78195, 78200, 29749, 28120, 28122, 28128,
+  28130, 95336, 95337 and 60036 ("População ocupada (% da população total do município)", from its note, so that it
+  does not read as the count 29763). Details in [docs/sources.md](docs/sources.md#city_statistics-ibge-indicators-api-since-0980).
+- Size, a whole `tools/call` result over stdio, live, 0.98.0 to 0.98.1: `territory` 4,606 to 19,116 bytes (4 to 19
+  indicators, now the largest); `economy` 5,366 to 8,718; `education` 15,396 to 17,276; `population` 5,110 to 5,006.
+  `tools/list` does not change (descriptions 8,886 of 9,600; name, description and `inputSchema` 36,416 of 50,000;
+  whole list 121,656 of 160,000); packed 193,803 to 193,984 of 252,000 bytes. No ceiling changed.
+- Tests: every id's IBGE pesquisa is pinned and must be one with municipal figures (30255 can never come back); the IDHM
+  through the parser and the tool (2010 0.823, its label); the place names and demonym pass unchanged and the name
+  filters would not take them for a person's line; 29170 is in no topic and never requested; an id missing from IBGE's
+  answer is named as not returned; "-" and null pass unchanged. The per-topic cap of the topic test is 20 (was 12).
+
 ## 0.98.0 - 2026-12-09
 
 New tool `city_statistics`: Curitiba's city-level figures from IBGE's indicators API by topic (population, work and
@@ -72,7 +107,7 @@ them. New host `servicodados.ibge.gov.br`. 29 tools. Publishes nothing.
   (IBGE has no Curitiba row for the root 30277, but has one for eight leaves of its tree, returned with labels made of the
   tree's labels), 29169 (código do município, `territory`). IDH (30255) has no Curitiba row at IBGE (`[]` for both forms
   of the locality code): a dated `note` says so and names the Atlas do Desenvolvimento Humano no Brasil (PNUD) as the
-  place, nothing invented. **Not done: 29170, the mayor's name**: a natural person, which `CONTRIBUTING.md`, `docs/privacy.md`,
+  place, nothing invented. (Wrong: 30255 is the countries' IDH; the municipal one is 329756, returned since 0.98.1.) **Not done: 29170, the mayor's name**: a natural person, which `CONTRIBUTING.md`, `docs/privacy.md`,
   the name filters and the worker rules do not let a tool return; it needs its own pull request (ADR, `CONTRIBUTING.md`,
   Security Reviewer). New output field `ibge_label` (IBGE's raw label; `label` is ours only where IBGE's is a fragment).
 - Input: `topic`, one of six. Each topic is a fixed list of IBGE indicator ids (26 in all, each read for Curitiba on
