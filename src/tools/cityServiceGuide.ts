@@ -275,7 +275,10 @@ const procecGuide = (p: ProcecGuide): GuideDef => ({
       consent: "Enviar o pedido à Prefeitura pelo PROCEC. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
     },
     ...(p.fee === undefined ? [] : [{ ...PAY, action: p.fee }]),
-    { action: "Acompanhar o protocolo no próprio PROCEC (\"Meus Protocolos\") e responder ali ao que a Prefeitura pedir. Não prometa prazo nem resultado." },
+    {
+      action: "Acompanhar o protocolo no próprio PROCEC (\"Meus Protocolos\") e responder ali ao que a Prefeitura pedir. Não prometa prazo nem resultado.",
+      consent: "O cidadão acompanha e responde no PROCEC, com o login dele. Só envia algo se confirmar.",
+    },
     ...(p.contact === undefined
       ? []
       : [{ action: `Dúvidas sobre este assunto: a página do PROCEC indica o e-mail ${p.contact[0]}${p.contact[1] ? "; atendimento presencial só com dia e hora marcados na Agenda Online (guia agenda_online)" : ""}.` }]),
@@ -875,8 +878,8 @@ export const GUIDES = {
     what:
       "Licença para construir a calçada em frente ao imóvel ou rebaixar o meio-fio para acesso de veículos ao lote. " +
       "Segundo a página do PROCEC: a calçada é responsabilidade do proprietário (Lei 11.095/2004); reparo parcial que se " +
-      "enquadre no art. 26 dessa lei não precisa de licença; a licença de calçada só sai em via com pavimento definitivo " +
-      "ou drenagem implantada.",
+      "enquadre no art. 26 dessa lei não precisa de licença; a licença de calçada é emitida em via com pavimentação " +
+      "definitiva e/ou drenagem pluvial implantada.",
     carta: [["licenca", "calcada", "meio", "fio"]],
     subjects: [
       [6598, "Licença para construção de calçada", "Para a calçada"],

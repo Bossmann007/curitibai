@@ -16,7 +16,7 @@ the citizen to open. No network call is added. 31 tools. Publishes nothing. (Ver
   service was matched by name. `notFor`: `galerias` (Plano Massa), `transferencia` (ambulante).
 - `scripts/coverage-report.mjs` mirrors the new words; on the owner's Carta copy, Alvarás e Licenças goes from 65 to 53
   generated guides and no other category changes. `test/fixtures/tool-contracts.json` regenerated. tools/list: 38,312
-  of 50,000 bytes and 126,834 of 160,000 (smoke test); packed 220,058 of 252,000.
+  of 50,000 bytes and 126,834 of 160,000 (smoke test); packed 220,139 of 252,000.
 - `docs/tools.md`, `docs/sources.md` (codes, Carta mapping, deferred and skipped services with reasons), README, SPEC.
 - Tests: each new key routes from its titles, links its PROCEC subjects as consent steps, keeps login, fill-in and send
   as ordered consent steps, pays only where a fee is named and carries the 2026-12-09 envelope; other titles keep the

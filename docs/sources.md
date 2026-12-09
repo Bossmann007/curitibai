@@ -2491,13 +2491,13 @@ project's own words, the documents and rules its subject's detail lists; fee amo
 | `comercio_ambulante` | 6745 | Authorization: link carries 6745; the licence service: by name |
 
 Read but deferred by the 400-line pull request limit (CONTRIBUTING.md): quadro de sócios 6888, laudos 7059,
-protetor de passeio 6666, valet 6667, tapume 6665, recuo frontal 6668,
-arte urbana 7497, Distrito de Mídia 7646 and 7645. Not written: services on `servicodigital.curitiba.pr.gov.br`
+protetor de passeio 6666, valet 6667, tapume 6665, recuo frontal 6668, arte urbana 7497, Distrito de Mídia 7646 and 7645
+(three Carta services), and the seven street vendor changes. Not written: services on `servicodigital.curitiba.pr.gov.br`
 (robots.txt `Disallow: /`), `cadastrosincronizado` or `cnd-cidadao` (403 to non-browser clients, not worked around) and
-`alvarafuncionamento` (a script page, steps not readable); the temporary events alvará (its Carta link points to 7794,
-"Chamamento público - feiras e eventos especiais", another service); food truck (6600 returned no detail); ETR legal
-representation and fuel station prior consultation (no documents or steps in their detail); street vendor changes,
-Equipamentos Comerciais and services with no PROCEC subject (no source read).
+`alvarafuncionamento` (a script page, steps not readable); ETR legal representation and fuel station prior consultation
+(no documents in their detail); the temporary events alvará (its Carta link points to 7794, "Chamamento público - feiras
+e eventos especiais"); food truck (6600) and Plano Massa (7565), no detail returned; Alvará de Publicidade, URBS
+opinions, Certidão IAT and Equipamentos Comerciais (not read); services and section pages with no online link.
 
 ItiBus guide (`itibus`, since 0.120.0, written 2026-12-09; [ADR 0015](adr/0015-realtime-buses-guide-to-itibus.md)): from
 the owner's research of 2026-12-08 (issues 119, 120 and 121 of this repository). This project requested none of these
