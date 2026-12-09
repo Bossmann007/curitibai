@@ -1034,7 +1034,7 @@ changes (owner request, 2026-11-23: monthly and automatic).
   56 Cinema (19), 59 Espaço para Espetáculos ao Ar Livre (4), 62 Gibiteca (1); FeatureServer 0 Estrutura
   Cicloviária (838, all `operacional` 1 and `situacaofisica` 5 "Construída") and 1 Parques e Bosques (53). The
   largest answer was about 250 KB (layer 0 with simplified geometry). Layers left out on purpose: health units (see
-  `health_units_search`; layer 134 added in v0.44.0, layers 130, 129 and 131 in v0.45.0, layers 135, 132 and 133 in v0.46.0 and layers 167, 136 and 112 in v0.47.0, below), schools (but the layers 80, 78, 81 and 79, added in v0.53.0, below), bus terminals, police (but the Guarda Municipal layers 139 and 138, added in v0.48.0, and the police layers 143, 146, 147 and 145, added in v0.49.0, and the Instituto de Identificação layer 168, added in v0.50.0, and the registro civil, Junta Militar, Defensoria and Fórum layers 99, 21, 105 and 106, added in v0.51.0, and the social assistance layers 38, 40, 39, 36, 108 and 109, added in v0.52.0, below; the shelter and transit-house layers 45, 46 and 164 are never types, their addresses being sensitive), administrative offices and every other layer not in the
+  `health_units_search`; layer 134 added in v0.44.0, layers 130, 129 and 131 in v0.45.0, layers 135, 132 and 133 in v0.46.0 and layers 167, 136 and 112 in v0.47.0, below), schools (but the layers 80, 78, 81 and 79, added in v0.53.0, below), bus terminals, police (but the Guarda Municipal layers 139 and 138, added in v0.48.0, and the police layers 143, 146, 147 and 145, added in v0.49.0, and the Instituto de Identificação layer 168, added in v0.50.0, and the registro civil, Junta Militar, Defensoria and Fórum layers 99, 21, 105 and 106, added in v0.51.0, and the social assistance layers 38, 40, 39, 36, 108 and 109, added in v0.52.0, below; the shelter and transit-house layers 45, 46 and 164 are never types, their addresses being sensitive), administrative offices (but the layers 12, 13, 16, 18, 22, 23 and 82, added in v0.95.0, below; layers 17, 20, 24, 26 and 27 stay out) and every other layer not in the
   list (not surveyed).
 - **Added in v0.24.0** (checked 2026-11-23, one request every 5 s at most):
   - Sport and leisure, MapServer group 83 "Esporte e Lazer": 84 Núcleo Regional do Esporte, Lazer e Juventude (10),
@@ -1748,6 +1748,35 @@ changes (owner request, 2026-11-23: monthly and automatic).
   - Live call of the built handler on 2026-11-27 from 00:31:16 UTC (3 processes, 1 request each to layer 61): `casa
     da leitura` near Bairro Alto (-25.4055, -49.2035), `radius_m` 3000: `total` 0 in 562 ms, the note naming `farol do
     saber` and `biblioteca`; with `bairro` "bacacheri": the Casa da Leitura Dario Vellozo, 5 lines, 1 phone, 1 e-mail.
+- **Added in v0.95.0** (types `prefeitura`, `secretaria municipal`, `autarquia municipal`, `empresa municipal`,
+  `procuradoria geral do municipio`, `arquivo publico`, `conselho municipal de educacao`): urban-equipment MapServer
+  layers 12 "Prefeitura Municipal de Curitiba", 13 "Secretaria Municipal", 16 "Autarquia", 18 "Sociedade de Economia
+  Mista", 22 "Procuradoria-Geral do Município", 23 "Arquivo Público" and 82 "Conselho Municipal da Educação de
+  Curitiba": the first batch of the plan to cover the unused Equipamentos Urbanos layers as more `type` values of this
+  tool (no new tool, host or parser, [ADR 0005](adr/0005-extend-a-tool-before-adding-one.md)). Read on 2026-12-09
+  (UTC) through the built server itself (its own query, whole layer, `outSR=4326`, its host gate: one request at a
+  time, at least 5 s apart; User-Agent `curitibai-mcp/0.7 (+https://github.com/Bossmann007/curitibai)`), one request
+  per type from 02:49:06 to 02:49:32, all answered `ok`, no skipped record. Then, with curl and the same
+  User-Agent, 8 GET requests by hand, 6 s apart: `/robots.txt` at 02:54:57 (404, `text/html; charset=utf-8`: no rules,
+  RFC 9309) and the metadata (`<layer>?f=json`) of the seven layers, 02:55:03 to 02:55:45, all 200: Feature Layers,
+  `maxRecordCount` 2,000, `copyrightText` and `description` empty, so **no licence found** (facts only, IPPUC cited,
+  as for the other GeoCuritiba layers). The reads were inspected offline and deleted; the test fixtures are synthetic.
+  - Records (all with a position): 12: 1 (updated 2019-06); 13: 17 secretariats
+    (2025-06 to 2026-08, up to 25 hours lines each: general and protocolo hours, and in 17 lines a phone or e-mail the
+    server masks); 16: 4 autarquias (IPMC, IPPUC, IMT and IMAP; 2025-01 to 2026-10); 18: 4 companies (URBS and
+    COHAB-CT among them; 2025-06 to 2026-10); 22: 1 (2026-02; the Dívida Ativa and protocolo hours, with dated lines);
+    23: 1 (2026-05; a line saying research and visits must be requested formally, split by `wrapLines`); 82: 1 (2023-06;
+    its only `observacao` line is its previous address, no hours).
+  - Contacts: every record kept a landline and a position; a curitiba.pr.gov.br address (the `pmc.`, `sms.` and
+    `urbs.` sub-domains included) is kept in 1, 17, 2 of 4, 2 of 4, 1, 1 and 1 records (layers 12, 13, 16, 18, 22, 23
+    and 82: the others had none the filter keeps), and no mobile number was in the answers. No hidden-line marker
+    appeared and no line naming a person: the 7 types use the same person-in-charge filter as `administracao
+    regional` (since v0.59) in case one comes.
+  - Left out, read by the spec worker the same day (not read again here): 17 Fundação (two of its three records repeat layers 31 and 48; the
+    third is a servants' pension fund), 20 Organização Social (two contracted management bodies), 24 Núcleo Regional de
+    Planejamento, Finanças e Orçamento (no citizen service stated; Enzo's decision of 2026-12-08), 26 Distrito de
+    Manutenção Urbana and 27 Usina de Asfalto (the layers say they do not serve the public). Layer 19 (Instituto
+    Curitiba de Saúde, approved as `ics`) comes in a later batch.
 - **Query:** one fixed URL per layer: `where=1=1` (since v0.60 `horta comunitaria` sends a fixed `tipo_equi` filter instead), a fixed `outFields` list (`indfiscal`, `dep_admin`, `site`,
   `globalid`, edit users and every other field are never asked for), `outSR=4326` (WGS84), `f=json`; points with
   `returnGeometry=true`; parks with `returnCentroid=true` and no geometry; bike lanes with geometry simplified
