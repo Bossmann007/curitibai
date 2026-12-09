@@ -28,7 +28,7 @@ Publishes nothing.
   that nothing shaped like a CPF, e-mail or phone number is in the data.
 - Result, measured over stdio from a rebuilt `dist/`: descriptions sum 8,259 to 8,561 of 9,600 (the new one is 300 characters, 302 as JSON).
   Name, description and `inputSchema` 34,891 to 35,625 of 50,000. Whole list 115,449 to 117,325 of 160,000. Packed
-  187,592 of 252,000 bytes (was 183,515 on 0.95.0). No ceiling changed.
+  187,595 of 252,000 bytes (was 183,515 on 0.95.0). No ceiling changed.
 - Also: `src/server.ts` instructions name the SMS; `README.md`, `docs/tools.md`, `docs/sources.md` and
   `docs/licences.md` describe the tool; `test/fixtures/tool-contracts.json` regenerated (new tool only); two recorded
   `structuredContent` samples; three citizen-eval questions (q147 to q149).
