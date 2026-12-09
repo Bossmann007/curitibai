@@ -1,8 +1,8 @@
-# SPEC: v0.112.0 The `school_ideb` download lock stays fresh and is released only by its owner
+# SPEC: v0.113.0 The `school_ideb` download lock stays fresh and is released only by its owner
 
 Asked by the principles Part A audit of PR 139 (`school_ideb`, 0.105.0), a FAIL at `src/sources/ideb.ts` lines 59, 626
-and 639. **This change publishes nothing**: no workflow run, no tag, no merge. It is merged with main at 28f0575
-(0.110.0); open PRs 145 and 146 hold 0.109.0 and 0.111.0.
+and 639. **This change publishes nothing**: no workflow run, no tag, no merge. It is merged with main at a5f13c8
+(0.112.0); PR 145 holds 0.114.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
@@ -20,7 +20,7 @@ minutes each), the lock was stamped only when taken, and the job removed it at i
 2. A tests-only `pid` field in `setIdebTestHooks`, so a test can act as a second live process.
 3. `test/no-writes.test.ts` allows `futimesSync` in `src/sources/ideb.ts`; `test/inepTls.test.ts` pins that a stalled
    body ends at the request's timeout.
-4. Version 0.112.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.112.0.
+4. Version 0.113.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.113.0.
 
 ## Out of scope
 

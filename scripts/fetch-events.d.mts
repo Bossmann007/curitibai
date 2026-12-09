@@ -78,10 +78,17 @@ export const LOCK_FILE: string;
 export const LOCK_STALE_MS: number;
 export const NO_EVENTS_MARKER: string | null;
 
+export interface RedirectStop {
+  from: string;
+  to: string | null;
+}
+export const REDIRECT_TARGET_MAX: number;
+export function redirectTarget(location: string | null, requestUrl: string): string | null;
 export class StopError extends Error {
-  constructor(code: string, httpStatus?: number);
+  constructor(code: string, httpStatus?: number, redirect?: RedirectStop);
   code: string;
   httpStatus: number | undefined;
+  redirect: RedirectStop | undefined;
 }
 
 export function inWindow(now: Date): boolean;
