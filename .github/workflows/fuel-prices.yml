@@ -1,0 +1,48 @@
+name: fuel-prices
+
+# Weekly run of scripts/fetch-fuel-prices.mjs: three GET requests (never HEAD: these URLs answer HEAD with 403) for ANP's
+# "Levantamento de Preços de Combustíveis" files of the last 4 weeks on www.gov.br, plus its robots.txt. The Curitiba rows,
+# without the station's company name, CNPJ, CEP or purchase price, go to fuel/curitiba.json on the orphan branch `data`
+# (never main), by scripts/publish-fuel-prices.sh. Unchanged rows: no commit. docs/development.md "Scheduled workflows"
+# says how to turn it off.
+on:
+  schedule:
+    # Saturday 11:41 UTC: ANP's page for these files said "Atualizado em 04/12/2026 14h59" (a Friday, 17:59 UTC) on
+    # 2026-12-09, and the files' newest collection date was that Friday (one observation). Away from the nightly
+    # collection (02:37-05:13 UTC), the monthly Receita check (09:23 UTC, days 1-2) and the top of the hour.
+    - cron: "41 11 * * 6"
+    # Monday, same time: a second try when Saturday's run was dropped while queued in the shared `data-branch` group or
+    # ANP published late. Rows unchanged since Saturday: no commit.
+    - cron: "41 11 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Same group as collect.yml and receita-version.yml: all three push to the `data` branch, so they never run at the same
+# time. GitHub keeps at most one pending run per group, so a run queued behind a running one can be replaced by a newer one.
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    # Forks and other branches never call www.gov.br or push.
+    if: github.repository == 'Bossmann007/curitibai' && github.ref == 'refs/heads/main'
+    # Standard GitHub-hosted runner only (free for public repositories); never a larger runner.
+    runs-on: ubuntu-latest
+    # Above the collector's worst case (robots.txt plus three files at 120 s each, 5 s apart).
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # No npm ci: the collector uses Node built-ins only, so no dependency code runs with contents: write.
+      - run: scripts/publish-fuel-prices.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

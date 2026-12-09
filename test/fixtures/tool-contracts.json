@@ -3424,6 +3424,153 @@
     }
   },
   {
+    "name": "fuel_prices",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "product": {
+          "type": "string",
+          "enum": [
+            "gasolina",
+            "gasolina_aditivada",
+            "etanol",
+            "diesel",
+            "diesel_s10",
+            "gnv",
+            "glp"
+          ],
+          "description": "Product."
+        },
+        "bairro": {
+          "description": "Bairro name, accents and case ignored. Omit for the whole city.",
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "limit": {
+          "default": 30,
+          "description": "Maximum rows returned (default 30).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "product"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "product": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "collected_from": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "collected_to": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "total": {
+              "type": "integer"
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "brand": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "bairro": {
+                    "type": "string"
+                  },
+                  "price_brl": {
+                    "type": "number"
+                  },
+                  "collected_on": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "brand",
+                  "address",
+                  "bairro",
+                  "price_brl",
+                  "collected_on"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "stale": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "product",
+            "unit",
+            "collected_from",
+            "collected_to",
+            "total",
+            "rows",
+            "stale",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "license_note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "data",
+        "source_url",
+        "fetched_at",
+        "license_note"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "guaira_events",
     "inputSchema": {
       "type": "object",

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parsePhonesPage } from "../../scripts/fetch-events.mjs";
 import { STATIONS, stationDataUrl } from "../../src/sources/ana.js";
+import { ANP_DATASET_URL, ANP_LICENSE, FUEL_FILE } from "../../src/sources/anp.js";
 import { censusBairroUrl, layerQueryUrl, pointQueryUrl, resolveType, roundPoint, type PointLayer } from "../../src/sources/geocuritiba.js";
 import { listingPageUrl, ROBOTS_URL } from "../../src/sources/guaira.js";
 import { VACCINATION_URL } from "../../src/sources/imunizaja.js";
@@ -104,6 +105,24 @@ export function buildDataDir(): string {
       list_date: TODAY,
       count: EVENTS.length,
       events: EVENTS,
+    }),
+  );
+  // fuel_prices: invented stations in the collector's shape (scripts/fetch-fuel-prices.mjs), newest collection first.
+  const station = (product: string, unit: string, price: number, day: string, bairro: string) => ({
+    product, unit, brand: "BANDEIRA ALFA", street: "RUA INVENTADA", number: "100", complement: "", bairro, collected_on: day, price_brl: price,
+  });
+  mkdirSync(join(dir, "fuel"));
+  writeFileSync(
+    join(dir, FUEL_FILE),
+    JSON.stringify({
+      license_note: ANP_LICENSE,
+      dataset_url: ANP_DATASET_URL,
+      fetched_at: checkedAt,
+      files: [{ url: "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/shpc/qus/ultimas-4-semanas-glp.csv", last_modified: null, bytes: 1000, records: 10, curitiba_rows: 2, skipped: 0 }],
+      rows: [
+        station("GASOLINA", "R$ / litro", 6.49, "2026-11-20", "CENTRO"),
+        station("GLP", "R$ / 13 kg", 115, "2026-11-19", "PORTÃO"),
+      ],
     }),
   );
   return dir;

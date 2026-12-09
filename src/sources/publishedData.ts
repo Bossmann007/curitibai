@@ -4,12 +4,13 @@ import { fetchText, RateLimitedError, ResponseTooLargeError, SourceRefusedError,
 import { LocalFileError } from "../localfs.js";
 
 /**
- * The copy that .github/workflows/collect.yml publishes every night on the repository's `data` branch (facts and links
- * only, the same files scripts/fetch-events.mjs writes). Fixed URLs: nothing from the user's input is ever added.
+ * The copies published on the repository's `data` branch: every night by .github/workflows/collect.yml (facts and links
+ * only, the same files scripts/fetch-events.mjs writes) and every week by .github/workflows/fuel-prices.yml
+ * (fuel/curitiba.json, written by scripts/fetch-fuel-prices.mjs). Fixed URLs: nothing from the user's input is ever added.
  */
 export const PUBLISHED_ORIGIN = "https://raw.githubusercontent.com";
 export const PUBLISHED_PATH_PREFIX = "/Bossmann007/curitibai/data";
-export const PUBLISHED_FILES = ["events/events.json", "phones/phones.json", "phones/status.json"] as const;
+export const PUBLISHED_FILES = ["events/events.json", "phones/phones.json", "phones/status.json", "fuel/curitiba.json"] as const;
 export type PublishedFile = (typeof PUBLISHED_FILES)[number];
 
 export function publishedUrl(file: PublishedFile): string {

@@ -13,6 +13,7 @@ import { cityStatistics } from "./cityStatistics.js";
 import { datasetFiles } from "./datasetFiles.js";
 import { detranPrInfo } from "./detranPrInfo.js";
 import { eventsSearch } from "./eventsSearch.js";
+import { fuelPrices } from "./fuelPrices.js";
 import { guairaEvents } from "./guairaEvents.js";
 import { healthUnitsSearch } from "./healthUnitsSearch.js";
 import { localCsvSummary } from "./localCsvSummary.js";
@@ -58,4 +59,5 @@ export const tools = [
   cityCalendar,
   cityStatistics,
   susMedicines,
+  fuelPrices,
 ] as const;

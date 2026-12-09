@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { NIGHTLY_RUN_UTC } from "../src/sources/publishedData.js";
+import { FUEL_RUN_UTC } from "../src/tools/fuelPrices.js";
 
 const DIR = new URL("../.github/workflows/", import.meta.url);
 const workflows = readdirSync(DIR)
@@ -13,7 +14,7 @@ const code = (text: string) => text.split("\n").map((l) => l.replace(/\s#.*$/, "
 
 describe("GitHub Actions workflows", () => {
   it("found the workflows", () => {
-    expect(workflows.map((w) => w.name).sort()).toEqual(["collect.yml", "publish.yml", "receita-version.yml", "verify.yml"]);
+    expect(workflows.map((w) => w.name).sort()).toEqual(["collect.yml", "fuel-prices.yml", "publish.yml", "receita-version.yml", "verify.yml"]);
   });
 
   it("use only the standard ubuntu-latest runner (free for public repositories), never a larger one", () => {
@@ -153,10 +154,47 @@ describe("GitHub Actions workflows", () => {
     expect(withToken[0]).toMatch(/^ {4}environment: release$/m);
   });
 
-  it("collect and receita-version share one concurrency group (both push to the data branch)", () => {
+  it("collect, receita-version and fuel-prices share one concurrency group (all three push to the data branch, docs/adr/0007)", () => {
     const group = (f: string) => /^concurrency:\n {2}group: (\S+)\n {2}cancel-in-progress: false\n/m.exec(readFileSync(new URL(f, DIR), "utf8"))?.[1];
     expect(group("collect.yml")).toBe("data-branch");
     expect(group("receita-version.yml")).toBe("data-branch");
+    expect(group("fuel-prices.yml")).toBe("data-branch");
+    // Every workflow that can push names the data branch group; no other workflow has contents: write.
+    for (const w of workflows) {
+      if (code(w.text).some((l) => /contents: write/.test(l))) expect(group(w.name), w.name).toBe("data-branch");
+    }
+  });
+
+  it("fuel-prices: weekly (Saturday plus a Monday retry) and manual runs, away from the other writers, write only on the job, no npm install", () => {
+    const wf = readFileSync(new URL("fuel-prices.yml", DIR), "utf8");
+    const lines = code(wf).map((l) => l.trimEnd());
+    expect(lines.filter((l) => /^\s*- cron:/.test(l))).toEqual(['    - cron: "41 11 * * 6"', '    - cron: "41 11 * * 1"']);
+    // The tool's NOT_PUBLISHED message names the first entry.
+    expect(FUEL_RUN_UTC).toBe("Saturday 11:41");
+    expect(lines).toContain("  workflow_dispatch:");
+    expect(wf).toMatch(/^permissions:\n {2}contents: read\n/m);
+    expect(wf).toMatch(/^ {4}permissions:\n {6}contents: write\n/m);
+    expect(lines.filter((l) => /: write$/.test(l))).toEqual(["      contents: write"]);
+    expect(lines).toContain("    timeout-minutes: 10");
+    expect(wf).toMatch(/^concurrency:\n {2}group: data-branch\n {2}cancel-in-progress: false\n/m);
+    expect(wf).toContain("if: github.repository == 'Bossmann007/curitibai' && github.ref == 'refs/heads/main'");
+    expect(wf).toContain("persist-credentials: false");
+    expect(lines.join("\n")).not.toMatch(/npm (ci|install)/);
+    expect(lines).toContain("      - run: scripts/publish-fuel-prices.sh");
+  });
+
+  it("publish-fuel-prices.sh: pushes only fuel/curitiba.json to the data branch, never main, never forced; the collector runs without the token", () => {
+    const sh = readFileSync(new URL("../scripts/publish-fuel-prices.sh", import.meta.url), "utf8");
+    const body = code(sh).filter((l) => !/^\s*#/.test(l));
+    expect(sh).toContain("BRANCH=data");
+    expect(sh).toContain("FILE=fuel/curitiba.json");
+    expect(body.filter((l) => /\bpubgit push\b/.test(l))).toEqual(['  if pubgit push -q origin "HEAD:refs/heads/$BRANCH"; then']);
+    expect(body.join("\n")).not.toMatch(/--force|\+HEAD|refs\/heads\/main|add -A|add \.|events\/|phones\/|receita\//);
+    expect(body.filter((l) => /git -C "\$pub" add /.test(l))).toEqual(['    git -C "$pub" add -- "$FILE"']);
+    expect(body.filter((l) => l.includes("node scripts/fetch-fuel-prices.mjs"))).toEqual([
+      'env -u GH_TOKEN CURITIBAI_DATA_DIR="$data" node scripts/fetch-fuel-prices.mjs || code=$?',
+    ]);
+    expect(body.filter((l) => /for attempt in 1 2/.test(l))).toHaveLength(1);
   });
 
   it("publish-data.sh: pushes only the four public files to the data branch, never main, never forced", () => {
