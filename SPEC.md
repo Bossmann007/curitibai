@@ -1,7 +1,7 @@
 # SPEC: v0.115.0 Pin the `cleanField` and zod `max()` code-point agreement
 
 Asked by the Change Reviewer (PR 150). **This change publishes nothing**: no workflow run, no tag, no merge. Built on
-main at 0.110.0; 0.111.0 to 0.114.0 are taken by open PRs.
+main at 0.114.0 (merged with origin/main 63f8161).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.

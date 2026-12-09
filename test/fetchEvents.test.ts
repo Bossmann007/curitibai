@@ -24,6 +24,7 @@ import {
   politeGapMs,
   RECORDED_ROBOTS,
   readCache,
+  redirectTarget,
   robotsAllows,
   robotsGroupFor,
   robotsMatchesRecorded,
@@ -1038,5 +1039,72 @@ describe("a refusal ends the night", () => {
     const h = harness(siteRoutes([ids(3)]), "2026-11-22T03:00:00Z"); // 23 h 43 min after the success
     expect(await run(onceADay(h))).toMatchObject({ code: "refused_tonight", exit: 0 });
     expect(h.calls).toEqual([]);
+  });
+});
+
+describe("a redirect records which request got it and where it pointed", () => {
+  const list = `${ORIGIN}/eventos/21-11-2026/1`;
+  it.each([
+    ["absolute", "https://outro.example.gov.br/eventos/", "https://outro.example.gov.br/eventos/"],
+    ["relative", "../login", "https://turismo.curitiba.pr.gov.br/eventos/login"],
+    ["query and fragment dropped", "/captcha?token=abc&next=/x#frag", "https://turismo.curitiba.pr.gov.br/captcha"],
+    ["userinfo and port", "http://u:p@h.example:8080/p", "http://h.example:8080/p"],
+    ["quotes and angle brackets", `/a"'<b>c`, "https://turismo.curitiba.pr.gov.br/a%22%3Cb%3Ec"],
+    ["square brackets in a path", "/a[b]", "https://turismo.curitiba.pr.gov.br/a[b]"],
+    ["overlong", `/${"a".repeat(500)}`, `https://turismo.curitiba.pr.gov.br/${"a".repeat(200 - 35)}`],
+    ["javascript:", "javascript:alert(1)", null],
+    ["data:", "data:text/html,x", null],
+    ["empty", "", null],
+    ["blank", "   ", null],
+    ["unparsable", "http://[bad", null],
+    ["missing", null, null],
+  ])("sanitizes a %s Location", (_name, location, expected) => {
+    expect(redirectTarget(location, list)).toBe(expected);
+  });
+
+  it("drops a newline in the Location", () => {
+    expect(redirectTarget("/a\r\nSet-Cookie: x=1", list)).toBe("https://turismo.curitiba.pr.gov.br/aSet-Cookie:%20x=1");
+  });
+
+  it.each([
+    ["/robots.txt", `${ORIGIN}/robots.txt`, { location: "https://www.curitiba.pr.gov.br/?x=1" }, "https://www.curitiba.pr.gov.br/"],
+    ["/eventos/21-11-2026/1", list, { location: "/eventos/?q=1#f" }, "https://turismo.curitiba.pr.gov.br/eventos/"],
+    ["/eventos/21-11-2026/1", list, undefined, null],
+  ])("records %s and the target in both status files and the log", async (from, url, headers, to) => {
+    const routes = siteRoutes([ids(3)]);
+    routes[url] = { status: 302, headers };
+    const h = harness(routes);
+    expect(await run(h.deps)).toMatchObject({ code: "redirect", exit: 1 });
+    expect(h.calls.at(-1)!.url).toBe(url);
+    const fields = { code: "redirect", http_status: 302, redirect_from: from, redirect_to: to };
+    expect(readJson(statusFile())).toMatchObject(fields);
+    expect(readJson(phonesStatus())).toMatchObject({ code: "redirect", redirect_from: from, redirect_to: to });
+    expect(PhonesStatus.safeParse(readJson(phonesStatus())).success).toBe(true);
+    expect(h.lines[0]).toBe(`fetch-events: code=redirect http_status=302 redirect_from=${from} redirect_to=${to}`);
+  });
+
+  it("keeps phones/status.json readable after a redirect on the longest detail path", async () => {
+    const long = { id: 999999999, slug: "a".repeat(200) };
+    const routes = siteRoutes([[long]]);
+    const from = `/evento/${long.slug}/${long.id}`;
+    routes[`${ORIGIN}${from}`] = { status: 302, headers: { location: "http://[::1]/x" } };
+    await run(harness(routes).deps);
+    expect(readJson(phonesStatus())).toMatchObject({ redirect_from: from, redirect_to: "http://[::1]/x" });
+    expect(PhonesStatus.safeParse(readJson(phonesStatus())).success).toBe(true);
+  });
+
+  it("records a redirect of the phones page in phones/status.json only", async () => {
+    const routes = siteRoutes([ids(3)]);
+    routes[`${ORIGIN}${PHONES_PATH}`] = { status: 301, headers: { location: "http://turismo.curitiba.pr.gov.br/telefones" } };
+    const h = harness(routes);
+    expect((await run(h.deps)).phones.code).toBe("redirect");
+    expect(readJson(statusFile())).not.toHaveProperty("redirect_to");
+    const fields = { http_status: 301, redirect_from: PHONES_PATH, redirect_to: "http://turismo.curitiba.pr.gov.br/telefones" };
+    expect(readJson(phonesStatus())).toMatchObject({ code: "redirect", ...fields });
+    expect(PhonesStatus.safeParse(readJson(phonesStatus())).success).toBe(true);
+    expect(h.lines[2]).toBe(
+      `fetch-events: phones_code=redirect phones_http_status=301 phones_redirect_from=${PHONES_PATH} ` +
+        `phones_redirect_to=${fields.redirect_to} phones=0 phones_dropped=0`,
+    );
   });
 });

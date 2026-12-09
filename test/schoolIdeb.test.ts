@@ -1,8 +1,8 @@
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fetchText, ResponseTooLargeError, UrlNotAllowedError } from "../src/http.js";
 import {
   idebDir,
@@ -11,6 +11,7 @@ import {
   inepRequest,
   InepTlsError,
   isInepZipUrl,
+  LOCK_STALE_MS,
   REFRESH_RETRY_MS,
   resetIdebState,
   REVALIDATE_MS,
@@ -40,6 +41,7 @@ import { makeInepZip, makeSheet, makeXlsx, makeZip, SCHOOLS, YEARS } from "./ide
 
 const ZIP_2025 = makeInepZip("anos_iniciais", 2025, makeXlsx(SCHOOLS));
 const LM = "Wed, 05 Aug 2026 20:14:35 GMT";
+const OTHER_LIVE_PID = process.ppid;
 
 interface Served {
   status?: number;
@@ -454,7 +456,7 @@ describe("school_ideb tool", () => {
   it("does not start a second download while another live process holds the lock", async () => {
     const calls = fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 } });
     mkdirSync(idebDir(), { recursive: true, mode: 0o700 });
-    writeFileSync(join(idebDir(), "download.lock"), String(process.ppid));
+    writeFileSync(join(idebDir(), "download.lock"), String(OTHER_LIVE_PID));
     const res = schoolIdebOutput.parse((await call({ stage: "anos_iniciais" })).structuredContent);
     await idebJobDone();
     expect(res.data.status).toBe("downloading");
@@ -462,6 +464,66 @@ describe("school_ideb tool", () => {
     // A lock left by a process that is gone is taken over.
     writeFileSync(join(idebDir(), "download.lock"), "2147483646");
     await ready({ stage: "anos_iniciais" });
+  });
+
+  it("keeps the lock fresh through a job longer than LOCK_STALE_MS: a second process does not take it or delete the .part", async () => {
+    let clock = Date.now();
+    const zips: Record<string, Buffer> = {
+      [zipUrl("anos_iniciais", 2025)]: ZIP_2025,
+      [zipUrl("anos_finais", 2025)]: makeInepZip("anos_finais", 2025, makeXlsx(SCHOOLS)),
+    };
+    const calls: string[] = [];
+    const seen = { partBefore: false, partAfter: false, callsByB: [] as string[] };
+    let bRan = false;
+    const transport: InepTransport = async (url, method) => {
+      calls.push(`${method} ${url}`);
+      const body = zips[url];
+      if (method === "HEAD" || !body) {
+        return { status: body ? 200 : 404, headers: {}, body: Readable.from([]), discard: () => undefined };
+      }
+      clock += LOCK_STALE_MS / 2 + 60_000;
+      const finais = url === zipUrl("anos_finais", 2025);
+      async function* chunks() {
+        yield body!.subarray(0, 1024);
+        if (finais && !bRan) {
+          bRan = true;
+          const part = join(idebDir(), "ideb-anos_finais-2025.zip.part");
+          seen.partBefore = existsSync(part);
+          const before = calls.length;
+          setIdebTestHooks({ dir: idebDir(), transport, now: () => clock, pid: OTHER_LIVE_PID });
+          resetIdebState();
+          await call({ stage: "anos_finais" });
+          await idebJobDone();
+          setIdebTestHooks({ dir: idebDir(), transport, now: () => clock });
+          seen.callsByB = calls.slice(before);
+          seen.partAfter = existsSync(part);
+        }
+        yield body!.subarray(1024);
+      }
+      return { status: 200, headers: { "content-length": String(body.length), "last-modified": LM }, body: chunks(), discard: () => undefined };
+    };
+    setIdebTestHooks({ dir: idebDir(), transport, now: () => clock });
+    await call({});
+    await vi.waitFor(() => expect(existsSync(join(idebDir(), "ideb-anos_finais-2025.json"))).toBe(true), { timeout: 10_000 });
+    expect(bRan).toBe(true);
+    expect(seen.partBefore).toBe(true);
+    expect(seen.partAfter).toBe(true);
+    expect(seen.callsByB).toEqual([]);
+    await vi.waitFor(() => expect(existsSync(join(idebDir(), "download.lock"))).toBe(false));
+  });
+
+  it("does not delete a lock that another process holds when the job ends", async () => {
+    const lock = join(idebDir(), "download.lock");
+    const transport: InepTransport = async (url, method) => {
+      if (method === "GET" && url === zipUrl("anos_iniciais", 2025)) {
+        writeFileSync(lock, String(OTHER_LIVE_PID));
+        return { status: 200, headers: { "content-length": String(ZIP_2025.length), "last-modified": LM }, body: Readable.from([ZIP_2025]), discard: () => undefined };
+      }
+      return { status: 404, headers: {}, body: Readable.from([]), discard: () => undefined };
+    };
+    setIdebTestHooks({ dir: idebDir(), transport });
+    await ready({ stage: "anos_iniciais" });
+    expect(readFileSync(lock, "utf8")).toBe(String(OTHER_LIVE_PID));
   });
 
   it("refuses a temp folder that others can write to, and writes nothing there", async () => {
