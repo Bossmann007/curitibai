@@ -2,6 +2,40 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.100.0 - 2026-12-09
+
+`city_facilities_search` covers six more city offices as new `type` values: the regional núcleos of the Urbanismo, the
+Fundação de Ação Social, Arte e Cultura, the Educação and the Meio Ambiente, and the Distritos Sanitários. No new tool,
+host or parser; `type` is a free string, so no description changes. 29 tools. Publishes nothing. (0.99.0 is taken by the
+open `school_ideb` pull request; renumber at merge if needed.)
+
+- Decision (Enzo, 2026-12-08, OpenBot card `curitibai-specs-2026-12-08`, "Aprovar com essas escolhas"): cover the
+  unused GeoCuritiba Equipamentos Urbanos layers in batches, as more `type` values
+  ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)). This is the second batch, the spec's 0.94.0 row
+  renumbered 0.100.0 (the first, 0.95.0, is merged). Later batches come in later pull requests.
+- New types, one per layer (read live on 2026-12-09, record counts as the spec's): `nucleo regional do urbanismo`
+  (layer 25, 9 records), `nucleo regional da fas` (32, 10), `nucleo regional de arte e cultura` (49, 10),
+  `nucleo regional da educacao` (77, 10), `nucleo regional do meio ambiente` (111, 5) and `distrito sanitario` (128, 10),
+  each with the aliases listed in [docs/tools.md](docs/tools.md); no bare `nucleo`, `nre` or `distrito` alias (the
+  Paraná state Núcleo Regional de Educação is another body). Five hide a line naming who is in charge (the filter of
+  `administracao regional`); `nucleo regional da fas` keeps the shelter-line filter of the social types, as the CRAS.
+  No filter function changed.
+- Layer left out: 24 Núcleo Regional de Planejamento, Finanças e Orçamento (Enzo's decision). The notes say what each
+  layer publishes: the Agenda Online booking (25, 111), the room for culture courses (49), the municipal and not the
+  state núcleo (77), 5 núcleos and not one per regional (111), and that care is at the health units (128).
+- Measured on a rebuilt `dist` over stdio, main at 0.98.1 before and this version after: descriptions sum 8,886 of
+  9,600 (unchanged), name + description + `inputSchema` 36,416 of 50,000 (unchanged), whole list 121,656 of 160,000
+  (unchanged); 103 types to 109; the "list types" answer 27,456 to 29,187 bytes (a tool result, not the tool list);
+  packed 193,984 to 194,584 of 252,000. No ceiling changed.
+- Tests: each new type and alias resolves to its layer; a bare `nucleo`, `nre`, the state's `nucleo regional de
+  educacao` and layer 24's names stay unresolved, and no type points at 24, 42, 43, 45, 46 or 164; the person filter
+  and shelter flag are pinned, with the shelter marker and a skipped shelter record tested on the FAS núcleo; each
+  note is checked against what the layer publishes; "list types" holds the six (109 in all); a synthetic answer per
+  type keeps an address, hours and a landline and drops a mobile, a non-city e-mail and a named person; masked inline
+  contacts on `distrito sanitario`. Citizen eval q153 ("Qual o horário do Núcleo Regional do Urbanismo?").
+- Docs: `docs/tools.md` (type list and a question row), `docs/sources.md` (a v0.100.0 block and the "layers left out"
+  sentence), the README City row, `docs/roadmap-1.0.md`. ADR 0005 does not change.
+
 ## 0.98.1 - 2026-12-09
 
 Fix of `city_statistics`: it returns Curitiba's municipal IDH (IDHM) and every other IBGE "Panorama" indicator with a

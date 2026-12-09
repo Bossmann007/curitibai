@@ -1,50 +1,60 @@
-# SPEC: v0.98.1 `city_statistics`: the municipal IDH and the Panorama indicators left out
+# SPEC: v0.100.0 Regional núcleos and district offices as `city_facilities_search` types
 
-Approved: Enzo 2026-12-09, in chat to Boss ("traz todos os que ficaram de fora"), after finding the IDH that the 0.98.0
-answer said IBGE did not have. Brief from Boss, 2026-12-09 (bug verified against `servicodados.ibge.gov.br`), with an
-addendum the same day (text values, fragment labels, failure-mode tests). **This change publishes nothing**: no workflow
-run, no tag, no merge. Based on main at 7333a7a (0.98.0); a patch, so 0.98.1.
+Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas"; Enzo's choices: PM and Bombeiros in `city_facilities_search`, 19 ICS included as `ics`, 24 left out, 42 left out, `tribunal` becomes a type; versions: next free minor on main at implementation time)
+**This change publishes nothing**: no workflow run, no tag, no merge. It is based on main at 99a2d6f (0.98.1). 0.99.0 is taken by the open `school_ideb` pull request (PR 139); renumber at merge if needed.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-`city_statistics` returns Curitiba's municipal IDH (IDHM) and every IBGE "Panorama" indicator with a Curitiba figure.
-0.98.0 listed 30255, the IDH of pesquisa 37, which covers countries only, and said IBGE had no IDH for Curitiba; the
-municipal IDH is 329756 (pesquisa 10111): 2010 0.823.
+Cover more city services with no new tool, host or parser ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)):
+each unused layer of IPPUC's Equipamentos Urbanos service that is a city service becomes one more `type` of
+`city_facilities_search`, read with the existing query, contact allowlists, name-line filters, cache and host gate.
+This is the second batch of a plan of several (the spec's rows labelled 0.94.0, renumbered because that number was
+taken); the first batch is in 0.95.0 (PR 134). Only this batch is in this version.
 
 ## Changes
 
-1. `src/sources/ibge.ts`: `TOPIC_INDICATORS` replaces 30255 by 329756 in `population` (same place) and appends, each
-   with a Curitiba row read live on 2026-12-09: `work_income` 60036; `economy` 60048, 29749; `education` 78195, 78200;
-   `health` 60032; `territory` 60029, 60030, 60031, 93371, 95336, 95337, 87529, 87530, 60409, 91245, 91247, 28120,
-   28122, 28128, 28130. `OWN_LABELS` gains labels from IBGE's tree words for 329756, 78195, 78200, 29749, 28120, 28122,
-   28128, 28130, 95336, 95337 and 60036. `NO_FIGURE_NOTES` loses 30255 (30277, the IDEB root, stays). Header comments
-   say why.
-2. Tests: `test/ibge.test.ts` pins each id's pesquisa and requires a pesquisa with municipal figures (no 30255 or
-   pesquisa 37), the IDHM through the parser with the values read live, a per-topic cap of 20 (was 12);
-   `test/cityStatistics.test.ts` the IDHM through the tool (2010 0.823, its label), the territory text values unchanged
-   and not taken for a person's line by `src/sources/nameFilter.ts`, 29170 in no topic and never requested, an id missing
-   from IBGE's answer named as not returned, "-" and null unchanged; the tests that used 30255 for the no-figure path
-   use 30277. `test/fixtures/structured-outputs.json`: the recorded `population` sample loses the IDH sentence.
-3. Docs: README row, `docs/tools.md`, `docs/sources.md` (0.98.1 request log, topic map, labels, no-row, fixtures),
-   `docs/licences.md` (values quoted in tests), CHANGELOG 0.98.1 (and a pointer in 0.98.0), version in `package.json`,
-   `package-lock.json` and `server.json`.
+1. Six types in `src/sources/geocuritiba.ts`, one per layer, each with a note that says what the layer publishes and
+   what it does not (the spec's "Notes per type"):
 
-Not added: IDEB leaves with no Curitiba row (78190, 78191, 78196, 78201); Panorama ids that repeat a fresher one already
-returned (60047, 60041, 60042, 60033, 60038; 60045 is already in); 29170, the mayor (a natural person: `CONTRIBUTING.md`,
-`docs/privacy.md`, the name filters).
+   | type | layer | records | aliases | options |
+   |---|---|---|---|---|
+   | `nucleo regional do urbanismo` | 25 | 9 | `nucleos regionais do urbanismo`, `nucleo do urbanismo`, `plantao tecnico do urbanismo` | `HIDE_PERSON` |
+   | `nucleo regional da fas` | 32 | 10 | `nucleos regionais da fas`, `nucleo regional da fundacao de acao social`, `nucleos regionais da fundacao de acao social` | `HIDE_SHELTER` |
+   | `nucleo regional de arte e cultura` | 49 | 10 | `nucleos regionais de arte e cultura`, `nucleo regional de cultura`, `nucleos regionais de cultura` | `HIDE_PERSON` |
+   | `nucleo regional da educacao` | 77 | 10 | `nucleos regionais da educacao`, `nucleo regional de educacao municipal` | `HIDE_PERSON` |
+   | `nucleo regional do meio ambiente` | 111 | 5 | `nucleos regionais do meio ambiente` | `HIDE_PERSON` |
+   | `distrito sanitario` | 128 | 10 | `distritos sanitarios` | `HIDE_PERSON` |
+
+   No bare `nucleo` alias and no `nre` alias (the Paraná state Núcleo Regional de Educação is another body). Layer 24
+   (Núcleo Regional de Planejamento, Finanças e Orçamento) stays out (Enzo). The `label` of each type is the layer's
+   own name read from its metadata.
+2. **No filter change.** `src/sources/nameFilter.ts`, `PERSON_LOCAL` and every filter function are untouched; the
+   types use the existing options only. A needed filter change would go to the Security Reviewer.
+3. **No description changes.** `type` is a free string; the `type` description keeps its "e.g." list. The descriptions
+   sum stays 8,886 of `MAX_DESCRIPTIONS_SUM` 9,600 (`test/contracts.test.ts`), name + description + `inputSchema`
+   36,416 of 50,000, the whole list 121,656 of 160,000. No ceiling is raised; `MAX_PACKED_BYTES` stays 252,000.
+4. Version 0.100.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.100.0; `docs/tools.md`,
+   `docs/sources.md`, the README City row and `docs/roadmap-1.0.md`. ADR 0005 does not change.
 
 ## Out of scope
 
-A new topic (the `topic` enum does not change), a description or schema change, a new host or dependency, the list
-route, any computed figure, other cities, the `school_ideb` work (feat/school-ideb, 0.99.0), any ceiling change.
+Layers 12 to 128 other than the six (and the seven of 0.95.0); layer 24; every other batch of the plan (social,
+culture, economy, justice and environment layers, `tribunal`, the registry line filter, `policia militar`,
+`corpo de bombeiros`, `ics`); a new tool or host; any change to a description, a ceiling or a filter.
 
 ## Check
 
-- `scripts/verify` exit 0; the ceilings (ADR 0005: model-read 50,000, whole `tools/list` 160,000; packed 252,000;
-  descriptions 9,600) are untouched.
-- Live over stdio from a rebuilt `dist/`: all six topics answer `ok` with no "Not returned" in any note; `population`
-  has 329756 with 2010 "0.823" and the label "Índice de Desenvolvimento Humano Municipal (IDHM)"; answer sizes per topic
-  before and after are in CHANGELOG 0.98.1.
+- `scripts/verify` exit 0.
+- Each new type and alias resolves to its layer; a bare `nucleo`, `nre` and the state's `nucleo regional de educacao`
+  stay unresolved; no type points at 24, 42, 43, 45, 46 or 164; the person filter and the FAS shelter flag are pinned
+  and tested (`HIDE_SHELTER` on layer 32); a synthetic answer per type keeps an address, hours and a landline and drops
+  a mobile, a non-city e-mail and a named person; the nameLines pin lists the five person types; "list types" returns
+  109 types.
+- Citizen eval q153 ("Qual o horário do Núcleo Regional do Urbanismo?").
+- Live, once per type through the built server (the host gate spaces the calls): every answer `ok`, records 9, 10, 10,
+  10, 5 and 10, no hidden-line marker, no person's name, mobile or non-city e-mail.
+- On a rebuilt `dist` over stdio: descriptions sum, name + description + `inputSchema` and the whole list equal main's
+  (0 bytes); 109 types.

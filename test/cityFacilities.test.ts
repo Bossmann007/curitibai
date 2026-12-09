@@ -1423,6 +1423,11 @@ describe("v0.53.0: escolas municipais, CMEIs, CMAEEs and contracted CEIs", () =>
       ["procuradoria geral do municipio", "person"],
       ["arquivo publico", "person"],
       ["conselho municipal de educacao", "person"],
+      ["nucleo regional do urbanismo", "person"],
+      ["nucleo regional de arte e cultura", "person"],
+      ["nucleo regional da educacao", "person"],
+      ["nucleo regional do meio ambiente", "person"],
+      ["distrito sanitario", "person"],
     ]);
     for (const t of FACILITY_TYPES.filter((t) => t.hideLine === isPersonInChargeLine || t.hideLine === isGardenPersonLine || t.hideLine === isWorkPersonLine)) {
       expect(t.nameLines, t.id).toBe("person");
@@ -3280,5 +3285,148 @@ describe("v0.95.0: administrative types (layers 12, 13, 16, 18, 22, 23 and 82)",
     const { note } = await search({ type: id });
     expect(note).toMatch(first);
     expect(note).toMatch(second);
+  });
+});
+
+describe("v0.100.0: regional núcleos and district offices (layers 25, 32, 49, 77, 111 and 128)", () => {
+  const EQUIPMENT = "https://geocuritiba.ippuc.org.br/server/rest/services/Publico_GeoCuritiba_Equipamentos_Urbanos/MapServer";
+
+  const NEW_TYPES: [id: string, layer: number, label: string, aliases: string[]][] = [
+    ["nucleo regional do urbanismo", 25, "Núcleo Regional do Urbanismo", ["nucleos regionais do urbanismo", "nucleo do urbanismo", "plantao tecnico do urbanismo"]],
+    ["nucleo regional da fas", 32, "Núcleo Regional da Fundação de Ação Social", ["nucleos regionais da fas", "nucleo regional da fundacao de acao social", "nucleos regionais da fundacao de acao social"]],
+    ["nucleo regional de arte e cultura", 49, "Núcleo Regional de Arte e Cultura", ["nucleos regionais de arte e cultura", "nucleo regional de cultura", "nucleos regionais de cultura"]],
+    ["nucleo regional da educacao", 77, "Núcleo Regional da Educação", ["nucleos regionais da educacao", "nucleo regional de educacao municipal"]],
+    ["nucleo regional do meio ambiente", 111, "Núcleo Regional do Meio Ambiente", ["nucleos regionais do meio ambiente"]],
+    ["distrito sanitario", 128, "Distrito Sanitário", ["distritos sanitarios"]],
+  ];
+  const PERSON_TYPES = NEW_TYPES.filter(([id]) => id !== "nucleo regional da fas");
+
+  it.each(NEW_TYPES)("%s and its aliases map to layer %i", (id, layer, label, aliases) => {
+    for (const name of [id, ...aliases]) expect(resolveType(name), name).toMatchObject({ id, label, kind: "facility", layerUrl: `${EQUIPMENT}/${layer}` });
+  });
+
+  it("a bare nucleo, nre, the state's núcleo and layer 24's name stay unresolved, and no type points at layer 24, 42, 43, 45, 46 or 164", () => {
+    for (const name of ["nucleo", "nucleos", "nucleo regional", "nucleos regionais", "nre", "nucleo regional de educacao", "nucleo regional de planejamento", "nucleo de financas", "distrito", "distrito de manutencao urbana"]) {
+      expect(resolveType(name), name).toBeNull();
+    }
+    const layers = FACILITY_TYPES.filter((t) => t.layerUrl.startsWith(EQUIPMENT)).map((t) => Number(t.layerUrl.split("/").pop()));
+    for (const left of [24, 42, 43, 45, 46, 164]) expect(layers, `layer ${left}`).not.toContain(left);
+  });
+
+  it("five types hide a person in charge; the FAS núcleo keeps the shelter filter instead; none wraps long lines", () => {
+    for (const [id] of PERSON_TYPES) {
+      const t = type(id);
+      expect(t.hideLine, id).toBe(isPersonInChargeLine);
+      expect(t.nameLines, id).toBe("person");
+      expect(t.shelter === true, id).toBe(false);
+      expect(t.wrapLines === true, id).toBe(false);
+    }
+    const fas = type("nucleo regional da fas");
+    expect(fas).toMatchObject({ hideLine: isShelterLine, hiddenLineMarker: HIDDEN_SHELTER_LINE, shelter: true });
+    expect(fas.nameLines).toBeUndefined();
+    expect(fas.wrapLines).toBeUndefined();
+  });
+
+  const record = (n: number, extra: Record<string, unknown> = {}) => ({
+    attributes: {
+      objectid: n,
+      nome: `Núcleo Inventado ${n}`,
+      nome_completo: `Núcleo Inventado ${n}`,
+      nome_rua: "R. INVENTADA",
+      num_pred: String(100 + n),
+      compl_end: "CEP: 80.000-000",
+      divulgar_endereco: "Sim",
+      bairro: "Centro",
+      regional: "Matriz",
+      func_manha: "Sim",
+      func_tarde: "Sim",
+      func_noite: "Não",
+      func_24hr: "Não",
+      telefone: "(41) 3333-0001 / (41) 99999-0001",
+      email: "nucleo@curitiba.pr.gov.br; contato@exemplo.com.br",
+      dt_atualiz: 1791990507000,
+      observacao: "Atendimento:\r\n-2ª a 6ª feira, das 8h às 17h\r\nResponsável: Fulana de Tal",
+      ...extra,
+    },
+    geometry: { x: -49.27, y: -25.43 },
+  });
+  const layerBody = (...records: ReturnType<typeof record>[]) =>
+    JSON.stringify({ geometryType: "esriGeometryPoint", spatialReference: { wkid: 4326 }, features: records });
+
+  it.each(PERSON_TYPES)("%s: address, hours and a landline are kept; a mobile, a non-city e-mail and a named person are not", async (id, layer) => {
+    const calls = stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1)), contentType: JSON_TYPE } });
+    const out = await search({ type: id });
+    expect(calls).toHaveLength(1);
+    expect(out.source_url).toBe(`${EQUIPMENT}/${layer}`);
+    expect(out.data).toMatchObject({ type: id, total: 1, skipped_records: 0 });
+    const one = out.data.items[0]!;
+    expect(one).toMatchObject({
+      address: "R. INVENTADA, 101 - CEP: 80.000-000",
+      phones: ["(41) 3333-0001"],
+      emails: ["nucleo@curitiba.pr.gov.br"],
+    });
+    expect(one.hours).toEqual(["Atendimento:", "-2ª a 6ª feira, das 8h às 17h", HIDDEN_PERSON_LINE]);
+    expect(JSON.stringify(out)).not.toMatch(/Fulana|99999-0001|exemplo\.com/);
+    expect(out.note).toMatch(/as listed by IPPUC/);
+  });
+
+  it("nucleo regional da fas: a shelter line is replaced by a visible marker, a record naming a shelter is left out and counted", async () => {
+    const id = "nucleo regional da fas";
+    stubFetch({
+      [`GET ${url(id)}`]: {
+        body: layerBody(
+          record(1, { observacao: "Atendimento:\r\n-2ª a 6ª feira, das 8h às 18h\r\nEncaminhamento para o Abrigo Inventado" }),
+          record(2, { nome: "Abrigo Inventado 2", nome_completo: "Abrigo Inventado 2" }),
+        ),
+        contentType: JSON_TYPE,
+      },
+    });
+    const out = await search({ type: id });
+    expect(out.data).toMatchObject({ type: id, total: 1, skipped_records: 1 });
+    expect(out.data.items[0]).toMatchObject({ phones: ["(41) 3333-0001"], emails: ["nucleo@curitiba.pr.gov.br"] });
+    expect(out.data.items[0]!.hours).toEqual(["Atendimento:", "-2ª a 6ª feira, das 8h às 18h", HIDDEN_SHELTER_LINE]);
+    expect(JSON.stringify(out)).not.toMatch(/Abrigo Inventado|99999-0001|exemplo\.com/);
+    expect(out.note).toMatch(/Shelters and transit houses are not listed by this tool/);
+  });
+
+  it("\"list types\" returns the six new types and 109 in all, with no network call", async () => {
+    const calls = stubFetch({});
+    const names = (await search({ type: "list types" })).data.types!.map((t) => t.type);
+    for (const [id] of NEW_TYPES) expect(names, id).toContain(id);
+    expect(names).toHaveLength(109);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("only the FAS núcleo is a shelter-flagged type among the six", () => {
+    const flagged = FACILITY_TYPES.filter((f) => f.shelter === true).map((f) => f.id);
+    expect(flagged).toContain("nucleo regional da fas");
+    for (const [id] of PERSON_TYPES) expect(flagged, id).not.toContain(id);
+  });
+
+  it.each([
+    ["nucleo regional do urbanismo", /Agenda Online.*does not book \(city_service_guide `agenda_online`\)/s, /search by `name`/],
+    ["nucleo regional da fas", /CRAS units are type `cras`/, /Shelters and transit houses are not listed by this tool/],
+    ["nucleo regional de arte e cultura", /room for culture courses/, /Courses and events are not in this tool/],
+    ["nucleo regional da educacao", /not the Paraná state Núcleo Regional de Educação/, /city_service_guide `creche`/],
+    ["nucleo regional do meio ambiente", /5 when read, not one per regional/, /Agenda Online: this tool does not book/],
+    ["distrito sanitario", /health units \(type `unidade de saude`\)/, /Not for emergencies: call 192 \(SAMU\) or 193/],
+  ])("%s: the note says what the layer publishes and what it does not", async (id, first, second) => {
+    stubFetch({ [`GET ${url(id)}`]: { body: layerBody(record(1)), contentType: JSON_TYPE } });
+    const { note } = await search({ type: id });
+    expect(note).toMatch(first);
+    expect(note).toMatch(second);
+  });
+
+  it("distrito sanitario: a phone or an e-mail inside the hours is masked", async () => {
+    const id = "distrito sanitario";
+    stubFetch({
+      [`GET ${url(id)}`]: {
+        body: layerBody(record(1, { observacao: "Atendimento:\r\n-2ª a 6ª feira, das 8h às 18h\r\nProtocolo:\r\n-Telefone: (41) 3333-0002\r\n-E-mail: protocolo@curitiba.pr.gov.br" })),
+        contentType: JSON_TYPE,
+      },
+    });
+    const hours = (await search({ type: id })).data.items[0]!.hours;
+    expect(hours.join(" ")).not.toMatch(/3333-0002|protocolo@/);
+    expect(hours.filter((l) => /\[masked\]/.test(l))).toHaveLength(2);
   });
 });
