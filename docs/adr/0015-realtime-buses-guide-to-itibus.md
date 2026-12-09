@@ -14,7 +14,7 @@ was `none`: 16 of 17 gated rows were covered. Map #118 asked how it becomes cove
   [WebService documentation, 2024-11-26](https://dadosabertos.c3sl.ufpr.br/curitiba/TransporteColetivo/2024-11-26_Documenta%c3%a7%c3%a3o_WEB-SERVICE_%e2%80%93_TRANSPORTE_COLETIVO_DE_CURITIBA.pdf).
 - **#120 (another live source).** No open, documented live feed was found. The open data portal's files are fed from the
   WebService and the day's positions arrive a day late. URBS's [ItiBus](https://www.urbs.curitiba.pr.gov.br/itibus) shows
-  live buses with no login (two sources agree) but has no documented API, licence or terms; a [2024 third-party
+  live buses with no login (two sources, neither read by this project: the ItiBus page itself, and the 2024 third-party post in this bullet) but has no documented API, licence or terms; a [2024 third-party
   post](https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde) measured
   about 60 s between updates on the page.
 - **#121 (what the app needs).** The Curitiba App's transport module opens without a login

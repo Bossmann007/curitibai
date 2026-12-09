@@ -2473,8 +2473,8 @@ the owner's research of 2026-12-08 (issues 119, 120 and 121 of this repository).
 pages, and the URBS site refuses non-browser clients, so the guide's `note` says the ItiBus page was not read here.
 Used:
 
-- `https://www.urbs.curitiba.pr.gov.br/itibus`: the official page that shows live buses with no login (two sources
-  agree; undocumented, no licence or terms found). Linked in the guide (step 2), for the citizen to open.
+- `https://www.urbs.curitiba.pr.gov.br/itibus`: the official page that shows live buses with no login (two sources:
+  the page itself, and the 2024 third-party post below; undocumented, no licence or terms found). Linked in the guide (step 2), for the citizen to open.
 - The URBS WebService documentation of 2024-11-26
   (`https://dadosabertos.c3sl.ufpr.br/curitiba/TransporteColetivo/2024-11-26_Documenta%c3%a7%c3%a3o_WEB-SERVICE_%e2%80%93_TRANSPORTE_COLETIVO_DE_CURITIBA.pdf`):
   vehicles report their position every 2 minutes (one source). The guide gives that figure as the document's, not as

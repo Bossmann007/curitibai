@@ -727,7 +727,6 @@ export const GUIDES = {
       "O ItiBus, página oficial da URBS, mostra os ônibus no mapa, sem login; o cidadão abre o link no navegador dele. " +
       "O CuritibAI não consulta o ItiBus nem a URBS e não tem a posição dos ônibus. As posições vêm da URBS e, segundo a " +
       "documentação do WebService da URBS (2024), os veículos informam a posição a cada 2 minutos.",
-    // Narrow on purpose: no Carta title is known for this page, and a broader word would pull other services here.
     carta: [["itibus"]],
     fromDocument: {
       checkedAt: GUIDES_0_120_CHECKED_AT,
@@ -740,7 +739,9 @@ export const GUIDES = {
       "and non-transferable, and the URBS site refuses non-browser clients), and the ItiBus page was not read here. The " +
       "2-minute figure is the WebService documentation's (2024-11-26) for how often vehicles report, not a stated " +
       "refresh rate of ItiBus. Not verified: whether the " +
-      "Curitiba App shows live positions without a login. ",
+      "Curitiba App shows live positions without a login. " +
+      "The statement that the ItiBus page shows buses with no login rests on two sources, neither read by this project: " +
+      "the ItiBus page itself and a 2024 third-party post (tabnews.com.br, nigro). ",
     steps: [
       FIRST_STEP,
       {
@@ -1360,7 +1361,7 @@ export async function cartaGuideResult(
 
 export const cityServiceGuide: ToolDef<typeof cityServiceGuideInput, typeof cityServiceGuideOutput> = {
   name: "city_service_guide",
-  title: "Guide to a Curitiba service (login, sign-up or phone alerts)",
+  title: "Guide to a Curitiba service (steps and official links)",
   description:
     "Steps and official links for a city service with login or sign-up, Defesa Civil phone alerts, the " +
     "Vale-Creche rules (no value, no promise), the Ouvidoria's channels (2024 guide: no phone) or the ItiBus live-bus link: " +

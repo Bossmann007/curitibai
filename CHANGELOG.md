@@ -2,6 +2,20 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.125.0 - 2026-12-09
+
+Text-only follow-up to PR 155 (0.120.0), from the Change Reviewer's two non-blocking notes. No new behaviour, no network
+call, 31 tools.
+
+- The statement that the ItiBus page shows live buses with no login names its two sources: the ItiBus page itself and the
+  2024 third-party post (tabnews.com.br, nigro). Neither was read by this project. The `itibus` guide's `note`,
+  `docs/adr/0015-realtime-buses-guide-to-itibus.md`, `docs/sources.md` and `docs/tools.md` say so.
+- `city_service_guide` title: "Guide to a Curitiba service (steps and official links)". The old title said "(login,
+  sign-up or phone alerts)", which no longer matched the ItiBus, Vale-Creche and Ouvidoria guides. Description unchanged.
+- A code comment PR 155 added to the `itibus` entry is removed.
+- tools/list bytes (smoke test): name, description and inputSchema 38,135 of 50,000; whole list 126,269 of 160,000 (was
+  126,281 at 0.120.0).
+
 ## 0.120.0 - 2026-12-09
 
 The Real-time buses row of the Curitiba App comparison is covered by a guide: `city_service_guide` gets the `itibus`
