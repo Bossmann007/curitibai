@@ -19,7 +19,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const runLine = (name: string) => {
   const runs = code(readFileSync(new URL(name, DIR), "utf8")).filter((l) => /^\s*- run: /.test(l));
   expect(runs, name).toHaveLength(1);
-  return runs[0].replace(/^\s*- run: /, "").trimEnd();
+  return (runs[0] ?? "").replace(/^\s*- run: /, "").trimEnd();
 };
 const FUEL_RUN = 'scripts/publish-data-file.sh fuel/curitiba.json "ANP fuel prices for Curitiba" env -u GH_TOKEN node scripts/fetch-fuel-prices.mjs';
 const RECEITA_RUN = 'scripts/publish-data-file.sh receita/version.json "Receita calculator version" node scripts/check-receita-version.mjs';
