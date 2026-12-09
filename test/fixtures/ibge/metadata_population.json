@@ -7,7 +7,7 @@
     "classe": "I",
     "unidade": { "id": "pessoas", "classe": "N", "multiplicador": 1 },
     "children": [],
-    "nota": [{ "periodo": "2024", "notas": ["Nota sintética que não é copiada."] }]
+    "nota": [{ "periodo": "2024", "notas": ["Nota sintética."] }]
   },
   {
     "id": 25207,

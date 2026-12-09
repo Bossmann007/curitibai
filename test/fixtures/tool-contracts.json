@@ -2583,6 +2583,9 @@
                   "label": {
                     "type": "string"
                   },
+                  "ibge_label": {
+                    "type": "string"
+                  },
                   "unit": {
                     "type": [
                       "string",
@@ -2621,6 +2624,7 @@
                 "required": [
                   "id",
                   "label",
+                  "ibge_label",
                   "unit",
                   "values",
                   "notes"

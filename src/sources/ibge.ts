@@ -18,20 +18,56 @@ export const TOPICS = ["population", "work_income", "economy", "education", "hea
 export type Topic = (typeof TOPICS)[number];
 
 /**
- * Topic to IBGE indicator ids, in the order the answer lists them (IBGE's own order is not used). Each id was read live for Curitiba on 2026-12-09 (results and
- * metadata, 200 with a row for the city). Only ids whose own IBGE label, with its unit, says what is counted: leaves
- * labelled "Série revisada" (47001, the PIB per capita), "6 a 14 anos de idade" (60045) or "Até ½ salário mínimo" (60037,
- * whose meaning is in a dated note, not read) are left out, and ids that returned no row for Curitiba (IDH 30255,
- * IDEB 30277). Never the mayor (29170) or the municipality code (29169): the
- * first is a named person.
+ * Topic to IBGE indicator ids, in the order the answer lists them (IBGE's own order is not used). Every id was read live
+ * for Curitiba on 2026-12-09 (results and metadata) except two that IBGE has no Curitiba figure for (30255, 30277: kept
+ * so that a figure appears if IBGE adds one, and so that the answer says where the figure is). The mayor (29170) is not
+ * here: a named person, and no tool of this project returns the name of a natural person (CONTRIBUTING.md, docs/privacy.md).
  */
 export const TOPIC_INDICATORS: Record<Topic, readonly number[]> = {
-  population: [29171, 25207, 29168], // população estimada; população residente (Censo); densidade demográfica
-  work_income: [29763, 29765], // pessoal ocupado; salário médio mensal (em salários mínimos)
-  economy: [28141], // receitas orçamentárias brutas realizadas (R$)
-  education: [5908, 5913], // matrículas no ensino fundamental e no médio
+  population: [29171, 25207, 29168, 30255], // população estimada; população residente (Censo); densidade demográfica; IDH (no Curitiba row)
+  work_income: [29763, 29765, 60037], // pessoal ocupado; salário médio mensal (em salários mínimos); rendimento de até 1/2 salário mínimo (%)
+  economy: [28141, 47001], // receitas orçamentárias brutas realizadas (R$); PIB per capita
+  // matrículas no ensino fundamental e no médio; escolarização de 6 a 14 anos; IDEB (the root has no Curitiba row) and its
+  // eight leaves with one, in IBGE's tree order: anos iniciais, anos finais, ensino médio, each pública, municipal, estadual
+  education: [5908, 5913, 60045, 30277, 78187, 78188, 78189, 78192, 78193, 78194, 78197, 78199],
   health: [30279], // taxa de mortalidade infantil
-  territory: [29167, 95335, 77861], // área da unidade territorial; área urbanizada; bioma
+  territory: [29167, 95335, 77861, 29169], // área da unidade territorial; área urbanizada; bioma; código do município
+};
+
+/**
+ * Labels this project wrote where IBGE's own is only a fragment (a leaf of its indicator tree). Each is made of IBGE's
+ * words only: the parent labels of the indicator tree (`/pesquisas/{pesquisa}/indicadores/{position}`, read 2026-12-09:
+ * pesquisa 38 position 2, "PIB per capita" over "Série revisada"; pesquisa 40 position 1, the IDEB tree) or the formula
+ * in the indicator's dated note (60037, 60045). The answer keeps IBGE's raw label as `ibge_label` and, for these ids,
+ * IBGE's dated notes.
+ */
+export const OWN_LABELS: Readonly<Record<number, string>> = {
+  47001: "PIB per capita (série revisada)",
+  60037: "População residente em domicílios particulares permanentes com rendimento mensal de até 1/2 salário mínimo (% do total de residentes em domicílios particulares permanentes)",
+  60045: "População residente no município de 6 a 14 anos de idade matriculada no ensino regular (% do total de residentes de 6 a 14 anos de idade)",
+  78187: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos iniciais, pública",
+  78188: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos iniciais, pública, municipal",
+  78189: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos iniciais, pública, estadual",
+  78192: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos finais, pública",
+  78193: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos finais, pública, municipal",
+  78194: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino fundamental, anos finais, pública, estadual",
+  78197: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino médio, pública",
+  78199: "Índice de Desenvolvimento da Educação Básica (IDEB), ensino médio, pública, estadual",
+};
+
+/**
+ * What the answer says when IBGE has no Curitiba row for an indicator (checked 2026-12-09: the results route answered
+ * `[]` for the seven-digit and the six-digit locality code, and the indicator's pesquisa has no other indicator). Never
+ * a figure, and no host other than IBGE's.
+ */
+export const NO_FIGURE_NOTES: Readonly<Record<number, string>> = {
+  30255:
+    "IDH (indicator 30255): IBGE's indicators API has no figure for Curitiba (checked 2026-12-09, with both forms of the " +
+    "locality code). The municipal HDI (IDHM) is published by the Atlas do Desenvolvimento Humano no Brasil (PNUD Brasil, Ipea " +
+    "and Fundação João Pinheiro); this tool does not read it.",
+  30277:
+    "IDEB as a whole (indicator 30277) has no figure for Curitiba in IBGE's API (checked 2026-12-09); the IDEB rows above are " +
+    "IBGE's own breakdown by stage and school network.",
 };
 
 /**
@@ -86,6 +122,8 @@ export interface IbgeMeta {
   unit: string | null;
   /** IBGE's general notes of the indicator (`nota` entries with `periodo` "-"), in order, text as published. */
   notes: string[];
+  /** IBGE's dated notes (`nota` entries with another `periodo`), as "period: text", text as published. */
+  datedNotes: string[];
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
@@ -123,8 +161,8 @@ export function parseResults(json: unknown, wanted: readonly number[]): IbgeResu
 }
 
 /**
- * `[{ id, indicador, unidade?: { id }, nota: [{ periodo, notas }] }]`: the label, the unit and the general notes
- * (`periodo` "-": they hold for every year; dated notes and `fonte` are not read). An id with no label is skipped
+ * `[{ id, indicador, unidade?: { id }, nota: [{ periodo, notas }] }]`: the label, the unit, the general notes
+ * (`periodo` "-": they hold for every year) and the dated notes; `fonte` is not read. An id with no label is skipped
  * (never given one); no `unidade` is a null unit. Anything but an array is a format change.
  */
 export function parseMetadata(json: unknown, wanted: readonly number[]): IbgeMeta[] {
@@ -137,7 +175,18 @@ export function parseMetadata(json: unknown, wanted: readonly number[]): IbgeMet
     const notes = (Array.isArray(item.nota) ? item.nota : []).flatMap((n: unknown) =>
       isObject(n) && n.periodo === "-" && Array.isArray(n.notas) ? n.notas.flatMap((t: unknown) => (str(t) === null ? [] : [(t as string).trim()])) : [],
     );
-    out.set(item.id, { id: item.id, label, unit: isObject(item.unidade) ? str(item.unidade.id) : null, notes: [...new Set(notes)] });
+    const dated = (Array.isArray(item.nota) ? item.nota : []).flatMap((n: unknown) =>
+      isObject(n) && typeof n.periodo === "string" && n.periodo !== "-" && Array.isArray(n.notas)
+        ? n.notas.flatMap((t: unknown) => (str(t) === null ? [] : [`${n.periodo as string}: ${(t as string).trim()}`]))
+        : [],
+    );
+    out.set(item.id, {
+      id: item.id,
+      label,
+      unit: isObject(item.unidade) ? str(item.unidade.id) : null,
+      notes: [...new Set(notes)],
+      datedNotes: [...new Set(dated)],
+    });
   }
   return [...out.values()];
 }

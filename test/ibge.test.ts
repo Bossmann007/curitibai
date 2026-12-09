@@ -6,6 +6,8 @@ import {
   getMetadata,
   getResults,
   IBGE_GATE,
+  NO_FIGURE_NOTES,
+  OWN_LABELS,
   metadataUrl,
   parseMetadata,
   parseResults,
@@ -31,16 +33,29 @@ describe("topics", () => {
     const all = TOPICS.flatMap((t) => TOPIC_INDICATORS[t]);
     for (const t of TOPICS) {
       expect(TOPIC_INDICATORS[t].length, t).toBeGreaterThan(0);
-      expect(TOPIC_INDICATORS[t].length, t).toBeLessThanOrEqual(4);
+      expect(TOPIC_INDICATORS[t].length, t).toBeLessThanOrEqual(12);
     }
     expect(new Set(all).size).toBe(all.length);
     expect(all.every((id) => Number.isSafeInteger(id) && id > 0)).toBe(true);
   });
 
-  it("never include 'Prefeito' (29170) or the municipality code (29169): a mayor is a named person", () => {
+  it("never include 'Prefeito' (29170): the mayor is a named person, and no tool returns a natural person's name", () => {
     const all = TOPICS.flatMap((t) => TOPIC_INDICATORS[t]);
     expect(all).not.toContain(29170);
-    expect(all).not.toContain(29169);
+    expect(Object.keys(OWN_LABELS).map(Number)).not.toContain(29170);
+  });
+
+  it("bring back what the first build left out, each under a topic that fits", () => {
+    expect(TOPIC_INDICATORS.economy).toContain(47001); // PIB per capita
+    expect(TOPIC_INDICATORS.work_income).toContain(60037); // rendimento de até 1/2 salário mínimo
+    expect(TOPIC_INDICATORS.education).toEqual(expect.arrayContaining([60045, 30277, 78187, 78192, 78197]));
+    expect(TOPIC_INDICATORS.population).toContain(30255); // IDH, no Curitiba row
+    expect(TOPIC_INDICATORS.territory).toContain(29169); // código do município
+  });
+
+  it("every relabelled id and every no-figure note belongs to a topic", () => {
+    const all = TOPICS.flatMap((t) => TOPIC_INDICATORS[t]);
+    for (const id of [...Object.keys(OWN_LABELS), ...Object.keys(NO_FIGURE_NOTES)].map(Number)) expect(all, String(id)).toContain(id);
   });
 });
 
@@ -128,11 +143,11 @@ describe("parseResults", () => {
 });
 
 describe("parseMetadata", () => {
-  it("reads label, unit (null when IBGE has none) and the general notes once; not the dated notes, not ids that were not asked for", () => {
+  it("reads label, unit (null when IBGE has none), the general notes once and the dated notes as \"period: text\"; not ids that were not asked for", () => {
     expect(parseMetadata(METADATA, [29171, 25207, 77861])).toEqual([
-      { id: 29171, label: "População estimada", unit: "pessoas", notes: [] },
-      { id: 25207, label: "População residente", unit: "pessoas", notes: ["Nota geral sintética."] },
-      { id: 77861, label: "Bioma", unit: null, notes: [] },
+      { id: 29171, label: "População estimada", unit: "pessoas", notes: [], datedNotes: ["2024: Nota sintética."] },
+      { id: 25207, label: "População residente", unit: "pessoas", notes: ["Nota geral sintética."], datedNotes: ["2010: Nota datada sintética."] },
+      { id: 77861, label: "Bioma", unit: null, notes: [], datedNotes: [] },
     ]);
   });
 

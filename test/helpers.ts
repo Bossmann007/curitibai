@@ -240,24 +240,24 @@ export function ibgeSynthResults(ids: readonly number[], skip: readonly number[]
 }
 
 /** IBGE indicator metadata, invented labels ("Indicador sintético <id>") and the unit "unidades". */
-export function ibgeSynthMetadata(ids: readonly number[]): unknown[] {
+export function ibgeSynthMetadata(ids: readonly number[], raw: Record<number, string> = {}, dated: Record<number, string> = {}): unknown[] {
   return ids.map((id) => ({
     id,
     pesquisa_id: 1,
     posicao: "1",
-    indicador: `Indicador sintético ${id}`,
+    indicador: raw[id] ?? `Indicador sintético ${id}`,
     classe: "I",
     unidade: { id: "unidades", classe: "N", multiplicador: 1 },
     children: [],
-    nota: [],
+    nota: dated[id] === undefined ? [] : [{ periodo: "2010", notas: [dated[id]] }],
   }));
 }
 
 /** The two routes city_statistics reads for a topic, backed by the invented figures above. */
-export function ibgeRoutes(topic: Topic, skip: readonly number[] = []): Record<string, Route> {
+export function ibgeRoutes(topic: Topic, skip: readonly number[] = [], raw: Record<number, string> = {}, dated: Record<number, string> = {}): Record<string, Route> {
   const ids = TOPIC_INDICATORS[topic];
   return {
     [`GET ${resultsUrl(ids)}`]: { body: JSON.stringify(ibgeSynthResults(ids, skip)), contentType: JSON_TYPE + "; charset=utf-8" },
-    [`GET ${metadataUrl(ids)}`]: { body: JSON.stringify(ibgeSynthMetadata(ids)), contentType: JSON_TYPE + "; charset=utf-8" },
+    [`GET ${metadataUrl(ids)}`]: { body: JSON.stringify(ibgeSynthMetadata(ids, raw, dated)), contentType: JSON_TYPE + "; charset=utf-8" },
   };
 }

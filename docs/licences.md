@@ -35,7 +35,8 @@
   data needs only credit to the author or source), the IBGE Plano de Dados Abertos 2024-2025 (which lists the API as an
   open-data channel) and, by analogy, the Biblioteca IBGE rule "citar o IBGE como fonte". So: values are passed on as
   IBGE publishes them (text, "-" and "..." included; nothing computed), only selected indicators for Curitiba are
-  returned, and every result cites "IBGE (Instituto Brasileiro de Geografia e Estatística), API de indicadores", the
+  returned, where IBGE's label is only a fragment of its indicator tree the answer carries a label this project wrote from
+  IBGE's own words next to IBGE's (`ibge_label`) and IBGE's dated note, no name of a natural person is returned, and every result cites "IBGE (Instituto Brasileiro de Geografia e Estatística), API de indicadores", the
   results URL and the extraction date. No copy of IBGE data is in this repository: `test/fixtures/ibge/` holds the
   real shape with invented figures. Unofficial; not affiliated with IBGE. See
   [sources.md](sources.md#city_statistics-ibge-indicators-api-since-0980).
