@@ -2,6 +2,54 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.99.0 - 2026-12-09
+
+New tool `school_ideb`: the IDEB results of Curitiba's public schools from INEP, per school, downloaded live on the
+user's own computer. 28 tools. Publishes nothing. Numbered 0.99.0 because PRs for 0.96.0 to 0.98.0 are open; the number
+may change at merge.
+
+- Decision (Enzo, 2026-12-09, OpenBot card `curitibai-school-ideb-live-2026-12-09`, "Aprovar"): "precisamos que ele seja
+  baixado ao vivo por quem usar o nosso CuritibaAI e que baixa em pasta temp para o usuario". It replaces the bundled
+  copy of the earlier draft; the INEP licence question (spec decision 4) no longer blocks the tool, because no INEP row
+  is committed or packed.
+- How it works: the first call answers `data.status: "downloading"` at once and downloads INEP's per-school zip of the
+  stage (anos iniciais 112,185,922 bytes, anos finais 80,112,586) into `os.tmpdir()/curitibai/ideb/`, reads only the
+  xlsx entry of INEP's exact name, keeps Curitiba's rows (`CO_MUNICIPIO` 4106902) and the columns `ID_ESCOLA`,
+  `NO_ESCOLA`, `REDE`, `VL_OBSERVADO_*`, `VL_PROJECAO_*` in a small JSON file, and deletes the zip and the xlsx. Later
+  calls answer `ready` from that file. Every 30 days a HEAD checks the ETag or Last-Modified and the next edition
+  (`..._escolas_<edition+2>.zip`).
+- Output: schools sorted by folded name, then stage, never by score; `ideb` as published, `null` for INEP's `-` and
+  `ND` markers (legend in `note`); `target` INEP's first-cycle goal, `null` after 2021; `edition`,
+  `file_last_modified`; attribution "INEP, Ideb resultados por escola; filtered to Curitiba by CuritibAI" with the link.
+- TLS: `download.inep.gov.br` sends only its leaf certificate, so stock Node fails. INEP's public intermediate
+  "RNP ICPEdu GR46 OV TLS CA 2025" (SHA-256 `E1:07:47:D4:…:59:DD`, to 2030-11-19, from its AIA URL) is bundled in
+  `src/sources/inepCa.ts` and added, next to Node's default roots, to the INEP requests only. Certificate checks are
+  never turned off; a changed or expired intermediate answers `source_unavailable` with a note.
+- New big-file path for the INEP zip URLs only (`src/sources/ideb.ts`, `node:https`): 128 MiB cap per zip, 10 minute
+  timeout, no redirect, one download at a time behind a lock file, `.part` then rename, files created exclusive and
+  no-follow in a private (0700) folder that must belong to the user. `MAX_RESPONSE_BYTES` (8 MiB) and `fetchText` are
+  unchanged for every other request. Untrusted archive: central directory read, exact entry names, inflated bytes
+  counted against caps (xlsx 128 MiB, sheet 600 MB), CRC checked, DTD and entity declarations refused. No new
+  dependency. `ALLOWED_HOSTS` gains `download.inep.gov.br` (robots.txt 404).
+- `test/no-writes.test.ts` now allows file writes and `node:https` in `src/sources/ideb.ts` only, with the exact fs
+  names pinned, and checks that no source turns certificate checks off. The README and `docs/privacy.md` say the server
+  writes no files except this one.
+- Gate 0 (2026-12-09, this laptop, line about 38 Mbit/s): peak RSS of the server 210,223,104 and 236,765,184 bytes in two runs (stop line 300 MB);
+  largest unpacked entry 367,362,133 bytes (stop line 600 MB); first call to `ready` in 35 to 60 s (stop line 5 minutes).
+- Measured on a rebuilt `dist` over stdio, main 0.95.0 before and this version after: descriptions sum 8,259 to 8,523
+  of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 34,891 to 35,732 of 50,000; whole list
+  115,449 to 117,818 of 160,000; packed 183,515 to 197,482 of 252,000. No ceiling changed.
+- Tests: synthetic zips only (no INEP row): filters, order independent of score, null markers, comma decimals,
+  `downloading`, cache reuse and revalidation by HEAD (same ETag, changed ETag, 5xx), next edition, zip and xlsx
+  deleted, cache under 200 KB, unexpected entry name, duplicate and encrypted entries, uncompressed cap, entity not
+  expanded, layout change, lock held by a live process and taken over from a dead one, unsafe temp folder, 128 MiB cap,
+  the bundled intermediate's fingerprint and its link to GlobalSign Root R46, and a local TLS server that sends only
+  its leaf (passes with the intermediate; fails without it, with a wrong one, with the intermediate alone, and for
+  another host's certificate). Citizen eval q147 and q148.
+- Docs: README (row, count, not-affiliated list), `docs/tools.md` (reference row and a download section),
+  `docs/sources.md` (robots row, files, sizes, certificate), `docs/licences.md` (INEP), `docs/privacy.md`, server
+  instructions (INEP).
+
 ## 0.95.0 - 2026-12-09
 
 `city_facilities_search` covers seven more city offices as new `type` values: the Prefeitura's head office, its

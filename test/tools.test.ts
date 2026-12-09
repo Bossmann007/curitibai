@@ -17,7 +17,7 @@ describe("server info", () => {
 });
 
 describe("tools/list", () => {
-  it("lists exactly the twenty-seven read-only tools with input and output schemas", async () => {
+  it("lists exactly the twenty-eight read-only tools with input and output schemas", async () => {
     const client = await connectClient();
     const { tools: listed } = await client.listTools();
     expect(listed.map((t) => t.name).sort()).toEqual([
@@ -43,6 +43,7 @@ describe("tools/list", () => {
       "places_search",
       "procurement_search",
       "river_levels",
+      "school_ideb",
       "tax_reform_curitiba",
       "useful_phones",
       "vaccination_sites_search",
@@ -61,7 +62,7 @@ describe("tools/list", () => {
     }
     // Local file first, else the published nightly copy over HTTPS (src/sources/publishedData.ts); bus_stops_near: the
     // local URBS export first, else the GeoCuritiba stop layer.
-    for (const name of ["events_search", "useful_phones", "bus_stops_near"]) {
+    for (const name of ["events_search", "useful_phones", "bus_stops_near", "school_ideb"]) {
       expect(listed.find((t) => t.name === name)?.annotations?.openWorldHint).toBe(true);
     }
   });

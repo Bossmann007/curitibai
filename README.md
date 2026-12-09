@@ -19,14 +19,14 @@
 
 # CuritibAI
 
-CuritibAI is a read-only [MCP](https://modelcontextprotocol.io) server. It gives AI assistants 27 tools over public
+CuritibAI is a read-only [MCP](https://modelcontextprotocol.io) server. It gives AI assistants 28 tools over public
 data about Curitiba (Brazil): buses, public health units, vaccination sites, city services, city facilities, voting places, police and fire areas, census figures, places, events, weather, river levels and rain, Teatro Guaíra events,
-municipal holidays, municipal procurement, Detran-PR, the city's open-data portal, and step-by-step guides with official links to city services that need a login (the citizen acts, with consent at every step). The server writes no files, needs no account and does not store or log queries.
+municipal holidays, municipal procurement, IDEB results of public schools, Detran-PR, the city's open-data portal, and step-by-step guides with official links to city services that need a login (the citizen acts, with consent at every step). The server writes no files (except `school_ideb`, which keeps INEP's file filtered to Curitiba in your temp folder), needs no account and does not store or log queries.
 
 **Independent, unofficial project. It has no link with the Prefeitura Municipal de Curitiba and is not affiliated
 with, endorsed by or connected to it, URBS, the Ministério da Saúde, PNCP / the Ministério da Gestão e Inovação em
 Serviços Públicos, Detran-PR / the Governo do Paraná, INMET (Instituto Nacional de Meteorologia), the Instituto
-Municipal de Turismo de Curitiba, IPPUC (Instituto de Pesquisa e Planejamento Urbano de Curitiba), ANA (Agência Nacional de Águas e Saneamento Básico), IAT-PR (Instituto Água e Terra), the Centro Cultural Teatro Guaíra, or OpenStreetMap / the OSM Foundation.** Names cited here (for example "Curitiba
+Municipal de Turismo de Curitiba, IPPUC (Instituto de Pesquisa e Planejamento Urbano de Curitiba), ANA (Agência Nacional de Águas e Saneamento Básico), IAT-PR (Instituto Água e Terra), the Centro Cultural Teatro Guaíra, INEP (Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira), or OpenStreetMap / the OSM Foundation.** Names cited here (for example "Curitiba
 App") belong to their owners and appear only to identify them. Data is provided as is, with no warranty: it may be
 incomplete or outdated, so confirm anything important on the official channels before you go or act:
 [URBS](https://www.urbs.curitiba.pr.gov.br/) (buses), [Imuniza Já](https://imunizaja.curitiba.pr.gov.br/locaisvacinacao/)
@@ -125,7 +125,7 @@ An empty `CURITIBAI_REMOTE_DATA` (some MCP clients pass empty variables by defau
 
 ## Tools at a glance
 
-All 27 tools are read-only. "Live" tools ask the source on each call (cached in memory for 10 minutes; 6 hours for
+All 28 tools are read-only. "Live" tools ask the source on each call (cached in memory for 10 minutes; 6 hours for
 the vaccination page and the GeoCuritiba layers; 15 minutes per ANA station; 1 hour for the Teatro Guaíra calendar; 24 hours for the Receita tax-reform data). "Local" tools read a file you keep in `CURITIBAI_DATA_DIR` and "Bundled" tools read data bundled in the code; both
 make no network call. "Nightly" tools read your local file when there is one, else the copy this project's
 nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turns it off). [Tool reference](docs/tools.md) has every input, output and error.
@@ -153,6 +153,7 @@ nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turn
 | Weather | `weather_forecast` | INMET's forecast for Curitiba, up to 5 days | Live (INMET) |
 | Weather | `weather_alerts` | INMET's active warnings that cover Curitiba | Live (INMET) |
 | Weather | `river_levels` | Latest river level, flow and rain (last reading, 1 h, 24 h) at ANA telemetry stations around Curitiba, with a `quality` flag for suspect readings (see [Data quality](docs/tools.md#river_levels-data-quality)); not for emergencies (Defesa Civil 199) | Live (ANA telemetry) |
+| Education | `school_ideb` | IDEB per public school (observed and INEP target), sorted by name, never by score | Live (INEP; downloads 80-112 MB to the temp folder on first use, keeps only Curitiba's rows) |
 | Procurement | `procurement_search` | Procurement published by Curitiba municipal bodies in PNCP, and (`mode: "plan"`) a body's annual procurement plan as totals per category and unit; never the supplier | Live (PNCP) |
 | Taxes | `tax_reform_curitiba` | Tax reform (CBS/IBS) reference rates in Curitiba on a date (from 2027 flagged as Receita-simulated), NBS/NCM/cClassTrib codes, and a note on NFS-e in Curitiba; not tax advice | Live (Receita Federal pilot API); NFS-e note Bundled |
 | Detran | `detran_pr_info` | Detran-PR's 2026 licensing calendar and its units in and around Curitiba | Bundled (snapshot) |

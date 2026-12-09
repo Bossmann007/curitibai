@@ -6070,6 +6070,172 @@
     }
   },
   {
+    "name": "school_ideb",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "School name or part of it, accents and case ignored.",
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "inep_code": {
+          "description": "8-digit INEP school code.",
+          "type": "string",
+          "pattern": "^\\d{8}$"
+        },
+        "stage": {
+          "description": "Stage. Omit for both.",
+          "type": "string",
+          "enum": [
+            "anos_iniciais",
+            "anos_finais"
+          ]
+        },
+        "limit": {
+          "default": 10,
+          "description": "Maximum schools returned (default 10).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "ready",
+                "downloading"
+              ]
+            },
+            "edition": {
+              "type": "integer"
+            },
+            "file_last_modified": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "total": {
+              "type": "integer"
+            },
+            "schools": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "inep_code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "network": {
+                    "type": "string",
+                    "enum": [
+                      "Municipal",
+                      "Estadual",
+                      "Federal"
+                    ]
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "anos_iniciais",
+                      "anos_finais"
+                    ]
+                  },
+                  "results": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "year": {
+                          "type": "integer"
+                        },
+                        "ideb": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "target": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "year",
+                        "ideb",
+                        "target"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "inep_code",
+                  "name",
+                  "network",
+                  "stage",
+                  "results"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "edition",
+            "file_last_modified",
+            "total",
+            "schools",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "license_note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "data",
+        "source_url",
+        "fetched_at",
+        "license_note"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "tax_reform_curitiba",
     "inputSchema": {
       "type": "object",

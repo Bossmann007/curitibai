@@ -53,6 +53,7 @@ export const RESULT_PATH: Record<string, string | string[]> = {
   useful_phones: "data.items",
   river_levels: "data.stations",
   guaira_events: "data.items",
+  school_ideb: "data.schools",
 };
 
 export function at(obj: unknown, path: string): unknown {

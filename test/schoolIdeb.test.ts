@@ -1,0 +1,317 @@
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Readable } from "node:stream";
+import { describe, expect, it } from "vitest";
+import { fetchText, ResponseTooLargeError, UrlNotAllowedError } from "../src/http.js";
+import {
+  idebDir,
+  idebJobDone,
+  inDir,
+  inepRequest,
+  InepTlsError,
+  isInepZipUrl,
+  REVALIDATE_MS,
+  setIdebTestHooks,
+  zipUrl,
+  type InepTransport,
+} from "../src/sources/ideb.js";
+import {
+  ArchiveError,
+  bufferSource,
+  extractCuritiba,
+  findEntry,
+  inflateEntry,
+  listEntries,
+  readEntry,
+  sharedStrings,
+  xmlText,
+} from "../src/sources/idebArchive.js";
+import { INEP_TLS_NOTE } from "../src/sources/inepCa.js";
+import { schoolIdebOutput } from "../src/tools/schoolIdeb.js";
+import { connectClient, errorOf, stubFetch } from "./helpers.js";
+import { makeInepZip, makeSheet, makeXlsx, makeZip, SCHOOLS, YEARS } from "./idebZip.js";
+
+const ZIP_2025 = makeInepZip("anos_iniciais", 2025, makeXlsx(SCHOOLS));
+const LM = "Wed, 05 Aug 2026 20:14:35 GMT";
+
+interface Served {
+  status?: number;
+  body?: Buffer;
+  etag?: string;
+  lastModified?: string;
+}
+
+/** A fake INEP: url -> answer; every request is recorded. A missing URL answers 404. */
+function fakeInep(routes: Record<string, Served | Error>, now?: () => number) {
+  const calls: string[] = [];
+  const transport: InepTransport = async (url, method) => {
+    calls.push(`${method} ${url}`);
+    const r = routes[url];
+    if (r instanceof Error) throw r;
+    const status = r?.status ?? (r ? 200 : 404);
+    const body = r?.body ?? Buffer.alloc(0);
+    return {
+      status,
+      headers: {
+        "content-length": String(body.length),
+        ...(r?.etag ? { etag: r.etag } : {}),
+        ...(r && status === 200 ? { "last-modified": r.lastModified ?? LM } : {}),
+      },
+      body: Readable.from(method === "GET" && status === 200 ? [body] : []),
+      discard: () => undefined,
+    };
+  };
+  setIdebTestHooks({ dir: idebDir(), transport, ...(now ? { now } : {}) });
+  return calls;
+}
+
+async function call(args: Record<string, unknown>) {
+  const client = await connectClient();
+  try {
+    return await client.callTool({ name: "school_ideb", arguments: args });
+  } finally {
+    await client.close();
+  }
+}
+
+async function ready(args: Record<string, unknown>) {
+  const first = await call(args);
+  expect(first.isError).toBeFalsy();
+  expect(schoolIdebOutput.parse(first.structuredContent).data.status).toBe("downloading");
+  await idebJobDone();
+  const res = await call(args);
+  expect(res.isError, JSON.stringify(res.content)).toBeFalsy();
+  return schoolIdebOutput.parse(res.structuredContent);
+}
+
+describe("school_ideb archive reading (synthetic zip)", () => {
+  it("keeps only Curitiba rows and INEP's values: Excel floats as published, comma decimal, markers null", async () => {
+    const t = await extractCuritiba(bufferSource(ZIP_2025), "anos_iniciais", 2025);
+    expect(t.years).toEqual(YEARS);
+    expect(t.schools.map((s) => s.inep_code)).toEqual(["41000003", "41000001", "41000002"]);
+    const byCode = new Map(t.schools.map((s) => [s.inep_code, s]));
+    expect(byCode.get("41000003")!.observed.slice(-2)).toEqual([6.1, 7.5]);
+    expect(byCode.get("41000003")!.target).toEqual([null, 4.5, 4.7, 5, 5.2, 5.5, 5.8, 6, 6.3, null, null]);
+    expect(byCode.get("41000001")!.observed.slice(-2)).toEqual([null, 3.1]);
+    expect(byCode.get("41000002")!.observed.slice(-2)).toEqual([5.4, 9.9]);
+    expect(byCode.get("41000001")!.observed[0]).toBeNull();
+  });
+
+  it("refuses a zip whose xlsx entry has another name (entry names are never paths)", async () => {
+    const zip = makeInepZip("anos_iniciais", 2025, makeXlsx(SCHOOLS), "../../evil.xlsx");
+    await expect(extractCuritiba(bufferSource(zip), "anos_iniciais", 2025)).rejects.toThrow(/expected entry not found/);
+  });
+
+  it("refuses duplicate names, encrypted entries and a stored (uncompressed) xlsx", async () => {
+    expect(() => listEntries(bufferSource(makeZip([{ name: "a", data: "1" }, { name: "a", data: "2" }])))).toThrow(/duplicate/);
+    expect(() => listEntries(bufferSource(makeZip([{ name: "a", data: "1", flags: 1 }])))).toThrow(/encrypted/);
+    const stored = makeZip([{ name: "a", data: "1", method: 0 }]);
+    expect(() => findEntry(listEntries(bufferSource(stored)), "a")).toThrow(/compression method/);
+  });
+
+  it("enforces the uncompressed cap by counting inflated bytes", async () => {
+    const zip = bufferSource(makeZip([{ name: "big", data: Buffer.alloc(200_000, 0x41) }]));
+    const entry = findEntry(listEntries(zip), "big");
+    await expect(readEntry(zip, entry, 100_000)).rejects.toThrow(/over the cap/);
+    const chunks: number[] = [];
+    await expect(
+      (async () => {
+        for await (const c of inflateEntry(zip, entry, 100_000)) chunks.push(c.length);
+      })(),
+    ).rejects.toBeInstanceOf(ArchiveError);
+    expect(chunks.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(100_000);
+  });
+
+  it("refuses a sheet that declares a DTD or entity, and never expands an unknown entity", async () => {
+    const evil = makeXlsx(SCHOOLS, YEARS, { prolog: '<!DOCTYPE w [<!ENTITY boom "BOOM">]>' });
+    await expect(extractCuritiba(bufferSource(makeInepZip("anos_iniciais", 2025, evil)), "anos_iniciais", 2025)).rejects.toThrow(/DTD or entity/);
+    expect(xmlText("A &amp; B &boom; &#65; &nbsp;")).toBe("A & B &boom; A &nbsp;");
+    const strings = await sharedStrings(Readable.from([Buffer.from("<sst><si><t>x &boom; y</t></si></sst>")]), 10);
+    expect(strings).toEqual(["x &boom; y"]);
+  });
+
+  it("finds columns by INEP's header names and fails layout_changed when one is missing", async () => {
+    const { sheet, sst } = makeSheet(SCHOOLS);
+    const broken = makeZip([
+      { name: "xl/worksheets/sheet1.xml", data: sheet.replaceAll("ID_ESCOLA", "COD_ESCOLA") },
+      { name: "xl/sharedStrings.xml", data: sst.replace("ID_ESCOLA", "COD_ESCOLA") },
+    ]);
+    await expect(extractCuritiba(bufferSource(makeInepZip("anos_iniciais", 2025, broken)), "anos_iniciais", 2025)).rejects.toThrow(/ID_ESCOLA missing/);
+  });
+});
+
+describe("school_ideb tool", () => {
+  it("answers downloading at once, then ready from the cache; the zip and xlsx are deleted, the cache is small", async () => {
+    const calls = fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025, etag: '"a"' } });
+    const out = await ready({ stage: "anos_iniciais", limit: 1 });
+    expect(out.data.total).toBe(3);
+    expect(out.data.schools).toHaveLength(1);
+    expect(out.data.schools[0]!.stage).toBe("anos_iniciais");
+    expect(out.data.edition).toBe(2025);
+    expect(out.data.file_last_modified).toBe("2026-08-05T20:14:35.000Z");
+    expect(out.license_note).toContain("filtered to Curitiba by CuritibAI");
+    expect(calls).toEqual([`HEAD ${zipUrl("anos_iniciais", 2027)}`, `GET ${zipUrl("anos_iniciais", 2025)}`]);
+    const files = readdirSync(idebDir());
+    expect(files).toEqual(["ideb-anos_iniciais-2025.json"]);
+    expect(statSync(join(idebDir(), files[0]!)).size).toBeLessThan(200_000);
+    expect(statSync(idebDir()).mode & 0o777).toBe(0o700);
+  });
+
+  it("the first answer says downloading with the size and holds no rows", async () => {
+    fakeInep({ [zipUrl("anos_finais", 2025)]: { body: makeInepZip("anos_finais", 2025, makeXlsx(SCHOOLS)) } });
+    const res = await call({ stage: "anos_finais" });
+    const out = schoolIdebOutput.parse(res.structuredContent);
+    expect(out.data).toMatchObject({ status: "downloading", total: 0, schools: [], file_last_modified: null });
+    expect(out.data.note).toMatch(/Baixando dados do INEP \(anos finais, cerca de 80 MB\)/);
+    await idebJobDone();
+  });
+
+  it("filters by inep_code, by query (accents and case ignored) and sorts by folded name, never by score", async () => {
+    fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 } });
+    const all = await ready({ stage: "anos_iniciais" });
+    // BETA has the highest 2025 score (9.9), ÁGUA the lowest (3.1): name order wins.
+    expect(all.data.schools.map((s) => s.name)).toEqual(["ÁGUA VERDE TESTE E M", "BETA TESTE E M", "ESCOLA ZETA TESTE"]);
+    const byCode = schoolIdebOutput.parse((await call({ stage: "anos_iniciais", inep_code: "41000002" })).structuredContent);
+    expect(byCode.data.schools.map((s) => s.inep_code)).toEqual(["41000002"]);
+    const byName = schoolIdebOutput.parse((await call({ stage: "anos_iniciais", query: "agua verde" })).structuredContent);
+    expect(byName.data.schools.map((s) => s.inep_code)).toEqual(["41000001"]);
+    const both = schoolIdebOutput.parse((await call({ stage: "anos_iniciais", query: "teste", inep_code: "41000099" })).structuredContent);
+    expect(both.data.total).toBe(0);
+    const r = all.data.schools.find((s) => s.inep_code === "41000003")!.results;
+    expect(r.find((x) => x.year === 2021)!.target).toBe(6.3);
+    expect(r.find((x) => x.year === 2023)!.target).toBeNull();
+    expect(r.find((x) => x.year === 2025)!.target).toBeNull();
+    expect(all.data.note).toMatch(/never by score/);
+  });
+
+  it("revalidates a cache older than 30 days by HEAD: same ETag keeps it, a new ETag downloads again, a 5xx keeps it with a note", async () => {
+    let clock = Date.parse("2026-12-09T00:00:00Z");
+    const url = zipUrl("anos_iniciais", 2025);
+    const routes: Record<string, Served | Error> = { [url]: { body: ZIP_2025, etag: '"a"' } };
+    const calls = fakeInep(routes, () => clock);
+    await ready({ stage: "anos_iniciais" });
+    calls.length = 0;
+
+    clock += REVALIDATE_MS + 1;
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(calls).toEqual([`HEAD ${zipUrl("anos_iniciais", 2027)}`, `HEAD ${url}`]);
+    calls.length = 0;
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    expect(calls, "checked_at was renewed").toEqual([]);
+
+    clock += REVALIDATE_MS + 1;
+    routes[url] = { body: ZIP_2025, etag: '"b"' };
+    const during = schoolIdebOutput.parse((await call({ stage: "anos_iniciais" })).structuredContent);
+    expect(during.data.status).toBe("ready");
+    await idebJobDone();
+    expect(calls).toEqual([`HEAD ${zipUrl("anos_iniciais", 2027)}`, `HEAD ${url}`, `GET ${url}`]);
+    calls.length = 0;
+
+    clock += REVALIDATE_MS + 1;
+    routes[url] = { status: 503 };
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    const kept = schoolIdebOutput.parse((await call({ stage: "anos_iniciais" })).structuredContent);
+    expect(kept.data.status).toBe("ready");
+    expect(kept.data.total).toBe(3);
+    expect(kept.data.note).toMatch(/could not be asked whether the anos iniciais file changed/);
+  });
+
+  it("moves to the next edition when INEP publishes it under the same name pattern", async () => {
+    const next = makeInepZip("anos_iniciais", 2027, makeXlsx(SCHOOLS, YEARS.map((y, i) => (i === YEARS.length - 1 ? 2027 : y))));
+    fakeInep({ [zipUrl("anos_iniciais", 2027)]: { body: next } });
+    const out = await ready({ stage: "anos_iniciais" });
+    expect(out.data.edition).toBe(2027);
+    expect(readdirSync(idebDir())).toEqual(["ideb-anos_iniciais-2027.json"]);
+  });
+
+  it("a TLS failure answers source_unavailable with the chain note, never downloading forever", async () => {
+    fakeInep({ [zipUrl("anos_iniciais", 2027)]: new InepTlsError(), [zipUrl("anos_iniciais", 2025)]: new InepTlsError() });
+    const first = await call({ stage: "anos_iniciais" });
+    expect(first.isError).toBeFalsy();
+    await idebJobDone();
+    const second = await call({ stage: "anos_iniciais" });
+    expect(errorOf(second)).toEqual({ error: "source_unavailable", message: INEP_TLS_NOTE });
+    expect(readdirSync(idebDir())).toEqual([]);
+  });
+
+  it("an oversize zip is refused at 128 MiB and nothing is kept", async () => {
+    const transport: InepTransport = async (_url, method) => ({
+      status: method === "HEAD" ? 404 : 200,
+      headers: { "content-length": String(129 * 1024 * 1024) },
+      body: Readable.from([]),
+      discard: () => undefined,
+    });
+    setIdebTestHooks({ dir: idebDir(), transport });
+    await call({ stage: "anos_iniciais" });
+    await idebJobDone();
+    const res = await call({ stage: "anos_iniciais" });
+    expect(errorOf(res)).toMatchObject({ error: "source_unavailable" });
+    expect(readdirSync(idebDir())).toEqual([]);
+  });
+
+  it("does not start a second download while another live process holds the lock", async () => {
+    const calls = fakeInep({ [zipUrl("anos_iniciais", 2025)]: { body: ZIP_2025 } });
+    mkdirSync(idebDir(), { recursive: true, mode: 0o700 });
+    writeFileSync(join(idebDir(), "download.lock"), String(process.ppid));
+    const res = schoolIdebOutput.parse((await call({ stage: "anos_iniciais" })).structuredContent);
+    await idebJobDone();
+    expect(res.data.status).toBe("downloading");
+    expect(calls).toEqual([]);
+    // A lock left by a process that is gone is taken over.
+    writeFileSync(join(idebDir(), "download.lock"), "2147483646");
+    await ready({ stage: "anos_iniciais" });
+  });
+
+  it("refuses a temp folder that others can write to, and writes nothing there", async () => {
+    const root = mkdtempSync(join(tmpdir(), "curitibai-test-unsafe-"));
+    const dir = join(root, "ideb");
+    try {
+      mkdirSync(dir, { mode: 0o700 });
+      chmodSync(dir, 0o777);
+      const calls: string[] = [];
+      setIdebTestHooks({
+        dir,
+        transport: async () => {
+          calls.push("net");
+          throw new Error("no");
+        },
+      });
+      const res = await call({ stage: "anos_iniciais" });
+      expect(errorOf(res)).toMatchObject({ error: "source_unavailable" });
+      expect(readdirSync(dir)).toEqual([]);
+      expect(calls).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("writes only fixed names inside its folder", () => {
+    expect(inDir("/x", "ideb-anos_finais-2025.json")).toBe("/x/ideb-anos_finais-2025.json");
+    for (const bad of ["../x.json", "ideb-anos_finais-2025.json/../../a", "a.zip", "ideb-outra-2025.zip"]) expect(() => inDir("/x", bad)).toThrow();
+  });
+});
+
+describe("big-file path is only for the INEP zip URLs", () => {
+  it("inepRequest refuses every other URL, on INEP's host or not", async () => {
+    expect(isInepZipUrl(zipUrl("anos_finais", 2025))).toBe(true);
+    for (const u of [
+      "https://download.inep.gov.br/ideb/resultados/other.zip",
+      "https://download.inep.gov.br/ideb/divulgacao_anos_finais_escolas_2025.zip",
+      "http://download.inep.gov.br/ideb/resultados/divulgacao_anos_finais_escolas_2025.zip",
+      "https://dadosabertos.curitiba.pr.gov.br/ideb/resultados/divulgacao_anos_finais_escolas_2025.zip",
+    ]) {
+      expect(isInepZipUrl(u)).toBe(false);
+      await expect(inepRequest(u, "GET", 1000)).rejects.toBeInstanceOf(UrlNotAllowedError);
+    }
+  });
+
+  it("fetchText keeps the 8 MiB cap, for INEP's host too", async () => {
+    const url = "https://download.inep.gov.br/robots.txt";
+    stubFetch({ [`GET ${url}`]: { body: "x", headers: { "content-length": String(9 * 1024 * 1024) } } });
+    await expect(fetchText(url)).rejects.toBeInstanceOf(ResponseTooLargeError);
+  });
+});

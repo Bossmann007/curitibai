@@ -34,6 +34,7 @@
   - [URBS transport layers on GeoCuritiba (evaluated 2026-11-24, not used by the bus tools)](#urbs-transport-layers-on-geocuritiba-evaluated-2026-11-24-not-used-by-the-bus-tools)
   - [`river_levels`: ANA telemetry (stations operated by IAT-PR)](#river_levels-ana-telemetry-stations-operated-by-iat-pr)
   - [`guaira_events`: Centro Cultural Teatro Guaíra calendar (live)](#guaira_events-centro-cultural-teatro-guaíra-calendar-live)
+  - [`school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.99.0)](#inep-ideb)
   - [`local_csv_summary`: a file the user downloaded](#local_csv_summary-a-file-the-user-downloaded)
 - [Deferred](#deferred)
   - [Sources evaluated, not used (2026-11-21)](#sources-evaluated-not-used-2026-11-21)
@@ -109,6 +110,7 @@ not even inside the visit hours they list. The browser User-Agent is never imita
 | `www.teatroguaira.pr.gov.br` (Centro Cultural Teatro Guaíra, Governo do Paraná, served by CELEPAR) | 200, `text/plain`, `Last-Modified: Fri, 20 Mar 2026 14:42:12 GMT`, fetched 2026-11-22 06:01 UTC with curl, User-Agent `curitibai-mcp/0.7`. One group, `User-agent: *` (Drupal default: allows CSS/JS/images under `/core/` and `/profiles/`, disallows `/core/`, `/profiles/`, `/README.txt`, `/web.config`, `/admin/`, `/comment/reply/`, `/filter/tips`, `/node/add/`, `/search/`, four `/user/...` paths, their `/index.php/` forms, `/print/`, `/external-print/`, `/noticias/aen/`, `/usuario/`, `/webservices/`); no `Crawl-delay`, no `Visit-time`, no `Request-rate` (full group in the `guaira_events` section) | `/calendario-eventos` and `/Evento/` allowed. **Contacted** (v0.17, `guaira_events`); robots.txt is re-read every 24 h by the server, which stops if the calendar becomes disallowed |
 | `raw.githubusercontent.com` (GitHub raw file host; this repository's `data` branch) | 404, `text/plain` "404: Not Found" (checked 2026-11-22 06:55 UTC with curl) | No restriction (RFC 9309). **Contacted** (v0.18, `events_search` and `useful_phones`), only for the three fixed files `/Bossmann007/curitibai/data/events/events.json`, `/Bossmann007/curitibai/data/phones/phones.json` and `/Bossmann007/curitibai/data/phones/status.json` (v0.18.1), published by this project's own nightly workflow (below) |
 | `piloto-cbs.tributos.gov.br` (Receita Federal, pilot "calculadora de tributos do consumo") | 404 (reported in the v0.21.0 brief, 2026-11-23; no rules) | No restriction (RFC 9309). **Contacted** (v0.21, `tax_reform_curitiba`), only fixed `GET` routes under `/servico/calculadora-consumo/api/calculadora/dados-abertos/`, at most one request per 5 s |
+| `download.inep.gov.br` (INEP file host) | 404 (read by Boss in a browser on 2026-12-09; re-read 2026-12-09 with curl, User-Agent `curitibai-mcp/0.99 (+https://github.com/Bossmann007/curitibai)`, verification on with the bundled intermediate: 404) | No restriction (RFC 9309). **Contacted** (v0.99, `school_ideb`) from the user's computer, only for `HEAD` and `GET` of `/ideb/resultados/divulgacao_anos_(iniciais|finais)_escolas_<year>.zip` |
 | `lp.curitiba.pr.gov.br` (Prefeitura, NFS-e page `/notanacional`) | Has a `Visit-time` 0400-0645 UTC rule (v0.21.0 brief, 2026-11-23) | **The server never contacts it**: `tax_reform_curitiba` carries a fixed, dated note read by hand |
 | `www.normasbrasil.com.br` (copy of Decreto 2.385/2025) | 404 (HTML "Página não encontrada", checked 2026-11-24 21:2x UTC with curl, User-Agent `curitibai-mcp/0.7`) | No restriction (RFC 9309). Read by hand once (one page, `/norma/decreto-2385-2025-curitiba_486274.html`). **The server never contacts it**: `city_calendar` carries the dated list |
 | `www.legisweb.com.br` (Legisweb news, IPTU 2026 notes) | 200 (checked 2026-11-24 with curl): `User-Agent: *`, `Disallow:` (empty: everything allowed), `Crawl-delay: 10` | Allowed. Read by hand once (`/noticia/?id=32497` and `?id=32939`, 11 s apart). **The server never contacts it**: `city_calendar` carries the dated rule |
@@ -2778,6 +2780,60 @@ cited, the approach the owner approved for no-licence sources).
   2), `list_page2.html` (the real last page: 2 cards, no next link), `event_muito_barulho.html` and
   `event_concerto_osp.html` (the body field only; the guest conductor line and the programme removed) and
   `robots.txt` (the real file). Image tags and all other page markup were removed.
+
+<a id="inep-ideb"></a>
+
+### `school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.99.0)
+
+- **Decision.** Enzo, 2026-12-09 (OpenBot card `curitibai-school-ideb-live-2026-12-09`, "Aprovar"): "precisamos que ele
+  seja baixado ao vivo por quem usar o nosso CuritibaAI e que baixa em pasta temp para o usuario", because the file can
+  change between editions. This replaced a bundled copy built by a dev script.
+- **Files** (INEP's results page
+  <https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados>, "Escolas"):
+
+  | URL | Size | Last-Modified | ETag |
+  |---|---|---|---|
+  | `https://download.inep.gov.br/ideb/resultados/divulgacao_anos_iniciais_escolas_2025.zip` | 112,185,922 | Wed, 05 Aug 2026 20:14:35 GMT | `"6afd242-658526b8980c0"` |
+  | `https://download.inep.gov.br/ideb/resultados/divulgacao_anos_finais_escolas_2025.zip` | 80,112,586 | Wed, 05 Aug 2026 20:14:34 GMT | `"4c66bca-658526b7a3e80"` |
+
+  HEAD on 2026-12-09, `Accept-Ranges: bytes`, `Content-Type: application/zip`. The 2023 files use the same pattern
+  (`..._escolas_2023.zip`, 102,211,467 and 73,693,439 bytes), so the next edition is probed as
+  `..._escolas_<edition+2>.zip`; the same names under `/ideb/` answer 404.
+- **Content.** Each zip holds a folder `divulgacao_<stage>_escolas_2025/` with the same table as `.ods` and `.xlsx`, and
+  an md5 file. Only the `.xlsx` is read (anos iniciais: 55,951,332 bytes; inside it `xl/worksheets/sheet1.xml`
+  367,362,133 bytes and `xl/sharedStrings.xml` 3,448,922 bytes, 80,821 strings; anos finais: sheet 244,371,904 bytes).
+  Row 10 holds INEP's column names (`SG_UF`, `CO_MUNICIPIO`, `NO_MUNICIPIO`, `ID_ESCOLA`, `NO_ESCOLA`, `REDE`, ...,
+  `VL_OBSERVADO_2005` to `VL_OBSERVADO_2025`, `VL_PROJECAO_2007` to `VL_PROJECAO_2021`); the tool finds them by name.
+  Kept: rows with `CO_MUNICIPIO` 4106902 and the columns `ID_ESCOLA`, `NO_ESCOLA`, `REDE`, `VL_OBSERVADO_*`,
+  `VL_PROJECAO_*`. 2025 counts: anos iniciais 247 schools (185 Municipal, 62 Estadual), anos finais 164 (12 Municipal,
+  151 Estadual, 1 Federal). Non-numeric values are `-` and `ND` (INEP's notes also list ND*, ND**, ND*** and (*)).
+- **Certificate chain (TLS).** `download.inep.gov.br` sends only its leaf, `CN=*.inep.gov.br` (issuer
+  `CN=RNP ICPEdu GR46 OV TLS CA 2025`, valid to 2027-04-08). Stock Node fails with `UNABLE_TO_VERIFY_LEAF_SIGNATURE`
+  (checked 2026-12-09). The server bundles INEP's public intermediate in `src/sources/inepCa.ts` and adds it to the
+  trust list of the INEP requests only, next to Node's default roots:
+
+  | Field | Value |
+  |---|---|
+  | Subject | `C=BR, O=REDE NACIONAL DE ENSINO E PESQUISA - RNP, CN=RNP ICPEdu GR46 OV TLS CA 2025` |
+  | Issuer | `C=BE, O=GlobalSign nv-sa, CN=GlobalSign Root R46` (in Node's bundled roots) |
+  | Source (AIA "CA Issuers" of INEP's leaf) | `http://secure.globalsign.com/cacert/rnpicpedugr46ovtlsca2025.crt` (the same bytes over `https://`) |
+  | SHA-256 | `E1:07:47:D4:DA:7B:AB:09:CB:A9:95:2F:01:9D:35:34:CB:9F:BA:07:0B:F1:3D:87:91:B1:69:9C:D2:FF:59:DD` |
+  | Valid | 2025-11-19 to 2030-11-19 |
+
+  Certificate checks are never turned off (`rejectUnauthorized` stays true; no `NODE_TLS_REJECT_UNAUTHORIZED`); the
+  intermediate alone is not a trust anchor (a test shows the chain then fails). When INEP moves to another
+  intermediate, or this one expires, the tool answers `source_unavailable` with a note; a release must bundle the new
+  one.
+- **Transport.** A separate path for these zip URLs only (`src/sources/ideb.ts`): `node:https`, the same User-Agent,
+  no redirect followed, at most 128 MiB per zip, 10 minutes per download, streamed to disk. `fetchText` and its 8 MiB
+  `MAX_RESPONSE_BYTES` are unchanged for every other request, INEP's host included.
+- **Requests from this project while building 0.99.0** (2026-12-09, verification on): one plain-Node HEAD of each 2025
+  zip (failed TLS, as expected), HEADs of the 2023 and 2025 names under `/ideb/` and `/ideb/resultados/` with the
+  intermediate, two full downloads with curl for gate 0, one with the new path alone, and seven of the anos iniciais
+  zip through the built server for the end-to-end check (two of them hit a bug fixed before the commit), each server
+  run after a HEAD of the 2027 name (404); then four HEADs for the TLS checks of the PR.
+- **Licence.** See [licences.md](licences.md): dataset CC BY (dados.gov.br), site footer CC BY-ND 3.0; built to fit
+  either, no INEP row in the repository.
 
 ### `local_csv_summary`: a file the user downloaded
 

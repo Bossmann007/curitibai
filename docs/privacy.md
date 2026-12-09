@@ -29,7 +29,10 @@ behind it.
 
 ## Details
 
-- No telemetry, no secrets, no `.env`. The server writes no files; only the separate events collector
+- No telemetry, no secrets, no `.env`. The server writes no files except `school_ideb`'s (since 0.99.0): INEP's IDEB
+  zip, downloaded from INEP to `os.tmpdir()/curitibai/ideb/` on your computer, is filtered to Curitiba's schools into a
+  small JSON file there and deleted; no query, name or position is written ([details](tools.md#school_ideb-download-and-temp-folder)).
+  Otherwise only the separate events collector
   (`scripts/fetch-events.mjs`, run by you or by the nightly workflow on GitHub) writes, and only inside `CURITIBAI_DATA_DIR/events/` (`events.json`,
   `status.json`, its detail cache `details.json` and its lock `.lock`). The cache is in
   memory only (10 minutes; 6 hours for the vaccination page and the GeoCuritiba layers, 15 minutes per ANA station; 1 hour

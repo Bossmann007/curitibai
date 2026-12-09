@@ -1,14 +1,17 @@
 // Citizen eval (docs/roadmap-1.0.md, phase A): realistic questions of a Curitiba citizen, each mapped to the tool,
 // arguments and answer shape expected. Offline: synthetic fixtures, one fixed clock, fetch stubbed per tool.
 // Questions no tool answers yet have tool null and a gap label: counted, not failed.
-import { readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { DATA_DIR_ENV } from "../../src/localfs.js";
+import { idebDir } from "../../src/sources/ideb.js";
 import { REMOTE_DATA_ENV } from "../../src/sources/publishedData.js";
 import { tools } from "../../src/tools/index.js";
 import { stubFetch } from "../helpers.js";
+import { syntheticCache } from "../idebZip.js";
 import { mismatches, observe, type Question } from "./check.js";
 import { buildDataDir, NOW, routesFor } from "./world.js";
 
@@ -89,6 +92,13 @@ describe("citizen questions answered offline", () => {
     vi.stubEnv(DATA_DIR_ENV, dataDir);
     vi.stubEnv(REMOTE_DATA_ENV, "0");
     stubFetch(routesFor(tool.name, q.args ?? {}));
+    if (tool.name === "school_ideb") {
+      // school_ideb reads INEP's file from its temp-folder cache (no fetch): a synthetic cache, checked at NOW.
+      mkdirSync(idebDir(), { recursive: true, mode: 0o700 });
+      for (const stage of ["anos_iniciais", "anos_finais"] as const) {
+        writeFileSync(join(idebDir(), `ideb-${stage}-2025.json`), JSON.stringify(syntheticCache(stage, new Date(NOW).toISOString())));
+      }
+    }
     const res = await run(tool, q.args ?? {});
     const obs = observe(tool.name, res);
     expect(mismatches(q, obs), `${q.id} "${q.question}"`).toEqual([]);
