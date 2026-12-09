@@ -8,12 +8,14 @@ export interface NumstatRow {
 }
 export const LIMIT: number;
 export const EXPLANATION: string;
+export const RENAME_FILE_MAX: number;
 export function isExcluded(path: string): boolean;
 export function parseNumstat(text: string): NumstatRow[];
-export function hasExplanation(body: string | undefined): boolean;
+export function explanationReason(body: string | undefined): string | null;
+export function explanationKind(reason: string | null): { kind: "generated"; files: string[] } | { kind: "rename" } | null;
 export function checkPrSize(
   rows: NumstatRow[],
   body: string | undefined,
   limit?: number,
   fullLines?: (path: string) => number,
-): { total: number; counted: NumstatRow[]; ok: boolean; explained: boolean };
+): { total: number; counted: NumstatRow[]; ok: boolean; explained: boolean; note?: string };

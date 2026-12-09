@@ -2,6 +2,21 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.111.0 - 2026-12-09
+
+Fix (repository tooling only, no server or tool change): the PR-size guard (`scripts/pr-size.mjs`) now counts `test/`
+and no longer accepts any "Large PR because:" reason. Found by the principles Part A audit: PR 139 (2671 lines) and
+PR 141 (1720) passed through that escape, and PR 140's body said 211 lines while the real size was 397 because `test/`
+was ignored. Version: main is 0.106.0; open PRs take 0.107.0 to 0.110.0, so this takes 0.111.0.
+
+- `test/` lines count. Still not counted: `package-lock.json`, `*.lock` and the generated snapshots
+  `test/fixtures/tool-contracts.json` and `test/fixtures/structured-outputs.json`.
+- Over 400 lines, the PR body line must be `Large PR because: generated: <path>[, <path>]` (those files of the diff
+  stop counting; the rest must be 400 or less) or `Large PR because: mechanical rename ...` (no counted file above 20
+  changed lines). Any other reason is refused and the script says what the line must be.
+- `test/prSize.test.ts`: a blocked and an allowed case for each kind, plus PR 140's 397 lines. Already merged PRs are
+  not touched. CONTRIBUTING.md updated.
+
 ## 0.106.0 - 2026-12-09
 
 New tool `fuel_prices`: fuel prices per Curitiba station from ANP's weekly "Levantamento de Preços de Combustíveis"

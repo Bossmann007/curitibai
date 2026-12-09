@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // PR-size guard (CONTRIBUTING.md, "Tamanho do pull request"): fails when a pull request changes more than LIMIT lines
-// (added + deleted, against the base) unless its body has a line starting with "Large PR because:" and a reason.
+// (added + deleted, against the base; test/ counts) unless its body has a line starting with "Large PR because:" and
+// one of two reasons the script can check: "generated: <path>[, <path>]" (those files stop counting; the rest must fit
+// in LIMIT) or "mechanical rename ..." (no counted file with more than RENAME_FILE_MAX changed lines).
 // Usage: scripts/pr-size.mjs <base> [head]   (default head: HEAD); the PR body comes from the PR_BODY variable.
 // Exit: 0 within the limit or explained, 1 over the limit with no explanation, 2 git failed.
 import { execFileSync } from "node:child_process";
@@ -9,10 +11,15 @@ import { fileURLToPath } from "node:url";
 
 export const LIMIT = 400;
 export const EXPLANATION = "Large PR because:";
+/** A mechanical rename touches many files a little: a counted file above this many changed lines is not one. */
+export const RENAME_FILE_MAX = 20;
 
-/** Paths that do not count: tests and fixtures, lockfiles (any folder). */
+/** The generated snapshots under test/, which are rewritten whole whenever a tool changes. */
+const GENERATED = ["test/fixtures/tool-contracts.json", "test/fixtures/structured-outputs.json"];
+
+/** Paths that do not count: lockfiles (any folder) and the two generated snapshots. Everything else, test/ too, counts. */
 export function isExcluded(path) {
-  return path.startsWith("test/") || path === "package-lock.json" || path.endsWith("/package-lock.json") || path.endsWith(".lock");
+  return GENERATED.includes(path) || path === "package-lock.json" || path.endsWith("/package-lock.json") || path.endsWith(".lock");
 }
 
 /**
@@ -37,16 +44,28 @@ export function parseNumstat(text) {
 }
 
 /**
- * True when a visible line of the body starts with EXPLANATION followed by some reason. HTML comments and fenced code
- * blocks are skipped: GitHub does not show them as text (a template placeholder must not pass).
+ * The reason of the first visible line of the body that starts with EXPLANATION, or null when there is none or it is
+ * empty. HTML comments and fenced code blocks are skipped: GitHub does not show them as text (a template placeholder
+ * must not pass).
  */
-export function hasExplanation(body) {
+export function explanationReason(body) {
   let fenced = false;
   for (const l of (body ?? "").replace(/<!--[\s\S]*?(-->|$)/g, "").split(/\r?\n/)) {
     if (/^ {0,3}(```|~~~)/.test(l)) fenced = !fenced;
-    else if (!fenced && l.startsWith(EXPLANATION) && l.slice(EXPLANATION.length).trim() !== "") return true;
+    else if (!fenced && l.startsWith(EXPLANATION) && l.slice(EXPLANATION.length).trim() !== "") return l.slice(EXPLANATION.length).trim();
   }
-  return false;
+  return null;
+}
+
+/** The accepted kind of a reason: {kind: "generated", files} for "generated: a, b", {kind: "rename"}, else null. */
+export function explanationKind(reason) {
+  if (reason === null) return null;
+  const gen = /^generated\s*:\s*(\S.*)$/i.exec(reason);
+  if (gen) {
+    const files = gen[1].split(/[\s,]+/).map((f) => f.replace(/^`|`$/g, "")).filter(Boolean);
+    return files.length > 0 ? { kind: "generated", files } : null;
+  }
+  return /^mechanical rename(\s|$)/i.test(reason) ? { kind: "rename" } : null;
 }
 
 /**
@@ -61,13 +80,28 @@ function countedLines(row, fullLines) {
 
 /**
  * The verdict for a parsed numstat and a PR body. `fullLines(path)` gives the line count of a file at head, for a file
- * moved out of an excluded path.
+ * moved out of an excluded path. Over the limit, the body line is accepted only as "generated: <paths>" (those files
+ * of the diff stop counting and the rest must fit) or "mechanical rename" (every counted file within RENAME_FILE_MAX).
+ * `note` says why a body line that is present was not accepted.
  */
 export function checkPrSize(rows, body, limit = LIMIT, fullLines = () => 0) {
   const counted = rows.filter((r) => !isExcluded(r.path)).map((r) => ({ path: r.path, lines: countedLines(r, fullLines) }));
   const total = counted.reduce((sum, r) => sum + r.lines, 0);
-  const explained = hasExplanation(body);
-  return { total, counted, ok: total <= limit || explained, explained };
+  if (total <= limit) return { total, counted, ok: true, explained: false };
+  const reason = explanationReason(body);
+  const kind = explanationKind(reason);
+  if (kind?.kind === "generated") {
+    const rest = counted.filter((r) => !kind.files.includes(r.path)).reduce((sum, r) => sum + r.lines, 0);
+    if (rest <= limit) return { total, counted, ok: true, explained: true };
+    return { total, counted, ok: false, explained: false, note: `after the generated files named in the PR body, ${rest} lines still count (limit ${limit})` };
+  }
+  if (kind?.kind === "rename") {
+    const big = counted.find((r) => r.lines > RENAME_FILE_MAX);
+    if (!big) return { total, counted, ok: true, explained: true };
+    return { total, counted, ok: false, explained: false, note: `not a mechanical rename: ${big.path} has ${big.lines} changed lines (limit ${RENAME_FILE_MAX} per file)` };
+  }
+  const note = reason === null ? undefined : `the "${EXPLANATION}" line must be "generated: <path>[, <path>]" or "mechanical rename ..."`;
+  return { total, counted, ok: false, explained: false, note };
 }
 
 function main(argv) {
@@ -100,13 +134,14 @@ function main(argv) {
     return 2;
   }
   for (const row of r.counted) console.log(`${String(row.lines).padStart(6)}  ${row.path}`);
-  console.log(`pr-size: ${r.total} changed lines counted (limit ${LIMIT}; test/ and lockfiles not counted)`);
-  if (r.total <= LIMIT) return 0;
-  if (r.explained) {
+  console.log(`pr-size: ${r.total} changed lines counted (limit ${LIMIT}; test/ counts; lockfiles and the two generated snapshots do not)`);
+  if (r.ok && !r.explained) return 0;
+  if (r.ok) {
     console.log(`pr-size: OK, over the limit and explained by a "${EXPLANATION}" line in the PR body`);
     return 0;
   }
-  console.error(`pr-size: FAIL: over ${LIMIT} lines. Split the PR, or add a line starting with "${EXPLANATION}" and the reason to the PR body.`);
+  if (r.note) console.error(`pr-size: ${r.note}`);
+  console.error(`pr-size: FAIL: over ${LIMIT} lines. Split the PR, or (only for generated files or a mechanical rename) add a line "${EXPLANATION} generated: <path>[, <path>]" or "${EXPLANATION} mechanical rename ..." to the PR body.`);
   return 1;
 }
 
