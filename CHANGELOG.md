@@ -7,7 +7,7 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 The `cartao_transporte` guide of `city_service_guide` answers three things a resident asks: where to check the card balance,
 how to block a lost or stolen card, and whether a QR code or digital ticket can be used. Backlog item 4 of issue 128; the
 class is guide (ADR 0010), extended in place (ADR 0005). Richer steps, not a `topic` input: no input or schema change, 31
-tools. Publishes nothing. (0.121.0 is the Receita own-rate change, on its own branch.)
+tools. Publishes nothing. (0.121.0, the Receita own-rate change, is already on main; this is merged with it.)
 
 - `src/tools/cityServiceGuide.ts`, `cartao_transporte` only: 9 steps (was 7). Step 3 is the URBS Cartão Transporte page
   (replaces the URBS root link); step 4 the URBS SBE (Sistema de Bilhetagem Eletrônica), step 5 the login step; step 6
@@ -26,8 +26,33 @@ tools. Publishes nothing. (0.121.0 is the Receita own-rate change, on its own br
 - Tests (6 of 7 fail on the 0.120.0 guide): the three official links and their steps, the citizen-acts consent rule, no
   promise of fee, deadline or refund and no QR claim, the note's source statements, `open_step` 4; bad input: `open_step`
   on the step with no link or out of range asks nothing, and `topic` with this guide is `invalid_argument`.
-- `docs/tools.md` and `docs/sources.md` updated. Tool description, input schema and `outputSchema` unchanged. tools/list from the smoke test: 38,135 of 50,000 bytes
-  (name, description, inputSchema) and 126,281 of 160,000 (whole list), the same as 0.120.0.
+- `docs/tools.md` and `docs/sources.md` updated. Tool description, input schema and `outputSchema` unchanged. tools/list from the smoke test: 38,180 of 50,000 bytes
+  (name, description, inputSchema) and 126,438 of 160,000 (whole list), after the merge with 0.121.0; this change adds none.
+
+## 0.121.0 - 2026-12-09
+
+`tax_reform_curitiba` `rates` returns the Receita's own CBS rate next to the reference rate, and warns when 2026 values
+differ from the test rates set by law (owner's choice of option A, 2026-12-09). The hosted Receita base now serves CBS
+`{"aliquotaPropria":11.2,"aliquotaReferencia":11.3,"formaAplicacao":"SUBSTITUICAO"}`, IBS UF (PR) 0.05 and IBS
+municipal (Curitiba) 0.05 for 2026-12-09 (re-checked live before coding); before this change the tool returned only
+`cbs_pct` 11.3 with `simulated: false` and no hint that the law sets 0.9. 31 tools. Publishes nothing.
+
+- `src/sources/receita.ts`: `parseRate` also reads `aliquotaPropria` and `formaAplicacao` (absent or JSON null: no own
+  rate; a present value of the wrong type: `source_unavailable`, as for `aliquotaReferencia`). `LAW_2026` and
+  `LAW_2026_WARNING`: CBS 0.9% (LC 214/2025, art. 346) and IBS estadual 0.1% (art. 343), read on planalto.gov.br on
+  2026-12-09.
+- `src/tools/taxReformCuritiba.ts`: `rates` gets `cbs_own_pct` and `cbs_own_kind` (nullable, as served); `cbs_pct` stays
+  the reference rate. For a 2026 date with an own CBS rate, a CBS rate other than 0.9 or an IBS UF rate other than 0.1,
+  `note` carries "Aviso: valores da API piloto da Receita Federal, diferentes das alíquotas de teste fixadas pela LC
+  214/2025 para 2026 (CBS 0,9%, art. 346; IBS estadual 0,1%, art. 343)." The municipal rate is not compared (the law text
+  read sets only the state rate). From 2027 the simulated note applies instead. The `topic` description names the own
+  rate; `test/fixtures/tool-contracts.json` regenerated; the two recorded `rates` samples in
+  `test/fixtures/structured-outputs.json` get the two null fields. tools/list: 38,180 of 50,000 bytes (name,
+  description, inputSchema) and 126,438 of 160,000 (whole list), from the smoke test.
+- `docs/tools.md`, `docs/sources.md` (the open owner's call of the 2026-12-09 check is now decided).
+- Tests (written first, failing on 659c50e): own rate and kind with the warning, an IBS UF-only difference warns, JSON
+  null is no own rate, a 2027 date gets only the simulated note, 0.9 / 0.1 / 0 carries no warning, a string
+  `aliquotaPropria` and a non-string `formaAplicacao` fail closed.
 
 ## 0.120.0 - 2026-12-09
 

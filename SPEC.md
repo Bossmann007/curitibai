@@ -2,7 +2,7 @@
 
 Asked by the owner's acceptance of the whole backlog in issue 128 (item 4: "Cartão Transporte balance, blocking, QR";
 class: guide, extend `cartao_transporte`). **This change publishes nothing**: no workflow run, no tag, no merge. The
-version is 0.122.0 (0.121.0 is the Receita own-rate change on its own branch).
+version is 0.122.0 (0.121.0, the Receita own-rate change, is on main; this is merged with it).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.

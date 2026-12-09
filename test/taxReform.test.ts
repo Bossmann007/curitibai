@@ -15,6 +15,9 @@ import { connectClient, errorOf, fixture, stubFetch, type Route } from "./helper
 
 const JSON_TYPE = "application/json";
 const D = "2026-03-10";
+const LAW_WARNING =
+  "Aviso: valores da API piloto da Receita Federal, diferentes das alíquotas de teste fixadas pela LC 214/2025 para 2026 " +
+  "(CBS 0,9%, art. 346; IBS estadual 0,1%, art. 343).";
 const json = (body: unknown, extra: Partial<Route> = {}): Route => ({ body: JSON.stringify(body), contentType: JSON_TYPE, ...extra });
 const file = (name: string): Route => ({ body: fixture(`receita/${name}`), contentType: JSON_TYPE });
 
@@ -45,12 +48,13 @@ describe("tax_reform_curitiba rates", () => {
       ibge_code: "4106902",
       uf: "PR",
       date: D,
-      rates: { cbs_pct: 0.9, ibs_uf_pct: 0.1, ibs_municipal_pct: 0 },
+      rates: { cbs_pct: 0.9, cbs_own_pct: null, cbs_own_kind: null, ibs_uf_pct: 0.1, ibs_municipal_pct: 0 },
       receita_version: { app_version: "9.9.9-ficticio", db_version: "V9999", db_date: "2030-01-02", db_description: "Base ficticia de teste" },
       disclaimer: "API piloto da Receita Federal; não é orientação fiscal; confirme com o contador",
       simulated: false,
     });
     expect(out.note).not.toMatch(/simulados/);
+    expect(out.note).not.toContain("LC 214/2025");
     expect(calls.map((c) => c.url)).toEqual([VERSAO_URL, ALIQUOTA_UNIAO_URL(D), ALIQUOTA_UF_URL(D), ALIQUOTA_MUNICIPIO_URL(D)]);
     expect(ALIQUOTA_UF_URL(D)).toContain("codigoUf=41&");
     expect(ALIQUOTA_MUNICIPIO_URL(D)).toContain("codigoMunicipio=4106902&");
@@ -58,11 +62,38 @@ describe("tax_reform_curitiba rates", () => {
     expect(out.license_note).toMatch(/no terms of use/i);
   });
 
-  it("reads only aliquotaReferencia when the answer also has aliquotaPropria and formaAplicacao", async () => {
-    const withOwnRate = json({ aliquotaPropria: 7.6, aliquotaReferencia: 7.7, formaAplicacao: "SUBSTITUICAO" });
+  it("returns the Receita's own CBS rate and its kind when the answer has aliquotaPropria, with the LC 214/2025 warning", async () => {
+    // Live shape of aliquota-uniao for 2026-12-09 (checked 2026-12-09).
+    const withOwnRate = json({ aliquotaPropria: 11.2, aliquotaReferencia: 11.3, formaAplicacao: "SUBSTITUICAO" });
     stubFetch(rateRoutes(D, { [`GET ${ALIQUOTA_UNIAO_URL(D)}`]: withOwnRate }));
     const out = taxReformCuritibaOutput.parse((await call({ date: D })).structuredContent);
-    expect(out.data.rates).toEqual({ cbs_pct: 7.7, ibs_uf_pct: 0.1, ibs_municipal_pct: 0 });
+    expect(out.data.rates).toEqual({ cbs_pct: 11.3, cbs_own_pct: 11.2, cbs_own_kind: "SUBSTITUICAO", ibs_uf_pct: 0.1, ibs_municipal_pct: 0 });
+    expect(out.data.simulated).toBe(false);
+    expect(out.note).toContain(LAW_WARNING);
+  });
+
+  it("warns when a 2026 IBS UF rate differs from the LC 214/2025 test rate, with no own rate", async () => {
+    stubFetch(rateRoutes(D, { [`GET ${ALIQUOTA_UF_URL(D)}`]: json({ aliquotaReferencia: 0.05 }) }));
+    const out = taxReformCuritibaOutput.parse((await call({ date: D })).structuredContent);
+    expect(out.data.rates).toEqual({ cbs_pct: 0.9, cbs_own_pct: null, cbs_own_kind: null, ibs_uf_pct: 0.05, ibs_municipal_pct: 0 });
+    expect(out.note).toContain(LAW_WARNING);
+  });
+
+  it("an aliquotaPropria of JSON null is no own rate", async () => {
+    stubFetch(rateRoutes(D, { [`GET ${ALIQUOTA_UNIAO_URL(D)}`]: json({ aliquotaPropria: null, aliquotaReferencia: 0.9 }) }));
+    const out = taxReformCuritibaOutput.parse((await call({ date: D })).structuredContent);
+    expect(out.data.rates).toMatchObject({ cbs_pct: 0.9, cbs_own_pct: null, cbs_own_kind: null });
+    expect(out.note).not.toContain("LC 214/2025");
+  });
+
+  it("a 2027 date gets the simulated note, not the 2026 test-rate warning", async () => {
+    const d = "2027-06-01";
+    const withOwnRate = json({ aliquotaPropria: 11.2, aliquotaReferencia: 11.3, formaAplicacao: "SUBSTITUICAO" });
+    stubFetch(rateRoutes(d, { [`GET ${ALIQUOTA_UNIAO_URL(d)}`]: withOwnRate }));
+    const out = taxReformCuritibaOutput.parse((await call({ date: d })).structuredContent);
+    expect(out.data.rates).toMatchObject({ cbs_pct: 11.3, cbs_own_pct: 11.2, cbs_own_kind: "SUBSTITUICAO" });
+    expect(out.note).toContain("valores simulados pela Receita Federal");
+    expect(out.note).not.toContain("LC 214/2025");
   });
 
   it("defaults the date to today in America/Sao_Paulo", async () => {
@@ -82,7 +113,7 @@ describe("tax_reform_curitiba rates", () => {
     const notFound: Route = { status: 404, body: '{"title":"Alíquota não encontrada"}', contentType: "application/problem+json" };
     const calls = stubFetch(rateRoutes(D, { [`GET ${ALIQUOTA_MUNICIPIO_URL(D)}`]: notFound }));
     const out = taxReformCuritibaOutput.parse((await call({ date: D })).structuredContent);
-    expect(out.data.rates).toEqual({ cbs_pct: 0.9, ibs_uf_pct: 0.1, ibs_municipal_pct: null });
+    expect(out.data.rates).toEqual({ cbs_pct: 0.9, cbs_own_pct: null, cbs_own_kind: null, ibs_uf_pct: 0.1, ibs_municipal_pct: null });
     expect(out.note).toMatch(/no reference rate/i);
     // A missing rate is not cached: the next call asks for it again (the found ones come from the cache).
     await call({ date: D });
@@ -104,6 +135,14 @@ describe("tax_reform_curitiba rates", () => {
     expect(errorOf(await call({ date: D }))).toEqual({ error: "source_unavailable", message: `${DISCLAIMER}.` });
   });
 
+  it.each<[string, unknown]>([
+    ["a string aliquotaPropria", { aliquotaPropria: "11,2", aliquotaReferencia: 11.3, formaAplicacao: "SUBSTITUICAO" }],
+    ["a non-string formaAplicacao", { aliquotaPropria: 11.2, aliquotaReferencia: 11.3, formaAplicacao: 1 }],
+  ])("fails closed on %s", async (_name, body) => {
+    stubFetch(rateRoutes(D, { [`GET ${ALIQUOTA_UNIAO_URL(D)}`]: json(body) }));
+    expect(errorOf(await call({ date: D }))).toEqual({ error: "source_unavailable", message: `${DISCLAIMER}.` });
+  });
+
   it("fails closed when versao has no versaoApp", async () => {
     stubFetch(rateRoutes(D, { [`GET ${VERSAO_URL}`]: json({ versaoDb: "V1" }) }));
     expect(errorOf(await call({ date: D }))).toMatchObject({ error: "source_unavailable" });
@@ -114,7 +153,7 @@ describe("tax_reform_curitiba rates", () => {
     stubFetch(rateRoutes(d));
     const out = taxReformCuritibaOutput.parse((await call({ date: d })).structuredContent);
     expect(out.data.simulated).toBe(true);
-    expect(out.data.rates).toEqual({ cbs_pct: 0.9, ibs_uf_pct: 0.1, ibs_municipal_pct: 0 });
+    expect(out.data.rates).toEqual({ cbs_pct: 0.9, cbs_own_pct: null, cbs_own_kind: null, ibs_uf_pct: 0.1, ibs_municipal_pct: 0 });
     expect(out.note).toContain("valores simulados pela Receita Federal; não são alíquotas definitivas");
   });
 
