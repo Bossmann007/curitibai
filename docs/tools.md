@@ -216,7 +216,7 @@ Three tools find places (and `place_at_point` says where a point is and which ar
 
 ## `school_ideb` download and temp folder
 
-`school_ideb` is the one tool that downloads a large file and the one that writes files (since 0.101.0, Enzo's decision
+`school_ideb` is the one tool that downloads a large file and the one that writes files (since 0.105.0, Enzo's decision
 of 2026-12-09: "precisamos que ele seja baixado ao vivo por quem usar o nosso CuritibaAI e que baixa em pasta temp
 para o usuario").
 

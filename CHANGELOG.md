@@ -2,7 +2,7 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.101.0 - 2026-12-09
+## 0.105.0 - 2026-12-09
 
 New tool `school_ideb`: the IDEB results of Curitiba's public schools from INEP, per school, downloaded live on the
 user's own computer. 30 tools. Publishes nothing.
@@ -40,7 +40,12 @@ user's own computer. 30 tools. Publishes nothing.
   to filter (stop line 5 minutes).
 - Measured on a rebuilt `dist` over stdio, main 0.100.0 (`cc33470`) before and this version after: descriptions sum
   8,886 to 9,150 of 9,600 (`school_ideb` 262 characters); name + description + `inputSchema` 36,416 to 37,257 of
-  50,000; whole list 121,656 to 124,025 of 160,000; packed 194,584 to 209,194 of 252,000. No ceiling changed.
+  50,000; whole list 121,656 to 124,025 of 160,000; packed 194,584 to 209,627 of 252,000. No ceiling changed.
+- Security review, round 1 (on `21a22f5`), fixed: the untrusted sheet XML is read with indexOf scans only, in linear
+  time (the lazy `[\s\S]*?` regexes took 44.6 s on one hostile 1 MiB row), and an element arriving in many chunks is
+  scanned once; a DTD or entity marker split over three or more chunks is still refused; the cache file is checked by
+  the reader's own rules (schema, 1 MiB) before it is written, a school name over 300 characters is cut, and more than
+  5,000 Curitiba rows is a layout change, so no file is written that would be refused and downloaded again on every call.
 - Tests: synthetic zips only (no INEP row): filters, order independent of score, null markers, comma decimals,
   `downloading`, both stages when `stage` is omitted (one stage's failure keeps the other's rows, with a note), an
   over-long ETag not kept, cache reuse and revalidation by HEAD (same ETag, changed ETag,

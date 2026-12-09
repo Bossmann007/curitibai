@@ -36,7 +36,7 @@
   - [URBS transport layers on GeoCuritiba (evaluated 2026-11-24, not used by the bus tools)](#urbs-transport-layers-on-geocuritiba-evaluated-2026-11-24-not-used-by-the-bus-tools)
   - [`river_levels`: ANA telemetry (stations operated by IAT-PR)](#river_levels-ana-telemetry-stations-operated-by-iat-pr)
   - [`guaira_events`: Centro Cultural Teatro Guaíra calendar (live)](#guaira_events-centro-cultural-teatro-guaíra-calendar-live)
-  - [`school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.101.0)](#inep-ideb)
+  - [`school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.105.0)](#inep-ideb)
   - [`local_csv_summary`: a file the user downloaded](#local_csv_summary-a-file-the-user-downloaded)
 - [Deferred](#deferred)
   - [Sources evaluated, not used (2026-11-21)](#sources-evaluated-not-used-2026-11-21)
@@ -2905,7 +2905,7 @@ cited, the approach the owner approved for no-licence sources).
 
 <a id="inep-ideb"></a>
 
-### `school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.101.0)
+### `school_ideb`: INEP per-school IDEB files, downloaded on the user's computer (since 0.105.0)
 
 - **Decision.** Enzo, 2026-12-09 (OpenBot card `curitibai-school-ideb-live-2026-12-09`, "Aprovar"): "precisamos que ele
   seja baixado ao vivo por quem usar o nosso CuritibaAI e que baixa em pasta temp para o usuario", because the file can
@@ -2951,7 +2951,7 @@ cited, the approach the owner approved for no-licence sources).
 - **Transport.** A separate path for these zip URLs only (`src/sources/ideb.ts`): `node:https`, the same User-Agent,
   no redirect followed, at most 128 MiB per zip, 10 minutes per download, streamed to disk. `fetchText` and its 8 MiB
   `MAX_RESPONSE_BYTES` are unchanged for every other request, INEP's host included.
-- **Requests from this project while building 0.101.0** (2026-12-09, verification on): one plain-Node HEAD of each 2025
+- **Requests from this project while building 0.105.0** (2026-12-09, verification on): one plain-Node HEAD of each 2025
   zip (failed TLS, as expected), HEADs of the 2023 and 2025 names under `/ideb/` and `/ideb/resultados/` with the
   intermediate, two full downloads with curl for gate 0, one with the new path alone, and eight of the anos iniciais
   zip through the built server for the end-to-end check (two of them hit a bug fixed before the commit), each server

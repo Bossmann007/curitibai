@@ -29,7 +29,7 @@ behind it.
 
 ## Details
 
-- No telemetry, no secrets, no `.env`. The server writes no files except `school_ideb`'s (since 0.101.0): INEP's IDEB
+- No telemetry, no secrets, no `.env`. The server writes no files except `school_ideb`'s (since 0.105.0): INEP's IDEB
   zip, downloaded from INEP to `os.tmpdir()/curitibai/ideb/` on your computer, is filtered to Curitiba's schools into a
   small JSON file there and deleted; no query, name or position is written ([details](tools.md#school_ideb-download-and-temp-folder)).
   Otherwise only the separate events collector
