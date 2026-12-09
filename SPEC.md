@@ -1,32 +1,38 @@
-# SPEC: v0.111.0 The PR-size guard counts tests and accepts only checkable reasons
+# SPEC: v0.112.0 A redirect records which request got it and where it pointed
 
-Asked by the principles Part A audit (FAIL, PR <= 400 lines). **This change publishes nothing**: no workflow run, no
-tag, no merge. Merged with main at 0.107.0; the brief reserves 0.108.0 to 0.110.0 (open PR 145 is 0.109.0), so 0.111.0.
+Asked for the nightly events collector, which has never succeeded since 2026-11-23: the last attempt recorded only
+`{code: "redirect", http_status: 302}`, which cannot tell a site move from a block of datacenter IPs. **This change
+publishes nothing**: no workflow run, no tag, no merge, and no request to `turismo.curitiba.pr.gov.br` (built from code
+and tests only). Merged with main at 0.111.0 (PR 146), so 0.112.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-A pull request over 400 changed lines fails unless it is generated files or a mechanical rename. PR 139 (2671 lines) and
-PR 141 (1720) passed through the free-text "Large PR because:" escape, and PR 140 said 211 lines when it was 397,
-because `test/` was not counted.
+On a 3xx the collector still stops at once and follows nothing, but `events/status.json`, `phones/status.json` and the
+fixed log lines now say which request got it and where it pointed, in a form safe for a public file.
 
 ## Changes
 
-1. `scripts/pr-size.mjs` (+ `.d.mts`): `test/` counts; excluded are lockfiles and the two generated snapshots
-   `test/fixtures/tool-contracts.json` and `test/fixtures/structured-outputs.json`. Over the limit, the body line is
-   accepted only as `generated: <paths>` (named files of the diff with an `@generated` or `DO NOT EDIT` marker in their first 10 lines stop
-   counting, the rest must fit in 400) or
-   `mechanical rename OLD -> NEW` (each deleted line with OLD replaced by NEW equals its paired added line, no other line changes); otherwise exit 1 with the reason.
-2. `test/prSize.test.ts`: a blocked and an allowed case for each kind; PR 140's 397 lines.
-3. `CONTRIBUTING.md` "Tamanho do pull request"; CHANGELOG 0.111.0; version in `package.json`, `package-lock.json` and
-   `server.json`.
+1. `scripts/fetch-events.mjs`: `redirectTarget(location, requestUrl)` resolves the Location against the request URL and
+   keeps scheme + host + path only (no userinfo, query or fragment), http or https only, the characters
+   `A-Za-z0-9-._~:/%=@+,;[]` only (brackets kept for an IPv6 host and survive in a path too, harmless in JSON and a log line), at most 200 characters; null when absent, blank, unparsable or another scheme. A
+   `redirect` stop writes `redirect_from` (the request path, from the client's allowlist) and `redirect_to` to the
+   status file of its step; when the events step stops so, the skipped phones step records the same two fields. The
+   log lines add `redirect_from=… redirect_to=…` (and `phones_redirect_from=… phones_redirect_to=…`).
+2. `src/tools/usefulPhones.ts`: `PhonesStatus` (strict) accepts the two optional fields, so `useful_phones` still reads
+   the status; the note does not show them.
+3. Unchanged: window, deadline, lock, robots check, once a day, refusal handling, no redirect followed, no retry.
+4. Version 0.112.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.112.0; `docs/sources.md`.
 
 ## Out of scope
 
-Already merged PRs; the workflow file; any server, tool or ceiling change.
+Following any redirect, changing the site URL, another runner, and any request to the site from this change.
 
 ## Check
 
-`scripts/verify` exit 0; `node scripts/pr-size.mjs origin/main HEAD` on this branch.
+- `scripts/verify` exit 0.
+- New tests (failing before this change): absolute, relative, query and fragment, userinfo and port, quotes, overlong,
+  `javascript:`, `data:`, empty, blank, unparsable, missing and newline Locations; a redirect on `/robots.txt`, on a list
+  page (with and without Location), on the longest detail path and on the phones page, asserted in both status files, `PhonesStatus` and the log.

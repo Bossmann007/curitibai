@@ -264,7 +264,7 @@ CURITIBAI_DATA_DIR=~/curitibai-data node scripts/fetch-events.mjs
   and place are cut at 120 characters, and e-mail-, phone- and CPF/CNPJ-shaped text is replaced by `[masked]`.
 - Schedule it early in the window (for example 02:30 UTC): a first run reads every detail page, one per 5 s (about 5
   minutes for the 50 or so events seen on 2026-11-21); if it is cut short, the next run continues from the cache.
-- It writes `events/events.json` and `events/status.json` (last attempt, last success, result code) atomically. When a
+- It writes `events/events.json` and `events/status.json` (last attempt, last success, result code; after a redirect also `redirect_from` and `redirect_to`, see [sources](sources.md)) atomically. When a
   page does not have the expected structure, a field fails validation, the run is cut short, or the count is 0 or
   outside 0.3x–3x of the previous file's, it keeps the old `events.json` and exits nonzero (`code=layout_changed`, or
   the code of what stopped it; a `window_closed` stop writes no `status.json` and exits as described above). It prints only fixed status lines with counts and the exit code, never page text. If the

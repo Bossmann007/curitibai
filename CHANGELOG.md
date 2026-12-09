@@ -2,6 +2,22 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.112.0 - 2026-12-09
+
+Diagnosis for the nightly events collector, which has stopped with `redirect` (HTTP 302) since 2026-11-23 without saying
+where it pointed. Nothing is followed and no guard changes; the stop now records its source and target. 31 tools, no
+description change. Publishes nothing. (Merged with main at 0.111.0, PR 146; this takes
+0.112.0.)
+
+- `scripts/fetch-events.mjs`: on a 3xx, `events/status.json` and `phones/status.json` gain `redirect_from` (the request
+  path, e.g. `/robots.txt`) and `redirect_to` (the Location resolved against the request, scheme + host + path only, no
+  userinfo, query or fragment, URL-safe characters only, at most 200 characters, null when absent, unparsable or not
+  http/https). The skipped phones step records the events step's redirect. The log lines print the same fields.
+- `useful_phones`: its strict status schema accepts the two optional fields.
+- Tests: the sanitizer on absolute, relative, query, fragment, userinfo, quoted, overlong, newline, `javascript:`,
+  `data:`, empty and missing Locations; a redirect on `/robots.txt`, a list page, the longest detail path (218
+  characters) and the phones page end to end.
+
 ## 0.111.0 - 2026-12-09
 
 Fix (repository tooling only, no server or tool change): the PR-size guard (`scripts/pr-size.mjs`) now counts `test/`

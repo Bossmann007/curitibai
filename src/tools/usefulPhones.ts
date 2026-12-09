@@ -60,6 +60,8 @@ export const PhonesStatus = z
     success: IsoDateTime.nullable(),
     code: z.string().regex(/^[a-z_]{1,40}$/),
     http_status: Int.min(100).max(599).optional(),
+    redirect_from: z.string().max(256).regex(/^\/[A-Za-z0-9/._-]*$/).optional(),
+    redirect_to: z.string().max(200).regex(/^https?:\/\/[A-Za-z0-9\-._~:/%=@+,;[\]]+$/).nullable().optional(),
   })
   .strict();
 export type PhonesStatusData = z.infer<typeof PhonesStatus>;
