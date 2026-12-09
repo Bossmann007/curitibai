@@ -1,57 +1,56 @@
-# SPEC: v0.94.0 Slimmer tool descriptions
+# SPEC: v0.95.0 Administrative offices as `city_facilities_search` types
 
-Approved: task brief from Boss (room for four planned tools, 2026-12-08), not reviewed by Enzo
-**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.93.0 (PR 132, merged as e91f669).
+Approved: Enzo 2026-12-08 (OpenBot card curitibai-specs-2026-12-08, "Aprovar com essas escolhas"; Enzo's choices: PM and Bombeiros in `city_facilities_search`, 19 ICS included as `ics`, 24 left out, 42 left out, `tribunal` becomes a type; versions: next free minor on main at implementation time)
+**This change publishes nothing**: no workflow run, no tag, no merge. It is based on v0.94.0 (PR 133, merged as bd49d45).
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-Free at least 1,300 characters under the descriptions guard (`MAX_DESCRIPTIONS_SUM` = 9,600 in
-`test/contracts.test.ts`, the sum of every description measured as JSON), with no change in behaviour. At v0.93.0 the
-sum is 9,595, so 5 are free; four planned tools need about 1,171 characters. The guard dates from v0.25.0: it keeps
-what a model reads to choose a tool short.
-
-## Method (the v0.25.0 one)
-
-Move explanatory notes out of tool descriptions, keep in each description what a model needs to choose the tool and
-call it correctly: what it does, when to use it instead of its siblings, the required inputs, what is sent where, the
-privacy and precision promises, "not for emergencies", "not real-time", the local file needed, "Read-only",
-"(not affiliated)", the untrusted-text warnings. A sentence is removed only when the same fact is still read by the
-model somewhere else: the tool's `inputSchema` field description, the `note` or error of the result, the result
-itself, or the server `instructions`. The list per tool, with where each fact still is, is in
-[docs/tools.md](docs/tools.md#moved-out-in-0940).
-
-Moved, not dropped, and said in the pull request: four caveats and one pointer that are now read only in an input
-description or in the answer, not before choosing the tool: `next_buses_near` "holidays not detected" (`day` input),
-`tax_reform_curitiba` "from 2027 simulated: true" (`date` input and answer), `events_search` and `useful_phones`
-"stale after 3 days" (`stale` flag and the `note` of a stale answer), `city_service_guide` "carta_id from
-city_services_search" (`carta_id` input).
+Cover more city services with no new tool, host or parser ([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)):
+each unused layer of IPPUC's Equipamentos Urbanos service that is a city service becomes one more `type` of
+`city_facilities_search`, read with the existing query, contact allowlists, name-line filters, cache and host gate.
+This is the first batch of a plan of several (the spec's batches numbered 0.93.0 to 0.98.0, renumbered because those
+numbers were taken); only this batch is in this version.
 
 ## Changes
 
-1. Text of 22 tool descriptions in `src/tools/*.ts`. No name, title, input, output, `outputSchema`, annotation or
-   handler changes.
-2. `docs/tools.md`: the section "Moved out in 0.94.0".
-3. Not changed: the 400-character limit, `MAX_DESCRIPTIONS_SUM` (not raised, not lowered: lowering it would take back the
-   room this version frees), the ADR 0005 ceilings (50,000 model-read, 160,000 whole list), `MAX_PACKED_BYTES`,
-   `test/fixtures/tool-contracts.json` (inputSchema and outputSchema only, so its diff is empty).
-4. Version 0.94.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.94.0; a dated note in ADR 0005.
+1. Seven types in `src/sources/geocuritiba.ts`, one per layer, each with the person-in-charge line filter
+   (`HIDE_PERSON`) and a note that says what the layer publishes and what it does not:
 
-## Result (stdio smoke, rebuilt `dist/`)
+   | type | layer | records | options besides the filter |
+   |---|---|---|---|
+   | `prefeitura` | 12 | 1 | |
+   | `secretaria municipal` | 13 | 17 | `wrapLines` |
+   | `autarquia municipal` | 16 | 4 | |
+   | `empresa municipal` | 18 | 4 | |
+   | `procuradoria geral do municipio` | 22 | 1 | |
+   | `arquivo publico` | 23 | 1 | `wrapLines` |
+   | `conselho municipal de educacao` | 82 | 1 | |
 
-Descriptions sum 9,595 to 8,259 of 9,600 (1,341 free). Name, description and `inputSchema` 36,228 to 34,891 of 50,000.
-Whole list 116,786 to 115,449 of 160,000.
+   No bare `secretaria` or `nucleo` alias.
+2. **No description changes.** `type` is a free string; the `type` description keeps its "e.g." list. The descriptions
+   sum stays 8,259 of `MAX_DESCRIPTIONS_SUM` 9,600 (`test/contracts.test.ts`), name + description + `inputSchema` 34,891
+   of 50,000, the whole list 115,449 of 160,000. No ceiling is raised.
+3. **Left out** (decided in the spec): layers 17, 20, 26 and 27 (duplicates, contracted bodies, no public service) and 24
+   (Enzo). Layer 19 (`ics`, approved) is for a later batch: the spec gives it no batch, aliases or note.
+4. Version 0.95.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.95.0; `docs/tools.md`,
+   `docs/sources.md`, the README City row and `docs/roadmap-1.0.md`. ADR 0005 does not change.
 
 ## Out of scope
 
-- Any change to what a tool returns, to an input or to an `outputSchema`; a new tool.
-- Raising or lowering a ceiling; changing `MAX_PACKED_BYTES`.
-- Publishing: no npm, no MCP Registry, no tag, no merge, no `publish.yml` change.
+Layers 12 to 27 other than the seven; every other batch of the plan (the social, culture, economy, justice and
+environment layers, `tribunal`, the registry line filter, `policia militar` and `corpo de bombeiros`); a new tool or
+host; any change to a description or a ceiling.
 
 ## Check
 
-- `scripts/verify` exits 0.
-- `npm run contracts:update` leaves `git diff test/fixtures/tool-contracts.json` empty.
-- `grep -n '^Approved:' SPEC.md`.
+- `scripts/verify` exit 0.
+- Each new type and alias resolves to its layer; no type points at 17, 20, 24, 26 or 27; the filter and `wrapLines`
+  flags are pinned; a synthetic answer per type keeps an address, hours and a landline and drops a mobile, a non-city
+  e-mail and a named person; the nameLines pin lists the seven.
+- Live, once per type through the built server (the host gate spaces the calls): every answer `ok`, records 1, 17, 4, 4,
+  1, 1 and 1, no hidden-line marker unexplained, no person's name, mobile or non-city e-mail.
+- On a rebuilt `dist` over stdio: descriptions sum, name + description + `inputSchema` and the whole list equal main's;
+  103 types.
