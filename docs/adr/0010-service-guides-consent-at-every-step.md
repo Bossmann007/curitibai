@@ -1,6 +1,6 @@
 # 0010. Guides to services that need a login: the citizen acts, with consent at every step
 
-Status: Accepted (v0.28.0 brief, owner approval 2026-11-24: "sim mas apenas se ele autorizar")
+Status: Accepted (v0.28.0 brief, owner approval 2026-11-24: "sim mas apenas se ele autorizar"). Amended by [ADR 0015](0015-realtime-buses-guide-to-itibus.md): a guide also covers an official live page with no login.
 
 ## Context
 

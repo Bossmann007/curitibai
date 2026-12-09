@@ -2468,6 +2468,20 @@ read and falls back to the Carta step and the Central 156. Used:
   `br.org.curitiba.ici.appcuritiba`. The Lê Digital guide (step 4) asks the citizen to check the seller in the store;
   no store link is given.
 
+ItiBus guide (`itibus`, since 0.120.0, written 2026-12-09; [ADR 0015](adr/0015-realtime-buses-guide-to-itibus.md)): from
+the owner's research of 2026-12-08 (issues 119, 120 and 121 of this repository). This project requested none of these
+pages, and the URBS site refuses non-browser clients, so the guide's `note` says the ItiBus page was not read here.
+Used:
+
+- `https://www.urbs.curitiba.pr.gov.br/itibus`: the official page that shows live buses with no login (two sources
+  agree; undocumented, no licence or terms found). Linked in the guide (step 2), for the citizen to open.
+- The URBS WebService documentation of 2024-11-26
+  (`https://dadosabertos.c3sl.ufpr.br/curitiba/TransporteColetivo/2024-11-26_Documenta%c3%a7%c3%a3o_WEB-SERVICE_%e2%80%93_TRANSPORTE_COLETIVO_DE_CURITIBA.pdf`):
+  vehicles report their position every 2 minutes (one source). The guide gives that figure as the document's, not as
+  ItiBus's refresh rate; the documentation states no rate limit, and its login is personal and non-transferable.
+- `https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde` (2024-10-02):
+  a third-party post that measured about 60 s between updates on the page. Not used in the guide's text.
+
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
 
@@ -3093,7 +3107,7 @@ delimiter, 12 columns (the last is empty because the header ends with `;`), 0 ma
 |---|---|
 | `open_dataset_preview` | File hosts disallow automated access (robots.txt) and the 156 CSV is 137 MB; needs permission or an official API. The 20-row table embedded in portal detail pages also holds individual records (156 tickets with street names; the payroll dataset names people) |
 | `city156_categories`, `city156_stats` | File hosts disallow automated access (robots.txt) and the 156 CSV is 137 MB. Measured: 136,902,324 bytes (2026-11-18 file), ~1 MB/s from the mirror (~140 s) and ~0.4 MB/s from `mid` (>300 s). The 156 API (`api-156.curitiba.pr.gov.br`) is not public. Owner decision (2026-11-19): no permission request will be sent; a person downloads the file and uses `local_csv_summary` |
-| Bus lines, timetables, stops fetched by the server; real-time positions, fares | `www.urbs.curitiba.pr.gov.br` is out of scope (403 to non-browser clients). The URBS WebService redirects to a login page. The export mirror is treated as disallowed. Since v0.8 the bus tools read the exports from local files instead (above) |
+| Bus lines, timetables, stops fetched by the server; real-time positions, fares | `www.urbs.curitiba.pr.gov.br` is out of scope (403 to non-browser clients). The URBS WebService redirects to a login page. The export mirror is treated as disallowed. Since v0.8 the bus tools read the exports from local files instead (above). Since v0.120.0 `city_service_guide` `itibus` gives the official ItiBus link for live positions; the server does not call it |
 | `schools_search`, `markets_fairs_list` | Covered since v0.9 by `city_points_search` (URBS `pois` export: feiras, Câmbio Verde, CMEIs, municipal and state schools and more), with no days or hours for feiras. The other sources are stale (below). Health units moved to the CNES API in v0.2 |
 | `culture_agenda` | Covered since v0.10 by `events_search` (Instituto Municipal de Turismo calendar, local file written by the separate collector), and since v0.17 by `guaira_events` for the Teatro Guaíra (live). The portal's "Eventos PMC" stops in 2022 and the mirror's AgendaPMC in 2024 (below) |
 | Private and non-profit health units | CNES names of non-public units can be people's names (see above) |

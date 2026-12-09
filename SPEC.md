@@ -1,32 +1,38 @@
-# SPEC: v0.119.0 Receita calculator 1.7.3 / V0074 checked against `tax_reform_curitiba`
+# SPEC: v0.120.0 Real-time buses: a guide to the official ItiBus page, no network call
 
-Asked by issue 108, which the monthly `receita-version` workflow opened. The Receita Federal pilot calculator moved
-from app 1.7.2-0d9b30c1 (base V0073, 2026-11-09, regular 1.7.2, simples 1.0.2) to app 1.7.3-a286b4b3 (base V0074,
-2026-11-26, regular 1.7.3, simples 1.0.2). **This change publishes nothing**: no workflow run, no tag, no merge.
-It is merged with main at 44f6a2b (0.118.0), so 0.119.0.
+Asked by the owner's decision of 2026-12-09 in issue 122 (map 118; research in 119, 120, 121): the Curitiba App row
+"Real-time buses" is covered by a guide that gives the official no-login URBS ItiBus link for the citizen to open.
+**This change publishes nothing**: no workflow run, no tag, no merge. It is merged with main at f4bfdd0
+(0.119.0, the Receita check, PR 154), so 0.120.0.
 
 This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier
 versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## Goal
 
-Find out whether 1.7.3 / V0074 changed anything `tax_reform_curitiba` depends on: the 2027+ rates (flagged as simulated),
-the codes, or the answer shape. Record what was compared and when.
+A citizen who asks where a bus is now gets the ItiBus link, a one-line note on where positions come from, and a pointer to
+the timetable tools. CuritibAI calls neither ItiBus, the URBS site nor the URBS WebService (personal, non-transferable
+login; the site refuses non-browser clients). The 1.0 gate row moves from none to guide.
 
 ## Changes
 
-1. `docs/sources.md`, `tax_reform_curitiba` table: a "Checked on 2026-12-09" row with the release diff, the live answers,
-   the rate drift that the public 1.7.3 diff does not contain (cause not verified), and the open item on `aliquotaPropria` / `formaAplicacao`.
-2. `test/taxReform.test.ts`: a federal answer that also carries `aliquotaPropria` and `formaAplicacao` (the shape served
-   on 2026-12-09, with invented values) still gives `cbs_pct` from `aliquotaReferencia`.
-3. Version 0.119.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.119.0.
+1. `city_service_guide` `service` `itibus` (`src/tools/cityServiceGuide.ts`), extending the tool per
+   [ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md): it already links `www.urbs.curitiba.pr.gov.br` through
+   the allowlist and is the tool the scoreboard counts as a guide. 31 tools, unchanged.
+2. [ADR 0015](docs/adr/0015-realtime-buses-guide-to-itibus.md) with the options not chosen; ADR 0010 marked amended.
+3. Rule 1 of `docs/roadmap-1.0.md` counts a guide for an official live page with no login and no open feed or terms.
+4. `docs/tools.md` row Real-time buses: guide. The count comes from `scripts/coverage-report.mjs` (`GUIDE_TERMS` gets
+   `itibus`), never by hand.
+5. Citizen eval q106, q107 answer with the guide; `APP_GAPS` is empty.
+6. Version 0.120.0 in `package.json`, `package-lock.json` and `server.json`; CHANGELOG 0.120.0.
 
 ## Out of scope
 
-Returning `aliquotaPropria` / `formaAplicacao`: that changes the output schema, so it waits for the owner. The tool
-code (its live 2026 rates changed at the source, not here). The calculation `POST`. The NCM list, which was not fetched live.
+A data tool, a call to ItiBus or the URBS WebService, a LAI request to URBS (open questions of 119 and 120), a position
+or arrival time of any bus, the Curitiba App in visitor mode (not verified).
 
 ## Check
 
-- `scripts/verify` exit 0.
-- The new test passes: the tool reads the served shape without a code change, so no test fails before this PR.
+- `scripts/verify` exit 0, with the tools/list byte ceilings of issue 127 still passing (smoke test).
+- The test commit fails before the code (guide missing, eval q106 and q107, the table row); all pass after it.
+- `node scripts/coverage-report.mjs --tools docs/tools.md` prints 17 gated rows, 17 covered.
