@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { InvalidPublishedError, loadFixed, PUBLISHED_ORIGIN, remoteDataEnabled } from "../sources/publishedData.js";
-import { VERSION } from "../version.js";
+import { VERSION } from "../config.js";
 import type { GuideDef, GuideRule } from "./cityServiceGuide.js";
 
 /**

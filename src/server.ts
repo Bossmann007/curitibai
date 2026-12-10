@@ -7,7 +7,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { tools } from "./tools/index.js";
 import { REMOTE_DATA_INVALID, remoteDataSetting } from "./sources/publishedData.js";
 import { READ_ONLY, type ElicitUrlAnswer, type ToolContext } from "./tools/common.js";
-import { VERSION } from "./version.js";
+import { VERSION } from "./config.js";
 import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
 import type { ServerNotification, ServerRequest } from "@modelcontextprotocol/sdk/types.js";
 

@@ -37,8 +37,8 @@ adds about 440 and about 640 Carta services have only the generated guide. The 6
 
 ## Consequences
 
-- PR 1: loader, checks, empty file, no request. PR 2: moves the guides, wires the tool and the fallback, updates
-  `scripts/coverage-report.mjs`; `scripts/guide-parity.mjs` proves every answer is byte for byte as before.
+- PR 1: loader, checks, empty file, no request; the loader is not built (`tsconfig.build.json` exclude) until a module
+  imports it. Then: the move, the tool wiring and fallback, `scripts/coverage-report.mjs`, proved by `guide-parity.mjs`.
 - `city_service_guide` then asks `raw.githubusercontent.com` once an hour at most (the published-data cache).
 - A build from `main` between releases finds the last tag's file, a hash mismatch: generated guides until the release.
 - Every guide PR regenerates the file and the pin, the same "merge main, regenerate" step as the tool contracts.
