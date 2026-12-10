@@ -2488,6 +2488,37 @@ read and falls back to the Carta step and the Central 156. Used:
   `br.org.curitiba.ici.appcuritiba`. The Lê Digital guide (step 4) asks the citizen to check the seller in the store;
   no store link is given.
 
+<a id="procec-guides-alvaras-e-licencas"></a>
+
+PROCEC guides of Alvarás e Licenças (9 guides for 12 Carta services, written 2026-12-09), asked by the
+owner for services of that category reached only by the generated guide. Source: the Prefeitura's PROCEC
+(`https://procec.curitiba.pr.gov.br/`, robots.txt 404), requested by hand on 2026-12-09 with curl, about one request a
+second, with a browser User-Agent; one GET and one POST repeated with curl's default User-Agent got the same answers.
+`/Home/Index/<code>` selects a subject; its public detail, shown before login, comes from the page's own requests
+`/Home/AssuntoPorCodigo` and `POST /Home/InformacaoAssunto`; subject lists from `POST /Home/Temas` and `/Home/Assuntos`.
+The server never contacts PROCEC. Screens after the e-Cidadão login were not seen. Each guide summarizes, in this
+project's own words, the documents and rules its subject's detail lists; fee amounts are not given.
+
+| Guide | PROCEC codes | Carta mapping |
+|---|---|---|
+| `alvara_pj`, `alvara_autonomo` | 6968, 6970 | Carta link carries the code |
+| `taxas_alvara` | 6828 (cancelamento), 6829 (restituição) | Two Carta services; links carry the codes |
+| `calcada` | 6598 (calçada), 6599 (guia rebaixada) | By name (Carta link: PROCEC home) |
+| `mesas_cadeiras` | 6664, 6674 (renovação) | By name; the Plano Massa service (7565, no detail) keeps the generated guide |
+| `remanso` | 6662 | By name |
+| `bloqueio_parcial` | 6996 | By name (no Carta online link) |
+| `guarita` | 7627, 7628 (renovação) | Renewal: link carries 7628; first licence: by name |
+| `comercio_ambulante` | 6745 | Authorization: link carries 6745; the licence service: by name |
+
+Read but deferred by the 400-line pull request limit (CONTRIBUTING.md): quadro de sócios 6888, laudos 7059,
+protetor de passeio 6666, valet 6667, tapume 6665, recuo frontal 6668, arte urbana 7497, Distrito de Mídia 7646 and 7645
+(three Carta services), and the seven street vendor changes. Not written: services on `servicodigital.curitiba.pr.gov.br`
+(robots.txt `Disallow: /`), `cadastrosincronizado` or `cnd-cidadao` (403 to non-browser clients, not worked around) and
+`alvarafuncionamento` (a script page, steps not readable); ETR legal representation and fuel station prior consultation
+(no documents in their detail); the temporary events alvará (its Carta link points to 7794, "Chamamento público - feiras
+e eventos especiais"); food truck (6600) and Plano Massa (7565), no detail returned; Alvará de Publicidade, URBS
+opinions, Certidão IAT and Equipamentos Comerciais (not read); services and section pages with no online link.
+
 Cartão Transporte guide: balance, blocking, QR code (`cartao_transporte`, written 2026-12-09; backlog item
 4 of issue 128). Every URL below was requested once with `curl` (browser User-Agent) on 2026-12-09, or found by web
 search (the search engine's index) when the request was refused:
