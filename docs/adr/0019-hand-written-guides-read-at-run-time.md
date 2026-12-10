@@ -46,11 +46,16 @@ finish them.
   only when no package guide routes the title are the file-only guides tried, ids sorted. A risk guide is bundled, so it
   always answers offline and a file guide can never take its title.
 - File unavailable (remote reading off, network, refused file): the generated guide answers, as if there were no such
-  guide. No "unavailable" notice is possible: without the file the server cannot know a guide existed.
+  guide. No "unavailable" notice is possible: without the file the server cannot know a guide existed. The two paths
+  differ with the file unavailable: a stub (`service: <id>`, or a `carta_id` its package routing matches) refuses
+  `open_step`, never offering a step of another guide under that id; a `carta_id` no package guide routes gives the
+  generated guide, `open_step` included.
 - The 61 guides with a `service` id keep their stub (id, title, routing) as above: those ids are a shipped contract,
   and `service: <id>` with the file unavailable needs the package routing to find the generated guide.
 - Load check, whole file or nothing: every stub id present; any other id must not be a package id or `carta`; no Carta
-  query may fold to zero words (it would route every title; `titleRoutesTo` also skips such a query). The
+  query may fold to zero words (it would route every title; `titleRoutesTo` also skips such a query); every `notFor`
+  and `needs.words` entry must be one folded word (`titleRoutesTo` compares them as written, so "Saúde" or "multa
+  transito" would never match and the coverage report, which folds them, would disagree with the tool). The
   emergency-channel test reads every guide of the file, title and routing words included.
 - Open, Enzo decides: with `open_step` the guide is chosen again; if the file became unavailable (or available) between
   the two calls, the step of that number of the other complete guide for the same service is offered. Not refused: a
@@ -64,7 +69,8 @@ finish them.
 - Contract: `data.service` accepts an id pattern beside the enum, a widening of the published output schema
   (`test/fixtures/tool-contracts.json`).
 - The file cap stays 1 MB (`GUIDES_MAX_BYTES`): at about 3 KB per guide (the 10 moved guides average 3.3 KB) it holds
-  about 320 guides. Finishing all 769 needs shorter guides or a decision on that cap; it is not raised here.
+  about 320 guides. Finishing all 769 needs shorter guides or a decision on that cap; it is not raised here. A test
+  fails when the committed file passes 90% of the cap, before the whole file would be refused.
 
 ## Threats
 

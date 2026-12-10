@@ -33,6 +33,8 @@ describe("guides/guides.json as committed", () => {
     const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
     expect(remote.GUIDES_URL).toBe(`https://raw.githubusercontent.com/Bossmann007/curitibai/refs/tags/v${version}/guides/guides.json`);
     expect(ALLOWED_HOSTS).toContain(new URL(remote.GUIDES_URL).hostname);
+    // Margin before the whole-file cap refuses every guide (docs/adr/0019).
+    expect(Buffer.byteLength(committed, "utf8")).toBeLessThanOrEqual(remote.GUIDES_MAX_BYTES * 0.9);
   });
 
   it("holds every stub id with the stub's title and routing, other ids file-only, none naming an emergency channel", () => {
@@ -82,6 +84,11 @@ describe("parseGuidesFile refuses the whole file", () => {
     expect(parse({ remote_demo: { ...demo(), extra: 1 } })).toBeNull();
     expect(parse({ remote_demo: { ...demo(), carta: [["remoto"], []] } })).toBeNull();
     expect(parse({ remote_demo: { ...demo(), carta: [["-"]] } })).toBeNull();
+    expect(parse({ remote_demo: { ...demo(), notFor: ["saude"], needs: { words: ["sms"], bare: [] } } })).not.toBeNull();
+    expect(parse({ remote_demo: { ...demo(), notFor: ["Saúde"] } })).toBeNull();
+    expect(parse({ remote_demo: { ...demo(), notFor: ["multa transito"] } })).toBeNull();
+    expect(parse({ remote_demo: { ...demo(), needs: { words: ["Saúde"], bare: [] } } })).toBeNull();
+    expect(parse({ remote_demo: { ...demo(), needs: { words: ["receber sms"], bare: [] } } })).toBeNull();
     expect(parse(JSON.parse(`{"__proto__": ${JSON.stringify(demo())}}`) as Record<string, unknown>, [])).toBeNull();
     expect(parse({ remote_demo: { ...demo(), what: "a\u202eb" } })).toBeNull();
   });
