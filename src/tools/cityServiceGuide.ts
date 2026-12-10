@@ -216,6 +216,12 @@ const SEND_156_REQUEST: StepDef = {
   consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
 };
 
+export const GUIDE_CARTAO_TRANSPORTE_CHECKED_AT = "2026-12-09";
+export const URBS_CARTAO_TRANSPORTE_URL = "https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/";
+export const URBS_SBE_URL = "https://sbe.curitiba.pr.gov.br/sbe-web/";
+export const CURITIBA_APP_TRANSPORT_NEWS_URL =
+  "https://www.curitiba.pr.gov.br/noticias/curitiba-app-traz-inovacoes-na-area-do-transporte-e-facilita-vida-dos-passageiros/82605";
+
 export const GUIDES = {
   "156": {
     title: "Central 156: pedido, informação, denúncia ou elogio",
@@ -276,18 +282,60 @@ export const GUIDES = {
     ],
   },
   cartao_transporte: {
-    title: "Cartão Transporte: cartão e créditos",
-    what: "Cartão do transporte coletivo de Curitiba. A página oficial do serviço diz onde fazer cada coisa.",
+    title: "Cartão Transporte: saldo, bloqueio, QR code e créditos",
+    what:
+      "Cartão do transporte coletivo de Curitiba. Este guia leva o cidadão às páginas oficiais da URBS para ver o saldo, " +
+      "bloquear um cartão perdido ou roubado e conferir se há QR code ou bilhete digital, além de créditos. A página " +
+      "oficial do serviço diz onde fazer cada coisa; o CuritibAI não vê saldo nem bloqueia cartão.",
     carta: [["cartao", "transporte"]],
+    fromWebSearchAt: GUIDE_CARTAO_TRANSPORTE_CHECKED_AT,
+    note:
+      "Guide note (cartao_transporte): the URBS pages and the Prefeitura news linked here answer 403 to non-browser " +
+      "clients and were not read; they were found by web search on " + GUIDE_CARTAO_TRANSPORTE_CHECKED_AT + ". Only the SBE login page " +
+      "was read: it asks for login (CPF) and password, links a sign-up and password recovery, and warns that credits " +
+      "expire one year after purchase, that internet purchases are released up to 72 hours after payment and that " +
+      "credits must be loaded at a validator within 60 days. The balance screen is behind that login and was not seen. " +
+      "From search results of official pages (not read, some years old; confirm on the page): the balance and the latest " +
+      "credits are checked with the CPF registered in the SBE; a lost or stolen card is blocked by phone 156, in the " +
+      "Curitiba 156 app or in person at a URBS service point with a photo ID; an anonymous (avulso) card cannot be blocked; " +
+      "a replacement card has a fee. Fees, deadlines, refunds and current channels were not verified: promise none of " +
+      "them. No official page read or found confirms a QR code or digital ticket for boarding with the Cartão Transporte: " +
+      "never say the feature exists. ",
     steps: [
       FIRST_STEP,
       CARTA_PAGE,
       {
-        action: "Abrir o site da URBS e procurar ali o Cartão Transporte.",
+        action:
+          "Abrir a página do Cartão Transporte no site da URBS e procurar ali o que o cidadão quer: saldo, bloqueio de " +
+          "cartão perdido ou roubado, QR code ou créditos.",
         consent: "Abrir www.urbs.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
-        link: { fixed: "https://www.urbs.curitiba.pr.gov.br/" },
+        link: { fixed: URBS_CARTAO_TRANSPORTE_URL },
+      },
+      {
+        action:
+          "Saldo (não verificado: a tela de saldo fica atrás do login e não foi vista): abrir o SBE, o Sistema de " +
+          "Bilhetagem Eletrônica da URBS, para procurar o saldo e os últimos créditos do cartão cadastrado com o CPF do cidadão.",
+        consent: "Abrir sbe.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado nesta etapa.",
+        link: { fixed: URBS_SBE_URL },
       },
       LOGIN_IF_ASKED,
+      {
+        action:
+          "Bloqueio de cartão perdido ou roubado (não verificado: os canais, como o telefone 156, o app Curitiba 156 ou um " +
+          "posto da URBS, vêm de resumos de busca que não foram abertos): o cidadão pede o bloqueio pelo canal que a página " +
+          "da URBS (passo 3) indicar. Não prometer prazo, reembolso nem valor.",
+        consent:
+          "O cidadão pede o bloqueio por conta própria, no canal oficial. Ele mesmo informa e mostra o que o canal pedir; " +
+          "o assistente não liga, não digita e não envia documento.",
+        types: ["dados e documento que o canal oficial pedir"],
+      },
+      {
+        action:
+          "QR code ou bilhete digital: abrir a notícia oficial do Curitiba App sobre transporte e conferir o que o app " +
+          "oferece. Nenhuma página oficial lida confirma QR code ou bilhete digital no Cartão Transporte; não afirmar que existe.",
+        consent: "Abrir www.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: CURITIBA_APP_TRANSPORT_NEWS_URL },
+      },
       {
         action: "Informar no site oficial os dados do cartão, se o serviço pedir.",
         consent: "O cidadão digita no site oficial os dados do cartão que o site pedir. Nada é pago nesta etapa.",
