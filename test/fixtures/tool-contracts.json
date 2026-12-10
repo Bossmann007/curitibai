@@ -3574,6 +3574,262 @@
     }
   },
   {
+    "name": "grocery_prices",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "Words that must all be in the product description (accents and case ignored).",
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "product_id": {
+          "description": "Exact id_produto. Give query, product_id or both.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "chain": {
+          "description": "Words that must all be in the chain name (rede).",
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "address": {
+          "description": "Words that must all be in the store address, e.g. a street or bairro.",
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "days": {
+          "default": 7,
+          "description": "Survey days to read, ending at the newest file's date.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 14
+        },
+        "limit": {
+          "default": 10,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "offset": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "rows": {
+                    "type": "integer"
+                  },
+                  "skipped": {
+                    "type": "integer"
+                  },
+                  "problem": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "file",
+                  "date",
+                  "rows",
+                  "skipped",
+                  "problem"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "newest_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "total": {
+              "type": "integer"
+            },
+            "products_matched": {
+              "type": "integer"
+            },
+            "products": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "product_id": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "offers": {
+                    "type": "integer"
+                  },
+                  "min_price": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "product_id",
+                  "description",
+                  "offers",
+                  "min_price"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "offers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "product_id": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "category_code": {
+                    "type": "string"
+                  },
+                  "chain": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "survey_date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "regular": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "promotion": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "loyalty": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "wholesale": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "wholesale_min_qty": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "lowest": {
+                    "type": "number"
+                  },
+                  "lowest_kind": {
+                    "type": "string",
+                    "enum": [
+                      "regular",
+                      "promotion",
+                      "loyalty",
+                      "wholesale"
+                    ]
+                  }
+                },
+                "required": [
+                  "product_id",
+                  "description",
+                  "category_code",
+                  "chain",
+                  "address",
+                  "survey_date",
+                  "regular",
+                  "promotion",
+                  "loyalty",
+                  "wholesale",
+                  "wholesale_min_qty",
+                  "lowest",
+                  "lowest_kind"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "files",
+            "newest_date",
+            "total",
+            "products_matched",
+            "products",
+            "offers"
+          ],
+          "additionalProperties": false
+        },
+        "source": {
+          "type": "string",
+          "const": "local_file"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "license_note": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "data",
+        "source",
+        "source_url",
+        "checked_at",
+        "license_note",
+        "note"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "guaira_events",
     "inputSchema": {
       "type": "object",
