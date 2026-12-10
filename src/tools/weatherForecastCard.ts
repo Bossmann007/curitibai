@@ -1,13 +1,7 @@
 /**
- * MCP Apps card for weather_forecast (extension io.modelcontextprotocol/ui, spec 2026-01-26). A host that supports MCP
- * Apps reads this one fixed resource and renders it in a sandboxed iframe; other hosts only see the tool's text output,
- * which this card never changes. The HTML is a constant: no source data or argument is ever put into it, and
- * resources/read returns the same bytes every time. Source data reaches it only at run time, through the host's
- * ui/notifications/tool-result message, and is written with textContent alone.
- *
- * The card is a third output channel of this server (after content and structuredContent). It has no network: the CSP
- * below allows no fetch, image, frame or form, and the tool declares no `_meta.ui.csp`. Any future `_meta.ui.csp`
- * domain must be an exact member of ALLOWED_HOSTS in src/config.ts (no wildcard, no CDN), with an ADR.
+ * The weather_forecast MCP Apps card is a third output channel (after content and structuredContent). It has no
+ * network: the CSP below allows no fetch, image, frame or form, and the tool declares no `_meta.ui.csp`. Any future
+ * `_meta.ui.csp` domain must be an exact member of ALLOWED_HOSTS in src/config.ts (no wildcard, no CDN), with an ADR.
  *
  * postMessage targetOrigin is "*": the View runs inside the host's sandbox proxy, whose origin the View cannot know,
  * and the spec gives no target origin for Views. The card only sends its own handshake and its size, never data.
@@ -23,10 +17,11 @@ function send(m,p,id){var o={jsonrpc:"2.0",method:m,params:p};if(id)o.id=id;P.po
 function el(t,c,x){var e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function str(v){return v===null||typeof v==="string"}
 function num(v){return v===null||(typeof v==="number"&&isFinite(v))}
+function all(l,f){if(!Array.isArray(l))return false;for(var i=0;i<l.length;i++)if(!f(l[i]))return false;return true}
 function obj(v){return v!==null&&typeof v==="object"&&!Array.isArray(v)}
 var PER={morning:["Manh\u00e3","pl m"],afternoon:["Tarde","pl a"],night:["Noite","pl n"],whole_day:["Dia todo","pl w"]};
 function okP(p){return obj(p)&&typeof p.period==="string"&&str(p.summary)&&num(p.temp_min_c)&&num(p.temp_max_c)&&num(p.humidity_min_pct)&&num(p.humidity_max_pct)&&str(p.wind_direction)&&str(p.wind_intensity)&&str(p.sunrise)&&str(p.sunset)}
-function okD(d){return obj(d)&&typeof d.date==="string"&&str(d.weekday)&&Array.isArray(d.periods)&&d.periods.every(okP)}
+function okD(d){return obj(d)&&typeof d.date==="string"&&str(d.weekday)&&all(d.periods,okP)}
 function size(){var w=D.getElementById("w");send("ui/notifications/size-changed",{width:w.offsetWidth,height:w.offsetHeight})}
 function txt(e,v){if(v!==null)e.appendChild(el("bdi","",v));return e}
 function deg(v){return v===null?"\u2013":v+"\u00b0"}
@@ -46,13 +41,12 @@ if(!ready){if(m.id===1&&!("method" in m)&&obj(m.result)){ready=1;var h=m.result.
 if(m.method!=="ui/notifications/tool-result"||"id" in m||!obj(m.params))return;
 var p=m.params;if(p.isError===true)return show([el("p","e","Previs\u00e3o indispon\u00edvel agora. Tente de novo mais tarde.")]);
 var s=p.structuredContent;if(!obj(s)||!obj(s.data)||typeof s.fetched_at!=="string"||typeof s.source_url!=="string")return;
-var ds=s.data.days;if(!Array.isArray(ds)||!ds.every(okD))return;
-D.getElementById("f").textContent=s.fetched_at;D.getElementById("u").textContent=s.source_url;
-var out=[];for(var i=0;i<ds.length;i++)out.push(day(ds[i]));show(out)});
+var ds=s.data.days;if(!all(ds,okD))return;
+var out=[];for(var i=0;i<ds.length;i++)out.push(day(ds[i]));
+D.getElementById("f").textContent=s.fetched_at;D.getElementById("u").textContent=s.source_url;show(out)});
 send("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"curitibai-weather-card",version:"1.0.0"},appCapabilities:{}},1)})()`;
 
-/** sha256 of SCRIPT, base64, for the CSP; test/weatherForecastCard.test.ts recomputes it. */
-const SCRIPT_SHA256 = "O1qen4Qf6xvqN+liux59hrStkSv7W3g+Onlj8CIg1p0=";
+const SCRIPT_SHA256 = "eZThnNhLgnyHyHKRJrfUWFPGoojMZtDD0l0X6e1N56Q=";
 
 const CSP =
   `default-src 'none'; script-src 'sha256-${SCRIPT_SHA256}'; style-src 'unsafe-inline'; img-src 'none'; ` +
@@ -69,11 +63,10 @@ const STYLE =
   ".p{display:grid;grid-template-columns:5.6em 1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--ln)}h2+.p{border-top:0}" +
   ".pl{justify-self:start;align-self:start;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--x);color:var(--xf)}" +
   ".m{background:var(--m);color:var(--mf)}.a{background:var(--a);color:var(--af)}.n{background:var(--n);color:var(--nf)}.w{background:var(--w);color:var(--wf)}" +
-  ".sm{max-height:9em;overflow:auto}.tp{white-space:nowrap;text-align:right}.tp b{font-size:16px}.tp i{font-style:normal;color:var(--mu);margin-left:6px}" +
+  ".sm,.mt,.pl,h2,footer p{max-height:9em;overflow:auto}.tp{white-space:nowrap;text-align:right}.tp b{font-size:16px}.tp i{font-style:normal;color:var(--mu);margin-left:6px}" +
   ".mt{grid-column:2/-1;color:var(--mu);font-size:12.5px}bdi{unicode-bidi:isolate;overflow-wrap:anywhere;white-space:pre-wrap}" +
   ".e{color:var(--mu)}footer{color:var(--mu);font-size:12px;padding:2px 2px 0}footer p{margin:0 0 4px}";
 
-/** The whole card. Exported for the tests and the resource; never built from data. */
 export const WEATHER_CARD_HTML =
   `<!doctype html><html lang="pt-BR"><head><meta http-equiv="Content-Security-Policy" content="${CSP}">` +
   '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +

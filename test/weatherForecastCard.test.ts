@@ -6,8 +6,7 @@ import { connectClient, inmetRoutes, stubFetch } from "./helpers.js";
 
 const sha256 = (s: string, enc: "hex" | "base64" = "hex") => createHash("sha256").update(s, "utf8").digest(enc);
 
-/** sha256 of the card as committed; any change to the HTML must update this on purpose. */
-const CARD_SHA256 = "2338e88a0cb59ff351edce20f160a026512281356c57d0450d8257f6798278ff";
+const CARD_SHA256 = "1c7feb9eb343aa1e65f1b5f7203f95d82c5dca1472af124f9ca1e5e89fcd8da1";
 const CSP_META =
   `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${"HASH"}'; ` +
   "style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'\">";
@@ -20,8 +19,6 @@ const scriptOf = (html: string) => {
   expect(parts).toHaveLength(2);
   return parts[1]!.slice(0, parts[1]!.indexOf("</script>"));
 };
-
-// --- A DOM stub that only knows what the card may use: any other property read or write throws. ---------------------
 
 interface StubNode {
   tag: string;
@@ -100,7 +97,6 @@ function makeElement(tag: string): { node: StubNode; el: object } {
 const nodes = new WeakMap<object, StubNode>();
 
 interface Card {
-  /** Delivers a message as if posted by `source` (default: the parent). */
   deliver(data: unknown, source?: unknown): void;
   sent: { method?: string; params?: unknown; id?: unknown }[];
   root: StubNode;
@@ -185,8 +181,6 @@ function bdiTexts(n: StubNode): string[] {
   return out;
 }
 
-// --- Tests ------------------------------------------------------------------------------------------------------------
-
 describe("weather_forecast card: resource (R1, R2)", () => {
   it("R1: resources/read returns the same fixed bytes every time, also after a hostile call", async () => {
     const client = await connectClient();
@@ -247,7 +241,8 @@ describe("weather_forecast card: static HTML (R3, R4, R5, R6, R7, R10, R11)", ()
       "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval", "new Function", "Function(", "setAttribute",
       "srcdoc", "style.", "tools/call", "resources/read", "ui/message", "ui/update-model-context", "ui/open-link",
       "ui/request-display-mode", "notifications/message", "localStorage", "sessionStorage", "cookie", "indexedDB",
-      "variables", "fonts", "locale", "timeZone", "userAgent", "tool-input", "onclick", "<a",
+      "variables", "fonts", "locale", "timeZone", "userAgent", "tool-input", "onclick", "<a", "location", "open(", "fetch(",
+      "XMLHttpRequest", "WebSocket", "navigator", "import(",
     ];
     for (const bad of deny) expect(WEATHER_CARD_HTML, bad).not.toContain(bad);
   });
@@ -315,7 +310,6 @@ describe("weather_forecast card: script under a DOM stub (R5, R7, R9, R10, R15)"
       if (n.className !== "") expect(CLASSES.has(n.className), n.className).toBe(true);
       expect(TAGS.has(n.tag) || ["#text", "html", "w", "d", "f", "u"].includes(n.tag), n.tag).toBe(true);
     });
-    // An unknown period gets the neutral pill, its name shown as text.
     const pills: string[] = [];
     walk(card.root, (n) => {
       if (n.className.startsWith("pl")) pills.push(`${n.className}|${textOf(n)}`);
@@ -336,11 +330,9 @@ describe("weather_forecast card: script under a DOM stub (R5, R7, R9, R10, R15)"
 
   it("R9: ignores other sources, early or wrong messages, and any field of the wrong type, silently", async () => {
     const res = await forecastResult(3);
-    // Before the handshake completes, a tool-result is ignored.
     const early = loadCard();
     early.deliver(toolResult(res));
     expect(early.root.kids).toHaveLength(0);
-    // A message whose source is not window.parent is ignored, even the init result.
     const foreign = loadCard();
     foreign.deliver(initResult("dark"), { other: true });
     expect(foreign.sent).toHaveLength(1);
@@ -370,10 +362,13 @@ describe("weather_forecast card: script under a DOM stub (R5, R7, R9, R10, R15)"
       broken((c) => ((c as unknown as Record<string, unknown>).fetched_at = 1)),
       broken((c) => ((c as unknown as Record<string, unknown>).source_url = null)),
       broken((c) => ((c.data as unknown as Record<string, unknown>).days = {})),
+      broken((c) => (c.data.days.length = 4)),
+      broken((c) => ((c.data.days[0]!.periods as unknown[]).length = 4)),
     ];
     const card = readyCard();
     for (const m of bad) expect(() => card.deliver(m)).not.toThrow();
     expect(textOf(card.root)).toBe("");
+    expect(textOf(card.byId.f!)).toBe("");
     expect(card.sent.map((m) => m.method)).toEqual(["ui/initialize", "ui/notifications/initialized", "ui/notifications/size-changed"]);
   });
 
@@ -390,8 +385,7 @@ describe("weather_forecast card: script under a DOM stub (R5, R7, R9, R10, R15)"
 });
 
 describe("weather_forecast text output (R12)", () => {
-  // sha256 of {content, structuredContent, isError} as JSON with fetched_at replaced, captured on 0.128.0 before the card.
-  const BEFORE: Record<number, string> = {
+  const TEXT_OUTPUT_SHA256_V0_128_0: Record<number, string> = {
     3: "af405fdbbc4a5e7220b84483d99ceea23c9cec92200aaa8c92f08d826551cb76",
     5: "ef5c8c3595aaf5b37a4c007fd3f2307279daf4fc17ffd6f68399a218dbfee860",
   };
@@ -400,7 +394,7 @@ describe("weather_forecast text output (R12)", () => {
     const fetchedAt = (res.structuredContent as { fetched_at: string }).fetched_at;
     const wire = JSON.stringify({ content: res.content, structuredContent: res.structuredContent, isError: res.isError });
     expect(wire).toContain(fetchedAt);
-    expect(sha256(wire.replaceAll(fetchedAt, "<fetched_at>"))).toBe(BEFORE[days]);
+    expect(sha256(wire.replaceAll(fetchedAt, "<fetched_at>"))).toBe(TEXT_OUTPUT_SHA256_V0_128_0[days]);
     expect(res._meta).toBeUndefined();
   });
 });
