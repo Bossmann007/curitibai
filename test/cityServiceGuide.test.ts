@@ -1046,7 +1046,7 @@ describe("Emprega Curitiba and Frequência escolar guides", () => {
 
   it("Emprega: promises no vacancy, names what was and was not read, and the Sine pointer is a tool that exists", async () => {
     const o = await guide("emprega_curitiba");
-    const sine = allSteps(o).find((s) => /Sine Municipal/.test(s.action))!;
+    const sine = allSteps(o).find((s) => /city_facilities_search/.test(s.action))!;
     expect(sine).toMatchObject({ needs_consent: false, url: null });
     expect(sine.action).toMatch(/city_facilities_search.*"sine" ou "liceu de oficios"/);
     expect(o.data.what).toMatch(/cursos gratuitos, segundo o portal/);
