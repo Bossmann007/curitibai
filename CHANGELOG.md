@@ -2,34 +2,12 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.124.0 - 2026-12-09
+## 0.126.0 - 2026-12-09
 
-Backlog item 11 of issue 128 (owner accepted the whole backlog): `city_service_guide` gets the `iss` service, a guide to how
-a service provider in Curitiba issues the ISS payment slip (DAM) in the official ISS Curitiba system and pays it. The
-citizen acts and pays (ADR 0010); no network call is added. 31 tools. Publishes nothing. (0.121.0 to 0.123.0 are other
-threads' versions of the same backlog; this one is merged with main at `1a08b97`, 0.121.0, and keeps 0.124.0.)
-
-- `src/tools/cityServiceGuide.ts`: guide `iss`, a new entry right after `iptu` (a new service, not iptu extended: another
-  system, login and fields; ADR 0005). 7 steps: the usual first step; the Prefeitura's "Guia rápido - Aba Emissão de DAM's
-  2025" PDF (`mid.curitiba.pr.gov.br/2025/00461106.pdf`); the ISS Curitiba page
-  (`isscuritiba.curitiba.pr.gov.br/iss/default.aspx`); its own login (not e-Cidadão); the DAM type and period; issuing the
-  DAM, with the rule to pay only one issued there, never one received by message; the shared `PAY` step unchanged. Carta
-  words `["iss", "dam"]`, narrow so the other ISS titles do not route here. Tool description unchanged;
-  `test/fixtures/tool-contracts.json` regenerated (the `service` enum). tools/list: 38,186 of 50,000 bytes (name,
-  description, inputSchema) and 126,456 of 160,000 (whole list), from the smoke test.
-- **PIX is not confirmed by any official page read.** The Prefeitura's PDFs and the ISS Curitiba page have no mention of
-  PIX; the only one found is the Curitiba App's store release note of 2024 (not linked, not checked in the app). The guide
-  says the citizen pays by PIX if the DAM or the app offers it, else at the bank, and its `note` says so. The service pages on
-  `www.curitiba.pr.gov.br` answered 403 and were not read; ISS fixo, parcelamento and the NFS-e emission are not covered
-  (`docs/sources.md`).
-- `scripts/coverage-report.mjs`: only `GUIDE_TERMS` changed (`iss`); 17 gated rows, 17 covered, as before. `docs/tools.md`
-  and README rows; `docs/sources.md` lists what was read and what was not.
-- Citizen eval: q160 and q161 answer with the guide; the bank answers 158 of 160 questions, the 2 gaps are other cities.
-- Tests (written first, 11 failing before the code): the two links and their consent, the provider's own login and DAM
-  fields typed only on the site, the unchanged PAY step, no PIX promise and no dates or percentages, the
-  "pay only a DAM issued there" rule, `open_step` accept and decline, a bad-input case (a step with no link, an
-  out-of-range step, an unknown service, `service` with `carta_id`), the licence envelope, the narrow Carta words, a Carta
-  copy with no ISS service.
+Feature PRs stop changing the version: each adds `changes/<branch>.md` (CHANGELOG entry and spec); a release PR made by
+`scripts/release.mjs` writes the version, the CHANGELOG heading and `SPEC.md`
+([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md), accepted by Enzo 2026-12-09; ADR 0006 amended). `--check` is a
+new `scripts/verify` step; `scripts/pr-size.mjs` skips lines deleted under `changes/`. Same tools. Publishes nothing.
 
 ## 0.121.0 - 2026-12-09
 

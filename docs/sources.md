@@ -2482,7 +2482,7 @@ Used:
 - `https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde` (2024-10-02):
   a third-party post that measured about 60 s between updates on the page. Not used in the guide's text.
 
-ISS guide (`iss`, since 0.124.0, written 2026-12-09; backlog item 11 of issue 128). Read with `curl` on 2026-12-09 (the
+ISS guide (`iss`, written 2026-12-09; backlog item 11 of issue 128). Read with `curl` on 2026-12-09 (the
 server never contacts these hosts):
 
 - `https://mid.curitiba.pr.gov.br/2025/00461106.pdf` ("Guia rápido - Aba Emissão de DAM's 2025", Secretaria Municipal de

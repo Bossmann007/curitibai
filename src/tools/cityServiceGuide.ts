@@ -185,11 +185,8 @@ export const GUIDES_0_120_CHECKED_AT = "2026-12-08";
 /** URBS's ItiBus, the official page with the buses' live positions and no login; never opened by this project. */
 export const ITIBUS_URL = "https://www.urbs.curitiba.pr.gov.br/itibus";
 
-/** Date of the reading of the ISS Curitiba pages and PDFs the ISS guide was written from (since 0.124.0). */
-export const GUIDES_0_124_CHECKED_AT = "2026-12-09";
-/** The Prefeitura's "Guia rápido - Aba Emissão de DAM's 2025" (PDF), read 2026-12-09: the DAM types and their fields. */
+export const ISS_GUIDE_CHECKED_AT = "2026-12-09";
 export const ISS_DAM_QUICK_GUIDE_URL = "https://mid.curitiba.pr.gov.br/2025/00461106.pdf";
-/** Login page of the ISS Curitiba system, as the Prefeitura's NFS-e manual gives it; its own login. Fetched once on 2026-12-09 (HTTP 200); never logged into. */
 export const ISS_CURITIBA_URL = "https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx";
 
 const OPEN_156: StepDef = {
@@ -278,7 +275,6 @@ export const GUIDES = {
       PAY,
     ],
   },
-  // A new service, not iptu extended (ADR 0005): another system, login and fields (ISS Curitiba, not the IPTU service).
   iss: {
     title: "ISS: emitir o DAM e pagar (prestador de serviço)",
     what:
@@ -286,13 +282,11 @@ export const GUIDES = {
       "sistema ISS Curitiba, na aba \"Emissão DAM's\" (o DAM NFS-e é o das notas fiscais de serviço eletrônicas). O " +
       "cidadão emite e paga; o CuritibAI não consulta o sistema nem tem valor, vencimento ou desconto. Se o DAM " +
       "trouxer PIX, ele paga por PIX no app do banco; nenhuma página oficial lida confirma isso.",
-    // Narrow on purpose: the Carta has several ISS titles (FAQ, tomador, sem inscrição, acesso ao sistema); only the
-    // one that names the DAM routes here.
     carta: [["iss", "dam"]],
     fromDocument: {
-      checkedAt: GUIDES_0_124_CHECKED_AT,
+      checkedAt: ISS_GUIDE_CHECKED_AT,
       licenseNote:
-        "Guide written by this project on " + GUIDES_0_124_CHECKED_AT + " in its own words from the Prefeitura's " +
+        "Guide written by this project on " + ISS_GUIDE_CHECKED_AT + " in its own words from the Prefeitura's " +
         "\"Guia rápido - Aba Emissão de DAM's 2025\" (mid.curitiba.pr.gov.br/2025/00461106.pdf), its NFS-e manual " +
         "and the ISS Curitiba login page, all read that day. ",
     },
@@ -341,7 +335,13 @@ export const GUIDES = {
           "mesmo no ISS Curitiba, nunca um recebido por mensagem, e-mail ou WhatsApp.",
         consent: "Emitir o DAM no site oficial. Só se o cidadão confirmar.",
       },
-      PAY,
+      {
+        action: "Pagar o DAM, se houver valor a pagar.",
+        consent:
+          "O cidadão paga por conta própria, no banco ou no app do banco; se o DAM trouxer PIX, também por PIX. O " +
+          "assistente nunca digita dados de cartão, senha de banco ou código PIX.",
+        types: ["dados de pagamento, só no banco"],
+      },
     ],
   },
   cartao_transporte: {

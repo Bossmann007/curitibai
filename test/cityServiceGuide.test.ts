@@ -1013,7 +1013,7 @@ describe("ItiBus guide (since 0.120.0, ADR 0015)", () => {
 });
 
 
-describe("ISS guide: the service provider's DAM and payment (since 0.124.0)", () => {
+describe("ISS guide: the service provider's DAM and payment", () => {
   const SITE = "https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx";
   const QUICK_GUIDE = "https://mid.curitiba.pr.gov.br/2025/00461106.pdf";
   async function iss(openStep?: number, catalog: typeof CATALOG | null = null) {
@@ -1040,17 +1040,17 @@ describe("ISS guide: the service provider's DAM and payment (since 0.124.0)", ()
     expect(typed).toMatch(/usuário e senha do ISS Curitiba/);
     expect(typed).toMatch(/ano do exercício e mês/);
     expect(typed).toMatch(/Inscrição Municipal/);
-    // ISS Curitiba has its own login: the e-Cidadão step must not be reused.
     expect(allSteps(o).some((s) => /e-Cidadão/.test(s.consent ?? ""))).toBe(false);
     expect(allSteps(o)[0]).toMatchObject({ needs_consent: false, url: null });
     expect(allSteps(o)[0]!.action).toMatch(/Não peça nesta conversa/);
   });
 
-  it("reuses the PAY step and never has the assistant type PIX codes, card or bank data", async () => {
+  it("has its own pay step with PIX only if the DAM brings it, and the assistant never types PIX codes, card or bank data", async () => {
     const o = await iss();
     const pay = allSteps(o).at(-1)!;
     expect(pay).toMatchObject({ needs_consent: true, url: null, citizen_types_on_site: ["dados de pagamento, só no banco"] });
-    expect(pay.consent).toMatch(/PIX/);
+    expect(pay.consent).toMatch(/se o DAM trouxer PIX, também por PIX/);
+    expect(pay.consent).not.toMatch(/no banco, no app do banco ou por PIX/);
     expect(pay.consent).toMatch(/O assistente nunca digita dados de cartão, senha de banco ou código PIX/);
   });
 
