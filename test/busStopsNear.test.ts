@@ -311,7 +311,7 @@ describe("bus_stops_near without the URBS export (GeoCuritiba layer)", () => {
   it("line_code without the export is data_not_available, with no request", async () => {
     const calls = stubFetch(layerRoutes());
     const res = await layerCall({ near: CENTRE, line_code: "901" });
-    expect(errorOf(res)).toMatchObject({ error: "data_not_available" });
+    expect(errorOf(res)).toMatchObject({ error: "data_not_available", message: expect.stringMatching(/^Official source: city_service_guide with service "itibus"/) });
     expect(calls).toHaveLength(0);
   });
 

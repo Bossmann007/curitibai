@@ -211,6 +211,17 @@ describe("city_points_search", () => {
     expect((await call({ near: { lat: 91, lon: 0 } })).isError).toBe(true);
   });
 
+  it("on a plain install a health category, or none, keeps 192 and 193; another category does not", async () => {
+    for (const args of [{ category: "urgent_care" }, {}]) {
+      const err = errorOf(await call(args, "")) as { error: string; message: string };
+      expect(err.error).toBe("data_not_available");
+      expect(err.message).toMatch(/^Official source: .*192 \(SAMU\).*193 \(Corpo de Bombeiros\)/);
+    }
+    const school = errorOf(await call({ category: "municipal_school" }, "")) as { message: string };
+    expect(school.message).toMatch(/^Official source: /);
+    expect(school.message).not.toMatch(/192|193/);
+  });
+
   it("data_not_available without the file; invalid_data over 5% invalid rows, with the fallback", async () => {
     expect(errorOf(await call({}, undefined))).toMatchObject({ error: "data_not_available" });
     const missing = errorOf(await call({})) as { message: string };
