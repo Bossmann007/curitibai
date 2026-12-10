@@ -34,7 +34,7 @@ adds about 440 and about 640 Carta services have only the generated guide. The 6
 Measured on v0.128.0 (244,319 packed bytes, `tools/list` 131,989 of 160,000) by adding N stub entries built from real
 Carta titles: each stub costs about 37 packed bytes and about 105 bytes of `tools/list` (its id sits in the input enum,
 the output enum and `available_guides`). With 4,000 bytes kept spare about 99 more stubs fit the pack; `scripts/smoke.mjs`
-fails near 266 whatever the pack does. After PR #189 `main` packs 247,578: about 6 stubs fit with that spare, 114 with none. About 640 services have only the generated guide, so a stub per guide cannot
+fails near 266 whatever the pack does. After PR #189 `main` packs 247,578: about 11 stubs fit with that spare, 119 with none. About 640 services have only the generated guide, so a stub per guide cannot
 finish them.
 
 - A non-risk guide added from now on lives only in `guides/guides.json`: its id, title and Carta routing (`carta`,
@@ -49,13 +49,18 @@ finish them.
   guide. No "unavailable" notice is possible: without the file the server cannot know a guide existed.
 - The 61 guides with a `service` id keep their stub (id, title, routing) as above: those ids are a shipped contract,
   and `service: <id>` with the file unavailable needs the package routing to find the generated guide.
-- Load check, whole file or nothing: every stub id present; any other id must not be a package id or `carta`. The
+- Load check, whole file or nothing: every stub id present; any other id must not be a package id or `carta`; no Carta
+  query may fold to zero words (it would route every title; `titleRoutesTo` also skips such a query). The
   emergency-channel test reads every guide of the file, title and routing words included.
-- Residual, accepted: with `open_step` the guide is chosen again; if the file became unavailable (or available) between
+- Open, Enzo decides: with `open_step` the guide is chosen again; if the file became unavailable (or available) between
   the two calls, the step of that number of the other complete guide for the same service is offered. Not refused: a
   refusal would also stop every generated guide's `open_step` while the file is missing (a build between releases).
   The consent prompt names the guide (`guia "<title>"` or the generated guide), the host and that step's consent
-  text, and the answer's `data.service` says which guide; nothing opens without that approval.
+  text, and the answer's `data.service` says which guide; nothing opens without that approval. A narrower option:
+  keep a file that validated once for the life of the process (the pin is fixed per version), which removes the
+  available-to-unavailable direction only.
+- Waiting: the package routing never waits on the network; a `carta_id` call that no package guide routes waits for the
+  file (up to 3 s, a failure remembered 60 s) before the generated guide answers.
 - Contract: `data.service` accepts an id pattern beside the enum, a widening of the published output schema
   (`test/fixtures/tool-contracts.json`).
 - The file cap stays 1 MB (`GUIDES_MAX_BYTES`): at about 3 KB per guide (the 10 moved guides average 3.3 KB) it holds
@@ -72,6 +77,7 @@ finish them.
 | A reviewed file with a bad guide | the load checks above, before any guide is used |
 | A file guide routing a title a package guide (or a risk guide) routes | package routing runs first; a file guide is tried only when none matches |
 | A file id that shadows a package id or `carta` | the load check refuses the whole file |
+| A file guide with an empty Carta query, catching every `carta_id` | the load check refuses the whole file; the routing skips an empty query |
 | A changed routing rule in the file (file-only guides) | the hash pin now covers routing too; served routing equals reviewed |
 
 ## Consequences

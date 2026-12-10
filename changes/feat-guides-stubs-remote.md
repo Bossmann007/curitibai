@@ -10,7 +10,7 @@ the generated guide answers. `data.service` may now be such a guide's id. No gui
 ## Goal
 
 Room for a hand-written guide for each of the about 640 Carta services that have only the generated guide: a stub per
-guide costs about 37 packed bytes and 105 bytes of `tools/list`, which allows about 6 more under the 252,000-byte cap
+guide costs about 37 packed bytes and 105 bytes of `tools/list`, which allows about 11 more under the 252,000-byte cap
 with 4,000 bytes spare (`main` packs 247,578 after PR #189) and fails `scripts/smoke.mjs` near 266.
 
 ## Changes

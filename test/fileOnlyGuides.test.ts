@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderGuides, sha256 } from "../scripts/build-guides.mjs";
 import { buildCatalog } from "../src/tools/cityServicesSearch.js";
-import { allowedUrl, cartaGuideResult, FIRST_STEP, GUIDE_IDS, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
+import { allowedUrl, cartaGuideResult, cityServiceGuideOutput, FIRST_STEP, GUIDE_IDS, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
 import { parseGuidesFile } from "../src/tools/remoteGuides.js";
 
 // A guide that is only in guides/guides.json (docs/adr/0019): no stub, title and routing from the file, reached by
@@ -39,6 +39,7 @@ describe("city_service_guide carta_id and a file-only guide", () => {
     expect(r.ok && [r.payload.data.service, r.payload.data.title, r.payload.data.generated, r.payload.data.carta.matches[0]?.official_url])
       .toEqual(["so_arquivo", fileOnly.title, undefined, "https://servicos.curitiba.pr.gov.br/x/9401"]);
     expect(r.ok && r.payload.data.steps?.length).toBe(fileOnly.steps.length);
+    expect(r.ok && cityServiceGuideOutput.safeParse(r.payload).success).toBe(true);
   });
 
   it("with open_step asks consent naming that guide and the step's host", async () => {

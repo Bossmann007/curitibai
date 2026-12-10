@@ -2066,7 +2066,11 @@ export function titleRoutesTo(title: string, guide: GuideRule): boolean {
   const list = queryWords(title);
   const words = new Set(list);
   if (guide.notFor?.some((w) => words.has(w))) return false;
-  if (!guide.carta.some((q) => queryWords(q.join(" ")).every((w) => words.has(w)))) return false;
+  const routes = (q: string[]) => {
+    const need = queryWords(q.join(" "));
+    return need.length > 0 && need.every((w) => words.has(w));
+  };
+  if (!guide.carta.some(routes)) return false;
   if (guide.needs === undefined) return true;
   const key = bareKey(list);
   return guide.needs.words.some((w) => words.has(w)) || guide.needs.bare.some((b) => bareKey(queryWords(b.join(" "))) === key);

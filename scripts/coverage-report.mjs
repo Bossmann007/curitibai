@@ -189,7 +189,7 @@ export const ACTION_WORDS = new Set([
 
 export const GENERATED_VIA = "city_service_guide carta_id (generated)";
 
-const matches = (words, terms) => terms.some((t) => t.every((w) => words.has(w)));
+const matches = (words, terms) => terms.some((t) => t.length > 0 && t.every((w) => words.has(w)));
 
 /**
  * Usefulness to a Curitiba citizen (docs/roadmap-1.0.md): 3 everyday need, 2 other, 1 business-only or internal. Read

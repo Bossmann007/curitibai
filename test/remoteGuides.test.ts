@@ -45,6 +45,8 @@ describe("guides/guides.json as committed", () => {
       if (stub) expect(clone({ title, carta, notFor, needs }), id).toEqual(clone({ ...stub, what: undefined, steps: undefined, remote: undefined }));
       // The whole guide, title and routing words included: a file-only guide has nothing in the package.
       expect(JSON.stringify(g), id).not.toMatch(EMERGENCY);
+      const routing = [...g.carta, g.notFor ?? [], g.needs?.words ?? [], ...(g.needs?.bare ?? [])].map((q) => q.join(" ").toUpperCase());
+      expect(routing.filter((q) => EMERGENCY.test(q) || /\bDISQUE\b|CONSELHO TUTELAR/.test(q)), id).toEqual([]);
       expect(JSON.stringify(g), id).not.toMatch(/"fixed":"https:\/\/servicos\.curitiba\.pr\.gov\.br/);
     }
   });
@@ -78,6 +80,8 @@ describe("parseGuidesFile refuses the whole file", () => {
     expect(parse({ remote_demo: demo(), iptu: demo() }, ["remote_demo"], ["remote_demo", "iptu"])).toBeNull();
     expect(parse({ remote_demo: demo(), carta: demo() }, ["remote_demo"], ["remote_demo", "carta"])).toBeNull();
     expect(parse({ remote_demo: { ...demo(), extra: 1 } })).toBeNull();
+    expect(parse({ remote_demo: { ...demo(), carta: [["remoto"], []] } })).toBeNull();
+    expect(parse({ remote_demo: { ...demo(), carta: [["-"]] } })).toBeNull();
     expect(parse(JSON.parse(`{"__proto__": ${JSON.stringify(demo())}}`) as Record<string, unknown>, [])).toBeNull();
     expect(parse({ remote_demo: { ...demo(), what: "a\u202eb" } })).toBeNull();
   });
