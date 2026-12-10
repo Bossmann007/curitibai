@@ -11,7 +11,7 @@ export const CLIQUE_LICENSE_NOTE =
   "Fonte: Secretaria Municipal de Segurança Alimentar e Nutricional (SMSAN), Clique Economia, Portal de Dados Abertos " +
   `de Curitiba, ${CLIQUE_DATASET_URL}. ${PORTAL_LICENSE_NOTE}`;
 
-const NAME_RE = /^(\d{4}-\d{2}-\d{2})_Clique_Economia_.*\.csv$/;
+const NAME_RE = /^(\d{4}-\d{2}-\d{2})_Clique_Economia_.*\.csv$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export const CLIQUE_COLUMNS = [
@@ -43,6 +43,7 @@ export interface CliqueFile {
   date: string;
   rows: number;
   skipped: number;
+  problem: string | null;
 }
 
 export class CliqueDataError extends Error {}
@@ -82,12 +83,14 @@ function lowestOf(o: Pick<Offer, "regular" | "promotion" | "loyalty" | "wholesal
   return best ?? (o.wholesale !== null ? { lowest: o.wholesale, kind: "wholesale" } : null);
 }
 
-export function parseClique(text: string, file: string): { offers: Offer[]; rows: number; skipped: number } {
+export function parseClique(text: string, file: string): { offers: Offer[]; rows: number; skipped: number; problem: string | null } {
   const offers: Offer[] = [];
   let col: Record<Column, number> | null = null;
   let width = 0;
   let rows = 0;
   let skipped = 0;
+  let badDates = 0;
+  let badSample = "";
   const nl = text.search(/[\r\n]/);
   const parser = new CsvParser(detectDelimiter(nl < 0 ? text : text.slice(0, nl)), (rec) => {
     if (col === null) {
@@ -103,6 +106,7 @@ export function parseClique(text: string, file: string): { offers: Offer[]; rows
     const get = (k: Column) => rec[c[k]]!.trim();
     const date = rec.length === width ? get("data_pesquisa") : "";
     if (!isDate(date)) {
+      if (rec.length === width && badDates++ === 0 && /^[0-9./ -]{1,20}$/.test(date)) badSample = ` (first value: ${date})`;
       skipped++;
       return;
     }
@@ -134,7 +138,9 @@ export function parseClique(text: string, file: string): { offers: Offer[]; rows
   parser.push(text);
   parser.end();
   if (col === null) throw new CliqueDataError(`${file} is empty.`);
-  return { offers, rows, skipped };
+  const problem =
+    rows > 0 && badDates === rows ? `every row's data_pesquisa is not a YYYY-MM-DD date${badSample}, so this file gave no offer` : null;
+  return { offers, rows, skipped, problem };
 }
 
 function decode(bytes: Buffer): string {
@@ -162,7 +168,7 @@ export async function loadClique(days: number): Promise<{ files: CliqueFile[]; o
       closeFile(fd);
     }
     const parsed = parseClique(decode(bytes), name);
-    files.push({ file: name, date, rows: parsed.rows, skipped: parsed.skipped });
+    files.push({ file: name, date, rows: parsed.rows, skipped: parsed.skipped, problem: parsed.problem });
     for (const o of parsed.offers) {
       const key = JSON.stringify([o.chain, o.address, o.product_id]);
       const had = merged.get(key);
