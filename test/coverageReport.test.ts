@@ -128,12 +128,13 @@ describe("coverage-report", () => {
     expect(rows.some((r) => r.status === "extra")).toBe(true);
   });
 
-  it("the real table takes only the AI assistant row out of the gate (decision 2026-12-08, docs/roadmap-1.0.md rule 1)", () => {
+  it("the real table takes only the AI assistant row out of the gate (decision 2026-12-08) and counts the rows that need a data file as partial (rule 1)", () => {
     const report = appReport(parseAppTable(readFileSync(join(import.meta.dirname, "..", "docs", "tools.md"), "utf8")));
     expect(report.out_of_scope).toEqual(["AI assistant"]);
     expect(report.gated).toBe(report.rows - 1);
-    expect(report.not_covered).toEqual([]);
-    expect(report.covered).toBe(report.gated);
+    // A row whose tools need a data file a plain npx install lacks is partial (owner's rule of 2026-12-10).
+    expect(report.not_covered).toEqual(["Consultas / services catalogue (partial)", "Transport information (partial)"]);
+    expect(report.covered).toBe(report.gated - 2);
     expect(parseAppTable(readFileSync(join(import.meta.dirname, "..", "docs", "tools.md"), "utf8")).find((r) => r.feature.startsWith("Real-time buses"))?.status).toBe("guide");
   });
 
