@@ -1541,3 +1541,94 @@ describe("Emprega Curitiba and Frequência escolar guides", () => {
     expect(errorOf(await call({ service: "emprega_curitiba", carta_id: 9101 }))).toMatchObject({ error: "invalid_argument" });
   });
 });
+
+type AssistenciaId = (typeof GUIDE_IDS)[number];
+async function assistencia(id: AssistenciaId, openStep?: number) {
+  const res = await cityServiceGuideResult(id, openStep, null, { elicitUrl: async () => "accept" });
+  if (!res.ok) throw new Error(res.message);
+  return cityServiceGuideOutput.parse(res.payload);
+}
+const fixedLinks = async (id: AssistenciaId) =>
+  allSteps(await assistencia(id)).flatMap((s) =>
+    s.link_source === "official_allowlist" && s.url !== CITY_SERVICES_SOURCE_URL ? [s.url] : [],
+  );
+const FAS = "https://fas.curitiba.pr.gov.br/conteudo/";
+
+async function expectWrittenFromPages(id: AssistenciaId) {
+  const o = await assistencia(id);
+  expect(o.checked_at, id).toBe("2026-12-09");
+  expect(o.license_note, id).toMatch(/Carta page of each service \(servicos\.curitiba\.pr\.gov\.br\) was not read/);
+  expect(o.license_note, id).not.toMatch(/web search/);
+  expect(allSteps(o).length, id).toBeLessThanOrEqual(10);
+}
+
+describe("Assistência Social guides: CadÚnico, BPC, CRAS", () => {
+  it("each guide links exactly the official pages it was written from", async () => {
+    expect(await fixedLinks("cadunico")).toEqual([
+      "https://www.gov.br/pt-br/servicos/inscrever-se-no-cadastro-unico-para-programas-sociais-do-governo-federal",
+      "https://www.gov.br/mds/pt-br/acoes-e-programas/cadastro-unico/paginas/app-cadunico",
+    ]);
+    expect(await fixedLinks("bpc")).toEqual([
+      "https://www.gov.br/pt-br/servicos/solicitar-beneficio-assistencial-ao-idoso",
+      "https://www.gov.br/pt-br/servicos/solicitar-beneficio-assistencial-a-pessoa-com-deficiencia",
+    ]);
+    expect(await fixedLinks("cras")).toEqual([`${FAS}protecao-social-basica/2635`, `${FAS}fas-para-elas/2038`]);
+  });
+
+  it("BPC: the Meu INSS login, the choice, the data and the sending are separate consent steps; no Meu INSS link", async () => {
+    const o = await assistencia("bpc");
+    const steps = allSteps(o);
+    const login = steps.find((s) => /Entrar no Meu INSS/.test(s.action))!;
+    expect(login).toMatchObject({ needs_consent: true, url: null, citizen_types_on_site: ["CPF e senha do Meu INSS"] });
+    expect(steps.find((s) => /^Enviar o pedido/.test(s.action))!.consent).toMatch(/Só se o cidadão confirmar/);
+    expect(steps.some((s) => (s.url ?? "").includes("inss.gov.br"))).toBe(false);
+    expect(o.data.what).toMatch(/não promete o benefício/);
+    expect(o.note).toMatch(/Never state that someone qualifies/);
+    expect(steps.some((s) => /service "cadunico"/.test(s.action))).toBe(true);
+  });
+
+  it("CadÚnico: in person, free, the documents and the two-year update come from the gov.br page; no benefit promised", async () => {
+    const o = await assistencia("cadunico");
+    const text = [o.data.what, ...allSteps(o).map((s) => s.action)].join(" ");
+    expect(text).toMatch(/presencial/);
+    expect(text).toMatch(/de graça/);
+    expect(text).toMatch(/a cada dois anos/);
+    expect(text).toMatch(/não garante nenhum benefício/);
+    expect(text).toMatch(/city_facilities_search com o tipo "cras"/);
+  });
+
+  it("written 2026-12-09 from the pages they name; the licence note says the Carta page was not read", async () => {
+    for (const id of ["cadunico", "bpc", "cras"] as const) await expectWrittenFromPages(id);
+  });
+
+  it("CRAS keeps the matched service's Carta online link as a consent step", async () => {
+    const steps = (await assistencia("cras")).data.steps!;
+    expect(steps.find((s) => /serviço online/.test(s.action))).toMatchObject({ needs_consent: true, url: null });
+  });
+
+  it("open_step returns a guide's official link once the user accepts", async () => {
+    const o = await assistencia("bpc", 4);
+    expect(o.data.open_step).toMatchObject({
+      step: 4,
+      result: "accepted",
+      url: "https://www.gov.br/pt-br/servicos/solicitar-beneficio-assistencial-ao-idoso",
+    });
+  });
+
+  it("Carta words: each guide's services route to it, and neighbouring titles keep the generated guide", () => {
+    const routes: [string, string | undefined][] = [
+      ["CadÚnico sintético - Cadastro Único", "cadunico"],
+      ["Benefício de Prestação Continuada sintético", "bpc"],
+      ["BPC sintético", "bpc"],
+      ["CRAS sintético", "cras"],
+      ["PAIF sintético", "cras"],
+      ["SCFV sintético", "cras"],
+      ["Proteção Social Básica sintética no Domicílio", "cras"],
+      ["FAS para Elas sintético", "cras"],
+      ["Programa Bolsa Família sintético", undefined],
+      ["Doação sintética para Pessoas Idosas", undefined],
+      ["Pessoa Idosa sintética", undefined],
+    ];
+    for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
+  });
+});

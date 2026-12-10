@@ -2623,6 +2623,22 @@ HTTP client:
   The guide states these as unverified and sends the citizen to the school. The allowlist is not extended
   ([ADR 0010](adr/0010-service-guides-consent-at-every-step.md)).
 
+Assistência Social guides (`cadunico`, `bpc`, `cras`; written 2026-12-09). Each page was requested with curl on 2026-12-09 (a few more than
+once, while reading) and read; the server never contacts these hosts. The Carta pages on `servicos.curitiba.pr.gov.br`
+(robots Disallow) were not read, so each licence note says so. Facts and links only, in this project's own words; no
+staff names or personal phone lines are copied.
+
+- `https://www.gov.br/pt-br/servicos/inscrever-se-no-cadastro-unico-para-programas-sociais-do-governo-federal`
+  (last modified 2025-12-15) and `https://www.gov.br/mds/pt-br/acoes-e-programas/cadastro-unico/paginas/app-cadunico`:
+  `cadunico` (in person, free, about one hour, who answers, documents, update every two years, programs that use it).
+- `https://www.gov.br/pt-br/servicos/solicitar-beneficio-assistencial-ao-idoso` and
+  `https://www.gov.br/pt-br/servicos/solicitar-beneficio-assistencial-a-pessoa-com-deficiencia` (both last modified
+  2026-08-12): `bpc` (who may ask, CadÚnico updated within two years, Meu INSS steps, 135). Meu INSS
+  (`meu.inss.gov.br`) is not on the link allowlist and is named as text only. The Carta copy's online link for the BPC
+  (an MDS page) answered 404 that day.
+- `https://fas.curitiba.pr.gov.br/conteudo/protecao-social-basica/2635` and
+  `https://fas.curitiba.pr.gov.br/conteudo/fas-para-elas/2038`: `cras`.
+
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
 
