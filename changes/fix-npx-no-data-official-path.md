@@ -13,9 +13,6 @@ The 1.0 scoreboard counts a row as data (✓) only when its tools work on a plai
 (the owner's rule of 2026-12-10): the Consultas and Transport information rows become `partial`, and the count goes
 from 17 of 17 gated rows covered to 15 of 17 ([docs/roadmap-1.0.md](docs/roadmap-1.0.md)).
 
-ADR 0016 is amended: a release's approval is the review of its release PR, so `SPEC.md` has an `Approved:` line only
-when a fragment carried one.
-
 ## Goal
 
 A citizen who installs CuritibAI with a plain `npx` install never hits a bare "no data" answer: each tool that lacks its
@@ -26,6 +23,9 @@ data file starts its answer with the official place to get the information.
 One helper, `officialFirst` in `src/tools/common.ts`, builds every such message (`Official source: ...` first, then how
 to add the file). `urbsFailure` picks the bus lead, or the Carta and 156 lead for the points file; `OPEN_156_URL` moves
 next to `CITY_SERVICES_SOURCE_URL` so the bus tools can reuse it without an import cycle. No new URL or host.
+
+ADR 0016 is amended: a release's approval is the review of its release PR, so `SPEC.md` has an `Approved:` line only
+when a fragment carried one.
 
 ## Out of scope
 
