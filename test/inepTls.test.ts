@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { X509Certificate } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import type { RequestListener } from "node:http";
 import { createServer, type Server } from "node:https";
 import { tmpdir } from "node:os";
@@ -54,7 +54,7 @@ const SANDBOX_BLOCKS_LOOPBACK = !process.env.CI && await new Promise<boolean>((r
   probe.listen(0, "127.0.0.1", () => probe.close(() => resolve(false)));
 });
 if (SANDBOX_BLOCKS_LOOPBACK) {
-  console.warn("SKIPPED: TLS tests with a loopback server; listen on 127.0.0.1 failed with EPERM (sandbox without local binding). CI=true never skips.");
+  writeSync(2, "SKIPPED: TLS tests with a loopback server; listen on 127.0.0.1 failed with EPERM (sandbox without local binding). CI=true never skips.\n");
 }
 
 // A local HTTPS server that, like INEP, sends only its leaf. Synthetic root -> intermediate -> leaf made with openssl
