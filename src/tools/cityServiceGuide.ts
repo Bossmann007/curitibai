@@ -2341,14 +2341,14 @@ export const GUIDES = {
     carta: [["bloqueio", "hidrossanitario"], ["sistema", "alternativo", "esgoto"]],
     subjects: [
       [6998, "Alerta / bloqueio hidrossanitário - com rede", "Com rede de esgoto"],
-      [7027, "Alerta / bloqueio hidrossanitário - sem gerador esgoto", "Lote sem esgoto"],
+      [7027, "Alerta / bloqueio hidrossanitário - sem gerador esgoto", "Lote que não gera esgoto"],
       [6999, "Cadastro de sistema alternativo de esgoto", "Sem rede de esgoto", "byName"],
     ],
     documents:
       "documento de identificação com foto, frente e verso, do proprietário e do interessado (empresa: CNPJ) e a capa do " +
-      "carnê do IPTU; com rede, certificado ou laudo da SANEPAR de até dois anos; lote sem esgoto, ao menos 3 fotos " +
-      "datadas do terreno, uma da fachada; sem rede, também fatura de água de até 3 meses, carta de viabilidade da " +
-      "SANEPAR, projeto, croqui, fotos datadas e memorial descritivo do sistema com ART.",
+      "carnê do IPTU; com rede e sem rede, certificado ou laudo da SANEPAR de até dois anos; lote que não gera esgoto, ao " +
+      "menos 3 fotos datadas do terreno, uma da fachada; sem rede, também fatura de água de até 3 meses, carta de " +
+      "viabilidade da SANEPAR, projeto, croqui, fotos datadas e memorial descritivo do sistema com ART.",
     contact: ["desbloqueio.marhs@curitiba.pr.gov.br", true],
     byName: "the Carta link of Solicitar Cadastro de Sistema Alternativo de Esgoto opens the e-Cidadão login",
   }, GUIDES_MEIO_AMBIENTE_CHECKED_AT),

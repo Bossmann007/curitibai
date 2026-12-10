@@ -2759,6 +2759,10 @@ only, in this project's own words.
 - PROCEC, as for the [first batch](#meio-ambiente-guides): theme "Rec.Hídricos e Saneamento" (6998, 7027, 6999, 7530,
   7078, 7080, 7546) and "Limpeza Pública" (7209, 7210). 7078, 7080 and 7546 list no documents and no day count.
   Nothing was submitted.
+- Requested and not used: SMMA pages `limpeza-publica/1255`, `rede-de-protecao-animal/757`, `locais/1258`,
+  `contatos/380` and `curitiba-verde/756`; `locais.curitiba.pr.gov.br` (302) and `jardimbotanico.curitiba.pr.gov.br`
+  (no answer); `protecaoanimal.curitiba.pr.gov.br` (403 again, not worked around). A plain curl, without a browser
+  User-Agent, also gets 200 from `meioambiente`, `coletalixo` and PROCEC.
 
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
