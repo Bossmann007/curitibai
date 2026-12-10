@@ -2725,8 +2725,8 @@ from the closed pull request 175 into `guides/guides.json` (file-only guides, [A
 no stub in the package. Each page was requested again by hand with curl on 2026-12-10 and every fact checked against it;
 the server never contacts these hosts. Facts and links only, in this project's own words; no staff names are copied.
 The Carta pages and `www.curitiba.pr.gov.br` were not read. `www.gov.br/robots.txt` (200) disallows nothing under
-`/mds/` or `/aneel/`; the robots.txt of `desenvolvimentohumano.curitiba.pr.gov.br` was not asked again (the second
-batch recorded none).
+`/mds/` or `/aneel/`; for `desenvolvimentohumano.curitiba.pr.gov.br` the check is the one recorded by the second batch
+above on the same day (no robots.txt), not repeated here.
 
 - `https://www.gov.br/mds/pt-br/acoes-e-programas/gas-do-povo/gas-do-povo`: `gas_do_povo` (who may take part,
   automatic monthly selection, where to choose the shop, how to use the voucher, when new vouchers come). Its link to

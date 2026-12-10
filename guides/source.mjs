@@ -677,10 +677,11 @@ export default {
   gas_do_povo: {
     title: "Gás do Povo: vale para recarga do botijão de 13 kg",
     what:
-      "Programa federal: um vale para recarregar o botijão de 13 kg numa revenda credenciada, segundo a página do MDS. " +
+      "Política pública do MDS: um vale para recarregar o botijão de 13 kg numa revenda credenciada, segundo a página do MDS. " +
       "A família precisa estar no Cadastro Único, atualizado nos últimos 24 meses, com renda de até meio salário mínimo " +
-      "por pessoa; a seleção é automática e mensal, sem pedido, hoje com prioridade às famílias do Bolsa Família com 2 " +
-      "ou mais pessoas e conforme o orçamento. O CuritibAI não diz se a família tem direito.",
+      "por pessoa, sem pendência cadastral (CPF irregular do responsável familiar, óbito indicado no Cadastro Único ou " +
+      "averiguação cadastral); a seleção é automática e mensal, sem pedido, neste momento com prioridade às famílias do " +
+      "Bolsa Família com 2 ou mais pessoas e conforme o orçamento. O CuritibAI não diz se a família tem direito.",
     carta: [["gas", "povo"]],
     fromDocument: {
       checkedAt: "2026-12-10",
@@ -696,8 +697,9 @@ export default {
           "Dizer ao cidadão, pela página do MDS: sem Cadastro Único, o primeiro passo é a inscrição (guia " +
           "city_service_guide com service \"cadunico\"). Selecionada, a família escolhe a revenda no aplicativo Meu " +
           "Social, na página de consulta do MDS ou no Portal Cidadão da CAIXA, e usa o vale com o cartão do Bolsa Família " +
-          "com chip, o cartão de débito da CAIXA ou o CPF do responsável familiar com código por SMS. Novos vales saem " +
-          "todo dia 10: a cada 3 meses (2 ou 3 pessoas) ou a cada 2 meses (4 ou mais).",
+          "com chip, o cartão de débito da CAIXA ou o CPF do responsável familiar com código por SMS (para esta opção, o " +
+          "celular precisa estar atualizado no aplicativo CAIXA Tem). Os vales novos ficam disponíveis todo dia 10: a " +
+          "família recebe 1 a cada 3 meses (2 ou 3 pessoas) ou a cada 2 meses (4 ou mais), enquanto cumprir as regras.",
       },
       {
         action: "Abrir a página do Gás do Povo no gov.br (MDS).",
@@ -729,7 +731,7 @@ export default {
       {
         action:
           "Dizer ao cidadão, pela página da ANEEL: desde janeiro de 2022 o desconto é automático quando alguém da família " +
-          "é titular da conta de luz; não é preciso pedir. Só residência, uma unidade por família; Cadastro Único " +
+          "é titular da conta de luz e a família tem direito; não é preciso pedir. Só residência, uma unidade por família; Cadastro Único " +
           "atualizado nos últimos 2 anos, com o endereço (do Cadastro Único ou do BPC) atualizado e na área da " +
           "distribuidora. No caso de aparelho para tratamento, a família leva à distribuidora relatório e atestado " +
           "médico. Com direito e sem o desconto na conta, fale com a distribuidora. Os dois primeiros casos exigem o " +
@@ -761,9 +763,9 @@ export default {
       FIRST_STEP,
       {
         action:
-          "Dizer ao cidadão, pela página: o limite é de 6% do imposto devido para pessoa física e 1% para pessoa jurídica " +
+          "Dizer ao cidadão, pela página: o limite global das doações é de 6% do imposto devido para pessoa física e 1% para pessoa jurídica " +
           "(Instruções Normativas da Receita Federal citadas lá). O FMCA financia projetos aprovados pelo COMTIBA; o FMPI, " +
-          "pelo CMDPI. A doação é feita num formulário com link na página, que o cidadão preenche por conta própria. " +
+          "pelo CMDPI. A doação é feita num formulário com link na página, que o cidadão acessa e preenche. " +
           "Dúvidas: Assessoria Financeira da SMDH, (41) 3250-7923.",
       },
       {

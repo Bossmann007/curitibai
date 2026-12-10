@@ -5,8 +5,6 @@ import { buildCatalog } from "../src/tools/cityServicesSearch.js";
 import { allowedUrl, cartaGuideResult, FIRST_STEP, GUIDE_IDS, GUIDES, handWrittenFor, type GuideDef } from "../src/tools/cityServiceGuide.js";
 import { parseGuidesFile } from "../src/tools/remoteGuides.js";
 
-// Three Assistência Social guides that live only in guides/guides.json (docs/adr/0019, "File-only guides"): the real
-// committed file goes through the real loader checks; only the network read is replaced.
 const loader = vi.hoisted(() => ({ load: async (): Promise<Record<string, GuideDef> | null> => null }));
 vi.mock("../src/tools/remoteGuides.js", async (orig) => ({
   ...(await orig<typeof import("../src/tools/remoteGuides.js")>()),

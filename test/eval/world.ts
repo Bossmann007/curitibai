@@ -77,10 +77,6 @@ const EVENTS = [
   link: `https://turismo.curitiba.pr.gov.br/evento/evento-sintetico-${e.id}/${e.id}`,
 }));
 
-/**
- * The shared synthetic Carta copy plus four invented services whose titles the file-only Assistência Social guides route
- * (guides/guides.json). Added here, not in the fixture: other tests count and list the fixture's services.
- */
 function withFileGuideServices(fixtureText: string): unknown {
   const copy = JSON.parse(fixtureText) as { count: number; items: Record<string, unknown>[] };
   const titles = [

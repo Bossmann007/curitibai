@@ -3,7 +3,8 @@
 ## Changelog
 
 `city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
-reached through `carta_id` for 4 services of the Carta category Assistência Social (local copy): they replace the
+reached through `carta_id` for the Carta services titled Gás do Povo, Tarifa Social de Energia Elétrica and Doação IR
+Devido (two titles), as listed by the closed pull request 175 and not checked again against a Carta copy: they replace the
 generated guide there while the pinned file is readable. Written from official pages read again on 2026-12-10. Publishes
 nothing.
 
@@ -20,7 +21,8 @@ cost in packed bytes or `tools/list` size.
 ## Changes
 
 `guides/source.mjs`, regenerated `guides/guides.json` and the `GUIDES_SHA256` pin; `test/guidesAssistenciaFile.test.ts`;
-ten citizen questions (q213 to q222) with four invented Carta services in the eval's own data folder; docs.
+ten citizen questions (q213 to q222) with four invented Carta services in the eval's own data folder (the three
+`open_step` questions fail when the file guide is not the one served; the others check the shape only); docs.
 
 ## Out of scope
 
