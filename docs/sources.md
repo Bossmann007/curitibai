@@ -2754,8 +2754,8 @@ only, in this project's own words.
   The Limpeza Pública page shows one e-mail as text and another in its link, so neither is given; the Rede de Proteção
   Animal page (`/757`) gives no place or date, so those services keep the generated guide.
 - `https://coletalixo.curitiba.pr.gov.br/` (robots.txt 404): home, `lixo-toxico` and `lixo-eletroeletronico`
-  (`descarte_lixo`). Not dated; shows 2018 figures. The calendars (Câmbio Verde, lixo tóxico) were not read: no date
-  or place is given.
+  (`descarte_lixo`). Not dated; shows 2018 figures. The calendars (Câmbio Verde, lixo tóxico) were not read (the
+  Câmbio Verde PDF was requested once and not opened): no date or place is given.
 - PROCEC, as for the [first batch](#meio-ambiente-guides): theme "Rec.Hídricos e Saneamento" (6998, 7027, 6999, 7530,
   7078, 7080, 7546) and "Limpeza Pública" (7209, 7210). 7078, 7080 and 7546 list no documents and no day count.
   Nothing was submitted.
