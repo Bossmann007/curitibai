@@ -50,6 +50,12 @@ export const GUIDE_TERMS = {
   bloqueio_parcial: [["bloqueio", "parcial"]],
   guarita: [["guarita"], ["guaritas"]],
   comercio_ambulante: [["licenca", "comercio", "ambulante"], ["autorizacao", "vendedor", "ambulante"]],
+  distrito_midia: [["distrito", "midia"]],
+  alvara_publicidade: [["alvara", "publicidade"]],
+  laudos_alvara: [["laudos", "regularizacao", "alvaras"]],
+  quadro_socios: [["quadro", "socios"]],
+  eventos: [["alvara", "temporario", "eventos"]],
+  recuo_frontal: [["recuo", "frontal"]],
   cadunico: [["cadunico"], ["cadastro", "unico"]],
   bpc: [["bpc"], ["beneficio", "prestacao", "continuada"]],
   cras: [["cras"], ["paif"], ["scfv"], ["protecao", "social", "basica"], ["fas", "para", "elas"]],
@@ -97,6 +103,7 @@ export const GUIDE_NOT_FOR = {
   ],
   mesas_cadeiras: ["galerias"],
   comercio_ambulante: ["transferencia"],
+  alvara_publicidade: ["distrito", "midia"],
 };
 
 /**

@@ -2521,6 +2521,16 @@ protetor de passeio 6666, valet 6667, tapume 6665, recuo frontal 6668, arte urba
 e eventos especiais"); food truck (6600) and Plano Massa (7565), no detail returned; Alvará de Publicidade, URBS
 opinions, Certidão IAT and Equipamentos Comerciais (not read); services and section pages with no online link.
 
+Second batch (written 2026-12-10): `distrito_midia` (PROCEC 7646 anúncio, 7645 letreiro; the anúncio and letreiro
+Carta links carry the codes, "Alvará de Publicidade - Distrito de Mídia" links the PROCEC home and is matched by name)
+`laudos_alvara` (7059) and `quadro_socios` (6888), links carry the codes; `eventos` (7338 public area, 7341 private
+area, by name: the Carta link of "Alvará Comercial - Temporário (Eventos)" points to 7794, another service) and
+`recuo_frontal` (6668, by name: the Carta link is the PROCEC home); all read as above; one GET and one POST repeated with curl's default
+User-Agent got the same answers. `alvara_publicidade`: the home page of the SMU's Portal do Requerente
+(`https://cpp.curitiba.pr.gov.br/`, its Carta online link; 200 to curl's default User-Agent; robots.txt redirects to an
+error page), read once before login: the letreiro exemption of Portaria 01/2026 as the page states it, the e-Cidadão
+login and the contact e-mail; the portaria and Decreto 976/2024 themselves were not read.
+
 <a id="procec-guides-imovel-e-construcao"></a>
 
 PROCEC guides of Imóvel e Construção (12 guides for 15 Carta services, 14 of that category, written 2026-12-10), asked

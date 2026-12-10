@@ -1859,6 +1859,54 @@ describe("Meio Ambiente guides (written 2026-12-10)", () => {
   });
 });
 
+describe("Alvarás e Licenças guides, second batch (written 2026-12-10)", () => {
+  async function guide(id: "distrito_midia" | "alvara_publicidade" | "laudos_alvara" | "quadro_socios" | "eventos" | "recuo_frontal") {
+    const res = await cityServiceGuideResult(id, undefined, null, undefined);
+    if (!res.ok) throw new Error(res.message);
+    return cityServiceGuideOutput.parse(res.payload);
+  }
+
+  it.each([
+    ["distrito_midia", ["Alvará sintético de Publicidade - Distrito de Mídia", "Alvará sintético de letreiro - Distrito de Mídia"], ["https://procec.curitiba.pr.gov.br/Home/Index/7646", "https://procec.curitiba.pr.gov.br/Home/Index/7645"], 1],
+    ["alvara_publicidade", ["Alvará sintético de Publicidade"], ["https://cpp.curitiba.pr.gov.br/"], 0],
+    ["laudos_alvara", ["Laudos sintéticos para regularização de alvarás"], ["https://procec.curitiba.pr.gov.br/Home/Index/7059"], 0],
+    ["quadro_socios", ["Alteração sintética de quadro de sócios/diretoria"], ["https://procec.curitiba.pr.gov.br/Home/Index/6888"], 0],
+    ["eventos", ["Alvará Comercial sintético - Temporário (Eventos)"], ["https://procec.curitiba.pr.gov.br/Home/Index/7338", "https://procec.curitiba.pr.gov.br/Home/Index/7341"], 1],
+    ["recuo_frontal", ["Licença sintética para Uso Temporário do Recuo Frontal"], ["https://procec.curitiba.pr.gov.br/Home/Index/6668"], 1],
+  ] as const)("%s: titles route to it; fixed links, login before fill before send, send on confirmation", async (id, titles, urls, pays) => {
+    for (const t of titles) expect(handWrittenFor(t), t).toBe(id);
+    const o = await guide(id);
+    const steps = allSteps(o);
+    const fixed = steps.filter((s) => s.link_source === "official_allowlist" && s.url_host !== "www.curitiba.pr.gov.br");
+    expect(fixed.map((s) => s.url)).toEqual(urls);
+    for (const s of fixed) expect(s).toMatchObject({ needs_consent: true, citizen_types_on_site: [] });
+    const at = (re: RegExp) => steps.findIndex((s) => re.test(s.action));
+    expect(at(/^Entrar no/)).toBeLessThan(at(/^Preencher o pedido/));
+    expect(at(/^Preencher o pedido/)).toBeLessThan(at(/^Enviar o pedido/));
+    expect(steps[at(/^Entrar no/)]!.consent).toMatch(/não digita a senha/);
+    expect(steps[at(/^Enviar o pedido/)]!.consent).toMatch(/Só se o cidadão confirmar/);
+    expect(steps.filter((s) => /^Pagar/.test(s.action))).toHaveLength(pays);
+    expect([o.data.what, ...steps.map((s) => s.action)].join(" ")).not.toMatch(/R\$|\breais\b/);
+    expect(steps.length).toBeLessThanOrEqual(10);
+    expect(o.checked_at).toBe("2026-12-10");
+    expect(o.note).toMatch(new RegExp(`Guide note \\(${id}\\).*read on 2026-12-10`));
+  });
+
+  it("the letreiro exemption is told with its exceptions; other publicity titles keep their guide", async () => {
+    const text = allSteps(await guide("alvara_publicidade")).map((s) => s.action).join(" ");
+    expect(text).toMatch(/Portaria 01\/2026.*Alvará de Funcionamento vigente.*art\. 15.*CMU/);
+    expect(handWrittenFor("CAPC sintético - CIL Publicidade em Imóvel do Patrimônio Cultural")).toBe("capc_publicidade");
+    for (const t of ["Fiscalização sintética - Publicidade", "Publicidade e Fachadas sintéticas"]) expect(handWrittenFor(t), t).toBeUndefined();
+  });
+
+  it("by-name subjects say so in their open step", async () => {
+    const byName = async (id: "eventos" | "recuo_frontal" | "quadro_socios") =>
+      allSteps(await guide(id)).filter((s) => /achado pelo nome do serviço na Carta; confira se é o seu caso/.test(s.action)).length;
+    expect([await byName("eventos"), await byName("recuo_frontal"), await byName("quadro_socios")]).toEqual([2, 1, 0]);
+    expect((await guide("eventos")).note).toMatch(/Matched by name.*7794/);
+  });
+});
+
 describe("Assistência Social guides, second batch (written 2026-12-10)", () => {
   const ids = ["libras", "cram_cic", "bolsa_familia", "pcd_direitos", "pcd_emprego", "migrante", "pessoa_idosa", "creafro"] as const;
   const PCD = "https://pessoacomdeficiencia.curitiba.pr.gov.br/conteudo/";

@@ -321,6 +321,9 @@ const procecGuide = (p: ProcecGuide, at = GUIDES_PROCEC_CHECKED_AT): GuideDef =>
 });
 
 const imovelGuide = (p: ProcecGuide) => procecGuide(p, GUIDES_IMOVEL_CHECKED_AT);
+export const GUIDES_ALVARAS_2_CHECKED_AT = "2026-12-10";
+export const CPP_URL = "https://cpp.curitiba.pr.gov.br/";
+const alvaras2Guide = (p: ProcecGuide) => procecGuide(p, GUIDES_ALVARAS_2_CHECKED_AT);
 
 export const GUIDE_CARTAO_TRANSPORTE_CHECKED_AT = "2026-12-09";
 export const URBS_CARTAO_TRANSPORTE_URL = "https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/";
@@ -1455,6 +1458,131 @@ export const GUIDES = {
       "trailer ou veículo adaptado.",
     contact: ["comercioambulante@curitiba.pr.gov.br", false],
     byName: "Licença para Comércio Ambulante links the PROCEC home",
+  }),
+  distrito_midia: alvaras2Guide({
+    id: "distrito_midia",
+    title: "Anúncio ou letreiro no Distrito de Mídia: alvará no PROCEC",
+    what: "Alvará para instalar anúncio ou letreiro no Distrito de Mídia da Rua Marechal Deodoro (Decreto municipal 1871/2024, segundo a página do PROCEC).",
+    carta: [["distrito", "midia"]],
+    subjects: [
+      [7646, "Alvará para instalação de anúncio - Distrito de Mídia", "Para anúncio"],
+      [7645, "Alvará para instalação de letreiro - Distrito de Mídia", "Para letreiro"],
+    ],
+    documents:
+      "autorização ou procuração do estabelecimento, quando for o caso; indicação fiscal do imóvel (no letreiro, também o " +
+      "sublote); certidão simplificada da Junta Comercial, certidão de breve relato, declaração de firma individual ou " +
+      "CCMEI; foto atual e datada do local (não de ferramentas online); ART, RRT ou TRT quitada da instalação e da parte " +
+      "elétrica; termos de responsabilidade; croqui de implantação; no anúncio, também a autorização do condomínio ou dos " +
+      "proprietários e a matrícula do imóvel de até 90 dias.",
+    fee: "Pagar a taxa de expedição, se a Prefeitura lançar; segundo a página, o valor está no Decreto municipal 2428/2023, com reajuste anual.",
+    contact: ["publicidade@curitiba.pr.gov.br", false],
+    byName: "Alvará de Publicidade - Distrito de Mídia links the PROCEC home",
+  }),
+  alvara_publicidade: {
+    title: "Alvará de publicidade (letreiro, anúncio): quando é dispensado e como pedir",
+    what: "Alvará para publicidade visível da rua, pedido no Portal do Requerente da SMU. Distrito de Mídia: guia distrito_midia.",
+    carta: [["alvara", "publicidade"]],
+    notFor: ["distrito", "midia"],
+    fromDocument: {
+      checkedAt: GUIDES_ALVARAS_2_CHECKED_AT,
+      licenseNote:
+        `Guide written by this project on ${GUIDES_ALVARAS_2_CHECKED_AT} from the home page of the SMU's Portal do ` +
+        "Requerente (cpp.curitiba.pr.gov.br, the text shown before login), in this project's own words. Carta links come " +
+        "from your local copy of the Prefeitura's Carta de Serviços. ",
+    },
+    note:
+      `Guide note (alvara_publicidade): read on ${GUIDES_ALVARAS_2_CHECKED_AT}. Portaria 01/2026 and Decreto 976/2024 ` +
+      "were not read, only what the portal says of them; the screens after login were not seen. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão o que o portal diz: pela Portaria 01/2026, quem tem Alvará de Funcionamento vigente não " +
+          "precisa do Alvará de Publicidade para letreiro, mas segue as regras do Decreto 976/2024. A dispensa não vale nas " +
+          "áreas do art. 15 desse decreto nem quando o Conselho Municipal de Urbanismo (CMU) precisa liberar antes.",
+      },
+      CARTA_PAGE,
+      openFixed("Abrir o Portal do Requerente da SMU, onde se pede o alvará de publicidade.", CPP_URL),
+      {
+        action: "Entrar no portal pelo botão Login, ou se cadastrar pelo botão Cadastrar; os dois levam ao e-Cidadão.",
+        consent: "O cidadão entra ou se cadastra no e-Cidadão e digita ali o login. O assistente não digita a senha.",
+        types: ["CPF e senha do e-Cidadão"],
+      },
+      {
+        action: "Preencher o pedido no portal e anexar o que ele pedir.",
+        consent: "O cidadão preenche o pedido no site oficial. Nada é enviado nesta etapa.",
+        types: ["dados do pedido e anexos que o portal pedir"],
+      },
+      {
+        action: "Enviar o pedido e anotar o número que o portal mostrar.",
+        consent: "Enviar o pedido à Prefeitura pelo portal. Só se o cidadão confirmar.",
+      },
+      { action: "Dúvidas: o portal indica o e-mail publicidade@curitiba.pr.gov.br." },
+    ],
+  },
+  laudos_alvara: alvaras2Guide({
+    id: "laudos_alvara",
+    title: "Laudos para regularizar o alvará (Bombeiros, PROJEVISA, licença ambiental): envio no PROCEC",
+    what:
+      "Enviar os laudos, vistorias ou certificados que a CPV exigiu antes do alvará. Segundo a página do PROCEC, só " +
+      "quando a inscrição municipal foi atualizada pela REDESIM ou pelo Cadastro Sincronizado.",
+    carta: [["laudos", "regularizacao", "alvaras"]],
+    subjects: [[7059, "Laudos - apresentação de laudos para regularização de alvarás"]],
+    documents:
+      "ato de constituição ou alteração; a CPV com a carta resposta aprovada; os laudos, certificados e licenças que a CPV " +
+      "pediu. O certificado dos Bombeiros cobre todas as CNAEs do local e o endereço completo; a licença ambiental vai com " +
+      "todas as folhas; procuração, se o login não for do próprio interessado.",
+  }),
+  quadro_socios: alvaras2Guide({
+    id: "quadro_socios",
+    title: "Quadro de sócios ou diretoria: atualizar no cadastro da Prefeitura pelo PROCEC",
+    what:
+      "Atualizar no Município o quadro de sócios ou a diretoria. Segundo a página do PROCEC, não é preciso pedir se a " +
+      "alteração foi registrada na Junta Comercial do Paraná depois de setembro de 2020; se o ato não passou pela REDESIM " +
+      "e o CNPJ está desatualizado, o caminho é o DBE da Receita Federal.",
+    carta: [["quadro", "socios"]],
+    subjects: [[6888, "Alteração de quadro de sócios/diretoria"]],
+    documents:
+      "cópia da alteração contratual ou da ata de eleição da diretoria, registrada; procuração, quando for o caso; as " +
+      "provas do que o pedido alega.",
+  }),
+  eventos: alvaras2Guide({
+    id: "eventos",
+    title: "Evento de pequeno porte (show, apresentação, exposição): licença no PROCEC",
+    what:
+      "Licença para evento de pequeno porte em área pública (praça, parque) ou particular. Segundo a página do PROCEC: " +
+      "pedir com pelo menos 30 dias de antecedência; mais de 3.999 pessoas em local aberto ou 999 em local fechado é " +
+      "evento de grande porte, outro assunto do PROCEC; em área particular, antes, a CPV com finalidade de evento.",
+    carta: [["alvara", "temporario", "eventos"]],
+    subjects: [
+      [7338, "Eventos de pequeno porte em área pública", "Em área pública", "byName"],
+      [7341, "Evento de pequeno porte em área particular", "Em área particular", "byName"],
+    ],
+    documents:
+      "endereço, nome, datas, horários e público previsto; documento do solicitante e procuração, se for o caso; ART ou " +
+      "RRT das estruturas (palco, gerador, som); licença ambiental de sonorização da SMMA, se houver som; memorial " +
+      "descritivo e croqui; declaração de veracidade, no modelo da página; em área particular, o número da CPV, as " +
+      "anuências que ela pedir e o documento da empresa promotora.",
+    fee:
+      "Pagar a taxa do alvará, se a Prefeitura lançar; segundo a página do evento em área particular, o valor está em " +
+      "decreto e não há taxa de análise, mas anuências de outros órgãos podem ter custo.",
+    contact: ["eventosmu@curitiba.pr.gov.br", false],
+    byName: "the Carta service links PROCEC subject 7794, another service",
+  }),
+  recuo_frontal: alvaras2Guide({
+    id: "recuo_frontal",
+    title: "Cobertura no recuo frontal para mesas e cadeiras: licença no PROCEC",
+    what:
+      "Cobertura temporária e de fácil remoção no recuo frontal obrigatório, para mesas e cadeiras de bar, restaurante, " +
+      "lanchonete ou similar (Decreto 993/2026, segundo a página do PROCEC).",
+    carta: [["recuo", "frontal"]],
+    subjects: [[6668, "Uso temporário do recuo frontal", undefined, "byName"]],
+    documents:
+      "alvará de funcionamento vigente; documento com foto do responsável legal; a estatística do local e o termo de " +
+      "manutenção, nos modelos da página.",
+    fee: "Pagar a taxa, se a Prefeitura lançar; segundo a página, o valor está no Anexo do Decreto 2673/2025, atualizado todo ano.",
+    contact: ["calcadas@curitiba.pr.gov.br", true],
+    byName: "the Carta service links the PROCEC home",
   }),
   cadunico: {
     title: "CadÚnico: Cadastro Único para Programas Sociais (inscrição e atualização)",
