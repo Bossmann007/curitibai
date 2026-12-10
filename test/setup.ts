@@ -16,8 +16,6 @@ import { clearReceitaState, RECEITA_GATE } from "../src/sources/receita.js";
 import { clearIbgeState, IBGE_GATE } from "../src/sources/ibge.js";
 import { resetIdebState, setIdebTestHooks } from "../src/sources/ideb.js";
 import { GUIDES_URL } from "../src/tools/remoteGuides.js";
-
-// The guides file is served from the repository, never the network (docs/adr/0019).
 const GUIDES_FILE = readFileSync(new URL("../guides/guides.json", import.meta.url), "utf8");
 
 // school_ideb downloads over node:https (not fetch) into a temp folder: every test gets its own empty folder and a

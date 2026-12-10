@@ -118,14 +118,11 @@ describe(`city_service_guide with ${REMOTE_DATA_ENV} off`, () => {
     }
   });
 
-  it("with no Carta copy, or with open_step, a moved guide is an error, never part of a guide", async () => {
+  it("with no Carta copy or with open_step a moved guide is an error; a risk guide stays whole, offline", async () => {
     for (const r of [await cityServiceGuideResult("agenda_online", undefined, null, undefined), await cityServiceGuideResult("agenda_online", 2, CATALOG, undefined)]) {
       expect(r.ok ? "" : r.message).toMatch(note);
     }
-  });
-
-  it("a risk guide stays whole, offline", async () => {
-    const r = await cityServiceGuideResult("mulher_violencia", undefined, null, undefined);
-    expect(r.ok && r.payload.data.steps?.length).toBe(GUIDES.mulher_violencia.steps.length);
+    const risk = await cityServiceGuideResult("mulher_violencia", undefined, null, undefined);
+    expect(risk.ok && risk.payload.data.steps?.length).toBe(GUIDES.mulher_violencia.steps.length);
   });
 });

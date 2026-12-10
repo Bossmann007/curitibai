@@ -92,7 +92,6 @@ describe("citizen questions answered offline", () => {
   it.each(BANK.filter((q) => q.tool !== null).map((q) => [q.id, q] as const))("%s", async (_id, q) => {
     const tool = TOOLS.get(q.tool!)!;
     vi.stubEnv(DATA_DIR_ENV, dataDir);
-    // city_service_guide reads the guides file of this repository (docs/adr/0019), served here from disk.
     const guides = tool.name === "city_service_guide" ? { [`GET ${GUIDES_URL}`]: { body: readFileSync(GUIDES_PATH, "utf8") } } : {};
     vi.stubEnv(REMOTE_DATA_ENV, tool.name === "city_service_guide" ? "1" : "0");
     stubFetch({ ...routesFor(tool.name, q.args ?? {}), ...guides });
