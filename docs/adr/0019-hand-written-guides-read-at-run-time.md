@@ -34,7 +34,7 @@ adds about 440 and about 640 Carta services have only the generated guide. The 6
 Measured on v0.128.0 (244,319 packed bytes, `tools/list` 131,989 of 160,000) by adding N stub entries built from real
 Carta titles: each stub costs about 37 packed bytes and about 105 bytes of `tools/list` (its id sits in the input enum,
 the output enum and `available_guides`). With 4,000 bytes kept spare about 99 more stubs fit the pack; `scripts/smoke.mjs`
-fails near 266 whatever the pack does. About 640 services have only the generated guide, so a stub per guide cannot
+fails near 266 whatever the pack does. After PR #189 `main` packs 247,578: about 6 stubs fit with that spare, 114 with none. About 640 services have only the generated guide, so a stub per guide cannot
 finish them.
 
 - A non-risk guide added from now on lives only in `guides/guides.json`: its id, title and Carta routing (`carta`,
