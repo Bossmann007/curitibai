@@ -212,7 +212,6 @@ const SEND_156_REQUEST: StepDef = {
   consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
 };
 
-/** Date the PROCEC guides were written from each PROCEC subject's public detail (docs/sources.md). */
 export const GUIDES_PROCEC_CHECKED_AT = "2026-12-09";
 const procecSubjectUrl = (code: number) => `https://procec.curitiba.pr.gov.br/Home/Index/${code}`;
 
@@ -222,14 +221,10 @@ interface ProcecGuide {
   what: string;
   carta: string[][];
   notFor?: string[];
-  /** Code, subject name and, when a guide has two subjects, the case each one is for. */
   subjects: [number, string, string?][];
   documents: string;
-  /** Payment step, only when the page names a fee; never its amount. */
   fee?: string;
-  /** E-mail the page gives for questions, and whether it sends in-person visits to the Agenda Online. */
   contact?: [string, boolean];
-  /** Why the Carta service maps to the subject only by name, when its Carta link carries no subject code. */
   byName?: string;
   login?: string;
 }

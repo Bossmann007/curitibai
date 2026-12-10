@@ -1013,7 +1013,6 @@ describe("ItiBus guide (since 0.120.0, ADR 0015)", () => {
 });
 
 describe("PROCEC guides for Alvarás e Licenças (written 2026-12-09)", () => {
-  // [key, invented titles that route to it, PROCEC subject codes its steps link in order, has a payment step]
   const CASES = [
     ["alvara_pj", ["Pedido sintético de alvará para pessoas jurídicas"], [6968], true],
     ["alvara_autonomo", ["Alvará Comercial sintético - Pessoa Física"], [6970], true],
