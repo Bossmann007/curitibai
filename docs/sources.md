@@ -2814,32 +2814,29 @@ own words. The Carta pages (`servicos.curitiba.pr.gov.br`, robots Disallow) were
 
 <a id="saude-guides"></a>
 
-Saúde guides (written 2026-12-10, ported from the closed pull request 178). `urgencia`, `saude_mental`, `dentista` and
-`zoonoses` start with an emergency step, so they are bundled in the package; `especialidades`, `dengue` and
-`medicamentos` are file-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)).
-Each page was requested by hand with curl on 2026-12-10 (about 22:30 UTC), HTTP 200, after its host's `robots.txt`;
-the server never contacts these hosts. Facts and links only, in this project's own words; public service navigation,
-never medical advice (first-aid text on the pages is left out). The Carta pages (`servicos.curitiba.pr.gov.br`) were
-not read; the 14 Carta titles each guide takes were checked against a local Carta copy (base and head routing).
+Saúde guides with an emergency first step (`urgencia`, `saude_mental`, `dentista`, `zoonoses`; written 2026-12-10,
+ported from the closed pull request 178): bundled in the package, since a guide whose first step is an emergency step
+stays there ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)). Each page was requested by hand with curl on
+2026-12-10 (about 22:30 UTC), HTTP 200, after its host's `robots.txt`; the server never contacts these hosts. Facts and
+links only, in this project's own words; public service navigation, never medical advice (first-aid text on the pages
+is left out). The Carta pages (`servicos.curitiba.pr.gov.br`) were not read; the eight Carta titles the guides take were
+checked against a local Carta copy (base and head routing: only those eight change, each from the generated guide).
 
 - `saude.curitiba.pr.gov.br/conteudo/` (`robots.txt`: a 302 to `/Erro/404`, so no rule applies): `saude-mental/1953`
   (`saude_mental`: Unidade de Saúde first, CAPS for severe and persistent cases, SAMU 192 and UPAs 24h for risk to
-  life, psychiatric beds requested by health services), `saude-bucal/1563` (`dentista`: 109 dental clinics, dental
-  urgency at the unit in its hours, four UPAs when it is closed), `dengue/1434` (`dengue`: Central 156 for standing
-  water, the endemic agents' visits), `zoonoses-e-vetores/1603` (`zoonoses`: UVZ address and hours for rabies
-  vaccination, "ligar 156" for the listed requests) and `farmacia-curitibana/1051` (`medicamentos`: the list).
-- `https://mid.curitiba.pr.gov.br/2026/00464587.pdf` (`robots.txt` 404; POP.DAPS.CAF.001, issued 2026-03-18, an SMS
-  procedure for staff): `medicamentos` (prescription, CPF of who picks up a controlled medicine, cadastro definitivo,
-  which prescriptions are served).
+  life, psychiatric beds requested by health services), `saude-bucal/1563` (`dentista`: dental urgency at the unit in
+  its hours, the UPAs Boa Vista, Cajuru, Fazendinha and Sítio Cercado when it is closed) and
+  `zoonoses-e-vetores/1603` (`zoonoses`: UVZ address and hours for rabies vaccination, "ligar 156" for the listed
+  requests).
 - `saudeja.curitiba.pr.gov.br` (`robots.txt` answers a 404 page): `atendimento-urgencia` (SIATE 193),
   `atendimento-urgencia/menu` (192 for someone not breathing, bleeding heavily or not responding), `.../clinica` (the 9
-  UPAs), `.../odontologica` and `duvidas-frequentes` (the app books only the first visit, never a UPA; confirm a
-  specialist visit or exam in the app, two cancellations).
+  UPAs), `.../odontologica` and `duvidas-frequentes` (the app books only the first visit, never a UPA; urgency at the
+  UPA in person).
 - `https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao` (Ministério da Saúde; `robots.txt` has
   no rule for `/saude`): CVV 188, free call from any phone, 24 hours, in `urgencia` and `saude_mental`. `cvv.org.br`
   (read the same day) says the same; it is not linked (not on the link allowlist).
-- `156.curitiba.pr.gov.br` home (`robots.txt` disallows only `/APP/`): "Estamos on-line 24 horas"; the new guides do
-  not repeat the older "24 horas, todos os dias, inclusive feriados" wording, which this read did not show.
+- `156.curitiba.pr.gov.br` home (`robots.txt` disallows only `/APP/`): "Estamos on-line 24 horas"; `zoonoses` does not
+  repeat the older "24 horas, todos os dias, inclusive feriados" wording, which this read did not show.
 
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):

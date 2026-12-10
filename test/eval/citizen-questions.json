@@ -204,7 +204,5 @@
   {"id":"q241","question":"Qual o horário do Mercado Municipal de Curitiba no domingo?","tool":"city_service_guide","args":{"carta_id":9036},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q242","question":"Como visito a Fazenda Urbana do Cajuru?","tool":"city_service_guide","args":{"carta_id":9037},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q243","question":"Onde procuro atendimento de saúde mental ou um CAPS pelo SUS em Curitiba?","tool":"city_service_guide","args":{"service":"saude_mental"},"expect":{"status":"guide","fields":["data.steps","data.what"]}},
-  {"id":"q244","question":"Onde tem dentista de urgência no fim de semana pelo SUS?","tool":"city_service_guide","args":{"service":"dentista"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
-  {"id":"q245","question":"Como retiro remédio na Farmácia Curitibana do SUS?","tool":"city_service_guide","args":{"carta_id":9040},"expect":{"status":"guide","fields":["data.steps","data.what"]}},
-  {"id":"q246","question":"Tem uma piscina abandonada cheia de água perto de casa, como aviso por causa da dengue?","tool":"city_service_guide","args":{"carta_id":9041},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
+  {"id":"q244","question":"Onde tem dentista de urgência no fim de semana pelo SUS?","tool":"city_service_guide","args":{"service":"dentista"},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
 ]
