@@ -1,0 +1,2 @@
+data_pesquisa;id_empresa;rede;endereco_completo;codigo_categoria;id_produto;descricao;preco_regular;preco_atacado;preco_atacado_qtd;preco_promocao;preco_fidelidade
+2026-11-28;401;Rede Delta;Rua Modelo, 1 - Centro - Curitiba/PR;1;7890000000017;ARROZ TIPO 1 -MARCA FICTICIA -5 KG;19.90;0.00;0;0.00;0.00
