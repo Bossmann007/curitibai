@@ -1084,7 +1084,8 @@ export const GUIDES = {
       checkedAt: GUIDES_ASSISTENCIA_CHECKED_AT,
       licenseNote: assistenciaLicense(
         "the FAS pages on Proteção Social Especial de Média and Alta Complexidade, the FAS contacts page and questions " +
-          "page, and the Central 156 category page \"Abordagem Social - Situação de Rua\"",
+          "page, the Central 156 category page \"Abordagem Social - Situação de Rua\" and the Prefeitura's 2026 folder for " +
+          "women (PDF of 2026-06-15, source of the Polícia Militar number 190)",
       ),
     },
     note:
@@ -1142,7 +1143,8 @@ export const GUIDES = {
     fromDocument: {
       checkedAt: GUIDES_ASSISTENCIA_CHECKED_AT,
       licenseNote: assistenciaLicense(
-        "the gov.br service page on Disque 100 (last modified 2025-12-15) and the FAS page on Alta Complexidade",
+        "the gov.br service page on Disque 100 (last modified 2025-12-15), the FAS page on Alta Complexidade and the " +
+          "Prefeitura's 2026 folder for women (PDF of 2026-06-15, source of the Polícia Militar number 190)",
       ),
     },
     note:
