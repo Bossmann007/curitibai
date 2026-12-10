@@ -202,5 +202,7 @@
   {"id":"q239","question":"Quero doar comida para o Banco de Alimentos de Curitiba. Como faço?","tool":"city_service_guide","args":{"carta_id":9035},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q240","question":"Minha associação pode receber doações do Banco de Alimentos?","tool":"city_service_guide","args":{"carta_id":9035},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q241","question":"Qual o horário do Mercado Municipal de Curitiba no domingo?","tool":"city_service_guide","args":{"carta_id":9036},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
-  {"id":"q242","question":"Como visito a Fazenda Urbana do Cajuru?","tool":"city_service_guide","args":{"carta_id":9037},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}}
+  {"id":"q242","question":"Como visito a Fazenda Urbana do Cajuru?","tool":"city_service_guide","args":{"carta_id":9037},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q245","question":"Como retiro remédio na Farmácia Curitibana do SUS?","tool":"city_service_guide","args":{"carta_id":9040},"expect":{"status":"guide","fields":["data.steps","data.what"]}},
+  {"id":"q246","question":"Tem uma piscina abandonada cheia de água perto de casa, como aviso por causa da dengue?","tool":"city_service_guide","args":{"carta_id":9041},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
 ]
