@@ -2782,6 +2782,39 @@ above on the same day (no robots.txt), not repeated here.
   (the two funds, the 6% and 1% limits, the SMDH Assessoria Financeira line). Its donation forms
   (`servicos-fas.curitiba.pr.gov.br`) are not linked.
 
+<a id="alimentacao-guides"></a>
+
+Alimentação guides (`restaurante_popular`, `armazem_familia`, `sacolao_familia`, `mesa_solidaria`, `banco_alimentos`,
+`mercado_municipal`, `fazenda_urbana`; written 2026-12-10). Ported from the closed pull request 177 into
+`guides/guides.json` (file-only guides, [ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), no stub in the
+package. The host's `robots.txt` was asked first, then each page requested by hand with curl on 2026-12-10 (default
+User-Agent, about one request a second) and every fact checked against it; the server never contacts these hosts.
+Facts and links only, in this project's own words; only service phones and institutional e-mails are copied.
+`robots.txt` as seen: `locais.curitiba.pr.gov.br` and `bancodealimentos.curitiba.pr.gov.br` 404,
+`segurancaalimentar.curitiba.pr.gov.br` a 302 to its own `/Erro/404` (no robots file), `156.curitiba.pr.gov.br` 200 with
+only `Disallow: /APP/`. Not fetched: the Carta pages, `www.curitiba.pr.gov.br`, `guia.curitiba.pr.gov.br`,
+`aprendere.curitiba.pr.gov.br` and `feiraslivres.curitiba.pr.gov.br` (`Disallow: /` per the closed pull request: no page
+of it was fetched here, so the Feirantes and Feiras Livres services stay without a guide).
+
+- Locais portal (addresses, hours, service phones and e-mails): the SMSAN page `secretaria-municipal-de-seguranca-alimentar-e-nutricional/831`
+  (35 Armazéns about 30% cheaper for registered families, Sacolão single price per kilo, five Restaurantes Populares at
+  symbolic prices); `restaurante-popular-matriz/231`, `-sitio-cercado/258`, `-pinheirinho/1013`, `-capanema/2546`;
+  `armazem-da-familia-bairro-alto/49`, `-sabara/817` (hours, stock audit); `sacolao-da-familia-rui-barbosa/2594`,
+  `-boqueirao/555`; `mercado-municipal-de-curitiba/766`, `mercado-regional-cajuru/1080`; `fazenda-urbana-cajuru/2770`.
+- `https://segurancaalimentar.curitiba.pr.gov.br/conteudo/tabela-armazem-da-familia/2744`: the weekly price table,
+  linked only; no price is copied.
+- `https://bancodealimentos.curitiba.pr.gov.br/` and `/FAQ`: Decreto 845/2019, who donates and who receives, Alimenta
+  Curitiba, e-Cidadão login, WhatsApp and e-mail (`banco_alimentos`); free meals every day, five units, partner phone
+  (41) 3350-3831, no unit address or hours (`mesa_solidaria`).
+- `https://156.curitiba.pr.gov.br/Servico/Armazem-da-Familia/241/...`: re-read for the pointer to the 156 topic
+  `armazem_da_familia` (atendimento, cadastro, conservação, preços, segurança).
+- Not given, because no page read states it: the Restaurante Popular meal price (pages say "preços simbólicos"), the
+  Sacolão price per kilo, the Armazém income rule, documents and registration phone, the Mesa Solidária addresses.
+  The closed pull request found them only on `www.curitiba.pr.gov.br` (403 to bots, not worked around; not asked again
+  here) or in search snippets, which are no source here; `armazem_familia` and `mesa_solidaria` point to `city_facilities_search` instead.
+- The Carta service each guide takes (16 titles in Alimentação; "Consultar Tabela de Preços" only as that bare title)
+  comes from the closed pull request 177's reading of a Carta copy and was not checked again.
+
 <a id="meio-ambiente-guides"></a>
 
 Meio Ambiente guides (`arvore_rua`, `animais_156`, `fauna_silvestre`, `adote_praca`, `ressarcimento_arvore`,
