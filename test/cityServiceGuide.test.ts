@@ -1,10 +1,11 @@
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { ElicitRequestSchema, type ElicitRequest } from "@modelcontextprotocol/sdk/types.js";
+import { GUIDES_PATH } from "../scripts/build-guides.mjs";
 import { DATA_DIR_ENV } from "../src/localfs.js";
 import { createServer } from "../src/server.js";
 import { buildCatalog, CATALOG_FILE, CITY_SERVICES_SOURCE_URL } from "../src/tools/cityServicesSearch.js";
@@ -826,7 +827,7 @@ describe("Carta copy", () => {
     expect(info.matches.map((m) => m.title)).toEqual(["Creche sintética A", "Creche sintética B"]);
     expect(links).toEqual({ page: null, online: null });
     // The page step falls back to the catalog listing, an official fixed URL.
-    expect(buildSteps(GUIDES.creche, links)[1]).toMatchObject({ url: CITY_SERVICES_SOURCE_URL, link_source: "official_allowlist" });
+    expect(buildSteps(JSON.parse(readFileSync(GUIDES_PATH, "utf8")).guides.creche, links)[1]).toMatchObject({ url: CITY_SERVICES_SOURCE_URL, link_source: "official_allowlist" });
   });
 
   it("no match; query words must be whole title words (\"ja\" is not \"jardim\", \"156\" is not \"1560\")", () => {

@@ -22,7 +22,7 @@ adds about 440 and about 640 Carta services have only the generated guide. The 6
   generated guide answers and says the hand-written guide is unavailable; never part of a guide.
 - Stays in the package, offline and with `CURITIBAI_REMOTE_DATA` off: every guide whose first step is an emergency step
   (`riskFirstStep`), every guide naming an emergency channel (190, 192, 193, 188, 180, 153, Disque 100, SAMU, CVV: a
-  test on the file), and the id, title and Carta routing of every guide (`REMOTE_GUIDE_INDEX`, about 3.5 KB gzipped for
+  test on the file), and the id, title and Carta routing of every guide (a stub per guide in `GUIDES`, about 3.5 KB gzipped for
   61 guides; ids and titles alone 2.6 KB), so routing never waits on the network.
 
 ## Threats
@@ -37,8 +37,8 @@ adds about 440 and about 640 Carta services have only the generated guide. The 6
 
 ## Consequences
 
-- PR 1: loader, checks, empty file, no request; the loader is not built (`tsconfig.build.json` exclude) until a module
-  imports it. Then: the move, the tool wiring and fallback, `scripts/coverage-report.mjs`, proved by `guide-parity.mjs`.
+- PR 1: loader, checks, empty file, no request. Then parts: each moves a block of guides, with parity; the first wires
+  the tool and the fallback (the file is requested on every guide call, `optional` on the shared host gate).
 - `city_service_guide` then asks `raw.githubusercontent.com` once an hour at most (the published-data cache).
 - A build from `main` between releases finds the last tag's file, a hash mismatch: generated guides until the release.
 - Every guide PR regenerates the file and the pin, the same "merge main, regenerate" step as the tool contracts.

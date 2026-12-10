@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildGuidesFile, GUIDES_PATH, renderGuides, sha256 } from "../scripts/build-guides.mjs";
 import { ALLOWED_HOSTS } from "../src/config.js";
 import { clearPublishedState, REMOTE_DATA_ENV } from "../src/sources/publishedData.js";
-import { allowedUrl, FIRST_STEP, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
+import { buildCatalog } from "../src/tools/cityServicesSearch.js";
+import { allowedUrl, cartaGuideResult, cityServiceGuideResult, FIRST_STEP, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
 import * as remote from "../src/tools/remoteGuides.js";
 import { stubFetch } from "./helpers.js";
 
@@ -15,14 +16,14 @@ const parse = (guides: Record<string, unknown>, ids = Object.keys(guides)) => {
 };
 const isRisk = (g: GuideDef) => JSON.stringify(g.steps[0]) !== JSON.stringify(FIRST_STEP);
 /** Emergency channels: a guide that names one stays in the package, offline (docs/adr/0019). */
-const EMERGENCY = /\b(?:190|192|193|188|180|153)\b|Disque 100|SAMU|CVV/;
+const EMERGENCY = /\b(?:190|192|193|188|180|153|SAMU|CVV|CREAS|UPA|CAPS)\b|Disque 100|Conselho Tutelar/;
 const committed = readFileSync(GUIDES_PATH, "utf8");
 
 beforeEach(() => clearPublishedState());
 afterEach(() => void (vi.unstubAllEnvs(), vi.unstubAllGlobals()));
 
 describe("guides/guides.json as committed", () => {
-  const ids = Object.keys(remote.REMOTE_GUIDE_INDEX);
+  const ids = Object.keys(GUIDES).filter((id) => (GUIDES as Record<string, GuideDef>)[id]!.remote);
 
   it("is the generator's output, its sha256 is the pin, it passes the checks, and its URL is this version's release tag", async () => {
     expect(committed).toBe(await buildGuidesFile());
@@ -39,9 +40,9 @@ describe("guides/guides.json as committed", () => {
     expect(Object.keys(guides).sort()).toEqual([...ids].sort());
     for (const [id, g] of Object.entries(guides)) {
       const { title, carta, notFor, needs } = g;
-      expect(clone({ title, carta, notFor, needs }), id).toEqual(clone((remote.REMOTE_GUIDE_INDEX as Record<string, object>)[id]!));
-      expect(Object.keys(GUIDES), id).not.toContain(id);
+      expect(clone({ title, carta, notFor, needs }), id).toEqual(clone({ ...(GUIDES as Record<string, GuideDef>)[id]!, what: undefined, steps: undefined, remote: undefined }));
       expect(JSON.stringify(g), id).not.toMatch(EMERGENCY);
+      expect(JSON.stringify(g), id).not.toMatch(/"fixed":"https:\/\/servicos\.curitiba\.pr\.gov\.br/);
     }
   });
 });
@@ -78,11 +79,12 @@ describe("parseGuidesFile refuses the whole file", () => {
 });
 
 describe("loadRemoteGuides (the network is a stub serving the committed file)", () => {
-  const load = () => remote.loadRemoteGuides([], FIRST_STEP, allowedUrl);
+  const ids = Object.keys(GUIDES).filter((id) => (GUIDES as Record<string, GuideDef>)[id]!.remote);
+  const load = () => remote.loadRemoteGuides(ids, FIRST_STEP, allowedUrl);
 
   it("reads the committed file from the one fixed URL", async () => {
     const calls = stubFetch({ [`GET ${remote.GUIDES_URL}`]: { body: committed } });
-    expect(await load()).toEqual({});
+    expect(Object.keys((await load()) ?? {}).sort()).toEqual([...ids].sort());
     expect(calls.map((c) => c.url)).toEqual([remote.GUIDES_URL]);
   });
 
@@ -101,5 +103,26 @@ describe("loadRemoteGuides (the network is a stub serving the committed file)", 
     const calls = stubFetch({});
     expect(await load()).toBeNull();
     expect(calls).toEqual([]);
+  });
+});
+
+describe(`city_service_guide with ${REMOTE_DATA_ENV} off`, () => {
+  const item = { cat: "Teste", title: "Agendamento sintético", what: "Texto.", url: "https://servicos.curitiba.pr.gov.br/x/9301", online: null };
+  const CATALOG = buildCatalog({ source: "synthetic test data", captured: "2026-11-20", count: 1, items: [item] });
+  beforeEach(() => vi.stubEnv(REMOTE_DATA_ENV, "0"));
+  const note = /^Hand-written guide "agenda_online" unavailable/;
+
+  it("a moved guide gives the generated guide of its one Carta service, by service or carta_id, with the notice", async () => {
+    for (const r of [await cityServiceGuideResult("agenda_online", undefined, CATALOG, undefined), await cartaGuideResult(9301, undefined, CATALOG, undefined)]) {
+      expect(r.ok && [r.payload.data.service, r.payload.data.generated?.carta_id, note.test(r.payload.note)]).toEqual(["carta", 9301, true]);
+    }
+  });
+
+  it("with no Carta copy or with open_step a moved guide is an error; a risk guide stays whole, offline", async () => {
+    for (const r of [await cityServiceGuideResult("agenda_online", undefined, null, undefined), await cityServiceGuideResult("agenda_online", 2, CATALOG, undefined)]) {
+      expect(r.ok ? "" : r.message).toMatch(note);
+    }
+    const risk = await cityServiceGuideResult("mulher_violencia", undefined, null, undefined);
+    expect(risk.ok && risk.payload.data.steps?.length).toBe(GUIDES.mulher_violencia.steps.length);
   });
 });

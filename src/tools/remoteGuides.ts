@@ -2,22 +2,19 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { InvalidPublishedError, loadFixed, PUBLISHED_ORIGIN, remoteDataEnabled } from "../sources/publishedData.js";
 import { VERSION } from "../config.js";
-import type { GuideDef, GuideRule } from "./cityServiceGuide.js";
+import type { GuideDef } from "./cityServiceGuide.js";
 
 /**
  * Hand-written guides read at run time (docs/adr/0019): all of guides/guides.json in one fetch from one fixed URL, the
  * release tag of this package's version (package.json), never a URL built from the query. Served equals reviewed: the
  * body's sha256 must be GUIDES_SHA256 (scripts/build-guides.mjs prints it; test/remoteGuides.test.ts fails on drift).
  */
-export const GUIDES_SHA256 = "60fc1d11bed1bd069e7069843e35a63027dda7923817100975124f90020578a9";
+export const GUIDES_SHA256 = "c9886b17ff8f59574b3e488ad051f793954ab7f9f9d8370e848b6682fa3ad9eb";
 export const GUIDES_MAX_BYTES = 1_000_000;
 const PATH_PREFIX = `/Bossmann007/curitibai/refs/tags/v${VERSION}/guides`;
 export const GUIDES_URL = `${PUBLISHED_ORIGIN}${PATH_PREFIX}/guides.json`;
 
-/** Id, title and Carta routing of each guide in the file: the package decides ids and routing, never the network. */
-export const REMOTE_GUIDE_INDEX = {} as const satisfies Record<string, GuideRule & { title: string }>;
-
-const Text = z.string().min(1).max(5000).regex(/^[^\p{Cc}\p{Cf}]*$/u);
+const Text = z.string().min(1).max(5000).regex(/^[^\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}\u{E0100}-\u{E01EF}]*$/u);
 const Words = z.array(Text).max(50);
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const Link = z.union([z.strictObject({ fixed: z.string() }), z.enum(["carta_page", "carta_online"])]);
@@ -36,6 +33,8 @@ const Guide = z.strictObject({
 const GuidesFile = z.strictObject({ "@generated": z.string(), format: z.literal(1), guides: z.record(z.string().regex(/^[a-z0-9][a-z0-9_]*$/), Guide) });
 
 type Allowed = (raw: string) => string | null;
+const deepFreeze = <T>(o: T): T =>
+  Object.freeze(Object.values(o as object).forEach((v) => typeof v === "object" && v !== null && deepFreeze(v)) ?? o);
 
 /**
  * The guides, or null: the whole file is refused when its sha256 is not `sha`, it fails the schema, its ids are not
@@ -60,10 +59,13 @@ export function parseGuidesFile(body: string, ids: readonly string[], firstStep:
       JSON.stringify(g.steps[0]) === JSON.stringify(firstStep) &&
       g.steps.every((s) => s.link === undefined || (s.consent !== undefined && (typeof s.link === "string" || allowed(s.link.fixed) === s.link.fixed))),
   );
-  return valid ? parsed.data.guides : null;
+  return valid ? deepFreeze(parsed.data.guides) : null;
 }
 
-/** The checked guides, or null when remote reading is off or the file is missing, unreadable or refused. */
+/**
+ * The checked guides (frozen), or null when remote reading is off or the file is missing, unreadable or refused. An
+ * optional file for the shared raw.githubusercontent.com gate: a failure here (3 s timeout) never pauses events or phones.
+ */
 export async function loadRemoteGuides(ids: readonly string[], firstStep: unknown, allowed: Allowed) {
   if (!remoteDataEnabled()) return null;
   try {
@@ -71,7 +73,7 @@ export async function loadRemoteGuides(ids: readonly string[], firstStep: unknow
       const guides = parseGuidesFile(body, ids, firstStep, allowed);
       if (guides === null) throw new InvalidPublishedError();
       return guides;
-    });
+    }, true);
   } catch {
     return null;
   }

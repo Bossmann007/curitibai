@@ -205,7 +205,7 @@ The job has `contents: write` only for itself, a 35-minute timeout (above the co
 **Turn remote reading off** with `CURITIBAI_REMOTE_DATA=0` (or `off`, `false`, `no`; case and spaces ignored) in the
 server's environment. `1`, `on`, `true`, `yes` or unset leave it on; since 0.31.0 any other value, empty included, stops
 the server at start with a configuration error instead of leaving remote reading on. Off, the tools then read
-only the local file, as before 0.18.0, and make no network call; once the hand-written guides move out of the package ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), `city_service_guide` keeps only its bundled risk guides and the generated guide. Since 0.30.0 the same switch keeps `bus_stops_near`
+only the local file, as before 0.18.0, and make no network call; `city_service_guide` keeps its bundled guides, risk guides included, and the guides it reads from this repository ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)) answer with the generated guide. Since 0.30.0 the same switch keeps `bus_stops_near`
 local too: without `pontosLinha` it answers `data_not_available` instead of reading the GeoCuritiba stop layer. The
 live tools (GeoCuritiba, CNES, PNCP and the others) still ask their sources.
 

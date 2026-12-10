@@ -11,6 +11,8 @@ import { idebDir } from "../../src/sources/ideb.js";
 import { REMOTE_DATA_ENV } from "../../src/sources/publishedData.js";
 import { tools } from "../../src/tools/index.js";
 import { stubFetch } from "../helpers.js";
+import { GUIDES_PATH } from "../../scripts/build-guides.mjs";
+import { GUIDES_URL } from "../../src/tools/remoteGuides.js";
 import { syntheticCache } from "../idebZip.js";
 import { mismatches, observe, type Question } from "./check.js";
 import { buildDataDir, NOW, routesFor } from "./world.js";
@@ -90,8 +92,9 @@ describe("citizen questions answered offline", () => {
   it.each(BANK.filter((q) => q.tool !== null).map((q) => [q.id, q] as const))("%s", async (_id, q) => {
     const tool = TOOLS.get(q.tool!)!;
     vi.stubEnv(DATA_DIR_ENV, dataDir);
-    vi.stubEnv(REMOTE_DATA_ENV, "0");
-    stubFetch(routesFor(tool.name, q.args ?? {}));
+    const guides = tool.name === "city_service_guide" ? { [`GET ${GUIDES_URL}`]: { body: readFileSync(GUIDES_PATH, "utf8") } } : {};
+    vi.stubEnv(REMOTE_DATA_ENV, tool.name === "city_service_guide" ? "1" : "0");
+    stubFetch({ ...routesFor(tool.name, q.args ?? {}), ...guides });
     if (tool.name === "school_ideb") {
       // school_ideb reads INEP's file from its temp-folder cache (no fetch): a synthetic cache, checked at NOW.
       mkdirSync(idebDir(), { recursive: true, mode: 0o700 });
