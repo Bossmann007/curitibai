@@ -185,6 +185,10 @@ export const GUIDES_0_120_CHECKED_AT = "2026-12-08";
 /** URBS's ItiBus, the official page with the buses' live positions and no login; never opened by this project. */
 export const ITIBUS_URL = "https://www.urbs.curitiba.pr.gov.br/itibus";
 
+export const GUIDES_EMPREGA_FREQUENCIA_CHECKED_AT = "2026-12-09";
+export const EMPREGA_CURITIBA_URL = "https://emprega.curitiba.pr.gov.br/";
+export const EDUCACAO_URL = "https://educacao.curitiba.pr.gov.br/";
+
 const OPEN_156: StepDef = {
   action: "Abrir o site oficial da Central 156.",
   consent: "Abrir 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
@@ -212,6 +216,11 @@ const SEND_156_REQUEST: StepDef = {
   consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
 };
 
+export const GUIDE_CARTAO_TRANSPORTE_CHECKED_AT = "2026-12-09";
+export const URBS_CARTAO_TRANSPORTE_URL = "https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/";
+export const URBS_SBE_URL = "https://sbe.curitiba.pr.gov.br/sbe-web/";
+export const CURITIBA_APP_TRANSPORT_NEWS_URL =
+  "https://www.curitiba.pr.gov.br/noticias/curitiba-app-traz-inovacoes-na-area-do-transporte-e-facilita-vida-dos-passageiros/82605";
 export const GUIDES_ASSISTENCIA_CHECKED_AT = "2026-12-09";
 export const CADUNICO_SERVICE_URL =
   "https://www.gov.br/pt-br/servicos/inscrever-se-no-cadastro-unico-para-programas-sociais-do-governo-federal";
@@ -291,18 +300,60 @@ export const GUIDES = {
     ],
   },
   cartao_transporte: {
-    title: "Cartão Transporte: cartão e créditos",
-    what: "Cartão do transporte coletivo de Curitiba. A página oficial do serviço diz onde fazer cada coisa.",
+    title: "Cartão Transporte: saldo, bloqueio, QR code e créditos",
+    what:
+      "Cartão do transporte coletivo de Curitiba. Este guia leva o cidadão às páginas oficiais da URBS para ver o saldo, " +
+      "bloquear um cartão perdido ou roubado e conferir se há QR code ou bilhete digital, além de créditos. A página " +
+      "oficial do serviço diz onde fazer cada coisa; o CuritibAI não vê saldo nem bloqueia cartão.",
     carta: [["cartao", "transporte"]],
+    fromWebSearchAt: GUIDE_CARTAO_TRANSPORTE_CHECKED_AT,
+    note:
+      "Guide note (cartao_transporte): the URBS pages and the Prefeitura news linked here answer 403 to non-browser " +
+      "clients and were not read; they were found by web search on " + GUIDE_CARTAO_TRANSPORTE_CHECKED_AT + ". Only the SBE login page " +
+      "was read: it asks for login (CPF) and password, links a sign-up and password recovery, and warns that credits " +
+      "expire one year after purchase, that internet purchases are released up to 72 hours after payment and that " +
+      "credits must be loaded at a validator within 60 days. The balance screen is behind that login and was not seen. " +
+      "From search results of official pages (not read, some years old; confirm on the page): the balance and the latest " +
+      "credits are checked with the CPF registered in the SBE; a lost or stolen card is blocked by phone 156, in the " +
+      "Curitiba 156 app or in person at a URBS service point with a photo ID; an anonymous (avulso) card cannot be blocked; " +
+      "a replacement card has a fee. Fees, deadlines, refunds and current channels were not verified: promise none of " +
+      "them. No official page read or found confirms a QR code or digital ticket for boarding with the Cartão Transporte: " +
+      "never say the feature exists. ",
     steps: [
       FIRST_STEP,
       CARTA_PAGE,
       {
-        action: "Abrir o site da URBS e procurar ali o Cartão Transporte.",
+        action:
+          "Abrir a página do Cartão Transporte no site da URBS e procurar ali o que o cidadão quer: saldo, bloqueio de " +
+          "cartão perdido ou roubado, QR code ou créditos.",
         consent: "Abrir www.urbs.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
-        link: { fixed: "https://www.urbs.curitiba.pr.gov.br/" },
+        link: { fixed: URBS_CARTAO_TRANSPORTE_URL },
+      },
+      {
+        action:
+          "Saldo (não verificado: a tela de saldo fica atrás do login e não foi vista): abrir o SBE, o Sistema de " +
+          "Bilhetagem Eletrônica da URBS, para procurar o saldo e os últimos créditos do cartão cadastrado com o CPF do cidadão.",
+        consent: "Abrir sbe.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado nesta etapa.",
+        link: { fixed: URBS_SBE_URL },
       },
       LOGIN_IF_ASKED,
+      {
+        action:
+          "Bloqueio de cartão perdido ou roubado (não verificado: os canais, como o telefone 156, o app Curitiba 156 ou um " +
+          "posto da URBS, vêm de resumos de busca que não foram abertos): o cidadão pede o bloqueio pelo canal que a página " +
+          "da URBS (passo 3) indicar. Não prometer prazo, reembolso nem valor.",
+        consent:
+          "O cidadão pede o bloqueio por conta própria, no canal oficial. Ele mesmo informa e mostra o que o canal pedir; " +
+          "o assistente não liga, não digita e não envia documento.",
+        types: ["dados e documento que o canal oficial pedir"],
+      },
+      {
+        action:
+          "QR code ou bilhete digital: abrir a notícia oficial do Curitiba App sobre transporte e conferir o que o app " +
+          "oferece. Nenhuma página oficial lida confirma QR code ou bilhete digital no Cartão Transporte; não afirmar que existe.",
+        consent: "Abrir www.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: CURITIBA_APP_TRANSPORT_NEWS_URL },
+      },
       {
         action: "Informar no site oficial os dados do cartão, se o serviço pedir.",
         consent: "O cidadão digita no site oficial os dados do cartão que o site pedir. Nada é pago nesta etapa.",
@@ -364,6 +415,122 @@ export const GUIDES = {
       {
         action: "Enviar o cadastro e guardar o comprovante.",
         consent: "Enviar o cadastro à Prefeitura. Só se o cidadão confirmar.",
+      },
+    ],
+  },
+  emprega_curitiba: {
+    title: "Emprega Curitiba: vagas de emprego e programas de qualificação (portal da Prefeitura)",
+    what:
+      "Portal oficial da Prefeitura para procurar vagas de emprego e se candidatar online. Segundo o texto do próprio " +
+      "portal (lido em 2026-12-09), ele é da Secretaria Municipal de Desenvolvimento Econômico e Inovação e liga quem " +
+      "procura emprego às empresas com vaga; o portal também lista programas presenciais, como o Sine Municipal (vagas, " +
+      "cursos profissionalizantes e seguro-desemprego) e o Liceu de Ofícios (cursos gratuitos, segundo o portal). O " +
+      "CuritibAI não lista vagas nem cursos, não faz o cadastro nem a candidatura: o cidadão faz tudo no portal.",
+    carta: [["emprega", "curitiba"]],
+    fromWebSearchAt: GUIDES_EMPREGA_FREQUENCIA_CHECKED_AT,
+    note:
+      "Guide note (emprega_curitiba): the portal (step 2) is a page that runs in the browser; on 2026-12-09 only its " +
+      "title, its description (\"Confira as vagas de emprego abertas ... Candidate-se online\") and the text inside its " +
+      "script (its intro, its \"Candidatar-se\" button and its cards of in-person programs: Sine Municipal, Sine Móvel, " +
+      "Liceu de Ofícios and others) were read, not the screens a citizen sees. The sign-up and application steps " +
+      "(create an account and a résumé, filter vacancies by bairro or regional, apply, follow the selection) come from " +
+      "the Prefeitura's news pages as listed by web search; those pages answer 403 to non-browser clients and were not " +
+      "read here, so what the portal asks for and shows is not known. The course and unemployment-insurance statements " +
+      "are the portal's own cards about the Sine and the Liceu, not about the portal's vacancy search. Not verified: " +
+      "deadlines, and what a course asks. The servicos.curitiba.pr.gov.br pages those cards link return an empty shell " +
+      "to a plain client and are not linked. The Aprendere course portal (aprendere.curitiba.pr.gov.br, linked by " +
+      "the Educação portal) answers 403 to non-browser clients and is not linked. If a link fails, use the Prefeitura's " +
+      "services page (step 3) or the Central 156 (phone 156). ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Abrir o Emprega Curitiba, o portal oficial da Prefeitura para procurar vagas de emprego e se candidatar. Os " +
+          "cursos que o portal cita são dos programas presenciais Sine Municipal e Liceu de Ofícios (último passo).",
+        consent: "Abrir emprega.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: EMPREGA_CURITIBA_URL },
+      },
+      CARTA_PAGE,
+      {
+        action:
+          "Entrar no portal ou criar a conta e preencher o currículo, se o portal pedir (o que ele pede não foi conferido " +
+          "aqui). Segundo notícias da Prefeitura, vistas só em resultado de busca: manter telefone e e-mail atualizados, " +
+          "porque as empresas entram em contato direto com o candidato.",
+        consent:
+          "O cidadão cria a conta ou entra no Emprega Curitiba e digita ali os dados e o currículo que o portal pedir. " +
+          "O assistente não digita a senha nem dados pessoais.",
+        types: ["dados de cadastro e do currículo que o portal pedir", "senha do Emprega Curitiba"],
+      },
+      {
+        action:
+          "Procurar vagas no portal, com os filtros que ele oferecer (segundo notícias da Prefeitura, por exemplo bairro " +
+          "ou regional), e ler a descrição de cada uma.",
+        consent: "O cidadão procura vagas no site oficial. Nada é enviado nesta etapa.",
+        types: ["termos e filtros de busca de vagas"],
+      },
+      {
+        action: "Candidatar-se à vaga escolhida, pelo botão \"Candidatar-se\" do portal, e acompanhar a seleção onde o portal indicar.",
+        consent: "Enviar a candidatura pelo portal oficial. Só se o cidadão confirmar; ele confere os dados antes.",
+      },
+      {
+        action:
+          "Para atendimento presencial, cursos ou seguro-desemprego: o portal cita o Sine Municipal (vagas, cursos " +
+          "profissionalizantes, seguro-desemprego) e o Liceu de Ofícios (cursos gratuitos). Use city_facilities_search " +
+          "com \"sine\" ou \"liceu de oficios\" para ver as unidades e os horários publicados. Não prometa vaga, " +
+          "curso nem entrevista.",
+      },
+    ],
+  },
+  frequencia_escolar: {
+    title: "Frequência escolar: como o responsável ou o aluno confere as faltas",
+    what:
+      "Como o responsável ou o aluno da rede municipal confere a frequência (as faltas) do estudante. O CuritibAI não " +
+      "tem dados de frequência nem de alunos e não acessa nenhum sistema escolar: se a consulta pedir o login do aluno " +
+      "ou do responsável (não conferido aqui), só o cidadão o digita no site ou no aplicativo oficial. Não foi achada uma página oficial da " +
+      "Prefeitura que descreva esse passo a passo: este guia leva ao portal da Educação, e a escola é o canal que " +
+      "confirma.",
+    carta: [["frequencia", "escolar"]],
+    fromWebSearchAt: GUIDES_EMPREGA_FREQUENCIA_CHECKED_AT,
+    note:
+      "Guide note (frequencia_escolar): no official Prefeitura page that explains how a parent checks attendance was " +
+      "found. The Educação portal (step 3, read 2026-12-09) has no attendance page; its student area (\"Crianças e " +
+      "estudantes\") lists none either. The rest comes from web search results, whose pages were not read: the Curitiba " +
+      "App launch coverage says the app shows school-network information including attendance (the screen, and whether " +
+      "it needs a login, are not known), and the Paraná government's online report card (Dia a Dia Educação / PIÁ, on " +
+      "www.parana.pr.gov.br, not on the link allowlist and not linked) is said to show absences and to accept " +
+      "municipal-network students, with access for the student and the legal guardian only. Not verified: that either " +
+      "channel shows the attendance of a Curitiba municipal-school student today, and what login each asks for. The " +
+      "school office is the channel that can confirm. The Prefeitura's news pages answer 403 to non-browser clients. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      {
+        action:
+          "Abrir o portal oficial da Educação. Ele não tem página de frequência: use-o para achar a escola ou o Núcleo " +
+          "Regional de Educação e os canais oficiais atuais.",
+        consent: "Abrir educacao.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: EDUCACAO_URL },
+      },
+      {
+        action:
+          "Dizer ao cidadão onde a frequência pode aparecer, sem garantir, e que nada disto foi conferido aqui: no " +
+          "Curitiba App (notícias sobre o app, vistas só em resultado de busca, dizem que ele traz informações da rede " +
+          "municipal de ensino, entre elas a frequência) e no boletim online do Governo do Paraná (Dia a Dia Educação), " +
+          "que, segundo o portal do Estado visto só em resultado de busca, aceita alunos de redes municipais. Qual deles " +
+          "vale para a escola do aluno, a escola confirma.",
+      },
+      {
+        action:
+          "Conferir as faltas no app ou no site oficial. O CuritibAI não vê esses dados e não tem como confirmar o número.",
+        consent:
+          "O cidadão digita no app ou no site oficial o login do aluno ou do responsável e vê as faltas ali, só no " +
+          "aparelho dele. O assistente não digita login, matrícula nem CPF.",
+        types: ["login do aluno ou do responsável que o app ou o site pedir"],
+      },
+      {
+        action:
+          "Se não achar a frequência, ou se ela parecer errada: falar com a secretaria da escola do aluno (ou com o Núcleo " +
+          "Regional de Educação). Pedidos de correção são feitos com a escola; o assistente não os faz.",
       },
     ],
   },
@@ -743,23 +910,24 @@ export const GUIDES = {
   itibus: {
     title: "ItiBus: onde está o ônibus agora (página oficial da URBS)",
     what:
-      "O ItiBus, página oficial da URBS, mostra os ônibus no mapa, sem login; o cidadão abre o link no navegador dele. " +
+      "O ItiBus, página oficial da URBS, abre sem pedir login; o cidadão abre o link no navegador dele. " +
       "O CuritibAI não consulta o ItiBus nem a URBS e não tem a posição dos ônibus. As posições vêm da URBS e, segundo a " +
       "documentação do WebService da URBS (2024), os veículos informam a posição a cada 2 minutos.",
-    // Narrow on purpose: no Carta title is known for this page, and a broader word would pull other services here.
     carta: [["itibus"]],
     fromDocument: {
       checkedAt: GUIDES_0_120_CHECKED_AT,
       licenseNote:
         "Guide written by this project on 2026-12-09 from the research of " + GUIDES_0_120_CHECKED_AT +
-        " in issues 119 to 121 (docs/adr/0015), in this project's own words; the ItiBus page was not read here. ",
+        " in issues 119 to 121 (docs/adr/0015), in this project's own words; the ItiBus page was only checked in a browser, on 2026-12-09. ",
     },
     note:
       "Guide note (itibus): this server never calls ItiBus, the URBS site or the URBS WebService (its login is personal " +
-      "and non-transferable, and the URBS site refuses non-browser clients), and the ItiBus page was not read here. The " +
+      "and non-transferable, and the URBS site refuses non-browser clients), and the ItiBus page was only checked in a browser. The " +
       "2-minute figure is the WebService documentation's (2024-11-26) for how often vehicles report, not a stated " +
       "refresh rate of ItiBus. Not verified: whether the " +
-      "Curitiba App shows live positions without a login. ",
+      "Curitiba App shows live positions without a login. " +
+      "The no-login statement rests on a direct browser check on 2026-12-09: the ItiBus page loads as \"URBS - ItiBus 5\" " +
+      "with a map, no password field and the Urbs.Onibus.js scripts (curl gets 403). Not checked: whether buses render on the map. ",
     steps: [
       FIRST_STEP,
       {
@@ -1542,7 +1710,7 @@ export async function cartaGuideResult(
 
 export const cityServiceGuide: ToolDef<typeof cityServiceGuideInput, typeof cityServiceGuideOutput> = {
   name: "city_service_guide",
-  title: "Guide to a Curitiba service (login, sign-up or phone alerts)",
+  title: "Guide to a Curitiba service (steps and official links)",
   description:
     "Steps and official links for a city service with login or sign-up, Defesa Civil phone alerts, the " +
     "Vale-Creche rules (no value, no promise), the Ouvidoria's channels (2024 guide: no phone) or the ItiBus live-bus link: " +

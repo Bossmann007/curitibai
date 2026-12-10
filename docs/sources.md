@@ -23,6 +23,7 @@
   - [Credit to the Instituto Municipal de Turismo in the published files (since 0.21.2)](#credit-to-the-instituto-municipal-de-turismo-in-the-published-files-since-0212)
   - [Monthly check of the Receita Federal calculator version (since 0.21.1)](#monthly-check-of-the-receita-federal-calculator-version-since-0211)
   - [`fuel_prices`: ANP fuel price survey, weekly copy (since 0.106.0)](#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01060)
+  - [Clique Economia: SMSAN grocery prices (local files)](#clique-economia-smsan-grocery-prices-local-files)
   - [`vaccination_sites_search`: Prefeitura "Imuniza Já" vaccination sites page](#vaccination_sites_search-prefeitura-imuniza-já-vaccination-sites-page)
   - [`city_facilities_search`: IPPUC GeoCuritiba urban equipment, parks and bike lanes](#city_facilities_search-ippuc-geocuritiba-urban-equipment-parks-and-bike-lanes)
   - [`place_at_point`: IPPUC GeoCuritiba cadastral map (since 0.22.0)](#place_at_point-ippuc-geocuritiba-cadastral-map-since-0220)
@@ -1009,6 +1010,22 @@ changes (owner request, 2026-11-23: monthly and automatic).
   when an open issue already has the same title (up to 1,000 open issues read; more fails the run). The issue is opened before the file is written, so a failed issue (exit 1) is retried
   the next run. The MCP server never reads this file.
 - **Turn it off:** see [docs/development.md](development.md#scheduled-workflows).
+
+### Clique Economia: SMSAN grocery prices (local files)
+
+- Dataset page (allowed host, robots.txt 404): <https://dadosabertos.curitiba.pr.gov.br/conjuntodado/detalhe?chave=245ef1b9-f82a-42ed-a711-1dec4ccd4be1>,
+  read 2026-12-09: "Clique Economia", publisher SMSAN, daily; prices of about 750 items in medium and large markets.
+  Its data dictionary and preview give the 12 columns the reader requires (`data_pesquisa`, `id_empresa`, `rede`,
+  `endereco_completo`, `codigo_categoria`, `id_produto`, `descricao`, `preco_regular`, `preco_atacado`,
+  `preco_atacado_qtd`, `preco_promocao`, `preco_fidelidade`), dot decimals and `0.00` where no such price applies;
+  `id_produto` holds 13-digit barcodes and 6-digit codes, so it is read as text.
+- Files `YYYY-MM-DD_Clique_Economia_-_Cotacoes_-_Base_de_Dados.csv` (455 to 867 KB, none on weekends, as listed on
+  2026-12-09) are served from `mid-dadosabertos.curitiba.pr.gov.br`, whose robots.txt disallows everything: never
+  requested ([ADR 0004](adr/0004-user-downloads-for-blocked-hosts.md)); nor the c3sl mirror or its RSYNC route. The
+  user saves them in `CURITIBAI_DATA_DIR/clique_economia/` (the daily `..._Dicionario_de_Dados.csv` is skipped);
+  `scripts/check-no-catalog` refuses a tracked copy.
+- Licence: CC BY 4.0 (page footer, `PORTAL_LICENSE_NOTE`); credit SMSAN and the portal ([ADR 0017](adr/0017-clique-economia-grocery-prices.md)).
+- Not verified: separator, encoding and quoting (`;`/`,`, UTF-8/Latin-1 are read), `0.00` as "not offered".
 
 ### `fuel_prices`: ANP fuel price survey, weekly copy (since 0.106.0)
 
@@ -2468,19 +2485,78 @@ read and falls back to the Carta step and the Central 156. Used:
   `br.org.curitiba.ici.appcuritiba`. The Lê Digital guide (step 4) asks the citizen to check the seller in the store;
   no store link is given.
 
+Cartão Transporte guide: balance, blocking, QR code (`cartao_transporte`, written 2026-12-09; backlog item
+4 of issue 128). Every URL below was requested once with `curl` (browser User-Agent) on 2026-12-09, or found by web
+search (the search engine's index) when the request was refused:
+
+- `https://sbe.curitiba.pr.gov.br/sbe-web/` (balance step): 200 after a redirect to `/sbe-web/login/login.html`, title
+  "SBE | Sistema de Bilhetagem Eletrônica URBS". Read: login by CPF and password, a sign-up link and password recovery;
+  credits expire one year after purchase (Lei municipal 12.957/2008, art. 26, §3); an internet purchase is released up to
+  72 hours after payment; credits must be loaded at a validator within 60 days. The balance screen is behind the login
+  and was not seen, so the guide says only that the SBE is where to look.
+- `https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/` (step 3, where blocking and QR are looked for): 403 to
+  `curl`, as the URBS site does to non-browser clients; not read. Found by web search with the title "Cartão Transporte -
+  URBS". The older form `/utilidades/cartao-transporte` was also indexed; the `/portal/` form is the one linked.
+- `https://www.curitiba.pr.gov.br/noticias/curitiba-app-traz-inovacoes-na-area-do-transporte-e-facilita-vida-dos-passageiros/82605`
+  (QR step): 403 to `curl`; not read. The index summary says the Curitiba App shows line timetables, suggests routes and
+  tops up transport credits; it says nothing about a QR code or a digital ticket.
+- `https://servicos.curitiba.pr.gov.br/perguntas-frequentes-cartao-transporte/1299` (the Prefeitura's service guide, FAQ
+  for the Cartão Transporte; not linked): 200, but a script page with no text in the HTML; its data come from an API
+  that needs an authentication handshake, which this project did not call. Its index summaries (web search) say: balance
+  and latest credits on the URBS site and in the Curitiba 156 app for a card registered in the SBE with a CPF; a lost
+  or stolen card is blocked by phone 156, in the app or in person at a URBS service point with a photo ID; an anonymous
+  (avulso) card cannot be blocked; a replacement card has a fee.
+
+Not verified, and so not promised by the guide: the balance screen, the blocking channels today, any fee, deadline or
+refund (the search summaries disagree: 48 hours against 5 business days, and some are years old), and whether the
+Cartão Transporte or the Curitiba App has a QR code or digital ticket for boarding: no official page read or found says
+so. The guide's `note` says all of this and `checked_at` is 2026-12-09 with the web-search licence note.
+
 ItiBus guide (`itibus`, since 0.120.0, written 2026-12-09; [ADR 0015](adr/0015-realtime-buses-guide-to-itibus.md)): from
 the owner's research of 2026-12-08 (issues 119, 120 and 121 of this repository). This project requested none of these
 pages, and the URBS site refuses non-browser clients, so the guide's `note` says the ItiBus page was not read here.
 Used:
 
-- `https://www.urbs.curitiba.pr.gov.br/itibus`: the official page that shows live buses with no login (two sources
-  agree; undocumented, no licence or terms found). Linked in the guide (step 2), for the citizen to open.
+- `https://www.urbs.curitiba.pr.gov.br/itibus`: the official page. No-login source: a direct browser check on 2026-12-09
+  (not by this server, which gets 403 from curl): it loads as "URBS - ItiBus 5" with a map, no password field and the
+  Urbs.Onibus.js scripts. Not checked: whether buses render on the map. Undocumented, no licence or terms found. Linked in
+  the guide (step 2), for the citizen to open.
 - The URBS WebService documentation of 2024-11-26
   (`https://dadosabertos.c3sl.ufpr.br/curitiba/TransporteColetivo/2024-11-26_Documenta%c3%a7%c3%a3o_WEB-SERVICE_%e2%80%93_TRANSPORTE_COLETIVO_DE_CURITIBA.pdf`):
   vehicles report their position every 2 minutes (one source). The guide gives that figure as the document's, not as
   ItiBus's refresh rate; the documentation states no rate limit, and its login is personal and non-transferable.
 - `https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde` (2024-10-02):
-  a third-party post that measured about 60 s between updates on the page. Not used in the guide's text.
+  a third-party post, cited only as a reader's pointer to the URBS `/mobile/itibus` URL, not checked. The post does not
+  say whether that page needs a login and describes its author's own socket.io server; no refresh figure is taken from
+  it. Not used in the guide's text.
+
+Emprega Curitiba and Frequência escolar guides (`emprega_curitiba` and `frequencia_escolar`, written
+2026-12-09; issue 128, backlog items 7 and 8). The server never contacts these hosts. Read on 2026-12-09 with a plain
+HTTP client:
+
+- `https://emprega.curitiba.pr.gov.br/` (200): page title "Emprega Curitiba - Prefeitura Municipal de Prefeitura" and
+  description "Confira as vagas de emprego abertas ... Candidate-se online"; the page runs in the browser (a vendor
+  portal on the Prefeitura's domain), so only its script text was read: the intro ("Curitiba conecta você ao emprego",
+  Secretaria Municipal de Desenvolvimento Econômico e Inovação), a "Candidatar-se" button and cards of in-person
+  programs. The card of the Sine Municipal says it offers job and vocational-course listings, referral to interviews and
+  to partner training centres and unemployment-insurance support; the Liceu de Ofícios card says "cursos gratuitos".
+  Those are the Sine's and the Liceu's, not the vacancy search's, and the guide says so. The cards link
+  `servicos.curitiba.pr.gov.br` pages (200, but an empty shell to a plain client), which are not linked. The portal is
+  linked in the guide (step 2). The sign-up steps (account and résumé, filter by bairro or regional, apply, follow the selection) and
+  "keep phone and e-mail up to date" come from the Prefeitura's news pages as listed by web search
+  (`.../noticias/encontre-no-site-emprega-curitiba-a-oportunidade-que-esta-procurando/83447` and others); those pages and
+  `aprendere.curitiba.pr.gov.br` answer 403 to non-browser clients and were not read. Not verified: the data the portal
+  asks for, deadlines. The Carta word is `emprega` + `curitiba` only (the Sine and the
+  Liceu de Ofícios are other services); the guide points to `city_facilities_search` (types `sine` and `liceu de oficios`) for those units.
+- `https://educacao.curitiba.pr.gov.br/` (200) and its "Crianças e estudantes" area
+  (`/unidade/alunos/18501`, 200): no attendance page. Linked in the Frequência escolar guide (step 3) as the nearest
+  official page. No official Prefeitura page on how a parent checks attendance was found; `www.curitiba.pr.gov.br` news
+  pages answer 403 to non-browser clients. From web search results, not read: the Curitiba App launch coverage says the
+  app shows school-network information including attendance (screen and login not known), and the Governo do Paraná's
+  online report card (Dia a Dia Educação / PIÁ, `www.parana.pr.gov.br`, not on the link allowlist, so not linked) is
+  said to show absences, to accept municipal-network students and to restrict access to the student and the guardian.
+  The guide states these as unverified and sends the citizen to the school. The allowlist is not extended
+  ([ADR 0010](adr/0010-service-guides-consent-at-every-step.md)).
 
 Assistência Social guides (`cadunico`, `bpc`, `cras`; written 2026-12-09). Each page was requested with curl on 2026-12-09 (a few more than
 once, while reading) and read; the server never contacts these hosts. The Carta pages on `servicos.curitiba.pr.gov.br`
