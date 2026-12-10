@@ -476,7 +476,9 @@ generated), reachable without the generated guides 6.9%. Most of the 100% rests 
 hand-written share is the number to raise. The copy stays outside the repository; no code changed.
 
 On 2026-12-10 the owner's rule makes the count honest: a row is ✓ only when its tools work on a plain `npx` install with
-no extra data file. The Consultas row (`city_services_search` needs the Carta copy) and the Transport information row
-(the bus tools need the URBS export) become `partial`. The scoreboard goes from 17 of 17 gated rows covered (100%; 94.4%
-over all 18) to 15 of 17 (88.2%; 83.3% over all 18): data 7 to 5, guide 10. Those tools, and `city_points_search` and
+no extra data file. The Consultas row (`city_services_search` needs the Carta copy), the Transport information row
+(the bus tools need the URBS export) and the Education information row (state schools come only from
+`city_points_search`, which needs the URBS export) become `partial`. Health information stays ✓: its UPAs, units, CAPS
+and vaccination sites answer over the network without a file. The scoreboard goes from 17 of 17 gated rows covered
+(100%; 94.4% over all 18) to 14 of 17 (82.4%; 77.8% over all 18): data 7 to 4, guide 10. Those tools, and `city_points_search` and
 `grocery_prices`, now start their missing-file answer with the official place to get the information.
