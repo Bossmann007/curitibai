@@ -1,0 +1,54 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderGuides, sha256 } from "../scripts/build-guides.mjs";
+import { buildCatalog } from "../src/tools/cityServicesSearch.js";
+import { allowedUrl, cartaGuideResult, FIRST_STEP, GUIDE_IDS, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
+import { parseGuidesFile } from "../src/tools/remoteGuides.js";
+
+// A guide that is only in guides/guides.json (docs/adr/0019): no stub, title and routing from the file, reached by
+// carta_id. The loader is replaced (no network): it serves a synthetic file through the real checks.
+const loader = vi.hoisted(() => ({ load: async (): Promise<Record<string, GuideDef> | null> => null }));
+vi.mock("../src/tools/remoteGuides.js", async (orig) => ({
+  ...(await orig<typeof import("../src/tools/remoteGuides.js")>()),
+  loadRemoteGuides: () => loader.load(),
+}));
+
+const clone = (g: object): GuideDef => JSON.parse(JSON.stringify(g)) as GuideDef;
+const stubs = GUIDE_IDS.filter((id) => (GUIDES as Record<string, GuideDef>)[id]!.remote);
+const fileOnly = { ...clone(GUIDES.cadunico), title: "Guia só no arquivo, sintético", carta: [["remoto", "sintetico"], ["iptu"]] };
+const file = (): Record<string, GuideDef> => {
+  const routed = (g: GuideDef) => ({ ...clone(GUIDES.cadunico), title: g.title, carta: g.carta, notFor: g.notFor, needs: g.needs });
+  const guides = { ...Object.fromEntries(stubs.map((id) => [id, routed(GUIDES[id])])), so_arquivo: fileOnly };
+  const text = renderGuides(JSON.parse(JSON.stringify(guides)) as Record<string, unknown>);
+  return parseGuidesFile(text, stubs, GUIDE_IDS, FIRST_STEP, allowedUrl, sha256(text))!;
+};
+const item = (id: number, title: string) => ({ cat: "Teste", title, what: "Texto.", url: `https://servicos.curitiba.pr.gov.br/x/${id}`, online: null });
+const CATALOG = buildCatalog({
+  source: "synthetic test data",
+  captured: "2026-11-20",
+  count: 2,
+  items: [item(9401, "Serviço remoto sintético"), item(9402, "IPTU sintético")],
+});
+
+afterEach(() => void (loader.load = async () => null));
+
+describe("city_service_guide carta_id and a file-only guide", () => {
+  it("is returned for a title its file routing matches, with that service's Carta links", async () => {
+    expect(file()).not.toBeNull();
+    loader.load = async () => file();
+    const r = await cartaGuideResult(9401, undefined, CATALOG, undefined);
+    expect(r.ok && [r.payload.data.service, r.payload.data.title, r.payload.data.generated, r.payload.data.carta.matches[0]?.official_url])
+      .toEqual(["so_arquivo", fileOnly.title, undefined, "https://servicos.curitiba.pr.gov.br/x/9401"]);
+    expect(r.ok && r.payload.data.steps?.length).toBe(fileOnly.steps.length);
+  });
+
+  it("gives the generated guide, with no notice, when the file is unavailable", async () => {
+    const r = await cartaGuideResult(9401, undefined, CATALOG, undefined);
+    expect(r.ok && [r.payload.data.service, r.payload.data.generated?.carta_id, /unavailable/.test(r.payload.note)]).toEqual(["carta", 9401, false]);
+  });
+
+  it("never takes a title a package guide routes, and the package guide does not wait on the file", async () => {
+    loader.load = () => new Promise(() => {});
+    const r = await cartaGuideResult(9402, undefined, CATALOG, undefined);
+    expect(r.ok && r.payload.data.service).toBe("iptu");
+  });
+});

@@ -47,6 +47,13 @@ export const GUIDE_TERMS: Record<string, string[][]>;
 export const GUIDE_NOT_FOR: Record<string, string[]>;
 export const BARE_FILLER: string[];
 export const GUIDE_NEEDS: Record<string, { words: string[]; bare: string[][] }>;
+export interface GuideRouting {
+  carta: string[][];
+  notFor?: string[];
+  needs?: { words: string[]; bare: string[][] };
+}
+export function fileOnlyGuides(json: { guides: Record<string, GuideRouting> }, packageIds: string[]): Record<string, GuideRouting>;
+export const FILE_ONLY_GUIDES: Record<string, GuideRouting>;
 export const GENERIC_GUIDE_URL: RegExp;
 export const GENERATED_VIA: string;
 export const DATA_RULES: { tool: string; terms: string[][] }[];

@@ -37,12 +37,20 @@ const deepFreeze = <T>(o: T): T =>
   Object.freeze(Object.values(o as object).forEach((v) => typeof v === "object" && v !== null && deepFreeze(v)) ?? o);
 
 /**
- * The guides, or null: the whole file is refused when its sha256 is not `sha`, it fails the schema, its ids are not
- * exactly `ids`, a first step is not `firstStep` (a risk guide starts with its emergency step, so it is never served
- * from here), a step with a link has no consent text, or a fixed link is not `allowed(url) === url`.
+ * The guides, or null: the whole file is refused when its sha256 is not `sha`, it fails the schema, an id of `ids` (the
+ * package's stubs) is missing, any other id is in `reserved` (a bundled guide id or "carta": a file guide never takes
+ * a package name), a first step is not `firstStep` (a risk guide starts with its emergency step, so it is never served
+ * from here), a step with a link has no consent text, or a fixed link is not `allowed(url) === url`. Ids not in `ids`
+ * are file-only guides (title and routing from the file), reached only through carta_id.
  */
-export function parseGuidesFile(body: string, ids: readonly string[], firstStep: unknown, allowed: Allowed, sha = GUIDES_SHA256):
-  Record<string, GuideDef> | null {
+export function parseGuidesFile(
+  body: string,
+  ids: readonly string[],
+  reserved: readonly string[],
+  firstStep: unknown,
+  allowed: Allowed,
+  sha = GUIDES_SHA256,
+): Record<string, GuideDef> | null {
   if (createHash("sha256").update(body, "utf8").digest("hex") !== sha) return null;
   let json: unknown;
   try {
@@ -52,8 +60,10 @@ export function parseGuidesFile(body: string, ids: readonly string[], firstStep:
   }
   // The keys as written: zod drops a "__proto__" key silently, and a dropped guide must refuse the file too.
   const parsed = GuidesFile.safeParse(json);
-  const keys = parsed.success ? Object.keys((json as { guides: object }).guides).sort() : null;
-  if (!parsed.success || JSON.stringify(keys) !== JSON.stringify([...ids].sort())) return null;
+  if (!parsed.success) return null;
+  const keys = Object.keys((json as { guides: object }).guides);
+  if (keys.length !== Object.keys(parsed.data.guides).length || !ids.every((id) => keys.includes(id))) return null;
+  if (keys.some((id) => !ids.includes(id) && (reserved.includes(id) || id === "carta"))) return null;
   const valid = Object.values(parsed.data.guides).every(
     (g) =>
       JSON.stringify(g.steps[0]) === JSON.stringify(firstStep) &&
@@ -66,11 +76,11 @@ export function parseGuidesFile(body: string, ids: readonly string[], firstStep:
  * The checked guides (frozen), or null when remote reading is off or the file is missing, unreadable or refused. An
  * optional file for the shared raw.githubusercontent.com gate: a failure here (3 s timeout) never pauses events or phones.
  */
-export async function loadRemoteGuides(ids: readonly string[], firstStep: unknown, allowed: Allowed) {
+export async function loadRemoteGuides(ids: readonly string[], reserved: readonly string[], firstStep: unknown, allowed: Allowed) {
   if (!remoteDataEnabled()) return null;
   try {
     return await loadFixed(GUIDES_URL, PATH_PREFIX, GUIDES_MAX_BYTES, (body) => {
-      const guides = parseGuidesFile(body, ids, firstStep, allowed);
+      const guides = parseGuidesFile(body, ids, reserved, firstStep, allowed);
       if (guides === null) throw new InvalidPublishedError();
       return guides;
     }, true);

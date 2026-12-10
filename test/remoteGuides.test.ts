@@ -4,15 +4,15 @@ import { buildGuidesFile, GUIDES_PATH, renderGuides, sha256 } from "../scripts/b
 import { ALLOWED_HOSTS } from "../src/config.js";
 import { clearPublishedState, REMOTE_DATA_ENV } from "../src/sources/publishedData.js";
 import { buildCatalog } from "../src/tools/cityServicesSearch.js";
-import { allowedUrl, cartaGuideResult, cityServiceGuideResult, FIRST_STEP, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
+import { allowedUrl, cartaGuideResult, cityServiceGuideResult, FIRST_STEP, GUIDE_IDS, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
 import * as remote from "../src/tools/remoteGuides.js";
 import { stubFetch } from "./helpers.js";
 
 const clone = (g: object): GuideDef => JSON.parse(JSON.stringify(g)) as GuideDef;
 const demo = (): GuideDef => ({ ...clone(GUIDES.cadunico), title: "Guia remoto sintético", carta: [["remoto", "sintetico"]] });
-const parse = (guides: Record<string, unknown>, ids = Object.keys(guides)) => {
+const parse = (guides: Record<string, unknown>, ids = Object.keys(guides), reserved: readonly string[] = []) => {
   const text = renderGuides(guides);
-  return remote.parseGuidesFile(text, ids, FIRST_STEP, allowedUrl, sha256(text));
+  return remote.parseGuidesFile(text, ids, reserved, FIRST_STEP, allowedUrl, sha256(text));
 };
 const isRisk = (g: GuideDef) => JSON.stringify(g.steps[0]) !== JSON.stringify(FIRST_STEP);
 /** Emergency channels: a guide that names one stays in the package, offline (docs/adr/0019). */
@@ -29,18 +29,21 @@ describe("guides/guides.json as committed", () => {
     expect(committed).toBe(await buildGuidesFile());
     expect(sha256(committed)).toBe(remote.GUIDES_SHA256);
     expect(committed.split("\n").slice(0, 10).join("\n")).toMatch(/DO NOT EDIT/);
-    expect(remote.parseGuidesFile(committed, ids, FIRST_STEP, allowedUrl)).not.toBeNull();
+    expect(remote.parseGuidesFile(committed, ids, GUIDE_IDS, FIRST_STEP, allowedUrl)).not.toBeNull();
     const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
     expect(remote.GUIDES_URL).toBe(`https://raw.githubusercontent.com/Bossmann007/curitibai/refs/tags/v${version}/guides/guides.json`);
     expect(ALLOWED_HOSTS).toContain(new URL(remote.GUIDES_URL).hostname);
   });
 
-  it("holds exactly the indexed ids, with the index's title and routing, none bundled, none naming an emergency channel", () => {
+  it("holds every stub id with the stub's title and routing, other ids file-only, none naming an emergency channel", () => {
     const guides = (JSON.parse(committed) as { guides: Record<string, GuideDef> }).guides;
-    expect(Object.keys(guides).sort()).toEqual([...ids].sort());
+    expect(Object.keys(guides)).toEqual(expect.arrayContaining(ids));
     for (const [id, g] of Object.entries(guides)) {
       const { title, carta, notFor, needs } = g;
-      expect(clone({ title, carta, notFor, needs }), id).toEqual(clone({ ...(GUIDES as Record<string, GuideDef>)[id]!, what: undefined, steps: undefined, remote: undefined }));
+      const stub = Object.hasOwn(GUIDES, id) ? (GUIDES as Record<string, GuideDef>)[id]! : undefined;
+      expect(stub === undefined || stub.remote === true, id).toBe(true);
+      if (stub) expect(clone({ title, carta, notFor, needs }), id).toEqual(clone({ ...stub, what: undefined, steps: undefined, remote: undefined }));
+      // The whole guide, title and routing words included: a file-only guide has nothing in the package.
       expect(JSON.stringify(g), id).not.toMatch(EMERGENCY);
       expect(JSON.stringify(g), id).not.toMatch(/"fixed":"https:\/\/servicos\.curitiba\.pr\.gov\.br/);
     }
@@ -68,10 +71,12 @@ describe("parseGuidesFile refuses the whole file", () => {
     expect(parse({ remote_demo: { ...demo(), steps: demo().steps.slice(1) } })).toBeNull();
   });
 
-  it("on a sha256 that is not the pin, ids other than the indexed ones, an unknown key or a control character", () => {
-    expect(remote.parseGuidesFile(renderGuides({ remote_demo: demo() }), ["remote_demo"], FIRST_STEP, allowedUrl)).toBeNull();
+  it("on a sha256 that is not the pin, a missing stub id, a file-only id that is a package id or \"carta\", an unknown key or a control character", () => {
+    expect(remote.parseGuidesFile(renderGuides({ remote_demo: demo() }), ["remote_demo"], [], FIRST_STEP, allowedUrl)).toBeNull();
     expect(parse({ remote_demo: demo() }, ["remote_demo", "other"])).toBeNull();
-    expect(parse({ remote_demo: demo(), other: demo() }, ["remote_demo"])).toBeNull();
+    expect(Object.keys(parse({ remote_demo: demo(), other: demo() }, ["remote_demo"], ["remote_demo", "iptu"]) ?? {})).toEqual(["other", "remote_demo"]);
+    expect(parse({ remote_demo: demo(), iptu: demo() }, ["remote_demo"], ["remote_demo", "iptu"])).toBeNull();
+    expect(parse({ remote_demo: demo(), carta: demo() }, ["remote_demo"], ["remote_demo"])).toBeNull();
     expect(parse({ remote_demo: { ...demo(), extra: 1 } })).toBeNull();
     expect(parse(JSON.parse(`{"__proto__": ${JSON.stringify(demo())}}`) as Record<string, unknown>, [])).toBeNull();
     expect(parse({ remote_demo: { ...demo(), what: "a\u202eb" } })).toBeNull();
@@ -80,7 +85,7 @@ describe("parseGuidesFile refuses the whole file", () => {
 
 describe("loadRemoteGuides (the network is a stub serving the committed file)", () => {
   const ids = Object.keys(GUIDES).filter((id) => (GUIDES as Record<string, GuideDef>)[id]!.remote);
-  const load = () => remote.loadRemoteGuides(ids, FIRST_STEP, allowedUrl);
+  const load = () => remote.loadRemoteGuides(ids, GUIDE_IDS, FIRST_STEP, allowedUrl);
 
   it("reads the committed file from the one fixed URL", async () => {
     const calls = stubFetch({ [`GET ${remote.GUIDES_URL}`]: { body: committed } });

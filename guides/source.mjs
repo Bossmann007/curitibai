@@ -1,4 +1,5 @@
-// Source of guides/guides.json (docs/adr/0019), GuideDef shape; each id keeps a remote() stub (title, routing) in GUIDES.
+// Source of guides/guides.json (docs/adr/0019), GuideDef shape. An id with a remote() stub in GUIDES keeps the stub's
+// title and routing; any other id is a file-only guide (no stub), reached only through carta_id.
 // After a change run `node scripts/build-guides.mjs` and update GUIDES_SHA256. Step 1 must equal FIRST_STEP there.
 const FIRST_STEP = {
   action:
