@@ -4,6 +4,7 @@ import { getUrbsStops, URBS_STOPS_LAYER_URL, type UrbsStopsLayer } from "../sour
 import { remoteDataEnabled, REMOTE_DATA_ENV } from "../sources/publishedData.js";
 import { loadUrbs, parseCoordinate, URBS_SOURCE_URL, type Linha, type Ponto, type UrbsFile } from "../sources/urbs.js";
 import {
+  BUS_OFFICIAL,
   busEnvelope,
   isFailure,
   isMissingUrbsFile,
@@ -23,7 +24,7 @@ import { lineStops } from "./busLineStops.js";
 import { distanceM } from "./cityPointsSearch.js";
 import { guardedSummary } from "./cityServicesSearch.js";
 import { FACILITIES_LICENSE_NOTE } from "./cityFacilitiesSearch.js";
-import { callStartBy, fail, failFrom, Int, ok, type ToolDef } from "./common.js";
+import { callStartBy, fail, failFrom, Int, officialFirst, ok, type ToolDef } from "./common.js";
 
 export const NEAR_RADIUS_DEFAULT_M = 400;
 export const NEAR_RADIUS_MAX_M = 2000;
@@ -247,7 +248,7 @@ async function fromLayer(args: BusStopsNearArgs) {
   if (args.line_code !== undefined) {
     return fail(
       "data_not_available",
-      `line_code needs the lines of each stop, which only the URBS export has. ${NOT_AVAILABLE("pontosLinha")}`,
+      officialFirst(BUS_OFFICIAL, `line_code needs the lines of each stop, which only the URBS export has. ${NOT_AVAILABLE("pontosLinha")}`),
     );
   }
   try {

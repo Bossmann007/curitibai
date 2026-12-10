@@ -16,7 +16,8 @@ import {
   type UrbsKind,
 } from "../sources/urbs.js";
 import { PORTAL_DISCLAIMER } from "../sources/portal.js";
-import { fail, Int, IsoDate } from "./common.js";
+import { fail, Int, IsoDate, officialFirst } from "./common.js";
+import { CARTA_156_OFFICIAL } from "./cityServicesSearch.js";
 
 /** Shared by the three bus tools and city_points_search: `{data, source_url, checked_at, license_note, note}`. */
 export function busEnvelope<T extends z.ZodType>(data: T) {
@@ -53,6 +54,11 @@ const andList = (items: readonly string[]) =>
 /** Said by the two tools people use to catch a bus (bus_departures, next_buses_near). The server never opens the URL. */
 export const BUS_CONFIRM_NOTE =
   "Confirm on the official channel before you go: https://www.urbs.curitiba.pr.gov.br/ (URBS) or the 156.";
+
+/** Official place for bus questions when the URBS files are missing: the ItiBus guide (ADR 0015), the URBS site, the 156. */
+export const BUS_OFFICIAL =
+  'city_service_guide with service "itibus" (URBS ItiBus, where a bus is now), and https://www.urbs.curitiba.pr.gov.br/ ' +
+  "(URBS) or the 156 for lines and timetables";
 
 export function urbsLicenseNote(...files: string[]): string {
   return (
@@ -147,7 +153,9 @@ export function isMissingUrbsFile(err: unknown): boolean {
 /** The error result for a loadUrbs failure of `kind` (v0.6 codes). */
 export function urbsFailure(kind: UrbsKind, err: unknown): CallToolResult {
   if (err instanceof LocalFileError && err.code === "file_not_allowed") return fail("file_not_allowed");
-  if (isMissingUrbsFile(err)) return fail("data_not_available", NOT_AVAILABLE(kind));
+  if (isMissingUrbsFile(err)) {
+    return fail("data_not_available", officialFirst(kind === "pois" ? CARTA_156_OFFICIAL : BUS_OFFICIAL, NOT_AVAILABLE(kind)));
+  }
   if (err instanceof InvalidUrbsDataError) return fail("invalid_data", err.message);
   return fail(
     "invalid_data",
