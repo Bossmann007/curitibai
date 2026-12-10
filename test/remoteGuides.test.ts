@@ -1,0 +1,105 @@
+import { readFileSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildGuidesFile, GUIDES_PATH, renderGuides, sha256 } from "../scripts/build-guides.mjs";
+import { ALLOWED_HOSTS } from "../src/config.js";
+import { clearPublishedState, REMOTE_DATA_ENV } from "../src/sources/publishedData.js";
+import { allowedUrl, FIRST_STEP, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
+import * as remote from "../src/tools/remoteGuides.js";
+import { stubFetch } from "./helpers.js";
+
+const clone = (g: object): GuideDef => JSON.parse(JSON.stringify(g)) as GuideDef;
+const demo = (): GuideDef => ({ ...clone(GUIDES.vale_creche), title: "Guia remoto sintético", carta: [["remoto", "sintetico"]] });
+const parse = (guides: Record<string, unknown>, ids = Object.keys(guides)) => {
+  const text = renderGuides(guides);
+  return remote.parseGuidesFile(text, ids, FIRST_STEP, allowedUrl, sha256(text));
+};
+const isRisk = (g: GuideDef) => JSON.stringify(g.steps[0]) !== JSON.stringify(FIRST_STEP);
+/** Emergency channels: a guide that names one stays in the package, offline (docs/adr/0019). */
+const EMERGENCY = /\b(?:190|192|193|188|180|153)\b|Disque 100|SAMU|CVV/;
+const committed = readFileSync(GUIDES_PATH, "utf8");
+
+beforeEach(() => clearPublishedState());
+afterEach(() => void (vi.unstubAllEnvs(), vi.unstubAllGlobals()));
+
+describe("guides/guides.json as committed", () => {
+  const ids = Object.keys(remote.REMOTE_GUIDE_INDEX);
+
+  it("is the generator's output, its sha256 is the pin, it passes the checks, and its URL is this version's release tag", async () => {
+    expect(committed).toBe(await buildGuidesFile());
+    expect(sha256(committed)).toBe(remote.GUIDES_SHA256);
+    expect(committed.split("\n").slice(0, 10).join("\n")).toMatch(/DO NOT EDIT/);
+    expect(remote.parseGuidesFile(committed, ids, FIRST_STEP, allowedUrl)).not.toBeNull();
+    const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+    expect(remote.GUIDES_URL).toBe(`https://raw.githubusercontent.com/Bossmann007/curitibai/refs/tags/v${version}/guides/guides.json`);
+    expect(ALLOWED_HOSTS).toContain(new URL(remote.GUIDES_URL).hostname);
+  });
+
+  it("holds exactly the indexed ids, with the index's title and routing, none bundled, none naming an emergency channel", () => {
+    const guides = (JSON.parse(committed) as { guides: Record<string, GuideDef> }).guides;
+    expect(Object.keys(guides).sort()).toEqual([...ids].sort());
+    for (const [id, g] of Object.entries(guides)) {
+      const { title, carta, notFor, needs } = g;
+      expect(clone({ title, carta, notFor, needs }), id).toEqual(clone((remote.REMOTE_GUIDE_INDEX as Record<string, object>)[id]!));
+      expect(Object.keys(GUIDES), id).not.toContain(id);
+      expect(JSON.stringify(g), id).not.toMatch(EMERGENCY);
+    }
+  });
+});
+
+describe("parseGuidesFile refuses the whole file", () => {
+  it("keeps every bundled guide with the standard first step unchanged (the format PR 2 moves them into)", () => {
+    const plain = Object.fromEntries(Object.entries(GUIDES as Record<string, GuideDef>).filter(([, g]) => !isRisk(g)).map(([id, g]) => [id, clone(g)]));
+    expect(Object.keys(plain).length).toBeGreaterThan(40);
+    expect(parse(plain)).toEqual(plain);
+  });
+
+  it("on a link off the allowlist, a link not in normalized form, or a link step without consent", () => {
+    const bad = (link: string) => ({ ...demo(), steps: [...demo().steps, { action: "Abrir.", consent: "Abrir.", link: { fixed: link } }] });
+    expect(parse({ remote_demo: bad("https://www.gov.br/x") })).not.toBeNull();
+    expect(parse({ remote_demo: bad("https://evil.example/x") })).toBeNull();
+    expect(parse({ remote_demo: bad("https://WWW.gov.br/x") })).toBeNull();
+    expect(parse({ remote_demo: { ...demo(), steps: [...demo().steps, { action: "Abrir.", link: "carta_page" }] } })).toBeNull();
+  });
+
+  it("on a risk guide (emergency first step) or a guide whose first step is missing", () => {
+    expect(isRisk(GUIDES.mulher_violencia)).toBe(true);
+    expect(parse({ mulher_violencia: clone(GUIDES.mulher_violencia) })).toBeNull();
+    expect(parse({ remote_demo: { ...demo(), steps: demo().steps.slice(1) } })).toBeNull();
+  });
+
+  it("on a sha256 that is not the pin, ids other than the indexed ones, an unknown key or a control character", () => {
+    expect(remote.parseGuidesFile(renderGuides({ remote_demo: demo() }), ["remote_demo"], FIRST_STEP, allowedUrl)).toBeNull();
+    expect(parse({ remote_demo: demo() }, ["remote_demo", "other"])).toBeNull();
+    expect(parse({ remote_demo: demo(), other: demo() }, ["remote_demo"])).toBeNull();
+    expect(parse({ remote_demo: { ...demo(), extra: 1 } })).toBeNull();
+    expect(parse(JSON.parse(`{"__proto__": ${JSON.stringify(demo())}}`) as Record<string, unknown>, [])).toBeNull();
+    expect(parse({ remote_demo: { ...demo(), what: "a\u202eb" } })).toBeNull();
+  });
+});
+
+describe("loadRemoteGuides (the network is a stub serving the committed file)", () => {
+  const load = () => remote.loadRemoteGuides([], FIRST_STEP, allowedUrl);
+
+  it("reads the committed file from the one fixed URL", async () => {
+    const calls = stubFetch({ [`GET ${remote.GUIDES_URL}`]: { body: committed } });
+    expect(await load()).toEqual({});
+    expect(calls.map((c) => c.url)).toEqual([remote.GUIDES_URL]);
+  });
+
+  it.each([
+    ["a hash mismatch", { body: `${committed} ` }],
+    ["an oversized body", { body: "x".repeat(remote.GUIDES_MAX_BYTES + 1) }],
+    ["a network error", { error: true }],
+    ["a 404 (no such tag yet)", { status: 404 }],
+  ])("gives null on %s", async (_what, route) => {
+    stubFetch({ [`GET ${remote.GUIDES_URL}`]: route });
+    expect(await load()).toBeNull();
+  });
+
+  it(`gives null with ${REMOTE_DATA_ENV} off and makes no request`, async () => {
+    vi.stubEnv(REMOTE_DATA_ENV, "0");
+    const calls = stubFetch({});
+    expect(await load()).toBeNull();
+    expect(calls).toEqual([]);
+  });
+});

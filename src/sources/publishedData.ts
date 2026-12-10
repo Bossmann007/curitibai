@@ -81,7 +81,7 @@ export const OPTIONAL_TIMEOUT_MS = 3_000;
 const newCache = () => new TtlCache(PUBLISHED_CACHE_TTL_MS, () => Date.now());
 let cache = newCache();
 const gate = createHostGate({ minIntervalMs: 1000, maxQueueWaitMs: 5000 });
-const fileFailures = new Map<PublishedFile, { until: number; error: unknown }>();
+const fileFailures = new Map<string, { until: number; error: unknown }>();
 
 /** Tests only. */
 export function clearPublishedState(): void {
@@ -102,16 +102,37 @@ function isFileError(err: unknown): boolean {
  * Reads the published `file` (capped at `maxBytes`, same host and path only, no retry), parses it as JSON and passes
  * it to `build`, the same strict validation the local file gets: anything else throws and nothing is returned.
  */
-export async function loadPublished<T>(
+export function loadPublished<T>(
   file: PublishedFile,
   maxBytes: number,
   build: (json: unknown) => T,
   /** An optional file (phones/status.json): any failure is about that file only, never remembered for the host. */
   optional = false,
 ): Promise<T> {
-  const url = publishedUrl(file);
+  return loadFixed(publishedUrl(file), PUBLISHED_PATH_PREFIX, maxBytes, (body) => {
+    let json: unknown;
+    try {
+      json = JSON.parse(body);
+    } catch {
+      throw new InvalidPublishedError();
+    }
+    return build(json);
+  }, optional);
+}
+
+/**
+ * One fixed URL of this repository (never built from the user's input) through the same host gate, cache and failure
+ * memory: `build` gets the body as read and throws when it is not valid; redirects stay on the host, under `pathPrefix`.
+ */
+export async function loadFixed<T>(
+  url: string,
+  pathPrefix: string,
+  maxBytes: number,
+  build: (body: string) => T,
+  optional = false,
+): Promise<T> {
   const { value } = await cache.getOrLoad(url, async () => {
-    const remembered = fileFailures.get(file);
+    const remembered = fileFailures.get(url);
     if (remembered !== undefined && Date.now() < remembered.until) throw remembered.error;
     // Host failures are thrown here and remembered by the gate; file failures come back as values.
     const fetched = await gate.run(async (): Promise<{ body: string } | { fileError: unknown }> => {
@@ -120,7 +141,7 @@ export async function loadPublished<T>(
           maxBytes,
           timeoutMs: optional ? OPTIONAL_TIMEOUT_MS : PUBLISHED_TIMEOUT_MS,
           sameHostOnly: true,
-          redirectPathPrefix: PUBLISHED_PATH_PREFIX,
+          redirectPathPrefix: pathPrefix,
         });
         return { body: res.body };
       } catch (err) {
@@ -135,15 +156,9 @@ export async function loadPublished<T>(
         const err = fetched.fileError;
         throw err instanceof SourceUnavailableError && err.reason === "HTTP 404" ? new NotPublishedError() : err;
       }
-      let json: unknown;
-      try {
-        json = JSON.parse(fetched.body);
-      } catch {
-        throw new InvalidPublishedError();
-      }
-      return build(json);
+      return build(fetched.body);
     } catch (err) {
-      fileFailures.set(file, { until: Date.now() + FILE_FAILURE_WAIT_MS, error: err });
+      fileFailures.set(url, { until: Date.now() + FILE_FAILURE_WAIT_MS, error: err });
       throw err;
     }
   });

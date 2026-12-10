@@ -77,7 +77,8 @@ describe("no tool writes", () => {
     // Every mention of the fs module (any spelling) must be one of these named imports.
     const allowed: Record<string, string[]> = {
       "localfs.ts": ["closeSync", "constants", "fstatSync", "openSync", "read", "readdirSync", "realpathSync", "statSync"],
-      "server.ts": ["readFileSync", "realpathSync"], // readFileSync: package.json, for the version
+      "server.ts": ["realpathSync"],
+      "config.ts": ["readFileSync"], // package.json, for the version
       // school_ideb: the temp folder, the lock (hard-linked from a side file), the zip/xlsx .part files and the JSON cache (SPEC.md).
       "sources/ideb.ts": [
         "closeSync", "constants", "createReadStream", "createWriteStream", "fstatSync", "futimesSync", "linkSync", "lstatSync", "mkdirSync", "openSync",

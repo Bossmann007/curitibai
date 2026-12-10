@@ -1,3 +1,8 @@
+import { readFileSync } from "node:fs";
+
+/** The one place the version is written: package.json (next to src/ and dist/). */
+export const VERSION: string = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
+
 export const USER_AGENT = "curitibai-mcp/0.7 (+https://github.com/Bossmann007/curitibai)";
 export const FETCH_TIMEOUT_MS = 10_000;
 export const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -9,7 +14,8 @@ export const MAX_REDIRECTS = 3;
  * returns 404 (checked 2026-11-21); telemetriaws1.ana.gov.br's robots.txt returns 404 (checked 2026-11-22);
  * www.teatroguaira.pr.gov.br's robots.txt does not disallow /calendario-eventos or /Evento/ (checked 2026-11-22, and
  * re-read by the guaira_events source every 24 h); raw.githubusercontent.com's robots.txt returns 404 (checked 2026-11-22) and
- * is asked only for the two fixed files of this repository's `data` branch (src/sources/publishedData.ts);
+ * is asked only for the fixed files of this repository's `data` branch (src/sources/publishedData.ts) and its pinned
+ * guides/guides.json at a release tag (src/tools/remoteGuides.ts, docs/adr/0019);
  * piloto-cbs.tributos.gov.br's robots.txt returns 404 (checked 2026-11-23) and is asked only for fixed open-data routes
  * (src/sources/receita.ts) (docs/sources.md);
  * servicodados.ibge.gov.br's robots.txt returns 404 (checked 2026-12-09) and is asked only for the two per-indicator routes
