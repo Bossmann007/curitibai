@@ -64,8 +64,8 @@ Um pull request de release verificado não tem limite: o script refaz o `scripts
 base e isenta só quando os cinco arquivos de release batem byte a byte e nada mais mudou (ADR 0016), porque esse texto
 já contou nos pull requests dos fragmentos.
 
-Acima de 400, só passa com uma linha visível no corpo do pull request (dentro de um comentário HTML ou de um bloco de
-código ela não vale), e só por dois motivos que o script confere:
+Fora o release verificado, acima de 400 só passa com uma linha visível no corpo do pull request (dentro de um
+comentário HTML ou de um bloco de código ela não vale), e só por dois motivos que o script confere:
 
 - `Large PR because: generated: <caminho>[, <caminho>]`: os arquivos nomeados que estão no diff e têm `@generated`
   ou `DO NOT EDIT` (maiúsculas) nas primeiras 10 linhas deixam de contar, e o resto precisa caber em 400.

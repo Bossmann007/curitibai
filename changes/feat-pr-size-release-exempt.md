@@ -15,7 +15,7 @@ that text was already counted in the fragment PRs.
 ## Changes
 
 `verifyRelease` (pure) and a git wrapper in `scripts/pr-size.mjs`; types in `scripts/pr-size.d.mts`; tests in
-`test/prSize.test.ts`; one line each in `CONTRIBUTING.md` and ADR 0016.
+`test/prSize.test.ts`; a paragraph in `CONTRIBUTING.md` and a Consequences entry in ADR 0016.
 
 ## Out of scope
 

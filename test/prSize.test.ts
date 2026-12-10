@@ -22,7 +22,7 @@ const FRAGMENTS = [{ name: "feat-a.md", text: fragment("A") }, { name: "fix-b.md
 const release = () => {
   const head = buildRelease({ version: "0.127.0", date: "2026-12-10", fragments: FRAGMENTS, files: BASE }).files!;
   const changed = [...Object.keys(head).map((path) => ({ status: "M", path })), ...FRAGMENTS.map((f) => ({ status: "D", path: `changes/${f.name}` }))];
-  return { changed, baseFragments: FRAGMENTS, headFragments: [] as string[], base: BASE, head: head as Record<string, string> };
+  return { changed, baseFragments: FRAGMENTS, headFragmentPaths: [] as string[], base: BASE, head: head as Record<string, string> };
 };
 
 describe("scripts/pr-size.mjs", () => {
@@ -226,7 +226,7 @@ describe("scripts/pr-size.mjs", () => {
     }
   });
   it("exempts a diff that is exactly the release.mjs output for the base fragments (ADR 0016)", () => {
-    expect(verifyRelease(release())).toEqual({ ok: true, version: "0.127.0", count: 2 });
+    expect(verifyRelease(release())).toEqual({ ok: true, version: "0.127.0", fragments: 2 });
   });
 
   const edit = (f: string, from: string, to: string) => (r: ReturnType<typeof release>) => {
@@ -234,7 +234,7 @@ describe("scripts/pr-size.mjs", () => {
   };
   it.each([
     ["an extra file", (r: ReturnType<typeof release>) => r.changed.push({ status: "M", path: "src/x.ts" }), "src/x.ts"],
-    ["a fragment kept at head", (r: ReturnType<typeof release>) => r.headFragments.push("changes/fix-b.md"), "head still has changes/fix-b.md"],
+    ["a fragment kept at head", (r: ReturnType<typeof release>) => r.headFragmentPaths.push("changes/fix-b.md"), "head still has changes/fix-b.md"],
     ["a fragment added, not deleted", (r: ReturnType<typeof release>) => r.changed.push({ status: "A", path: "changes/new.md" }), "changes/new.md (A)"],
     ["a deleted fragment not at base", (r: ReturnType<typeof release>) => r.changed.push({ status: "D", path: "changes/other.md" }), "changes/other.md (D)"],
     ["an edited CHANGELOG line", edit("CHANGELOG.md", "- old", "- new"), "CHANGELOG.md differs"],
@@ -284,7 +284,7 @@ describe("scripts/pr-size.mjs", () => {
       git("add", "src/x.ts");
       git("commit", "-qm", "extra");
       const extra = spawnSync(process.execPath, [SCRIPT, "HEAD~2"], { cwd: repo, env: { ...env, PR_BODY: "" }, encoding: "utf8" });
-      expect(extra.stdout).toContain("not a verified release: src/x.ts (A)");
+      expect(extra.stderr).toContain("not a verified release: src/x.ts (A)");
       expect(extra.status).toBe(1);
     } finally {
       rmSync(repo, { recursive: true, force: true });

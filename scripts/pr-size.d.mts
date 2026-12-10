@@ -25,7 +25,7 @@ export const RELEASE_FILES: string[];
 export function verifyRelease(input: {
   changed: { status: string; path: string }[];
   baseFragments: { name: string; text: string }[];
-  headFragments: string[];
+  headFragmentPaths: string[];
   base: { packageJson: string; packageLock: string; serverJson: string; changelog: string };
   head: Record<string, string | Uint8Array>;
-}): { ok: true; version: string; count: number } | { ok: false; why: string };
+}): { ok: true; version: string; fragments: number } | { ok: false; why: string };
