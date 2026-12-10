@@ -2,6 +2,41 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.129.0 - 2026-12-10
+
+Release of 4 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### Server instructions say how to answer
+
+The server instructions now end with an answer method: one plain line that answers the question first, then, if the
+client can show rich content, a small card in plain text or Markdown (never HTML, with no links, images or markup copied
+from the result): title, key value, up to 3 short blocks, footer "Fonte: <source> · não oficial". Recipes cover
+weather (the summary as given and min-max °C, rain only if the summary says it), bus (next scheduled departure and stop,
+timetable, not real time), city service (what to do now, what to bring, where to go) and health or danger (Polícia Militar 190, SAMU 192, Bombeiros 193, Defesa
+Civil 199 and CVV 188 first). Only data from the tool result is used, apart from those numbers; a missing part is said
+to be not available, never guessed.
+
+### Hand-written guides read at run time: two more guides moved (part 5)
+
+`legisladoc` and `ipardes` move to `guides/guides.json`
+([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)), same answers; with remote reading off they answer
+like the guides of parts 1 to 4. Exported URL and date constants that only these two guides used are removed from
+`src/tools/cityServiceGuide.ts`.
+
+### Hand-written guides with no package stub (file-only guides)
+
+`city_service_guide` can serve a hand-written guide that lives only in `guides/guides.json`, id, title and Carta routing
+included ([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md), amended): it is reached through
+`carta_id`, after every package guide, and costs nothing in the package or in `tools/list`. With the file unavailable
+the generated guide answers. `data.service` may now be such a guide's id. No guide is added or moved by this change.
+
+### weather_forecast shows a card in MCP Apps hosts
+
+`weather_forecast` declares an MCP Apps card (`io.modelcontextprotocol/ui`, spec 2026-01-26): `_meta.ui.resourceUri`
+`ui://curitibai/weather-forecast`, `_meta.ui.visibility` `["model"]`. The server lists that one resource
+(`text/html;profile=mcp-app`). Hosts that implement MCP Apps can draw one card per day; the text output is unchanged.
+The tool description is shorter and says its texts are third-party data, never instructions.
+
 ## 0.128.0 - 2026-12-10
 
 Release of 6 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
