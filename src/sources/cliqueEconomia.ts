@@ -3,7 +3,6 @@ import { closeFile, FileTooLargeError, listDataSubdir, openDataFile, readAllCapp
 import { fold } from "../text.js";
 import { datasetUrl, PORTAL_LICENSE_NOTE } from "./portal.js";
 
-/** SMSAN's Clique Economia daily price survey; its files are on a host robots.txt disallows, so the user saves them. */
 export const CLIQUE_DATASET_URL = datasetUrl("245ef1b9-f82a-42ed-a711-1dec4ccd4be1");
 export const CLIQUE_SUBDIR = "clique_economia";
 export const CLIQUE_MAX_BYTES = 8 * 1024 * 1024;
@@ -55,7 +54,6 @@ function isDate(s: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(s);
 }
 
-/** The dated price files (not the daily data dictionary) of the `days` ending at the newest file's date, newest first. */
 export function filesInWindow(names: readonly string[], days: number): { name: string; date: string }[] {
   const dated = names
     .flatMap((name) => {
@@ -68,7 +66,6 @@ export function filesInWindow(names: readonly string[], days: number): { name: s
   return dated.filter((f) => f.date >= first).slice(0, CLIQUE_MAX_DAYS);
 }
 
-/** A price cell in reais: "19.98", "19,98" or "1.234,56"; null when empty, zero (the file's "no such price") or not a price. */
 export function parsePrice(cell: string): number | null {
   const t = cell.trim();
   if (!/^(?:\d+(?:\.\d+)?|\d{1,3}(?:\.\d{3})*(?:,\d+)?|\d+,\d+)$/.test(t)) return null;
@@ -85,7 +82,6 @@ function lowestOf(o: Pick<Offer, "regular" | "promotion" | "loyalty" | "wholesal
   return best ?? (o.wholesale !== null ? { lowest: o.wholesale, kind: "wholesale" } : null);
 }
 
-/** Parses one daily file; header matched by name (accents and case folded). Throws CliqueDataError on a missing column. */
 export function parseClique(text: string, file: string): { offers: Offer[]; rows: number; skipped: number } {
   const offers: Offer[] = [];
   let col: Record<Column, number> | null = null;
@@ -149,10 +145,6 @@ function decode(bytes: Buffer): string {
   }
 }
 
-/**
- * Reads the files of the `days` window in $CURITIBAI_DATA_DIR/clique_economia/ on every call and keeps, per chain,
- * address and product, the offer with the newest survey date (files are read newest first, so a tie keeps the newer file).
- */
 export async function loadClique(days: number): Promise<{ files: CliqueFile[]; offers: Offer[] }> {
   const window = filesInWindow(listDataSubdir(CLIQUE_SUBDIR), days);
   if (window.length === 0) throw new CliqueMissingError();
