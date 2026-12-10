@@ -965,7 +965,8 @@ export const GUIDES = {
     fromDocument: {
       checkedAt: GUIDES_ASSISTENCIA_CHECKED_AT,
       licenseNote: assistenciaLicense(
-        "the FAS pages on Proteção Social Especial de Média and Alta Complexidade and the gov.br service page on Disque 100",
+        "the FAS pages on Proteção Social Especial de Média and Alta Complexidade, the gov.br service page on Disque 100 " +
+          "and the Prefeitura's 2026 folder for women (PDF of 2026-06-15, source of the Polícia Militar number 190)",
       ),
     },
     note:
