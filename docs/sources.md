@@ -2525,7 +2525,7 @@ Second batch (written 2026-12-10): `distrito_midia` (PROCEC 7646 anúncio, 7645 
 Carta links carry the codes, "Alvará de Publicidade - Distrito de Mídia" links the PROCEC home and is matched by name)
 `laudos_alvara` (7059) and `quadro_socios` (6888), links carry the codes; `eventos` (7338 public area, 7341 private
 area, by name: the Carta link of "Alvará Comercial - Temporário (Eventos)" points to 7794, another service) and
-`recuo_frontal` (6668, by name: the Carta link is the PROCEC home); all read as above; one GET and one POST repeated with curl's default
+`recuo_frontal` (6668) and `protetor_passeio` (6666), by name: their Carta links are the PROCEC home; all read as above; one GET and one POST repeated with curl's default
 User-Agent got the same answers. `alvara_publicidade`: the home page of the SMU's Portal do Requerente
 (`https://cpp.curitiba.pr.gov.br/`, its Carta online link; 200 to curl's default User-Agent; robots.txt redirects to an
 error page), read once before login: the letreiro exemption of Portaria 01/2026 as the page states it, the e-Cidadão

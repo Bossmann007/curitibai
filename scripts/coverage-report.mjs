@@ -56,6 +56,7 @@ export const GUIDE_TERMS = {
   quadro_socios: [["quadro", "socios"]],
   eventos: [["alvara", "temporario", "eventos"]],
   recuo_frontal: [["recuo", "frontal"]],
+  protetor_passeio: [["protetores", "passeio"]],
   cadunico: [["cadunico"], ["cadastro", "unico"]],
   bpc: [["bpc"], ["beneficio", "prestacao", "continuada"]],
   cras: [["cras"], ["paif"], ["scfv"], ["protecao", "social", "basica"], ["fas", "para", "elas"]],

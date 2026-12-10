@@ -1584,6 +1584,19 @@ export const GUIDES = {
     contact: ["calcadas@curitiba.pr.gov.br", true],
     byName: "the Carta service links the PROCEC home",
   }),
+  protetor_passeio: alvaras2Guide({
+    id: "protetor_passeio",
+    title: "Protetor de passeio (estrutura que impede carro na calçada): licença no PROCEC",
+    what: "Estruturas tubulares na calçada que impedem carros de estacionar ou manobrar sobre ela; segundo a página do PROCEC, a obra é paga pelo interessado.",
+    carta: [["protetores", "passeio"]],
+    subjects: [[6666, "Colocação de protetor de passeio", undefined, "byName"]],
+    documents:
+      "endereço e indicação fiscal; conforme o caso, anuência do síndico com a ata de eleição (condomínio), certidão " +
+      "simplificada da Junta Comercial (empresa) ou certidão de breve relato do ano (associação); o projeto de " +
+      "implantação, no modelo da página.",
+    contact: ["calcadas@curitiba.pr.gov.br", true],
+    byName: "the Carta service links the PROCEC home",
+  }),
   cadunico: {
     title: "CadÚnico: Cadastro Único para Programas Sociais (inscrição e atualização)",
     what:

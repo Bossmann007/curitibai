@@ -182,5 +182,6 @@
   {"id":"q225","question":"Onde envio o certificado dos Bombeiros que a CPV pediu para o alvará?","tool":"city_service_guide","args":{"service":"laudos_alvara"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
   {"id":"q226","question":"Mudei os sócios da empresa na Junta: preciso avisar a Prefeitura?","tool":"city_service_guide","args":{"service":"quadro_socios"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
   {"id":"q227","question":"Quero fazer um show pequeno numa praça de Curitiba, que licença preciso?","tool":"city_service_guide","args":{"service":"eventos"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
-  {"id":"q228","question":"Posso cobrir o recuo da frente do meu bar para pôr mesas?","tool":"city_service_guide","args":{"service":"recuo_frontal"},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
+  {"id":"q228","question":"Posso cobrir o recuo da frente do meu bar para pôr mesas?","tool":"city_service_guide","args":{"service":"recuo_frontal"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q229","question":"O condomínio quer pôr grades na calçada para carro não subir, precisa de licença?","tool":"city_service_guide","args":{"service":"protetor_passeio"},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
 ]

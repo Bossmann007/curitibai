@@ -1860,7 +1860,7 @@ describe("Meio Ambiente guides (written 2026-12-10)", () => {
 });
 
 describe("Alvarás e Licenças guides, second batch (written 2026-12-10)", () => {
-  async function guide(id: "distrito_midia" | "alvara_publicidade" | "laudos_alvara" | "quadro_socios" | "eventos" | "recuo_frontal") {
+  async function guide(id: "distrito_midia" | "alvara_publicidade" | "laudos_alvara" | "quadro_socios" | "eventos" | "recuo_frontal" | "protetor_passeio") {
     const res = await cityServiceGuideResult(id, undefined, null, undefined);
     if (!res.ok) throw new Error(res.message);
     return cityServiceGuideOutput.parse(res.payload);
@@ -1873,6 +1873,7 @@ describe("Alvarás e Licenças guides, second batch (written 2026-12-10)", () =>
     ["quadro_socios", ["Alteração sintética de quadro de sócios/diretoria"], ["https://procec.curitiba.pr.gov.br/Home/Index/6888"], 0],
     ["eventos", ["Alvará Comercial sintético - Temporário (Eventos)"], ["https://procec.curitiba.pr.gov.br/Home/Index/7338", "https://procec.curitiba.pr.gov.br/Home/Index/7341"], 1],
     ["recuo_frontal", ["Licença sintética para Uso Temporário do Recuo Frontal"], ["https://procec.curitiba.pr.gov.br/Home/Index/6668"], 1],
+    ["protetor_passeio", ["Licença sintética para Protetores de Passeio"], ["https://procec.curitiba.pr.gov.br/Home/Index/6666"], 0],
   ] as const)("%s: titles route to it; fixed links, login before fill before send, send on confirmation", async (id, titles, urls, pays) => {
     for (const t of titles) expect(handWrittenFor(t), t).toBe(id);
     const o = await guide(id);
