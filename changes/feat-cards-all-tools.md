@@ -20,5 +20,5 @@ Cards for other tools (next pull requests, one category each).
 
 ## Check
 
-`test/card.test.ts`: rendered tree identical to 0.128.0 for days 3 and 5, every tool's sample result drawn only by its
+`test/card.test.ts`: rendered tree identical to the #189 card for days 3 and 5, every tool's sample result drawn only by its
 own layout, the caps, and the phrase-or-exemption rule for tools with `_meta`.

@@ -10,7 +10,7 @@ type Forecast = { fetched_at: string; source_url: string; data: { days: R[] } };
 const sha256 = (s: string, enc: "hex" | "base64" = "hex") => createHash("sha256").update(s, "utf8").digest(enc);
 const CARD_SHA256 = "a9886e3ab43372fab8f0057c39d75b3d6d9f095180de7dac1a6101446e542f6b";
 const CARD_TOOLS = ["weather_forecast"];
-const RENDERED_SHA256_V0_128_0: Record<number, string> = {
+const RENDERED_SHA256_PR189: Record<number, string> = {
   3: "7f1cfd0c4add7f59d7b25cbc4613f4ab4d5ebdcbfaa8ca893f55277d45c3cce4",
   5: "42fda53ec2e1d19ba55438c065e79e83c5474d763d8522a87e7a6f15a4287a8f",
 };
@@ -267,6 +267,7 @@ describe("weather_forecast card: script under a DOM stub (R5, R7, R9, R10, R15)"
       broken((c) => (c.data.days[0]!.date = "2030-02-01".padEnd(41, "x"))),
       broken((c) => (c.data.days[0]!.periods as R[]).push(...(c.data.days[0]!.periods as R[]).slice(0, 2))),
       broken((c) => (c.data.days = [])),
+      broken((_c, p) => (p.summary = "x".repeat(300_000))),
       broken((c) => c.data.days.push(...c.data.days)),
       broken((c) => (c.data.days[0]!.periods as unknown[]).push(1, 2)),
       broken((c) => (c.fetched_at = "x".repeat(41))),
@@ -289,14 +290,14 @@ describe("weather_forecast card: script under a DOM stub (R5, R7, R9, R10, R15)"
 });
 
 describe("weather_forecast card: one shared View (layout by data shape)", () => {
-  it.each([3, 5])("the forecast layout renders days=%i exactly as the 0.128.0 weather card did", async (days) => {
+  it.each([3, 5])("the forecast layout renders days=%i exactly as the #189 weather card (b105a7e) did", async (days) => {
     const card = readyCard();
     card.deliver(toolResult(await forecastResult(days)));
     const fetchedAt = textOf(card.byId.f!);
     const lines: string[] = [];
     const ser = (n: StubNode, depth: number): void => { lines.push(`${depth}|${n.tag}|${n.className}|${n.text === null ? "" : n.text.replaceAll(fetchedAt, "<fetched_at>")}`); n.kids.forEach((k) => ser(k, depth + 1)); };
     ser(card.html, 0);
-    expect(sha256(lines.join("\n"))).toBe(RENDERED_SHA256_V0_128_0[days]);
+    expect(sha256(lines.join("\n"))).toBe(RENDERED_SHA256_PR189[days]);
   });
 
   it("every sample result of every tool draws only when its tool is in CARD_TOOLS", () => {
