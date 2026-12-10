@@ -13,7 +13,7 @@ category Meio Ambiente (local copy), written from official pages read on 2026-12
 - `fauna_silvestre`: the Portal Fauna Silvestre pages (register, orientation, CAFS address and hours).
 - `adote_praca`: the Adote uma Praça site (modalities, documents, map, Serviços Digitais protocol).
 - `ressarcimento_arvore`, `notificacao_ambiental`, `infracao_animais`: PROCEC subjects 7679, 7089 and 7502, 7470 to
-  7472, through `procecGuide`, which takes an optional `checkedAt` (2026-12-10 for these).
+  7472, through `procecGuide` with its `at` date argument set to 2026-12-10.
 - `scripts/coverage-report.mjs` gets the same Carta words and `needs`; `test/fixtures/tool-contracts.json` regenerated;
   `docs/tools.md` and `docs/sources.md` updated.
 
