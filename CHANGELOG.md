@@ -2,6 +2,59 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.128.0 - 2026-12-10
+
+Release of 6 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### Assistência Social guides, second batch: Libras, CRAM CIC, Bolsa Família, disability, migrants, older people, CREAFRO
+
+`city_service_guide` gets eight hand-written guides that replace the generated guide for 10 services of the Carta
+category Assistência Social (local copy), written from official pages read on 2026-12-10
+([ADR 0012](docs/adr/0012-generated-carta-guides.md): a hand-written guide wins). Publishes nothing.
+
+- `libras`, `pcd_direitos`, `pcd_emprego`: the Departamento dos Direitos da Pessoa com Deficiência pages (Central de
+  Libras, Atendimento Psicossocial, Apoio à Empregabilidade).
+- `cram_cic`: the CRAM folder (June 2026) and the Prefeitura's folder for women; step 1 gives 190, 153 and 180.
+- `bolsa_familia`: the gov.br service page; never promises the benefit, sends to the `cadunico` guide first.
+- `migrante` and `pessoa_idosa`: the Secretaria Municipal do Desenvolvimento Humano pages.
+- `creafro`: the Locais page and Disque 100; step 1 gives 190 and Disque 100, as in `pcd_direitos`. No guide asks
+  for personal data or the account of what happened.
+- `scripts/coverage-report.mjs` gets the same Carta words; contracts regenerated; docs updated.
+
+### Hand-written guides read at run time: loader, checks and pinned file (step 1 of 2)
+
+[ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md): non-risk hand-written guides will be read from
+`guides/guides.json` at the release tag, sha256-pinned, refused whole on any fault. This adds the loader, the checks,
+`scripts/build-guides.mjs`, `scripts/guide-parity.mjs` and an empty file; `city_service_guide` makes no request yet.
+
+### Hand-written guides read at run time: three more guides moved (part 2)
+
+`frequencia_escolar`, `detran` and `le_digital` move to `guides/guides.json`
+([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)), same answers; with remote reading off they answer
+like the guides of part 1. `docs/privacy.md` now names the guides file fetch of `city_service_guide`.
+
+### Hand-written guides read at run time: two more guides moved (part 3)
+
+`estar` and `vale_creche` move to `guides/guides.json`
+([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)), same answers; with remote reading off they answer
+like the guides of parts 1 and 2. `defesa_civil` stays in the package: it gives the Defesa Civil emergency number
+(199), and the commit-time test now keeps any guide naming 199 out of the file. `docs/privacy.md` lists every fixed
+file read from `raw.githubusercontent.com`, the pinned guides file included.
+
+### Hand-written guides read at run time: two more guides moved (part 4)
+
+`ouvidoria` and `itibus` move to `guides/guides.json`
+([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)), same answers; with remote reading off they answer
+like the guides of parts 1 to 3. Exported URL and date constants that no code or test used any more are removed from
+`src/tools/cityServiceGuide.ts`.
+
+### Hand-written guides read at run time: the tool reads the pinned file; three guides moved (part 1)
+
+`city_service_guide` reads `guides/guides.json` at this version's release tag on every guide call
+([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)); `agenda_online`, `creche` and `emprega_curitiba`
+live there now, same answers. Remote reading off or file unavailable: those three give the generated guide of their
+one Carta service, or an error; every other guide, risk guides included, stays in the package and works offline.
+
 ## 0.127.0 - 2026-12-10
 
 Release of 15 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
