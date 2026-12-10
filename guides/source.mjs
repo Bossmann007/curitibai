@@ -674,4 +674,104 @@ export default {
       },
     ],
   },
+  gas_do_povo: {
+    title: "Gás do Povo: vale para recarga do botijão de 13 kg",
+    what:
+      "Programa federal: um vale para recarregar o botijão de 13 kg numa revenda credenciada, segundo a página do MDS. " +
+      "A família precisa estar no Cadastro Único, atualizado nos últimos 24 meses, com renda de até meio salário mínimo " +
+      "por pessoa; a seleção é automática e mensal, sem pedido, hoje com prioridade às famílias do Bolsa Família com 2 " +
+      "ou mais pessoas e conforme o orçamento. O CuritibAI não diz se a família tem direito.",
+    carta: [["gas", "povo"]],
+    fromDocument: {
+      checkedAt: "2026-12-10",
+      licenseNote:
+        "Guide written by this project on 2026-12-10 from the MDS page \"Gás do Povo\" on gov.br, read that day, in this " +
+        "project's own words; the Carta page of the service (servicos.curitiba.pr.gov.br) was not read. Carta links come " +
+        "from your local copy of the Prefeitura's Carta de Serviços. ",
+    },
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página do MDS: sem Cadastro Único, o primeiro passo é a inscrição (guia " +
+          "city_service_guide com service \"cadunico\"). Selecionada, a família escolhe a revenda no aplicativo Meu " +
+          "Social, na página de consulta do MDS ou no Portal Cidadão da CAIXA, e usa o vale com o cartão do Bolsa Família " +
+          "com chip, o cartão de débito da CAIXA ou o CPF do responsável familiar com código por SMS. Novos vales saem " +
+          "todo dia 10: a cada 3 meses (2 ou 3 pessoas) ou a cada 2 meses (4 ou mais).",
+      },
+      {
+        action: "Abrir a página do Gás do Povo no gov.br (MDS).",
+        consent: "Abrir www.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://www.gov.br/mds/pt-br/acoes-e-programas/gas-do-povo/gas-do-povo" },
+      },
+      CARTA_PAGE,
+    ],
+  },
+  tarifa_social: {
+    title: "Tarifa Social de Energia Elétrica: desconto na conta de luz",
+    what:
+      "Desconto na conta de luz, segundo a página da ANEEL (modificada em 04/07/2025), para família no Cadastro Único " +
+      "com renda de até meio salário mínimo por pessoa, família no Cadastro Único com renda de até 3 salários mínimos " +
+      "com alguém que usa aparelho elétrico contínuo no tratamento, ou idoso de 65 anos ou mais ou pessoa com " +
+      "deficiência que recebe o BPC. O CuritibAI não diz se a família tem direito.",
+    carta: [["tarifa", "social", "energia"]],
+    fromDocument: {
+      checkedAt: "2026-12-10",
+      licenseNote:
+        "Guide written by this project on 2026-12-10 from the ANEEL page \"Tarifa Social\" on gov.br (last modified " +
+        "2025-07-04), read that day, in this project's own words; the Carta page of the service " +
+        "(servicos.curitiba.pr.gov.br) was not read. Carta links come from your local copy of the Prefeitura's Carta de " +
+        "Serviços. ",
+    },
+    note: "Guide note (tarifa_social): the discount amounts on the ANEEL page come from a 2025 provisional measure; not given. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página da ANEEL: desde janeiro de 2022 o desconto é automático quando alguém da família " +
+          "é titular da conta de luz; não é preciso pedir. Só residência, uma unidade por família; Cadastro Único " +
+          "atualizado nos últimos 2 anos, com o endereço (do Cadastro Único ou do BPC) atualizado e na área da " +
+          "distribuidora. No caso de aparelho para tratamento, a família leva à distribuidora relatório e atestado " +
+          "médico. Com direito e sem o desconto na conta, fale com a distribuidora. Os dois primeiros casos exigem o " +
+          "Cadastro Único: sem ele, guia city_service_guide com service \"cadunico\".",
+      },
+      {
+        action: "Abrir a página da Tarifa Social no gov.br (ANEEL).",
+        consent: "Abrir www.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://www.gov.br/aneel/pt-br/assuntos/tarifas/tarifa-social" },
+      },
+      CARTA_PAGE,
+    ],
+  },
+  doacao_fundos: {
+    title: "Doar parte do Imposto de Renda aos fundos municipais da criança e do adolescente ou da pessoa idosa",
+    what:
+      "Pessoas físicas e jurídicas podem destinar parte do Imposto de Renda devido ao Fundo Municipal para a Criança e " +
+      "o Adolescente (FMCA) ou ao Fundo Municipal da Pessoa Idosa (FMPI), e deduzir o valor no imposto a pagar no ano " +
+      "seguinte, segundo a página de doações da Secretaria Municipal do Desenvolvimento Humano.",
+    carta: [["doacao", "ir", "devido"]],
+    fromDocument: {
+      checkedAt: "2026-12-10",
+      licenseNote:
+        "Guide written by this project on 2026-12-10 from the SMDH page \"Doações aos Fundos Municipais\", read that " +
+        "day, in this project's own words; the Carta page of the service (servicos.curitiba.pr.gov.br) was not read. " +
+        "Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
+    },
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página: o limite é de 6% do imposto devido para pessoa física e 1% para pessoa jurídica " +
+          "(Instruções Normativas da Receita Federal citadas lá). O FMCA financia projetos aprovados pelo COMTIBA; o FMPI, " +
+          "pelo CMDPI. A doação é feita num formulário com link na página, que o cidadão preenche por conta própria. " +
+          "Dúvidas: Assessoria Financeira da SMDH, (41) 3250-7923.",
+      },
+      {
+        action: "Abrir a página \"Doações aos Fundos Municipais\" da Secretaria Municipal do Desenvolvimento Humano.",
+        consent: "Abrir desenvolvimentohumano.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/doacoes-aos-fundos-municipais/1679" },
+      },
+      CARTA_PAGE,
+    ],
+  },
 };
