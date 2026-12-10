@@ -356,6 +356,26 @@ const openFixed = (action: string, url: string): StepDef => ({
   link: { fixed: url },
 });
 
+export const GUIDES_ALIMENTACAO_CHECKED_AT = "2026-12-10";
+const LOCAIS = "https://locais.curitiba.pr.gov.br/";
+export const SMSAN_LOCAIS_URL = `${LOCAIS}secretaria-municipal-de-seguranca-alimentar-e-nutricional/831`;
+export const RESTAURANTE_MATRIZ_URL = `${LOCAIS}restaurante-popular-matriz/231`;
+export const ARMAZEM_TABELA_URL = "https://segurancaalimentar.curitiba.pr.gov.br/conteudo/tabela-armazem-da-familia/2744";
+export const SACOLAO_RUI_BARBOSA_URL = `${LOCAIS}sacolao-da-familia-rui-barbosa/2594`;
+export const BANCO_ALIMENTOS_URL = "https://bancodealimentos.curitiba.pr.gov.br/";
+export const BANCO_ALIMENTOS_FAQ_URL = `${BANCO_ALIMENTOS_URL}FAQ`;
+export const MERCADO_MUNICIPAL_URL = `${LOCAIS}mercado-municipal-de-curitiba/766`;
+export const MERCADO_CAJURU_URL = `${LOCAIS}mercado-regional-cajuru/1080`;
+export const FAZENDA_URBANA_URL = `${LOCAIS}fazenda-urbana-cajuru/2770`;
+const alimentacao = (pages: string) => ({
+  checkedAt: GUIDES_ALIMENTACAO_CHECKED_AT,
+  licenseNote:
+    `Guide written by this project on ${GUIDES_ALIMENTACAO_CHECKED_AT} from ${pages}, read that day, in this ` +
+    "project's own words; the Carta page of each service (servicos.curitiba.pr.gov.br) and www.curitiba.pr.gov.br were " +
+    "not read. Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
+});
+const facilities = (type: string) => `ferramenta city_facilities_search com o tipo "${type}"`;
+
 const assistenciaLicense = (pages: string): string =>
   `Guide written by this project on ${GUIDES_ASSISTENCIA_CHECKED_AT} from ${pages}, read that day, in this project's own ` +
   "words; the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your local " +
@@ -444,6 +464,163 @@ export const GUIDES = {
       },
       WRITE_156_REQUEST,
       SEND_156_REQUEST,
+    ],
+  },
+  restaurante_popular: {
+    title: "Restaurante Popular: refeição a preço simbólico, de segunda a sexta, no almoço",
+    what:
+      "Restaurantes da Secretaria Municipal de Segurança Alimentar e Nutricional (SMSAN) que servem refeições " +
+      "balanceadas a preços simbólicos para trabalhadores formais e informais, aposentados, estudantes e quem circula " +
+      "pela cidade, segundo as páginas do portal Locais. O valor da refeição não está nas páginas lidas.",
+    carta: [["restaurante", "popular"]],
+    fromDocument: alimentacao("the SMSAN page and the pages of four Restaurante Popular units on the Locais portal"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelas páginas do portal Locais: Matriz (Pç. Rui Barbosa, 101, Rua da Cidadania Matriz), de " +
+          "segunda a sexta, das 10h30 às 14h; Sítio Cercado (R. Mercúrio, 420), Pinheirinho (R. Mal. Rondon, 40, Capão " +
+          "Raso) e Capanema (R. Ubaldino do Amaral, 1671, sob o Viaduto do Capanema), de segunda a sexta, das 11h às 14h. " +
+          "A SMSAN fala em cinco unidades; para a lista completa, " + facilities("restaurante popular") + ". Contato: 156 " +
+          "ou restaurantepopular@curitiba.pr.gov.br.",
+      },
+      openFixed("Abrir a página do Restaurante Popular Matriz no portal Locais.", RESTAURANTE_MATRIZ_URL),
+      CARTA_PAGE,
+    ],
+  },
+  armazem_familia: {
+    title: "Armazém da Família: compras mais baratas para famílias cadastradas",
+    what:
+      "Rede de 35 Armazéns da Família da SMSAN que vendem alimentos e produtos de higiene com preços, em média, 30% " +
+      "mais baratos que no varejo, para famílias cadastradas, segundo a página da SMSAN no portal Locais. As regras do " +
+      "cadastro (renda, documentos) não estão nas páginas lidas: o cidadão as lê na página da Carta (passo 4).",
+    carta: [["armazem", "familia"], ["tabela", "precos"]],
+    fromDocument: alimentacao(
+      "the SMSAN page and the pages of two Armazém da Família units on the Locais portal, the SMSAN weekly price table " +
+        "and the Central 156 category page \"Armazém da Família\"",
+    ),
+    note: "Guide note (armazem_familia): not verified: who may register and which documents are asked. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelas páginas das unidades no portal Locais: as lidas abrem de terça a sexta, das 9h às 18h, e " +
+          "sábado, das 9h às 14h; a cada dois meses cada unidade faz auditoria de estoque numa manhã, então é bom " +
+          "perguntar à unidade antes de ir. Endereços: " + facilities("armazem da familia") + ". Dúvida ou " +
+          "reclamação sobre cadastro, preço ou atendimento: guia city_service_guide com service \"156\" e topic " +
+          "\"armazem_da_familia\". SMSAN: (41) 3350-3800, smsan@curitiba.pr.gov.br.",
+      },
+      openFixed("Abrir a tabela de preços da semana do Armazém da Família (site da SMSAN).", ARMAZEM_TABELA_URL),
+      CARTA_PAGE,
+      OPEN_ONLINE,
+      LOGIN_IF_ASKED,
+    ],
+  },
+  sacolao_familia: {
+    title: "Sacolão da Família: frutas e hortaliças a preço único por quilo",
+    what:
+      "Unidades da SMSAN que vendem frutas e hortaliças com preço único por quilo, segundo a página da SMSAN no portal " +
+      "Locais. O preço do quilo não está nas páginas lidas.",
+    carta: [["sacolao", "familia"]],
+    fromDocument: alimentacao("the SMSAN page and the pages of two Sacolão da Família units on the Locais portal"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelas páginas do portal Locais, que o horário muda de uma unidade para outra: Rui Barbosa " +
+          "(Rua da Cidadania Matriz), de segunda a sexta, das 8h às 18h, e sábado, das 8h às 14h; Boqueirão (Terminal " +
+          "Boqueirão), segunda das 8h30 às 20h, terça a sexta das 8h às 20h, sábado das 8h às 18h. Outras unidades: " +
+          facilities("sacolao da familia") + ". As páginas lidas não falam em cadastro.",
+      },
+      openFixed("Abrir a página do Sacolão da Família Rui Barbosa no portal Locais.", SACOLAO_RUI_BARBOSA_URL),
+      CARTA_PAGE,
+    ],
+  },
+  mesa_solidaria: {
+    title: "Mesa Solidária: refeições gratuitas para quem está em vulnerabilidade",
+    what:
+      "Projeto da SMSAN com organizações sociais que serve café da manhã, almoço e jantar gratuitos, todos os dias, " +
+      "inclusive fins de semana e feriados, em cinco espaços públicos, prioritariamente para pessoas em situação de rua " +
+      "e em vulnerabilidade social, segundo o site do Banco de Alimentos de Curitiba.",
+    carta: [["mesa", "solidaria"]],
+    fromDocument: alimentacao("the home page and the FAQ of the Banco de Alimentos de Curitiba site and the SMSAN page on the Locais portal"),
+    note: "Guide note (mesa_solidaria): not verified: the addresses and hours of each unit (the site does not list them). ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelo site do Banco de Alimentos: as refeições dependem da capacidade das organizações " +
+          "parceiras em cada local; os endereços das cinco unidades não estão no site (SMSAN: (41) 3350-3800). Entidade " +
+          "que quer ser parceira: telefone (41) 3350-3831. Pessoa em situação de rua: guia city_service_guide com " +
+          `service "pop_rua". ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir o site do Banco de Alimentos de Curitiba (seção sobre o Mesa Solidária).", BANCO_ALIMENTOS_URL),
+      CARTA_PAGE,
+    ],
+  },
+  banco_alimentos: {
+    title: "Banco de Alimentos de Curitiba: doar alimentos ou dinheiro, e cadastro de entidades",
+    what:
+      "Programa da SMSAN (Decreto Municipal 845/2019) que recebe alimentos de empresas cadastradas e os doa a " +
+      "organizações sociais cadastradas que atendem pessoas em insegurança alimentar, segundo o site e o FAQ do Banco " +
+      "de Alimentos. Quem recebe são as entidades, não famílias. O CuritibAI não doa, não paga e não cadastra.",
+    carta: [["banco", "alimentos"]],
+    fromDocument: alimentacao("the home page and the FAQ of the Banco de Alimentos de Curitiba site (SMSAN)"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, pelo site: empresas que vendem, armazenam ou processam alimentos se cadastram como " +
+          "doadoras; entidades sem fins lucrativos se cadastram como beneficiárias (pessoa física só se for parceira do " +
+          "Mesa Solidária); qualquer pessoa pode doar dinheiro pelo Alimenta Curitiba, no próprio site, e o valor vira " +
+          "alimento. Login, cadastro e pagamento são do cidadão, no site. Dúvidas: WhatsApp (41) 99207-9077 ou " +
+          "bancodealimentos@curitiba.pr.gov.br.",
+      },
+      openFixed("Abrir o site do Banco de Alimentos de Curitiba.", BANCO_ALIMENTOS_URL),
+      openFixed("Abrir as perguntas frequentes do Banco de Alimentos.", BANCO_ALIMENTOS_FAQ_URL),
+      CARTA_PAGE,
+    ],
+  },
+  mercado_municipal: {
+    title: "Mercado Municipal de Curitiba e Mercado Regional do Cajuru: endereço e horário",
+    what:
+      "Mercados geridos pela SMSAN, segundo o portal Locais. O Mercado Municipal (Jardim Botânico) tem mais de 360 " +
+      "unidades comerciais e um setor de orgânicos certificados; o Mercado Regional do Cajuru fica na Av. Pref. " +
+      "Maurício Fruet, 1880.",
+    carta: [["mercado", "municipal", "curitiba"], ["mercado", "municipal", "organicos"], ["mercado", "regional", "cajuru"], ["mercados", "municipais"]],
+    fromDocument: alimentacao("the SMSAN page and the pages of the two markets on the Locais portal"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelo portal Locais: Mercado Municipal, Av. Sete de Setembro, 1865, de terça a sábado, das 8h " +
+          "às 18h, e domingo, das 8h às 13h (restaurantes até 15h), (41) 3363-3764, mercadomunicipal@curitiba.pr.gov.br; " +
+          "Mercado Regional do Cajuru, de terça a sexta, das 8h às 18h, sábado das 7h às 18h, domingo das 7h às 12h, " +
+          "fechado na segunda, (41) 3350-3837. Outros mercados: " + facilities("mercado municipal") + ".",
+      },
+      openFixed("Abrir a página do Mercado Municipal no portal Locais.", MERCADO_MUNICIPAL_URL),
+      openFixed("Abrir a página do Mercado Regional do Cajuru no portal Locais.", MERCADO_CAJURU_URL),
+      CARTA_PAGE,
+    ],
+  },
+  fazenda_urbana: {
+    title: "Fazenda Urbana do Cajuru: visita e atividades",
+    what:
+      "Fazenda Urbana da SMSAN anexa ao Mercado Regional do Cajuru (Av. Pref. Maurício Fruet, 1880), de segunda a " +
+      "sexta, das 8h às 12h e das 13h às 17h, segundo o portal Locais.",
+    carta: [["fazenda", "urbana"], ["fazendas", "urbanas"]],
+    fromDocument: alimentacao("the Fazenda Urbana Cajuru page on the Locais portal"),
+    note: "Guide note (fazenda_urbana): the activity calendars the page names (guia and aprendere) answer 403 to bots and were not read. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página do portal Locais: contato (41) 3267-9128, WhatsApp (41) 99951-0900, " +
+          "fazendaurbana@curitiba.pr.gov.br. Para se inscrever nas atividades, a página manda consultar o Guia Curitiba " +
+          `(guia.curitiba.pr.gov.br) e o Aprendere (aprendere.curitiba.pr.gov.br/cursos). ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página da Fazenda Urbana Cajuru no portal Locais.", FAZENDA_URBANA_URL),
+      CARTA_PAGE,
     ],
   },
   saude_ja: {

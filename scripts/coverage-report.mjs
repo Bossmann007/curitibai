@@ -24,6 +24,13 @@ export function titleWords(text) {
 /** city_service_guide's Carta queries (GUIDES[id].carta in src/tools/cityServiceGuide.ts; a test keeps them equal). */
 export const GUIDE_TERMS = {
   156: [["156"]],
+  restaurante_popular: [["restaurante", "popular"]],
+  armazem_familia: [["armazem", "familia"], ["tabela", "precos"]],
+  sacolao_familia: [["sacolao", "familia"]],
+  mesa_solidaria: [["mesa", "solidaria"]],
+  banco_alimentos: [["banco", "alimentos"]],
+  mercado_municipal: [["mercado", "municipal", "curitiba"], ["mercado", "municipal", "organicos"], ["mercado", "regional", "cajuru"], ["mercados", "municipais"]],
+  fazenda_urbana: [["fazenda", "urbana"], ["fazendas", "urbanas"]],
   saude_ja: [["saude", "ja"]],
   iptu: [["iptu"]],
   iss: [["iss", "dam"]],

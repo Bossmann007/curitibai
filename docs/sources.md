@@ -2718,6 +2718,32 @@ no staff names or personal phone lines are copied (only service lines and instit
 - The Disque 100 and Ligue 180 pages (re-read): Disque 100 covers pessoas com deficiência, pessoas idosas,
   discriminação étnica ou racial and migrants.
 
+<a id="alimentacao-guides"></a>
+
+Alimentação guides (`restaurante_popular`, `armazem_familia`, `sacolao_familia`, `mesa_solidaria`, `banco_alimentos`,
+`mercado_municipal`, `fazenda_urbana`; written 2026-12-10). Each page was requested by hand with curl on 2026-12-10,
+about one request a second; the server never contacts these hosts. Facts and links only, in this project's own words;
+only service phone lines and institutional e-mails are copied. The Carta pages (`servicos.curitiba.pr.gov.br`, robots
+Disallow), `www.curitiba.pr.gov.br` (403 to bots, so no meal price, Armazém income rule or document list is given),
+`guia.curitiba.pr.gov.br` and `aprendere.curitiba.pr.gov.br` (403) and `feiraslivres.curitiba.pr.gov.br` (robots
+`Disallow: /`) were not read.
+
+- `https://locais.curitiba.pr.gov.br/secretaria-municipal-de-seguranca-alimentar-e-nutricional/831` (robots.txt 404):
+  what each SMSAN programme is (35 Armazéns, about 30% cheaper for registered families; Sacolão single price per kilo;
+  five Restaurantes Populares at symbolic prices), SMSAN phone and e-mail.
+- Locais unit pages: `restaurante-popular-matriz/231`, `restaurante-popular-sitio-cercado/258`,
+  `restaurante-popular-pinheirinho/1013`, `restaurante-popular-capanema/2546` (`restaurante_popular`);
+  `armazem-da-familia-bairro-alto/49`, `armazem-da-familia-sabara/817` (`armazem_familia`: hours, stock audit);
+  `sacolao-da-familia-rui-barbosa/2594`, `sacolao-da-familia-boqueirao/555` (`sacolao_familia`);
+  `mercado-municipal-de-curitiba/766`, `mercado-regional-cajuru/1080` (`mercado_municipal`); `fazenda-urbana-cajuru/2770`
+  (`fazenda_urbana`). Addresses, hours, service phones and e-mails.
+- `https://segurancaalimentar.curitiba.pr.gov.br/conteudo/tabela-armazem-da-familia/2744` (robots.txt redirects to an
+  error page): the weekly price table, linked only; no price is copied.
+- `https://bancodealimentos.curitiba.pr.gov.br/` and `/FAQ` (robots.txt 404): `banco_alimentos` (Decreto 845/2019, who
+  donates and who receives, Alimenta Curitiba, WhatsApp and e-mail) and `mesa_solidaria` (free meals every day, five
+  units, partner phone; no unit address on the site).
+- The Central 156 category page "Armazém da Família" (already read for `topic`): `armazem_familia` points to it.
+
 <a id="meio-ambiente-guides"></a>
 
 Meio Ambiente guides (`arvore_rua`, `animais_156`, `fauna_silvestre`, `adote_praca`, `ressarcimento_arvore`,

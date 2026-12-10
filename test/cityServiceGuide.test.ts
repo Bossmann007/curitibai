@@ -145,6 +145,82 @@ describe("host allowlist", () => {
   ])("refuses %s", (url) => expect(isAllowedUrl(url)).toBe(false));
 });
 
+describe("Alimentação guides (written 2026-12-10)", () => {
+  const ids = [
+    "restaurante_popular", "armazem_familia", "sacolao_familia", "mesa_solidaria", "banco_alimentos", "mercado_municipal",
+    "fazenda_urbana",
+  ] as const;
+  const LOCAIS = "https://locais.curitiba.pr.gov.br/";
+  const BANCO = "https://bancodealimentos.curitiba.pr.gov.br/";
+  const text = async (id: (typeof ids)[number]) => {
+    const o = await assistencia(id);
+    return [o.data.what, ...allSteps(o).map((s) => s.action)].join(" ");
+  };
+
+  it("each guide links exactly the official pages it was written from", async () => {
+    expect(await fixedLinks("restaurante_popular")).toEqual([`${LOCAIS}restaurante-popular-matriz/231`]);
+    expect(await fixedLinks("armazem_familia")).toEqual([
+      "https://segurancaalimentar.curitiba.pr.gov.br/conteudo/tabela-armazem-da-familia/2744",
+    ]);
+    expect(await fixedLinks("sacolao_familia")).toEqual([`${LOCAIS}sacolao-da-familia-rui-barbosa/2594`]);
+    expect(await fixedLinks("mesa_solidaria")).toEqual([BANCO]);
+    expect(await fixedLinks("banco_alimentos")).toEqual([BANCO, `${BANCO}FAQ`]);
+    expect(await fixedLinks("mercado_municipal")).toEqual([
+      `${LOCAIS}mercado-municipal-de-curitiba/766`,
+      `${LOCAIS}mercado-regional-cajuru/1080`,
+    ]);
+    expect(await fixedLinks("fazenda_urbana")).toEqual([`${LOCAIS}fazenda-urbana-cajuru/2770`]);
+  });
+
+  it("no price, income rule or document list that the pages read do not give", async () => {
+    expect(await text("restaurante_popular")).not.toMatch(/R\$/);
+    expect(await text("sacolao_familia")).not.toMatch(/R\$/);
+    const armazem = await text("armazem_familia");
+    expect(armazem).not.toMatch(/salário|R\$/);
+    expect(armazem).toMatch(/regras do cadastro \(renda, documentos\) não estão nas páginas lidas/);
+    expect(await text("banco_alimentos")).toMatch(/O CuritibAI não doa, não paga e não cadastra/);
+  });
+
+  it("Armazém: registration is the Carta online link, opened and logged into by the citizen", async () => {
+    const steps = allSteps(await assistencia("armazem_familia"));
+    expect(steps[0]!.action).toMatch(/Não peça nesta conversa CPF, senha/);
+    const login = steps.find((s) => /login/.test(s.action))!;
+    expect(login.needs_consent).toBe(true);
+    expect(login.consent).toMatch(/O assistente não digita a senha/);
+    expect(steps.some((s) => /topic "armazem_da_familia"/.test(s.action))).toBe(true);
+  });
+
+  it("written 2026-12-10, at most 10 steps; the licence note says the Carta page was not read", async () => {
+    for (const id of ids) {
+      const o = await assistencia(id);
+      expect(o.checked_at, id).toBe("2026-12-10");
+      expect(o.license_note, id).toMatch(/Carta page of each service \(servicos\.curitiba\.pr\.gov\.br\)/);
+      expect(allSteps(o).length, id).toBeLessThanOrEqual(10);
+      expect((await fixedLinks(id)).filter((u) => u?.includes("servicos.curitiba.pr.gov.br")), id).toEqual([]);
+    }
+  });
+
+  it("Carta words: each guide's services route to it, and neighbouring titles keep the generated guide", () => {
+    const routes: [string, string | undefined][] = [
+      ["Restaurante Popular sintético", "restaurante_popular"],
+      ["Armazém da Família sintético", "armazem_familia"],
+      ["Consultar Tabela de Preços sintética", "armazem_familia"],
+      ["Sacolão da Família sintético", "sacolao_familia"],
+      ["Nossa Feira Sacolão Móvel sintética", undefined],
+      ["Mesa Solidária sintética", "mesa_solidaria"],
+      ["Mesas e cadeiras sintéticas", "mesas_cadeiras"],
+      ["Doação sintética ao Banco de Alimentos", "banco_alimentos"],
+      ["Mercado Municipal de Curitiba sintético", "mercado_municipal"],
+      ["Mercado Regional do Cajuru sintético", "mercado_municipal"],
+      ["Mercado Municipal Capão Raso sintético", undefined],
+      ["Fazenda Urbana sintética", "fazenda_urbana"],
+      ["Hortas Urbanas sintéticas", undefined],
+      ["Cursos de Gastronomia Social sintéticos", undefined],
+    ];
+    for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
+  });
+});
+
 describe("Vale-Creche guide (since 0.42.0)", () => {
   async function guide() {
     const res = await cityServiceGuideResult("vale_creche", undefined, null, undefined);
