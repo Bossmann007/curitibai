@@ -1852,8 +1852,69 @@ describe("Meio Ambiente guides (written 2026-12-10)", () => {
       ["Ressarcimento sintético de Danos", "ressarcimento_arvore"],
       ["Prazo sintético de Notificação Ambiental - MALF", "notificacao_ambiental"],
       ["Levantamento sintético de Embargo Ambiental", "notificacao_ambiental"],
-      ["Prazo sintético de Notificação Hidrossanitária", undefined],
+      ["Prazo sintético de Notificação Hidrossanitária", "notificacao_hidrossanitaria"],
       ["Recurso sintético a Auto de Apreensão - MAPCF", "infracao_animais"],
+    ];
+    for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
+  });
+});
+
+describe("Meio Ambiente guides, second batch (written 2026-12-10)", () => {
+  const ids = [
+    "descarte_lixo", "varricao_rocada", "hortos_mudas", "bloqueio_hidrossanitario", "notificacao_hidrossanitaria",
+    "recurso_hidrossanitario", "recurso_malp",
+  ] as const;
+  const P = "https://procec.curitiba.pr.gov.br/Home/Index/";
+  const SMMA = "https://meioambiente.curitiba.pr.gov.br/conteudo/";
+  const COLETA = "https://coletalixo.curitiba.pr.gov.br/";
+
+  it("each guide links exactly the official pages it was written from", async () => {
+    expect(await fixedLinks("descarte_lixo")).toEqual([
+      COLETA, `${COLETA}lixo-toxico`, `${COLETA}lixo-eletroeletronico`, `${SMMA}cambio-verde/277`,
+      `${SMMA}sobre-a-limpeza-publica/276`,
+    ]);
+    expect(await fixedLinks("varricao_rocada")).toEqual([`${SMMA}limpeza-publica-outros-servicos/280`, "https://156.curitiba.pr.gov.br/"]);
+    expect(await fixedLinks("hortos_mudas")).toEqual([`${SMMA}hortos-municipais-de-curitiba/1246`]);
+    expect(await fixedLinks("bloqueio_hidrossanitario")).toEqual([`${P}6998`, `${P}7027`, `${P}6999`]);
+    expect(await fixedLinks("notificacao_hidrossanitaria")).toEqual([`${P}7530`, `${P}7078`]);
+    expect(await fixedLinks("recurso_hidrossanitario")).toEqual([`${P}7080`, `${P}7546`]);
+    expect(await fixedLinks("recurso_malp")).toEqual([`${P}7209`, `${P}7210`]);
+  });
+
+  it("written 2026-12-10, at most 10 steps, consent on every login, send or typing step, no date or place not read", async () => {
+    for (const id of ids) {
+      const o = await assistencia(id);
+      expect(o.checked_at, id).toBe("2026-12-10");
+      expect(allSteps(o).length, id).toBeLessThanOrEqual(10);
+      expect(allSteps(o)[0]!.action, id).toMatch(/^Pergunte ao cidadão/);
+      for (const s of allSteps(o).filter((x) => /^(Enviar|Entrar)/.test(x.action) || x.citizen_types_on_site.length > 0)) {
+        expect(s.needs_consent, `${id} ${s.action}`).toBe(true);
+      }
+    }
+    const descarte = allSteps(await assistencia("descarte_lixo")).map((s) => s.action + (s.consent ?? "")).join(" ");
+    expect(descarte).toMatch(/endereço no site oficial, não nesta conversa/);
+    expect(descarte).not.toMatch(/central156\.org\.br|\d{2}\/\d{2}\/2026/);
+    expect((await assistencia("recurso_hidrossanitario")).data.what).not.toMatch(/dias úteis/);
+    expect((await assistencia("varricao_rocada")).note).toMatch(/never say whether a street is in the Plano/);
+  });
+
+  it("Carta words: each guide's services route to it, and neighbouring titles keep their guide", () => {
+    const routes: [string, string | undefined][] = [
+      ["Limpeza Pública", "descarte_lixo"],
+      ["Limpeza Pública - Varrição", "varricao_rocada"],
+      ["Limpeza Pública - Roçada", "varricao_rocada"],
+      ["Logradouros Público sintético - Manutenção", undefined],
+      ["Plantios Comunitários sintéticos de Árvores", "hortos_mudas"],
+      ["Meio Milhão de Árvores sintético", "hortos_mudas"],
+      ["Horto Municipal do Guabirotuba sintético", "hortos_mudas"],
+      ["Plantio sintético de Árvores em Vias Públicas", "arvore_rua"],
+      ["Alerta / Bloqueio Hidrossanitário sintético", "bloqueio_hidrossanitario"],
+      ["Cadastro sintético de Sistema Alternativo de Esgoto", "bloqueio_hidrossanitario"],
+      ["Prorrogação sintética de Prazo - Notificação Hidrossanitária", "notificacao_hidrossanitaria"],
+      ["Recurso sintético - Auto de Infração Ambiental Hidrossanitário", "recurso_hidrossanitario"],
+      ["Recurso sintético - Auto de Infração Ambiental - MALP", "recurso_malp"],
+      ["Recurso sintético em 2ª Instancia de Auto de Infração Ambiental", undefined],
+      ["Prazo sintético de Notificação Ambiental - MALF", "notificacao_ambiental"],
     ];
     for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
   });

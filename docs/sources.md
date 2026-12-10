@@ -2741,6 +2741,25 @@ own words. The Carta pages (`servicos.curitiba.pr.gov.br`, robots Disallow) were
   and banco de ração keep the generated guide; `sima.curitiba.pr.gov.br` (robots.txt `Disallow: /`; its home page was
   requested once before the robots.txt was read, and nothing else).
 
+<a id="meio-ambiente-guides-second-batch"></a>
+
+Meio Ambiente guides, second batch (`descarte_lixo`, `varricao_rocada`, `hortos_mudas`, `bloqueio_hidrossanitario`,
+`notificacao_hidrossanitaria`, `recurso_hidrossanitario`, `recurso_malp`; written 2026-12-10). Each page was requested
+by hand with curl on 2026-12-10, about one request a second; the server never contacts these hosts. Facts and links
+only, in this project's own words.
+
+- `https://meioambiente.curitiba.pr.gov.br/conteudo/` pages (robots.txt redirects to an error page): `sobre-a-limpeza-publica/276`
+  and `cambio-verde/277` (`descarte_lixo`), `limpeza-publica-outros-servicos/280` (`varricao_rocada`: the Plano de
+  Varrição e Limpeza Especial and art. 90 of Lei 11.095/2004), `hortos-municipais-de-curitiba/1246` (`hortos_mudas`).
+  The Limpeza Pública page shows one e-mail as text and another in its link, so neither is given; the Rede de Proteção
+  Animal page (`/757`) gives no place or date, so those services keep the generated guide.
+- `https://coletalixo.curitiba.pr.gov.br/` (robots.txt 404): home, `lixo-toxico` and `lixo-eletroeletronico`
+  (`descarte_lixo`). Not dated; shows 2018 figures. The calendars (Câmbio Verde, lixo tóxico) were not read: no date
+  or place is given.
+- PROCEC, as for the [first batch](#meio-ambiente-guides): theme "Rec.Hídricos e Saneamento" (6998, 7027, 6999, 7530,
+  7078, 7080, 7546) and "Limpeza Pública" (7209, 7210). 7078, 7080 and 7546 list no documents and no day count.
+  Nothing was submitted.
+
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
 

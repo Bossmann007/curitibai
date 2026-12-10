@@ -370,6 +370,12 @@ const meioAmbienteLicense = (pages: string): string =>
   `Guide written by this project on ${GUIDES_MEIO_AMBIENTE_CHECKED_AT} from ${pages}, read that day, in this project's ` +
   "own words; the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your " +
   "local copy of the Prefeitura's Carta de Serviços. ";
+const SMMA_PAGE = "https://meioambiente.curitiba.pr.gov.br/conteudo/";
+export const LIMPEZA_SOBRE_URL = `${SMMA_PAGE}sobre-a-limpeza-publica/276`;
+export const LIMPEZA_OUTROS_URL = `${SMMA_PAGE}limpeza-publica-outros-servicos/280`;
+export const CAMBIO_VERDE_URL = `${SMMA_PAGE}cambio-verde/277`;
+export const HORTOS_URL = `${SMMA_PAGE}hortos-municipais-de-curitiba/1246`;
+export const COLETA_LIXO_URL = "https://coletalixo.curitiba.pr.gov.br/";
 
 export const GUIDES_ASSISTENCIA_2_CHECKED_AT = "2026-12-10";
 const PCD_PAGE = "https://pessoacomdeficiencia.curitiba.pr.gov.br/conteudo/";
@@ -2211,6 +2217,195 @@ export const GUIDES = {
       "documento oficial (RG, CNH ou cartão do CNPJ), CPF ou CNPJ, comprovante de endereço em nome do interessado, fotos " +
       "e comprovantes; quem representa o interessado, procuração com documento oficial e CPF do procurador; no recurso " +
       "da apreensão, também comprovante de posse do animal.",
+  }, GUIDES_MEIO_AMBIENTE_CHECKED_AT),
+  descarte_lixo: {
+    title: "Lixo: coleta comum e reciclável, lixo tóxico, eletroeletrônico, Câmbio Verde e Ecopontos",
+    what:
+      "Segundo a página \"Sobre a Limpeza Pública\" da Secretaria Municipal do Meio Ambiente, a Prefeitura oferece a " +
+      "coleta de lixo comum, a de recicláveis (Lixo Que Não É Lixo), o Câmbio Verde, a limpeza de rios e os Ecopontos, " +
+      "que recebem recicláveis, lixo eletrônico, entulho de pequenas reformas (até 10 carrinhos de mão ou 1 m³), podas e " +
+      "móveis inservíveis. A retirada de pouco entulho ou de resto de poda na frente do imóvel é pedida à Central 156, " +
+      "categoria \"Coleta\" (guia city_service_guide com service \"156\").",
+    carta: [["limpeza", "publica"]],
+    needs: { words: [], bare: [["limpeza", "publica"]] },
+    fromDocument: {
+      checkedAt: GUIDES_MEIO_AMBIENTE_CHECKED_AT,
+      licenseNote: meioAmbienteLicense(
+        "the Secretaria Municipal do Meio Ambiente pages \"Sobre a Limpeza Pública\" and \"Câmbio Verde\" and the Coleta " +
+          "de Lixo site (home, \"Lixo tóxico\" and \"Lixo Eletroeletrônico\")",
+      ),
+    },
+    note:
+      "Guide note (descarte_lixo): written from the pages of steps 4 and 6 to 9, read 2026-12-10. The Coleta de Lixo " +
+      "pages are not dated and show 2018 figures; the calendars (Câmbio Verde, lixo tóxico) and the Ecopontos' " +
+      "addresses were not read, so no date or place is given here. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, pelo site Coleta de Lixo: o lixo tóxico de casa (pilhas, baterias, toner, embalagens de " +
+          "inseticida, tintas, cola, solventes, remédios vencidos até 10 kg, lâmpadas fluorescentes até 10 unidades, " +
+          "eletrônicos portáteis, óleo de cozinha em garrafa PET de 2 litros) não vai na coleta porta a porta: vai ao " +
+          "caminhão do lixo tóxico, que faz rodízio entre os terminais de Curitiba, das 7h30 às 15h, só pequenas " +
+          "quantidades de domicílios. O eletroeletrônico estragado vai ao caminhão da coleta seletiva (a página fala em " +
+          "duas unidades), a um Ecoponto, aos pontos das Regionais Boqueirão (Rua da Cidadania do Carmo) e Tatuquara ou " +
+          "aos mutirões quadrimestrais.",
+      },
+      {
+        action:
+          "Câmbio Verde, pela página da Secretaria: qualquer morador de Curitiba leva recicláveis (papel, papelão, vidro, " +
+          "sucata ferrosa e não ferrosa) ou óleo de cozinha usado, em garrafas PET de 2 litros, a um ponto de troca, a " +
+          "cada quinze dias, com dia e hora do calendário anual; 4 litros de óleo valem 1 kg de hortifrúti. Outras " +
+          "informações: Central 156, telefone 156.",
+      },
+      openFixed("Abrir o site Coleta de Lixo da Prefeitura: o que vai em cada coleta.", COLETA_LIXO_URL),
+      {
+        action: "No site Coleta de Lixo, consultar a frequência e o turno da coleta na rua.",
+        consent: "O cidadão escolhe o tipo de lixo e o endereço no site oficial, não nesta conversa. Nada é enviado.",
+        types: ["tipo de lixo", "endereço, só no site oficial"],
+      },
+      openFixed("Abrir a página \"Lixo tóxico\" e o calendário das coletas.", `${COLETA_LIXO_URL}lixo-toxico`),
+      openFixed("Abrir a página \"Lixo Eletroeletrônico\".", `${COLETA_LIXO_URL}lixo-eletroeletronico`),
+      openFixed("Abrir a página do Câmbio Verde e o calendário anual.", CAMBIO_VERDE_URL),
+      openFixed("Abrir a página \"Sobre a Limpeza Pública\" (serviços e Ecopontos).", LIMPEZA_SOBRE_URL),
+      CARTA_PAGE,
+    ],
+  },
+  varricao_rocada: {
+    title: "Varrição e roçada de ruas: o que a Prefeitura faz e o que cabe ao dono do imóvel",
+    what:
+      "A Prefeitura faz a varrição manual e mecanizada e a roçada nas ruas e avenidas do Plano de Varrição e Limpeza " +
+      "Especial do Município. Nos outros logradouros, pelo art. 90 da Lei Municipal 11.095/2004 que a página da " +
+      "Secretaria Municipal do Meio Ambiente cita, o proprietário do imóvel mantém o passeio limpo, roçado e capinado, " +
+      "sem mandar os resíduos para sarjeta, rua, boca de lobo ou terreno baldio.",
+    carta: [["limpeza", "publica", "varricao"], ["limpeza", "publica", "rocada"]],
+    fromDocument: {
+      checkedAt: GUIDES_MEIO_AMBIENTE_CHECKED_AT,
+      licenseNote: meioAmbienteLicense("the Secretaria Municipal do Meio Ambiente page \"Limpeza Pública - Outros Serviços\""),
+    },
+    note:
+      "Guide note (varricao_rocada): written from the page of step 3, read 2026-12-10. It lists neither the streets of " +
+      "the Plano nor a request type for varrição or roçada; never say whether a street is in the Plano. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão que a página não lista as ruas do Plano; para outras informações, ela indica a Central 156 " +
+          "(telefone 156). Resto de grama e de poda do lado de fora do imóvel, até 10 carrinhos de mão, é pedido à " +
+          "Central 156, categoria \"Coleta\", tipo \"Vegetais\" (guia city_service_guide com service \"156\").",
+      },
+      openFixed("Abrir a página \"Outros Serviços\" da Limpeza Pública (varrição, roçada, calçadões, feiras, rios).", LIMPEZA_OUTROS_URL),
+      OPEN_156,
+      CARTA_PAGE,
+    ],
+  },
+  hortos_mudas: {
+    title: "Mudas de árvores, plantio comunitário (Meio Milhão de Árvores) e visitas aos Hortos Municipais",
+    what:
+      "O Horto Municipal da Barreirinha produz as mudas plantadas em áreas públicas e no plantio comunitário, que a " +
+      "população faz nas próprias propriedades no projeto Meio Milhão de Árvores para Curitiba (500 mil mudas até " +
+      "2028). Segundo a página dos Hortos Municipais, os hortos não vendem mudas; o da Barreirinha doa árvores aos " +
+      "participantes do programa pelas Administrações Regionais, com calendário mensal. O Horto do Guabirotuba produz " +
+      "flores só para os espaços municipais.",
+    carta: [["plantios", "comunitarios"], ["meio", "milhao", "arvores"], ["horto", "guabirotuba"]],
+    fromDocument: {
+      checkedAt: GUIDES_MEIO_AMBIENTE_CHECKED_AT,
+      licenseNote: meioAmbienteLicense("the Secretaria Municipal do Meio Ambiente page \"Hortos Municipais de Curitiba\""),
+    },
+    note:
+      "Guide note (hortos_mudas): written from the Hortos page (step 3), read 2026-12-10. It gives no sign-up step and " +
+      "not the Regionais' calendar; the seedling parameters PDF it links was not read. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página: pedidos de plantio vão à Central 156 (árvore na rua: guia city_service_guide " +
+          "com service \"arvore_rua\"); a doação aos participantes do programa é pelas Administrações Regionais, cujo " +
+          "calendário a página não traz. Os hortos não abrem para visita livre; visitas técnicas e escolares são marcadas " +
+          "antes. Horto da Barreirinha: Rua Anita Garibaldi, 5550, (41) 3585-3171, hortobarreirinha@curitiba.pr.gov.br. " +
+          `Horto do Guabirotuba: Av. Salgado Filho, 1050, (41) 3221-2016, atendimentohorto@curitiba.pr.gov.br. ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página dos Hortos Municipais de Curitiba.", HORTOS_URL),
+      CARTA_PAGE,
+    ],
+  },
+  bloqueio_hidrossanitario: procecGuide({
+    id: "bloqueio_hidrossanitario",
+    title: "Bloqueio 119 ou alerta 345 hidrossanitário no imóvel: retirada e sistema alternativo de esgoto (PROCEC)",
+    what:
+      "O bloqueio 119 e o alerta 345 hidrossanitários marcam lotes com instalação de água e esgoto irregular, ou sem " +
+      "informação, para o proprietário corrigir. Segundo os assuntos do PROCEC: com rede pública de esgoto, a retirada " +
+      "exige o certificado de regularidade da ligação, da SANEPAR (pedido pelo 0800 200 0115); lote vago, em demolição " +
+      "ou em obra, que não gera esgoto, prova isso com fotos; sem rede pública, cadastra-se o sistema alternativo de " +
+      "tratamento de esgoto. Um pedido por matrícula de água.",
+    carta: [["bloqueio", "hidrossanitario"], ["sistema", "alternativo", "esgoto"]],
+    subjects: [
+      [6998, "Alerta / bloqueio hidrossanitário - com rede", "Com rede de esgoto"],
+      [7027, "Alerta / bloqueio hidrossanitário - sem gerador esgoto", "Lote sem esgoto"],
+      [6999, "Cadastro de sistema alternativo de esgoto", "Sem rede de esgoto", "byName"],
+    ],
+    documents:
+      "documento de identificação com foto, frente e verso, do proprietário e do interessado (empresa: CNPJ) e a capa do " +
+      "carnê do IPTU; com rede, certificado ou laudo da SANEPAR de até dois anos; lote sem esgoto, ao menos 3 fotos " +
+      "datadas do terreno, uma da fachada; sem rede, também fatura de água de até 3 meses, carta de viabilidade da " +
+      "SANEPAR, projeto, croqui, fotos datadas e memorial descritivo do sistema com ART.",
+    contact: ["desbloqueio.marhs@curitiba.pr.gov.br", true],
+    byName: "the Carta link of Solicitar Cadastro de Sistema Alternativo de Esgoto opens the e-Cidadão login",
+  }, GUIDES_MEIO_AMBIENTE_CHECKED_AT),
+  notificacao_hidrossanitaria: procecGuide({
+    id: "notificacao_hidrossanitaria",
+    title: "Notificação hidrossanitária da Prefeitura: atender no prazo ou pedir prorrogação (PROCEC)",
+    what:
+      "Quem recebeu Notificação Hidrossanitária da Prefeitura (não a da SANEPAR) entrega no PROCEC, dentro do prazo, a " +
+      "prova da regularização; se o prazo não basta, pede prorrogação com justificativa. Segundo os assuntos do PROCEC, " +
+      "nova prorrogação sem fato novo pode ser negada, e a irregularidade pode levar a advertência, multa, embargo e " +
+      "outras sanções.",
+    carta: [["notificacao", "hidrossanitaria"]],
+    subjects: [
+      [7530, "Atendimento de prazo de notificação hidrossanitária - MARHS", "Atender a notificação", "byName"],
+      [7078, "Prorrogação de prazo. Notificação hidrossanitária", "Pedir mais prazo", "byName"],
+    ],
+    documents:
+      "com rede de esgoto, o Certificado de Regularidade das Instalações Hidrossanitárias, emitido pela SANEPAR após " +
+      "vistoria (agendada pelo 0800-200-0115); sem rede, os documentos que a notificação pede sobre o sistema " +
+      "alternativo de tratamento de esgoto. Na prorrogação, a justificativa; os anexos estão na aba \"Anexe os documentos\".",
+    byName: "their Carta links open the e-Cidadão login",
+  }, GUIDES_MEIO_AMBIENTE_CHECKED_AT),
+  recurso_hidrossanitario: procecGuide({
+    id: "recurso_hidrossanitario",
+    title: "Multa (auto de infração) hidrossanitária: recurso em 1ª e 2ª instância (PROCEC)",
+    what:
+      "Quem considera infundado ou desmedido o Auto de Infração Ambiental hidrossanitário recebido recorre no PROCEC em " +
+      "1ª instância; quem discorda da decisão e tem fato novo, em 2ª instância. O prazo é o que está em destaque no " +
+      "auto; fora dele, o recurso é intempestivo. Segundo os assuntos, o Certificado de Regularidade das Instalações " +
+      "Hidrossanitárias fortalece a defesa e pode reduzir bastante a multa. O CuritibAI não diz se o recurso será aceito.",
+    carta: [["infracao", "hidrossanitario"]],
+    subjects: [
+      [7080, "Recurso 1ª instância. Auto de infração ambiental hidrossanitário", "1º recurso", "byName"],
+      [7546, "Recurso 2ª instância - auto de infração ambiental hidrossanitário", "2º recurso", "byName"],
+    ],
+    documents: "ela manda ver a aba \"Anexe os documentos\" do PROCEC.",
+    noDocuments: true,
+    byName: "their Carta links open the e-Cidadão login",
+  }, GUIDES_MEIO_AMBIENTE_CHECKED_AT),
+  recurso_malp: procecGuide({
+    id: "recurso_malp",
+    title: "Auto de infração ambiental de limpeza pública (MALP): defesa prévia e recurso (PROCEC)",
+    what:
+      "Quem discorda de Auto de Infração Ambiental do assunto MALP (tema \"Limpeza Pública\" no PROCEC) apresenta a " +
+      "defesa prévia (recurso em 1ª instância) no prazo indicado no auto; quem discorda do parecer da defesa e tem fato " +
+      "novo apresenta o recurso em 2ª instância (assunto \"CMMA (MALP)\"), no prazo contado da ciência do parecer. O " +
+      "CuritibAI não diz se o recurso será aceito.",
+    carta: [["malp"]],
+    subjects: [
+      [7209, "Recurso 1ª instância de auto de infração ambiental - MALP", "Defesa prévia", "byName"],
+      [7210, "Recurso 2ª instância - auto de infração ambiental - CMMA (MALP)", "2º recurso", "byName"],
+    ],
+    documents:
+      "a defesa ou o recurso com a justificativa e o fato novo, se houver; cópia digitalizada do auto; documento de " +
+      "identificação com foto, frente e verso, do autuado (empresa: CNPJ, contrato social atualizado e documento do " +
+      "representante legal); por terceiros, procuração e documento do procurador; no 2º recurso, o protocolo do 1º.",
+    byName: "the Carta link of the 1st-instance service opens the e-Cidadão login; 7210 has no Carta title of its own",
   }, GUIDES_MEIO_AMBIENTE_CHECKED_AT),
   libras: {
     title: "Central de Libras: interpretação em Libras entre pessoas surdas e ouvintes",

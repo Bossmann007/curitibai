@@ -76,6 +76,13 @@ export const GUIDE_TERMS = {
   ressarcimento_arvore: [["ressarcimento", "danos"]],
   notificacao_ambiental: [["notificacao", "ambiental"], ["embargo", "ambiental"]],
   infracao_animais: [["mapcf"]],
+  descarte_lixo: [["limpeza", "publica"]],
+  varricao_rocada: [["limpeza", "publica", "varricao"], ["limpeza", "publica", "rocada"]],
+  hortos_mudas: [["plantios", "comunitarios"], ["meio", "milhao", "arvores"], ["horto", "guabirotuba"]],
+  bloqueio_hidrossanitario: [["bloqueio", "hidrossanitario"], ["sistema", "alternativo", "esgoto"]],
+  notificacao_hidrossanitaria: [["notificacao", "hidrossanitaria"]],
+  recurso_hidrossanitario: [["infracao", "hidrossanitario"]],
+  recurso_malp: [["malp"]],
   libras: [["central", "libras"]],
   cram_cic: [["cram", "cic"]],
   bolsa_familia: [["bolsa", "familia"]],
@@ -113,6 +120,7 @@ export const GUIDE_NEEDS = {
     bare: [["alerta", "defesa", "civil"], ["alertas", "defesa", "civil"]],
   },
   animais_156: { words: [], bare: [["protecao", "animal"]] },
+  descarte_lixo: { words: [], bare: [["limpeza", "publica"]] },
 };
 
 /** Words a bare title may have around it (BARE_FILLER in src/tools/cityServiceGuide.ts; a test keeps them equal). */
