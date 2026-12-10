@@ -25,9 +25,10 @@ describe("watch-sources failure decision", () => {
     const err = { isError: true, content: [{ type: "text", text: JSON.stringify({ error: "layout_changed", message: "header moved" }) }] };
     expect(failureOf(check, { result: err })?.error).toBe("layout_changed: header moved");
     expect(failureOf(check, { thrown: new Error("Structured content does not match the tool's output schema") })?.error).toContain("output schema");
-    expect(failureOf(check, { result: { structuredContent: { data: { stale: true, rows: [1] } } } })?.error).toContain("stale");
-    expect(failureOf(check, { result: { structuredContent: { data: { total: 0, datasets: [] } } } })?.error).toBe("no rows");
-    expect(failureOf({ ...check, need: "rates" }, { result: { structuredContent: { data: { rates: null } } } })?.error).toBe("no rows");
+    expect(failureOf(check, { result: { structuredContent: { data: { stale: true, datasets: [1] } } } })?.error).toContain("stale");
+    expect(failureOf(check, { result: { structuredContent: { data: { total: 0, datasets: [] } } } })?.error).toBe("no datasets");
+    expect(failureOf({ ...check, need: "rates" }, { result: { structuredContent: { data: { rates: null } } } })?.error).toBe("no rates");
+    expect(failureOf({ ...check, need: "count" }, { result: { structuredContent: { data: { count: 0, alerts: [] } } } })).toBeNull();
   });
 
   it("the report strips mentions, backticks, pipes and control characters from source text", () => {

@@ -4,7 +4,7 @@ export interface Check {
   tool: string;
   host: string;
   args: Record<string, unknown>;
-  need?: string;
+  need: string;
 }
 export interface Failure {
   tool: string;
