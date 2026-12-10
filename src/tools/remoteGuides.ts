@@ -35,12 +35,13 @@ const Guide = z.strictObject({
 });
 const GuidesFile = z.strictObject({ "@generated": z.string(), format: z.literal(1), guides: z.record(z.string().regex(/^[a-z0-9][a-z0-9_]*$/), Guide) });
 
+type Allowed = (raw: string) => string | null;
+
 /**
  * The guides, or null: the whole file is refused when its sha256 is not `sha`, it fails the schema, its ids are not
  * exactly `ids`, a first step is not `firstStep` (a risk guide starts with its emergency step, so it is never served
  * from here), a step with a link has no consent text, or a fixed link is not `allowed(url) === url`.
  */
-type Allowed = (raw: string) => string | null;
 export function parseGuidesFile(body: string, ids: readonly string[], firstStep: unknown, allowed: Allowed, sha = GUIDES_SHA256):
   Record<string, GuideDef> | null {
   if (createHash("sha256").update(body, "utf8").digest("hex") !== sha) return null;
