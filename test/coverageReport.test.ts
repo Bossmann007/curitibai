@@ -8,6 +8,8 @@ import {
   cartaReport,
   classifyService,
   BARE_FILLER,
+  FILE_ONLY_GUIDES,
+  fileOnlyGuides,
   GUIDE_NEEDS,
   GUIDE_NOT_FOR,
   GUIDE_TERMS,
@@ -60,6 +62,12 @@ describe("coverage-report", () => {
     expect(Object.keys(GUIDE_NEEDS).sort()).toEqual(["animais_156", "defesa_civil", "estar"]);
     expect(classifyService("Autuação do EstaR - estacionamento regulamentado").via).not.toBe("city_service_guide estar");
     expect(classifyService("EstaR - Estacionamento Regulamentado").via).toBe("city_service_guide estar");
+  });
+
+  it("routes a file-only guide of guides/guides.json after every package guide, words folded as the tool folds them", () => {
+    expect(Object.keys(FILE_ONLY_GUIDES).filter((id) => Object.hasOwn(GUIDES, id))).toEqual([]);
+    const json = { guides: { iptu: { carta: [["iptu"]] }, z_so_arquivo: { carta: [["Remoção", "sintética"], ["iptu"]], notFor: ["Árvore"] } } };
+    expect(fileOnlyGuides(json, ["iptu"])).toEqual({ z_so_arquivo: { carta: [["remocao", "sintetica"], ["iptu"]], notFor: ["arvore"], needs: undefined } });
   });
 
   it("classifies by whole title words: data, guide, none; an action word is never data", () => {

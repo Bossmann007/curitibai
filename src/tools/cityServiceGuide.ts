@@ -14,7 +14,7 @@ import {
   queryWords,
   type Catalog,
 } from "./cityServicesSearch.js";
-import { loadRemoteGuides } from "./remoteGuides.js";
+import { GUIDE_ID, loadRemoteGuides } from "./remoteGuides.js";
 import { GUIDES_0_92_CHECKED_AT, TOPIC_156_IDS, TOPICS_156, type RequestType156, type Topic156Id } from "./guide156Topics.js";
 
 /**
@@ -1895,7 +1895,8 @@ const CartaText = z.object({
 
 export const cityServiceGuideOutput = z.object({
   data: z.object({
-    service: z.union([z.enum(GUIDE_IDS), z.literal("carta")]),
+    // A file-only guide (docs/adr/0019) has an id of guides/guides.json, not of this enum.
+    service: z.union([z.enum(GUIDE_IDS), z.literal("carta"), z.string().regex(GUIDE_ID)]),
     title: z.string(),
     what: z.string(),
     steps: z.array(Step).optional(),
@@ -1953,7 +1954,11 @@ export function titleRoutesTo(title: string, guide: GuideRule): boolean {
   const list = queryWords(title);
   const words = new Set(list);
   if (guide.notFor?.some((w) => words.has(w))) return false;
-  if (!guide.carta.some((q) => queryWords(q.join(" ")).every((w) => words.has(w)))) return false;
+  const routes = (q: string[]) => {
+    const need = queryWords(q.join(" "));
+    return need.length > 0 && need.every((w) => words.has(w));
+  };
+  if (!guide.carta.some(routes)) return false;
   if (guide.needs === undefined) return true;
   const key = bareKey(list);
   return guide.needs.words.some((w) => words.has(w)) || guide.needs.bare.some((b) => bareKey(queryWords(b.join(" "))) === key);
@@ -2193,6 +2198,14 @@ function guideForTopic(id: Topic156Id): GuideDef {
 }
 
 const REMOTE_IDS = GUIDE_IDS.filter((id) => (GUIDES[id] as GuideDef).remote);
+const loadGuides = () => loadRemoteGuides(REMOTE_IDS, [...GUIDE_IDS, "carta"], FIRST_STEP, allowedUrl);
+
+/** The first file-only guide (no package stub, ids sorted) whose file routing matches the title; none when the file is unavailable. */
+async function fileOnlyGuideFor(title: string): Promise<{ id: string; guide: GuideDef } | undefined> {
+  const guides = await loadGuides();
+  const id = guides === null ? undefined : Object.keys(guides).sort().find((k) => !Object.hasOwn(GUIDES, k) && titleRoutesTo(title, guides[k]!));
+  return id === undefined ? undefined : { id, guide: guides![id]! };
+}
 
 /**
  * A bundled guide, or the one read at run time (docs/adr/0019); unavailable, the generated guide of the one Carta
@@ -2206,7 +2219,7 @@ export async function cityServiceGuideResult(
   notePrefix = "",
   requested?: CartaService,
 ): Promise<Result> {
-  const loading = loadRemoteGuides(REMOTE_IDS, FIRST_STEP, allowedUrl);
+  const loading = loadGuides();
   const stub: GuideDef = GUIDES[id];
   if (!stub.remote) return guideResult(id, stub, openStep, catalog, ctx, notePrefix, requested);
   const guides = await loading;
@@ -2230,7 +2243,7 @@ export function topic156Result(
 }
 
 async function guideResult(
-  id: GuideId,
+  id: string,
   guide: GuideDef,
   openStep: number | undefined,
   catalog: Catalog | Error | null,
@@ -2425,12 +2438,14 @@ export async function cartaGuideResult(
   if (s === undefined) {
     return notGenerated("no_match", `No service with id ${cartaId} in the local Carta copy; city_services_search gives the ids.`);
   }
+  const prefix = (id: string) =>
+    `carta_id ${cartaId}: its title has the words of the hand-written guide "${id}", returned instead, with this ` +
+    "service's Carta links. That guide covers the topic, not necessarily this exact service: check its official page. ";
   const hand = unavailable === "" ? handWrittenFor(s.title) : undefined;
-  if (hand !== undefined) {
-    const prefix = `carta_id ${cartaId}: its title has the words of the hand-written guide "${hand}", returned instead, with this ` +
-      "service's Carta links. That guide covers the topic, not necessarily this exact service: check its official page. ";
-    return cityServiceGuideResult(hand, openStep, catalog, ctx, prefix, s);
-  }
+  if (hand !== undefined) return cityServiceGuideResult(hand, openStep, catalog, ctx, prefix(hand), s);
+  // After the package routing, so a bundled guide never waits on the network.
+  const file = unavailable === "" ? await fileOnlyGuideFor(s.title) : undefined;
+  if (file !== undefined) return guideResult(file.id, file.guide, openStep, catalog, ctx, prefix(file.id), s);
   const page = allowedUrl(s.official_url);
   if (page === null) return notGenerated("no_match", "This service's official link is not on the official-host allowlist; no guide is generated.");
   const guide = generatedGuide(s, catalog.capturedText);
@@ -2463,7 +2478,7 @@ export const cityServiceGuide: ToolDef<typeof cityServiceGuideInput, typeof city
   outputSchema: cityServiceGuideOutput,
   handler: async (args, ctx) => {
     // Every call requests the guides file (one in-flight load is shared), so timing does not tell which guide was asked.
-    void loadRemoteGuides(REMOTE_IDS, FIRST_STEP, allowedUrl);
+    void loadGuides();
     if ((args.service === undefined) === (args.carta_id === undefined)) {
       return fail("invalid_argument", "Give exactly one of service (a hand-written guide) or carta_id (a Carta service id).");
     }

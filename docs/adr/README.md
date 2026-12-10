@@ -25,4 +25,4 @@ a new record that supersedes the old one; the old one stays, marked "Superseded 
 | [0016](0016-version-at-release-from-change-fragments.md) | The version moves only in a release PR (`scripts/release.mjs`); feature PRs add a `changes/` fragment | Accepted, amended 2026-12-10 |
 | [0017](0017-clique-economia-grocery-prices.md) | Clique Economia prices: `grocery_prices` returns store rows from the user's known daily files; no location, no download | Accepted |
 | [0018](0018-carta-copy-by-owner-agent.md) | The Carta copy may be saved by the user or by an agent the user runs in an ordinary browser session, reading only the public listing pages; no capture code in this project | Accepted |
-| [0019](0019-hand-written-guides-read-at-run-time.md) | Non-risk hand-written guides leave the package: one fixed, sha256-pinned file read from the release tag; fail closed to the generated guide | Accepted |
+| [0019](0019-hand-written-guides-read-at-run-time.md) | Non-risk hand-written guides leave the package: one fixed, sha256-pinned file read from the release tag; fail closed to the generated guide | Accepted, amended 2026-12-10 (file-only guides) |

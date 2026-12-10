@@ -115,13 +115,30 @@ export const GUIDE_NEEDS = {
   animais_156: { words: [], bare: [["protecao", "animal"]] },
 };
 
+/**
+ * File-only guides (docs/adr/0019): in guides/guides.json with no stub in the package, so their routing is read from
+ * that file (title words folded as the tool folds them); the tool tries them after every package guide, ids sorted.
+ */
+export function fileOnlyGuides(json, packageIds) {
+  const fold = (q) => titleWords(q.join(" "));
+  return Object.fromEntries(
+    Object.keys(json.guides).sort().filter((id) => !packageIds.includes(id)).map((id) => {
+      const { carta, notFor, needs } = json.guides[id];
+      return [id, { carta: carta.map(fold), notFor: notFor && fold(notFor), needs: needs && { words: fold(needs.words), bare: needs.bare.map(fold) } }];
+    }),
+  );
+}
+export const FILE_ONLY_GUIDES = fileOnlyGuides(
+  JSON.parse(readFileSync(new URL("../guides/guides.json", import.meta.url), "utf8")),
+  Object.keys(GUIDE_TERMS),
+);
+
 /** Words a bare title may have around it (BARE_FILLER in src/tools/cityServiceGuide.ts; a test keeps them equal). */
 export const BARE_FILLER = ["de", "da", "do", "curitiba", "urbs"];
 const bareKey = (words) => [...new Set(words.filter((w) => !BARE_FILLER.includes(w)))].sort().join(" ");
 
 /** The positive rule of one guide (GUIDE_NEEDS; true when the guide has none): a word, or a bare title in any order. */
-function needsMet(id, list, words) {
-  const needs = GUIDE_NEEDS[id];
+function needsMet(needs, list, words) {
   if (needs === undefined) return true;
   const key = bareKey(list);
   return needs.words.some((w) => words.has(w)) || needs.bare.some((b) => bareKey(b) === key);
@@ -172,7 +189,7 @@ export const ACTION_WORDS = new Set([
 
 export const GENERATED_VIA = "city_service_guide carta_id (generated)";
 
-const matches = (words, terms) => terms.some((t) => t.every((w) => words.has(w)));
+const matches = (words, terms) => terms.some((t) => t.length > 0 && t.every((w) => words.has(w)));
 
 /**
  * Usefulness to a Curitiba citizen (docs/roadmap-1.0.md): 3 everyday need, 2 other, 1 business-only or internal. Read
@@ -223,9 +240,13 @@ export function classifyService(title, url) {
   }
   const guide = Object.entries(GUIDE_TERMS).find(
     ([id, terms]) =>
-      !(GUIDE_NOT_FOR[id] ?? []).some((w) => words.has(w)) && matches(words, terms) && needsMet(id, list, words),
+      !(GUIDE_NOT_FOR[id] ?? []).some((w) => words.has(w)) && matches(words, terms) && needsMet(GUIDE_NEEDS[id], list, words),
   );
   if (guide) return { coverage: "guide", via: `city_service_guide ${guide[0]}` };
+  const file = Object.entries(FILE_ONLY_GUIDES).find(
+    ([, g]) => !(g.notFor ?? []).some((w) => words.has(w)) && matches(words, g.carta) && needsMet(g.needs, list, words),
+  );
+  if (file) return { coverage: "guide", via: `city_service_guide ${file[0]} (guides file)` };
   if (typeof url === "string" && GENERIC_GUIDE_URL.test(url)) return { coverage: "guide", via: GENERATED_VIA };
   return { coverage: "none", via: null };
 }
