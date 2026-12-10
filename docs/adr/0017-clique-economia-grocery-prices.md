@@ -26,13 +26,11 @@ column is a business address; the name-based refusal in `local_csv_summary` stay
 passes the contact-data mask. This is a new tool under [ADR 0005](0005-extend-a-tool-before-adding-one.md) because
 source, guards and answer shape differ.
 
-Where it is written: `src/sources/cliqueEconomia.ts`, `src/tools/groceryPrices.ts`, their tests,
-`scripts/check-no-catalog` (no tracked `*Clique_Economia*.csv`), `docs/sources.md`.
+Where it is written: `src/sources/cliqueEconomia.ts`, `src/tools/groceryPrices.ts`, `scripts/check-no-catalog`.
 
 ## Consequences
 
 - Prices are as fresh as the user's last download; the answer gives each offer's survey date and says so.
-- Not verified with the publisher: that `0.00` means "not offered", the real file's separator and encoding (both `;`
-  and `,`, UTF-8 and Latin-1 are read), and whether one `id_produto` is the same product in every chain.
+- Not verified with the publisher: `0.00` as "not offered", the real separator and encoding, one `id_produto` per product.
 - Distance ranking needs a geocoder (a new host and decision). Automated download, including the RSYNC route the portal
   recommends, is a separate decision; out of scope.
