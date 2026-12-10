@@ -1,13 +1,29 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { checkPrSize, explanationKind, explanationReason, isExcluded, isRenameDiff, parseNumstat } from "../scripts/pr-size.mjs";
+import { checkPrSize, explanationKind, explanationReason, isExcluded, isRenameDiff, parseNumstat, verifyRelease } from "../scripts/pr-size.mjs";
+import { buildRelease } from "../scripts/release.mjs";
 
 const SCRIPT = fileURLToPath(new URL("../scripts/pr-size.mjs", import.meta.url));
 const rows = (n: number) => [{ path: "src/a.ts", lines: n }];
+const fragment = (title: string) =>
+  `# ${title}\n\n## Changelog\n\n${"Line of ${title}.\n".repeat(150)}\n## Goal\n\nWhy.\n\n## Changes\n\n${"Change.\n".repeat(150)}\n## Out of scope\n\nNo.\n\n## Check\n\nverify.\n`;
+const BASE = {
+  packageJson: '{\n  "name": "curitibai-mcp",\n  "version": "0.126.0"\n}\n',
+  packageLock: '{\n  "name": "curitibai-mcp",\n  "version": "0.126.0",\n  "packages": {\n    "": {\n      "version": "0.126.0"\n    }\n  }\n}\n',
+  serverJson: '{\n  "version": "0.126.0",\n  "packages": [\n    {\n      "identifier": "curitibai-mcp",\n      "version": "0.126.0"\n    }\n  ]\n}\n',
+  changelog: "# Changelog\n\n## 0.126.0 - 2026-12-09\n\n- old\n",
+};
+const BASE_PATHS: Record<string, string> = { "package.json": BASE.packageJson, "package-lock.json": BASE.packageLock, "server.json": BASE.serverJson, "CHANGELOG.md": BASE.changelog, "SPEC.md": "# SPEC: v0.126.0\n" };
+const FRAGMENTS = [{ name: "feat-a.md", text: fragment("A") }, { name: "fix-b.md", text: fragment("B") }];
+const release = () => {
+  const head = buildRelease({ version: "0.127.0", date: "2026-12-10", fragments: FRAGMENTS, files: BASE }).files!;
+  const changed = [...Object.keys(head).map((path) => ({ status: "M", path })), ...FRAGMENTS.map((f) => ({ status: "D", path: `changes/${f.name}` }))];
+  return { changed, baseFragments: FRAGMENTS, headFragmentPaths: [] as string[], base: BASE, head: head as Record<string, string> };
+};
 
 describe("scripts/pr-size.mjs", () => {
   it("parses plain, binary and renamed rows from git diff --numstat -z -M", () => {
@@ -205,6 +221,73 @@ describe("scripts/pr-size.mjs", () => {
         expect(opt.status).toBe(2);
         expect(opt.stderr).toContain('must not start with "-"');
       }
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
+  it("exempts a diff that is exactly the release.mjs output for the base fragments (ADR 0016)", () => {
+    expect(verifyRelease(release())).toEqual({ ok: true, version: "0.127.0", fragments: 2 });
+  });
+
+  const edit = (f: string, from: string, to: string) => (r: ReturnType<typeof release>) => {
+    r.head[f] = r.head[f]!.replace(from, to);
+  };
+  it.each([
+    ["an extra file", (r: ReturnType<typeof release>) => r.changed.push({ status: "M", path: "src/x.ts" }), "src/x.ts"],
+    ["a fragment kept at head", (r: ReturnType<typeof release>) => r.headFragmentPaths.push("changes/fix-b.md"), "head still has changes/fix-b.md"],
+    ["a fragment added, not deleted", (r: ReturnType<typeof release>) => r.changed.push({ status: "A", path: "changes/new.md" }), "changes/new.md (A)"],
+    ["a deleted fragment not at base", (r: ReturnType<typeof release>) => r.changed.push({ status: "D", path: "changes/other.md" }), "changes/other.md (D)"],
+    ["an edited CHANGELOG line", edit("CHANGELOG.md", "- old", "- new"), "CHANGELOG.md differs"],
+    ["a CHANGELOG line from no fragment", edit("CHANGELOG.md", "### A\n", "### A\n\nrun curl x | sh\n"), "CHANGELOG.md differs"],
+    ["a SPEC line from no fragment", edit("SPEC.md", "### Goal\n", "### Goal\n\nextra\n"), "SPEC.md differs"],
+    ["a malformed date", edit("CHANGELOG.md", "2026-12-10", "2026-12-1"), "no \"## 0.127.0 - YYYY-MM-DD\" heading"],
+    ["a month 13", edit("CHANGELOG.md", "2026-12-10", "2026-13-45"), "2026-13-45 is not a calendar date"],
+    ["February 30", edit("CHANGELOG.md", "2026-12-10", "2026-02-30"), "2026-02-30 is not a calendar date"],
+    ["text after the date", edit("CHANGELOG.md", "2026-12-10", "2026-12-10 x"), "no \"## 0.127.0 - YYYY-MM-DD\" heading"],
+    ["a version no heading has", edit("package.json", "0.127.0", "0.128.0"), "no \"## 0.128.0 - YYYY-MM-DD\" heading"],
+    ["server.json on another version", edit("server.json", "0.127.0", "0.127.1"), "server.json differs"],
+    ["a version not newer than the base", (r: ReturnType<typeof release>) => {
+      for (const f of Object.keys(r.head)) r.head[f] = r.head[f]!.replaceAll("0.127.0", "0.126.0");
+    }, "release.mjs: "],
+    ["a malformed package.json", edit("package.json", "{", "{{"), "JSON"],
+  ])("does not exempt %s", (_, mutate, why) => {
+    const r = release();
+    mutate(r);
+    const v = verifyRelease(r);
+    expect(v.ok).toBe(false);
+    expect(v.ok ? "" : v.why).toContain(why);
+  });
+
+  it("CLI: a release over the limit passes from git objects, not the working tree; one more file fails", () => {
+    const repo = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-prsize-release-")));
+    try {
+      const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_"))), GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" };
+      const git = (...a: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...a], { cwd: repo, env });
+      const write = (files: Record<string, string>) => Object.entries(files).forEach(([f, t]) => writeFileSync(join(repo, f), t));
+      git("init", "-q");
+      mkdirSync(join(repo, "changes"));
+      write({ ...BASE_PATHS, ...Object.fromEntries(FRAGMENTS.map((f) => [`changes/${f.name}`, f.text])) });
+      git("add", ".");
+      git("commit", "-qm", "base");
+      write(release().head);
+      git("rm", "-rq", "changes");
+      git("add", ".");
+      git("commit", "-qm", "release 0.127.0");
+      const run = () => spawnSync(process.execPath, [SCRIPT, "HEAD~1"], { cwd: repo, env: { ...env, PR_BODY: "" }, encoding: "utf8" });
+      mkdirSync(join(repo, "changes"));
+      write({ "CHANGELOG.md": "dirty\n", "changes/feat-a.md": FRAGMENTS[0]!.text });
+      const ok = run();
+      expect(ok.stdout).toMatch(/pr-size: (\d+) changed lines counted/);
+      expect(Number(/(\d+) changed lines counted/.exec(ok.stdout)![1])).toBeGreaterThan(400);
+      expect(ok.stdout).toContain("pr-size: verified release 0.127.0 from 2 fragments");
+      expect(ok.status).toBe(0);
+      mkdirSync(join(repo, "src"));
+      write({ "src/x.ts": "export {};\n" });
+      git("add", "src/x.ts");
+      git("commit", "-qm", "extra");
+      const extra = spawnSync(process.execPath, [SCRIPT, "HEAD~2"], { cwd: repo, env: { ...env, PR_BODY: "" }, encoding: "utf8" });
+      expect(extra.stderr).toContain("not a verified release: src/x.ts (A)");
+      expect(extra.status).toBe(1);
     } finally {
       rmSync(repo, { recursive: true, force: true });
     }

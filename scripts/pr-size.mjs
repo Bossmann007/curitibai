@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // PR-size guard (CONTRIBUTING.md, "Tamanho do pull request"): fails when a pull request changes more than LIMIT lines
-// (added + deleted, against the base) unless its body has a "Large PR because:" line with a reason the script checks.
+// (added + deleted, against the base) unless its body has a "Large PR because:" line with a reason the script checks,
+// or the diff is exactly what scripts/release.mjs writes from the base (docs/adr/0016).
 // Usage: scripts/pr-size.mjs <base> [head]   (default head: HEAD); the PR body comes from the PR_BODY variable.
 // Exit: 0 within the limit or explained, 1 over the limit with no explanation, 2 git failed.
 import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { buildRelease } from "./release.mjs";
 
 export const LIMIT = 400;
 export const EXPLANATION = "Large PR because:";
@@ -122,6 +124,66 @@ export function checkPrSize(rows, body, limit = LIMIT, fullLines = () => 0, head
   return { total, counted, ok: false, explained: false, note };
 }
 
+export const RELEASE_FILES = ["package.json", "package-lock.json", "server.json", "CHANGELOG.md", "SPEC.md"];
+const FRAGMENT = /^changes\/[^/]+\.md$/;
+
+const refused = (e) => ({ ok: false, why: e instanceof Error ? e.message.split("\n")[0] : String(e) });
+
+export function verifyRelease(input) {
+  try {
+    return releaseVerdict(input);
+  } catch (e) {
+    return refused(e);
+  }
+}
+
+function releaseVerdict({ changed, baseFragments, headFragmentPaths, base, head }) {
+  const baseNames = new Set(baseFragments.map((f) => `changes/${f.name}`));
+  const stray = changed.find((c) => !(c.status === "M" && RELEASE_FILES.includes(c.path)) && !(c.status === "D" && FRAGMENT.test(c.path) && baseNames.has(c.path)));
+  if (stray) return { ok: false, why: `${stray.path} (${stray.status}) is not a release file or a deleted base fragment` };
+  if (headFragmentPaths.length > 0) return { ok: false, why: `head still has ${headFragmentPaths.join(", ")}` };
+  const version = JSON.parse(Buffer.from(head["package.json"]).toString("utf8")).version;
+  if (typeof version !== "string") return { ok: false, why: "head package.json has no version" };
+  const prefix = `## ${version} - `;
+  const heading = Buffer.from(head["CHANGELOG.md"]).toString("utf8").split("\n").find((l) => l.startsWith(prefix));
+  const date = heading?.slice(prefix.length);
+  if (date === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, why: `head CHANGELOG.md has no "${prefix}YYYY-MM-DD" heading` };
+  const day = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date) return { ok: false, why: `head CHANGELOG.md date ${date} is not a calendar date` };
+  const r = buildRelease({ version, date, fragments: baseFragments, files: base });
+  if (r.errors.length > 0) return { ok: false, why: `release.mjs: ${r.errors.join("; ")}` };
+  const differs = RELEASE_FILES.find((f) => !Buffer.from(r.files[f], "utf8").equals(Buffer.from(head[f])));
+  if (differs) return { ok: false, why: `${differs} differs from what scripts/release.mjs writes for ${version} on ${date}` };
+  return { ok: true, version, fragments: baseFragments.length };
+}
+
+function verifyReleaseAt(base, head) {
+  const opts = { maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] };
+  const git = (...args) => execFileSync("git", args, opts);
+  const show = (rev, path) => git("show", `${rev}:${path}`);
+  const text = (rev, path) => {
+    const buf = show(rev, path);
+    const s = buf.toString("utf8");
+    if (!Buffer.from(s, "utf8").equals(buf)) throw new Error(`${rev}:${path} is not UTF-8`);
+    return s;
+  };
+  const fragments = (rev) => git("ls-tree", "-z", "--name-only", rev, "changes/").toString("utf8").split("\0").filter((p) => FRAGMENT.test(p));
+  try {
+    const fields = git("diff", "--name-status", "-z", "--no-renames", base, head).toString("utf8").split("\0");
+    const changed = [];
+    for (let i = 0; i + 1 < fields.length; i += 2) changed.push({ status: fields[i], path: fields[i + 1] });
+    return verifyRelease({
+      changed,
+      baseFragments: fragments(base).map((p) => ({ name: p.slice("changes/".length), text: text(base, p) })),
+      headFragmentPaths: fragments(head),
+      base: { packageJson: text(base, "package.json"), packageLock: text(base, "package-lock.json"), serverJson: text(base, "server.json"), changelog: text(base, "CHANGELOG.md") },
+      head: Object.fromEntries(RELEASE_FILES.map((f) => [f, show(head, f)])),
+    });
+  } catch (e) {
+    return refused(e);
+  }
+}
+
 function main(argv) {
   const [base, head = "HEAD"] = argv;
   if (!base) {
@@ -174,6 +236,12 @@ function main(argv) {
     console.log(`pr-size: OK, over the limit and explained by a "${EXPLANATION}" line in the PR body`);
     return 0;
   }
+  const release = verifyReleaseAt(base, head);
+  if (release.ok) {
+    console.log(`pr-size: verified release ${release.version} from ${release.fragments} fragments`);
+    return 0;
+  }
+  console.error(`pr-size: not a verified release: ${release.why}`);
   if (r.note) console.error(`pr-size: ${r.note}`);
   console.error(`pr-size: FAIL: over ${LIMIT} lines. Split the PR, or (only for generated files or a mechanical rename) add a line "${EXPLANATION} generated: <path>[, <path>]" or "${EXPLANATION} mechanical rename OLD -> NEW" to the PR body.`);
   return 1;
