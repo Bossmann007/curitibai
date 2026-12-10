@@ -218,14 +218,6 @@ const OPEN_156: StepDef = {
   link: { fixed: "https://156.curitiba.pr.gov.br/" },
 };
 
-const APP_LOGIN = (app: string): StepDef => ({
-  action: `Entrar no ${app} ou fazer o cadastro, se ele pedir.`,
-  consent:
-    `O cidadão entra ou se cadastra no ${app} e digita ali os dados que ele pedir (como CPF). O assistente não ` +
-    "digita a senha nem o CPF.",
-  types: [`CPF e dados de cadastro que o ${app} pedir`, `senha do ${app}`],
-});
-
 const WRITE_156_REQUEST: StepDef = {
   action: "Escrever o pedido no formulário junto com o cidadão.",
   consent:
