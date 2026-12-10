@@ -98,6 +98,20 @@ function withFileGuideServices(fixtureText: string): unknown {
   return copy;
 }
 
+const ALVARAS_TITLES = [
+  "Alvará sintético para instalação de letreiro - Distrito de Mídia",
+  "Alvará de Publicidade sintético",
+  "Apresentar laudos sintéticos para regularização de alvarás",
+  "Solicitar alteração sintética de quadro de sócios/diretoria",
+  "Licença sintética para Uso Temporário do Recuo Frontal",
+  "Licença sintética para Protetores de Passeio",
+];
+const withAlvarasFileGuideServices = (copy: { count: number; items: Record<string, unknown>[] }) => {
+  const what = "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.";
+  ALVARAS_TITLES.forEach((title, i) => copy.items.push({ cat: "Alvarás e Licenças", title, what, url: `https://servicos.curitiba.pr.gov.br/servico-sintetico/${9020 + i}`, online: null }));
+  return { ...copy, count: copy.items.length };
+};
+
 /**
  * A temporary CURITIBAI_DATA_DIR with every local file the tools read: the synthetic Carta copy, the URBS exports
  * under the dated names the tools look for, the phones and events files the collector would write (built here: those
@@ -105,7 +119,8 @@ function withFileGuideServices(fixtureText: string): unknown {
  */
 export function buildDataDir(): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-eval-")));
-  writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withFileGuideServices(readFileSync(join(FIXTURES, "carta_servicos_synthetic", "carta-servicos.json"), "utf8"))));
+  const carta = withFileGuideServices(readFileSync(join(FIXTURES, "carta_servicos_synthetic", "carta-servicos.json"), "utf8")) as { count: number; items: Record<string, unknown>[] };
+  writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withAlvarasFileGuideServices(carta)));
   mkdirSync(join(dir, "urbs"));
   for (const kind of ["linhas", "pontosLinha", "tabelaLinha", "pois"]) {
     copyFileSync(join(FIXTURES, "urbs_synthetic", `${kind}.json`), join(dir, "urbs", `2026_11_20_${kind}.json`));
