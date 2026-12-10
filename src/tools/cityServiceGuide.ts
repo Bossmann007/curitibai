@@ -14,7 +14,7 @@ import {
   queryWords,
   type Catalog,
 } from "./cityServicesSearch.js";
-import { loadRemoteGuides } from "./remoteGuides.js";
+import { GUIDE_ID, loadRemoteGuides } from "./remoteGuides.js";
 import { GUIDES_0_92_CHECKED_AT, TOPIC_156_IDS, TOPICS_156, type RequestType156, type Topic156Id } from "./guide156Topics.js";
 
 /**
@@ -2008,7 +2008,7 @@ const CartaText = z.object({
 export const cityServiceGuideOutput = z.object({
   data: z.object({
     // A file-only guide (docs/adr/0019) has an id of guides/guides.json, not of this enum.
-    service: z.union([z.enum(GUIDE_IDS), z.literal("carta"), z.string().regex(/^[a-z0-9][a-z0-9_]*$/)]),
+    service: z.union([z.enum(GUIDE_IDS), z.literal("carta"), z.string().regex(GUIDE_ID)]),
     title: z.string(),
     what: z.string(),
     steps: z.array(Step).optional(),
