@@ -212,19 +212,9 @@ const SEND_156_REQUEST: StepDef = {
   consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
 };
 
-/** Date the Cartão Transporte balance, blocking and QR steps were written (since 0.122.0; see docs/tools.md). */
-export const GUIDES_0_122_CHECKED_AT = "2026-12-09";
-/**
- * URBS's Cartão Transporte page, found by web search on 2026-12-09 (title "Cartão Transporte - URBS"); answers 403 to
- * non-browser clients, so its text was not read here.
- */
+export const GUIDE_CARTAO_TRANSPORTE_CHECKED_AT = "2026-12-09";
 export const URBS_CARTAO_TRANSPORTE_URL = "https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/";
-/**
- * URBS's Sistema de Bilhetagem Eletrônica (SBE), read on 2026-12-09 (200, redirects to its login page): login by CPF and
- * password, a sign-up link, credit purchase. The balance screen is behind that login and was not seen.
- */
 export const URBS_SBE_URL = "https://sbe.curitiba.pr.gov.br/sbe-web/";
-/** The Prefeitura's news on the Curitiba App's transport features; found by web search, 403 to non-browser clients. */
 export const CURITIBA_APP_TRANSPORT_NEWS_URL =
   "https://www.curitiba.pr.gov.br/noticias/curitiba-app-traz-inovacoes-na-area-do-transporte-e-facilita-vida-dos-passageiros/82605";
 
@@ -294,10 +284,10 @@ export const GUIDES = {
       "bloquear um cartão perdido ou roubado e conferir se há QR code ou bilhete digital, além de créditos. A página " +
       "oficial do serviço diz onde fazer cada coisa; o CuritibAI não vê saldo nem bloqueia cartão.",
     carta: [["cartao", "transporte"]],
-    fromWebSearchAt: GUIDES_0_122_CHECKED_AT,
+    fromWebSearchAt: GUIDE_CARTAO_TRANSPORTE_CHECKED_AT,
     note:
       "Guide note (cartao_transporte): the URBS pages and the Prefeitura news linked here answer 403 to non-browser " +
-      "clients and were not read; they were found by web search on " + GUIDES_0_122_CHECKED_AT + ". Only the SBE login page " +
+      "clients and were not read; they were found by web search on " + GUIDE_CARTAO_TRANSPORTE_CHECKED_AT + ". Only the SBE login page " +
       "was read: it asks for login (CPF) and password, links a sign-up and password recovery, and warns that credits " +
       "expire one year after purchase, that internet purchases are released up to 72 hours after payment and that " +
       "credits must be loaded at a validator within 60 days. The balance screen is behind that login and was not seen. " +
@@ -319,16 +309,17 @@ export const GUIDES = {
       },
       {
         action:
-          "Saldo: abrir o SBE, o Sistema de Bilhetagem Eletrônica da URBS, para ver o saldo e os últimos créditos do " +
-          "cartão cadastrado com o CPF do cidadão.",
+          "Saldo (não verificado: a tela de saldo fica atrás do login e não foi vista): abrir o SBE, o Sistema de " +
+          "Bilhetagem Eletrônica da URBS, para procurar o saldo e os últimos créditos do cartão cadastrado com o CPF do cidadão.",
         consent: "Abrir sbe.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado nesta etapa.",
         link: { fixed: URBS_SBE_URL },
       },
       LOGIN_IF_ASKED,
       {
         action:
-          "Bloqueio de cartão perdido ou roubado: o cidadão pede o bloqueio pelo canal que a página da URBS (passo 3) " +
-          "indicar, como o telefone 156, o app Curitiba 156 ou um posto da URBS. Não prometer prazo, reembolso nem valor.",
+          "Bloqueio de cartão perdido ou roubado (não verificado: os canais, como o telefone 156, o app Curitiba 156 ou um " +
+          "posto da URBS, vêm de resumos de busca que não foram abertos): o cidadão pede o bloqueio pelo canal que a página " +
+          "da URBS (passo 3) indicar. Não prometer prazo, reembolso nem valor.",
         consent:
           "O cidadão pede o bloqueio por conta própria, no canal oficial. Ele mesmo informa e mostra o que o canal pedir; " +
           "o assistente não liga, não digita e não envia documento.",

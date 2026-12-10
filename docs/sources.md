@@ -2468,7 +2468,7 @@ read and falls back to the Carta step and the Central 156. Used:
   `br.org.curitiba.ici.appcuritiba`. The Lê Digital guide (step 4) asks the citizen to check the seller in the store;
   no store link is given.
 
-Cartão Transporte guide: balance, blocking, QR code (`cartao_transporte`, since 0.122.0, written 2026-12-09; backlog item
+Cartão Transporte guide: balance, blocking, QR code (`cartao_transporte`, written 2026-12-09; backlog item
 4 of issue 128). Every URL below was requested once with `curl` (browser User-Agent) on 2026-12-09, or found by web
 search (the search engine's index) when the request was refused:
 

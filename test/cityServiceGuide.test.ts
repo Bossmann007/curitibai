@@ -1013,7 +1013,7 @@ describe("ItiBus guide (since 0.120.0, ADR 0015)", () => {
 });
 
 
-describe("Cartão Transporte guide: balance, blocking, QR (since 0.122.0)", () => {
+describe("Cartão Transporte guide: balance, blocking, QR", () => {
   const URBS_PAGE = "https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/";
   const SBE = "https://sbe.curitiba.pr.gov.br/sbe-web/";
   const APP_NEWS =
@@ -1029,7 +1029,6 @@ describe("Cartão Transporte guide: balance, blocking, QR (since 0.122.0)", () =
 
   it("has a step for balance (SBE), blocking (URBS page) and QR (app news), each link on the official allowlist", async () => {
     const o = await guide();
-    // Step 2 is the Carta page (its fallback link, with no Carta copy); the three below it are this guide's own.
     const links = allSteps(o).filter((s) => s.url !== null && s.url !== "https://www.curitiba.pr.gov.br/servicos/");
     expect(links.map((s) => s.url)).toEqual([URBS_PAGE, SBE, APP_NEWS]);
     for (const s of links) {
@@ -1037,7 +1036,7 @@ describe("Cartão Transporte guide: balance, blocking, QR (since 0.122.0)", () =
       expect(isAllowedUrl(s.url!)).toBe(true);
     }
     const text = (re: RegExp) => allSteps(o).find((s) => re.test(s.action));
-    expect(text(/^Saldo:/)!.url).toBe(SBE);
+    expect(text(/^Saldo/)!.url).toBe(SBE);
     expect(text(/^Bloqueio/)).toMatchObject({ needs_consent: true, url: null });
     expect(text(/^QR code/)!.url).toBe(APP_NEWS);
     expect(allSteps(o).length).toBeLessThanOrEqual(10);
@@ -1056,6 +1055,8 @@ describe("Cartão Transporte guide: balance, blocking, QR (since 0.122.0)", () =
     const o = await guide();
     const block = allSteps(o).find((s) => /^Bloqueio/.test(s.action))!;
     expect(block.action).toMatch(/Não prometer prazo, reembolso nem valor/);
+    expect(block.action).toMatch(/^Bloqueio de cartão perdido ou roubado \(não verificado:/);
+    expect(allSteps(o).find((s) => /^Saldo/.test(s.action))!.action).toMatch(/^Saldo \(não verificado:/);
     const qr = allSteps(o).find((s) => /^QR code/.test(s.action))!;
     expect(qr.action).toMatch(/Nenhuma página oficial lida confirma QR code ou bilhete digital[^.]*; não afirmar que existe/);
     expect(o.note).toMatch(/never say the feature exists/);

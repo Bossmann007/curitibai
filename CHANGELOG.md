@@ -2,32 +2,12 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.122.0 - 2026-12-09
+## 0.126.0 - 2026-12-09
 
-The `cartao_transporte` guide of `city_service_guide` answers three things a resident asks: where to check the card balance,
-how to block a lost or stolen card, and whether a QR code or digital ticket can be used. Backlog item 4 of issue 128; the
-class is guide (ADR 0010), extended in place (ADR 0005). Richer steps, not a `topic` input: no input or schema change, 31
-tools. Publishes nothing. (0.121.0, the Receita own-rate change, is already on main; this is merged with it.)
-
-- `src/tools/cityServiceGuide.ts`, `cartao_transporte` only: 9 steps (was 7). Step 3 is the URBS Cartão Transporte page
-  (replaces the URBS root link); step 4 the URBS SBE (Sistema de Bilhetagem Eletrônica), step 5 the login step; step 6
-  blocking, with no link (the citizen asks the channel the URBS page names; the assistant does not call, type or send a
-  document); step 7 QR code or digital ticket, linking the Prefeitura's Curitiba App news; steps 8 and 9 are the old
-  card-data and payment steps. The assistant never types card data, a password, a CPF or PIX.
-- Sources, in the guide's `note` and `docs/sources.md`: the SBE login page was read (200) and says credits expire one year
-  after purchase, an internet purchase is released up to 72 hours after payment and credits must be loaded within 60 days.
-  The URBS page and the news answer 403 to non-browser clients, so they were found by web search and not read; the Guia de
-  Serviços FAQ for the card is a script page backed by an API this project did not call. **No page read or found confirms a
-  QR code or digital ticket for the Cartão Transporte**: the step says so and the guide must not claim one. Blocking
-  channels, fees, deadlines and refunds are not stated as facts (the search summaries disagree and are years old).
-  `checked_at` is 2026-12-09, with the web-search licence note.
-- Citizen eval: q160 (balance), q161 (lost card), q162 (QR code) answer with the guide; the bank answers 159 of 161, the 2
-  gaps are other cities.
-- Tests (6 of 7 fail on the 0.120.0 guide): the three official links and their steps, the citizen-acts consent rule, no
-  promise of fee, deadline or refund and no QR claim, the note's source statements, `open_step` 4; bad input: `open_step`
-  on the step with no link or out of range asks nothing, and `topic` with this guide is `invalid_argument`.
-- `docs/tools.md` and `docs/sources.md` updated. Tool description, input schema and `outputSchema` unchanged. tools/list from the smoke test: 38,180 of 50,000 bytes
-  (name, description, inputSchema) and 126,438 of 160,000 (whole list), after the merge with 0.121.0; this change adds none.
+Feature PRs stop changing the version: each adds `changes/<branch>.md` (CHANGELOG entry and spec); a release PR made by
+`scripts/release.mjs` writes the version, the CHANGELOG heading and `SPEC.md`
+([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md), accepted by Enzo 2026-12-09; ADR 0006 amended). `--check` is a
+new `scripts/verify` step; `scripts/pr-size.mjs` skips lines deleted under `changes/`. Same tools. Publishes nothing.
 
 ## 0.121.0 - 2026-12-09
 
