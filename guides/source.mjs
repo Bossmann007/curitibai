@@ -560,4 +560,117 @@ export default {
       },
     ],
   },
+  legisladoc: {
+    title: "LEGISLADOC: achar uma lei ou um decreto municipal de Curitiba",
+    what:
+      "O LEGISLADOC é o Sistema Municipal de Legislação da Prefeitura: dá acesso online aos atos oficiais e ao Diário " +
+      "Oficial Eletrônico. O cidadão procura a lei ou o decreto no site do LEGISLADOC, no navegador dele. Quem trabalha " +
+      "com dados pode baixar o arquivo CSV diário do conjunto de dados abertos (atualizado todo dia). O CuritibAI não lê " +
+      "nem baixa atos: o texto de um ato cita nomes de pessoas.",
+    carta: [["legisladoc"]],
+    fromDocument: {
+      checkedAt: "2026-12-09",
+      licenseNote:
+        "Guide written by this project on " + "2026-12-09" + " in its own words from the dataset page " +
+        "\"Sistema Municipal de Legislação - LEGISLADOC\" of the Portal de Dados Abertos de Curitiba (Secretaria do " +
+        "Governo Municipal (SGM); licence CC BY 4.0 as recorded for the portal in docs/sources.md, not seen in the page text " +
+        "read that day). Conditions of use: cite the " +
+        "body (SGM), say the data was accessed through the Portal de Dados Abertos de Curitiba, and note that o Portal e o " +
+        "órgão não garantem sua autenticidade, qualidade, integridade e atualidade após terem sido disponibilizados para " +
+        "uso secundário. ",
+    },
+    note:
+      "Guide note (legisladoc): this server never calls the LEGISLADOC site, the dataset's files or the portal for this " +
+      "guide. The files are on mid-dadosabertos.curitiba.pr.gov.br, whose robots.txt disallows everything, so they are " +
+      "never fetched, and the LEGISLADOC site (legisladoc.curitiba.pr.gov.br) has the same rule. The LEGISLADOC site was " +
+      "not opened here and not verified that it loads; its address is the one the project was given. Acts name people, so " +
+      "there is no data tool for them. For legal use, rely on the official publication, not on this guide. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Abrir o site do LEGISLADOC (Sistema Municipal de Legislação). O CuritibAI não abriu este endereço: não verificado se ele carrega.",
+        consent: "Abrir legisladoc.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://legisladoc.curitiba.pr.gov.br/" },
+      },
+      {
+        action:
+          "Procurar a lei ou o decreto no site. O que a busca do site aceita e mostra não foi verificado pelo CuritibAI.",
+        consent: "O cidadão digita a busca no site do LEGISLADOC. Nada é enviado nesta conversa.",
+        types: ["o que a busca do site pedir"],
+      },
+      {
+        action:
+          "Pelo conjunto de dados abertos, cada ato tem tipo (lei, decreto...), data de publicação e situação (Em Vigor, " +
+          "Alterado, Revogado...). Antes de usar um ato, conferir no site oficial se ele ainda vale.",
+      },
+      {
+        action:
+          "Para trabalhar com muitos atos de uma vez, abrir a página do conjunto de dados \"Sistema Municipal de " +
+          "Legislação - LEGISLADOC\" no Portal de Dados Abertos (arquivo CSV diário, licença CC BY 4.0).",
+        consent: "Abrir dadosabertos.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://dadosabertos.curitiba.pr.gov.br/conjuntodado/detalhe?chave=4291e3f2-93e7-4921-8d19-618b469c798e" },
+      },
+      {
+        action:
+          "Avisar que o arquivo de atos tinha 1,35 GB em 2026-12-09 e que quem quiser baixa no navegador, por conta própria. O CuritibAI " +
+          "não lê nem baixa esse arquivo. Ao usar os dados, citar a SGM como fonte e dizer que vieram do Portal de Dados " +
+          "Abertos de Curitiba (CC BY 4.0).",
+      },
+    ],
+  },
+  ipardes: {
+    title: "Ipardes: estatísticas do Paraná sobre Curitiba (Caderno Estatístico, Perfil dos Municípios, BDE)",
+    what:
+      "O Ipardes é o instituto de pesquisa do Governo do Paraná. Pelas Perguntas Frequentes do Ipardes, o menu Estatísticas " +
+      "do site tem os produtos prontos Caderno Estatístico Municipal, Perfil dos Municípios e Perfil das Regiões, e a Base " +
+      "de Dados do Estado (BDE) para série histórica e dados escolhidos (tema, variável, município, anos). Para Curitiba, " +
+      "escolher o município Curitiba. O CuritibAI não consulta o Ipardes. Fonte: Ipardes, www.ipardes.pr.gov.br, lido em " +
+      "2026-12-09" + ".",
+    carta: [["ipardes"]],
+    fromDocument: {
+      checkedAt: "2026-12-09",
+      licenseNote:
+        "Guide written by this project on " + "2026-12-09" + " in its own words from the Ipardes pages " +
+        "Perguntas Frequentes and Base de Dados do Estado (www.ipardes.pr.gov.br, read that day). Per its FAQ, Ipardes " +
+        "information is public and free to use if the source is cited with the site address and the day of the query. ",
+    },
+    note:
+      "Guide note (ipardes): this server never calls the Ipardes site. On " + "2026-12-09" + " the FAQ, the BDE " +
+      "page and the Caderno Estatístico Municipal and Perfil dos Municípios pages answered 200; the Caderno Estatístico " +
+      "Municipal and Perfil dos Municípios pages showed only their title and menus to this project, so what they hold, " +
+      "their years and formats are not described here. The menu names and the BDE steps come from the FAQ and the BDE " +
+      "page. If the Ipardes site refuses a visit, do not work around it: use another channel the FAQ gives. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Abrir o Caderno Estatístico Municipal, produto pronto do Ipardes, e procurar o município Curitiba (o que a página oferece não foi verificado: as Perguntas Frequentes dizem que o produto pode ser pesquisado por município).",
+        consent: "Abrir www.ipardes.pr.gov.br (Caderno Estatístico Municipal) no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://www.ipardes.pr.gov.br/Pagina/Caderno-Estatistico-Municipal" },
+      },
+      {
+        action:
+          "Abrir o Perfil dos Municípios, outro produto pronto do Ipardes, e procurar o município Curitiba (o que a página oferece não foi verificado: as Perguntas Frequentes dizem que o produto pode ser pesquisado por município).",
+        consent: "Abrir www.ipardes.pr.gov.br (Perfil dos Municípios) no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://www.ipardes.pr.gov.br/Pagina/Perfil-dos-Municipios" },
+      },
+      {
+        action:
+          "Para série histórica ou dados específicos, abrir a Base de Dados do Estado (BDE): escolher o tema, depois a " +
+          "variável, depois combinar município (Curitiba) e anos; o resultado pode ser baixado. Para indicadores do IBGE só " +
+          "de Curitiba, usar a ferramenta city_statistics.",
+        consent: "Abrir www.ipardes.pr.gov.br (Base de Dados do Estado) no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://www.ipardes.pr.gov.br/Pagina/Base-de-Dados-do-Estado" },
+      },
+      {
+        action:
+          "Citar a fonte ao usar os números: o Ipardes diz que os dados são públicos desde que a fonte seja citada, com a " +
+          "fonte original dos dados, o endereço do site e o dia da consulta. Abrir as Perguntas Frequentes para ver o " +
+          "exemplo de citação.",
+        consent: "Abrir www.ipardes.pr.gov.br (Perguntas Frequentes) no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://www.ipardes.pr.gov.br/Pagina/Perguntas-Frequentes" },
+      },
+    ],
+  },
 };
