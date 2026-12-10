@@ -107,12 +107,8 @@ describe("loadRemoteGuides (the network is a stub serving the committed file)", 
 });
 
 describe(`city_service_guide with ${REMOTE_DATA_ENV} off`, () => {
-  const CATALOG = buildCatalog({
-    source: "synthetic test data",
-    captured: "2026-11-20",
-    count: 1,
-    items: [{ cat: "Teste", title: "Agendamento sintético", what: "Texto sintético.", url: "https://servicos.curitiba.pr.gov.br/x/9301", online: null }],
-  });
+  const item = { cat: "Teste", title: "Agendamento sintético", what: "Texto.", url: "https://servicos.curitiba.pr.gov.br/x/9301", online: null };
+  const CATALOG = buildCatalog({ source: "synthetic test data", captured: "2026-11-20", count: 1, items: [item] });
   beforeEach(() => vi.stubEnv(REMOTE_DATA_ENV, "0"));
   const note = /^Hand-written guide "agenda_online" unavailable/;
 

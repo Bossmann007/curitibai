@@ -1,16 +1,15 @@
-# Hand-written guides read at run time: the tool reads the pinned file; first three guides moved (step 2, part 1)
+# Hand-written guides read at run time: the tool reads the pinned file; three guides moved (part 1)
 
 ## Changelog
 
-`city_service_guide` now reads `guides/guides.json` from this version's release tag
-([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)): `agenda_online`, `creche` and `emprega_curitiba`
-move there, with the same answers. With remote reading off or the file unavailable, these
-three answer with the generated guide of their one Carta service (or an error); the other guides, risk guides included,
-stay in the package and work offline. The file is requested on every guide call (optional on the shared host gate).
+`city_service_guide` reads `guides/guides.json` at this version's release tag on every guide call
+([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)); `agenda_online`, `creche` and `emprega_curitiba`
+live there now, same answers. Remote reading off or file unavailable: those three give the generated guide of their
+one Carta service, or an error; every other guide, risk guides included, stays in the package and works offline.
 
 ## Goal
 
-Free package bytes so guides can keep being added under the 252,000-byte cap.
+Free package bytes for new guides under the 252,000-byte cap.
 
 ## Changes
 
@@ -18,7 +17,7 @@ Stubs (title and routing) in `GUIDES`, the loader wired in, stricter text check,
 
 ## Out of scope
 
-The other non-risk guides (next parts), `scripts/coverage-report.mjs` (routing unchanged: the stubs keep it).
+The other non-risk guides (next parts).
 
 ## Check
 

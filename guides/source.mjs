@@ -1,6 +1,5 @@
-// Source of guides/guides.json (docs/adr/0019): guides read at run time, by id, in the GuideDef shape of
-// src/tools/cityServiceGuide.ts. After a change run `node scripts/build-guides.mjs` and update GUIDES_SHA256.
-// Each id keeps a stub with its title and Carta routing in GUIDES (remote()); step 1 must equal FIRST_STEP there.
+// Source of guides/guides.json (docs/adr/0019), GuideDef shape; each id keeps a remote() stub (title, routing) in GUIDES.
+// After a change run `node scripts/build-guides.mjs` and update GUIDES_SHA256. Step 1 must equal FIRST_STEP there.
 const FIRST_STEP = {
   action:
     "Pergunte ao cidadão o que ele quer fazer e se quer seguir este guia. Não peça nesta conversa CPF, senha, cartão, " +
