@@ -17,7 +17,7 @@ emergency number: never a dead end or only developer instructions.
 
 `cityServiceGuideResult` returns `source_unavailable` with the 156 channel and an allowlisted official link (the one
 matched service's page, else the service list), and names `city_services_search` only when a Carta copy was read.
-`useful_phones` puts the emergency numbers first in every error of reading its copy; `failFrom` takes an optional
+`useful_phones` puts the emergency numbers first in every error of reading its copy (a copy dated in the future too); `failFrom` takes an optional
 `lead` that starts the message. `docs/tools.md` lists the new error and text.
 `test/prSize.test.ts`: the two git CLI tests get a 30 s timeout (5,351 ms seen under local load, and the rename test timed out at 5 s).
 
@@ -25,7 +25,7 @@ matched service's page, else the service list), and names `city_services_search`
 
 A shared emergency-number table for every tool (a follow-up). `carta_id` with `open_step` and no Carta copy (does not
 depend on the guides file; unchanged). ADR 0019 is unchanged: a stub with the file unavailable
-still refuses `open_step` and the generated guide still answers when one Carta service matches. A local phones copy dated in the future also leads with the numbers.
+still refuses `open_step` and the generated guide still answers when one Carta service matches.
 
 ## Check
 
