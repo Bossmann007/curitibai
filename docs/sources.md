@@ -2789,6 +2789,28 @@ of it was fetched here, so the Feirantes and Feiras Livres services stay without
 - The Carta service each guide takes (16 titles in Alimentação; "Consultar Tabela de Preços" only as that bare title)
   comes from the closed pull request 177's reading of a Carta copy and was not checked again.
 
+<a id="meio-ambiente-guides-second-batch"></a>
+
+Meio Ambiente guides, second batch, waste, sweeping and seedlings (`descarte_lixo`, `varricao_rocada`, `hortos_mudas`;
+written 2026-12-10). Ported from the closed pull request 180 into `guides/guides.json` (file-only guides,
+[ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)). Every page was requested again by hand with curl on
+2026-12-10, GET only, about one request a second, and every fact checked against it; the server never contacts these
+hosts. Facts and links only, in this project's own words.
+
+- `robots.txt`: `meioambiente.curitiba.pr.gov.br` answers 200 with its own error page (no robots file), `coletalixo` 404,
+  `156.curitiba.pr.gov.br` only `Disallow: /APP/`. Not fetched: the Carta pages, `www.curitiba.pr.gov.br`, `sima`,
+  `protecaoanimal` and the PDFs the pages link (calendars, seedling parameters): no date or figure of them is given.
+- `meioambiente.curitiba.pr.gov.br/conteudo/`: `sobre-a-limpeza-publica/276`, `cambio-verde/277`,
+  `limpeza-publica-outros-servicos/280` (Plano de Varrição, art. 90 of Lei 11.095/2004 as quoted) and
+  `hortos-municipais-de-curitiba/1246`. `coletalixo.curitiba.pr.gov.br/`: home, `lixo-toxico`, `lixo-eletroeletronico`
+  (undated, 2018 figures, an embedded "Calendário 2020" table that is not used). Central 156 category "Coleta" (limits
+  of 5 and 10 wheelbarrows).
+- The Carta side comes from the local Carta copy of 2026-12-09 already on disk (no request): the three guides take
+  "Limpeza Pública" (bare title), "Limpeza Pública - Varrição" and "- Roçada", "Plantios Comunitários de Árvores",
+  "Meio Milhão de Árvores/ Entrega de mudas de árvores" and "Horto Municipal do Guabirotuba - Educação Ambiental".
+- Not given, because no page read states it: dates, terminals, Ecopontos, the Plano's streets, the Regionais' seedling
+  calendar. The services the closed pull request skipped stay skipped.
+
 <a id="meio-ambiente-guides"></a>
 
 Meio Ambiente guides (`arvore_rua`, `animais_156`, `fauna_silvestre`, `adote_praca`, `ressarcimento_arvore`,

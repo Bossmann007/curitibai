@@ -128,6 +128,16 @@ const withAlimentacaoFileGuideServices = (copy: { count: number; items: Record<s
   return { ...copy, count: copy.items.length };
 };
 
+const MEIO_AMBIENTE_TITLES = [
+  "Limpeza Pública", "Limpeza Pública sintética - Varrição", "Meio Milhão sintético de Árvores/ Entrega de mudas de árvores",
+  "Horto Municipal do Guabirotuba sintético - Educação Ambiental",
+];
+const withMeioAmbienteFileGuideServices = (copy: { count: number; items: Record<string, unknown>[] }) => {
+  const what = "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.";
+  MEIO_AMBIENTE_TITLES.forEach((title, i) => copy.items.push({ cat: "Meio Ambiente", title, what, url: `https://servicos.curitiba.pr.gov.br/servico-sintetico/${9040 + i}`, online: null }));
+  return { ...copy, count: copy.items.length };
+};
+
 /**
  * A temporary CURITIBAI_DATA_DIR with every local file the tools read: the synthetic Carta copy, the URBS exports
  * under the dated names the tools look for, the phones and events files the collector would write (built here: those
@@ -136,7 +146,7 @@ const withAlimentacaoFileGuideServices = (copy: { count: number; items: Record<s
 export function buildDataDir(): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-eval-")));
   const carta = withFileGuideServices(readFileSync(join(FIXTURES, "carta_servicos_synthetic", "carta-servicos.json"), "utf8")) as { count: number; items: Record<string, unknown>[] };
-  writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withAlimentacaoFileGuideServices(withAlvarasFileGuideServices(carta))));
+  writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withMeioAmbienteFileGuideServices(withAlimentacaoFileGuideServices(withAlvarasFileGuideServices(carta)))));
   mkdirSync(join(dir, "urbs"));
   for (const kind of ["linhas", "pontosLinha", "tabelaLinha", "pois"]) {
     copyFileSync(join(FIXTURES, "urbs_synthetic", `${kind}.json`), join(dir, "urbs", `2026_11_20_${kind}.json`));

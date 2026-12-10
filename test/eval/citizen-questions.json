@@ -202,5 +202,11 @@
   {"id":"q239","question":"Quero doar comida para o Banco de Alimentos de Curitiba. Como faço?","tool":"city_service_guide","args":{"carta_id":9035},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q240","question":"Minha associação pode receber doações do Banco de Alimentos?","tool":"city_service_guide","args":{"carta_id":9035},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q241","question":"Qual o horário do Mercado Municipal de Curitiba no domingo?","tool":"city_service_guide","args":{"carta_id":9036},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
-  {"id":"q242","question":"Como visito a Fazenda Urbana do Cajuru?","tool":"city_service_guide","args":{"carta_id":9037},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}}
+  {"id":"q242","question":"Como visito a Fazenda Urbana do Cajuru?","tool":"city_service_guide","args":{"carta_id":9037},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q253","question":"Onde eu levo pilha, remédio vencido e óleo de cozinha usado em Curitiba?","tool":"city_service_guide","args":{"carta_id":9040},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q254","question":"Como funciona o Câmbio Verde da Prefeitura?","tool":"city_service_guide","args":{"carta_id":9040},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q255","question":"A Prefeitura varre e roça a calçada da minha rua ou é obrigação minha?","tool":"city_service_guide","args":{"carta_id":9041},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q256","question":"Como consigo muda de árvore do Meio Milhão de Árvores para plantar no meu terreno?","tool":"city_service_guide","args":{"carta_id":9042},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q261","question":"Abre a página do lixo tóxico, com o calendário das coletas","tool":"city_service_guide","args":{"carta_id":9040,"open_step":6},"expect":{"status":"guide","fields":["data.open_step.url","data.title"]}},
+  {"id":"q262","question":"Posso visitar o Horto do Guabirotuba?","tool":"city_service_guide","args":{"carta_id":9043},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}}
 ]
