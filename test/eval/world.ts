@@ -135,6 +135,17 @@ const withSaudeFileGuideServices = (copy: { count: number; items: Record<string,
   return { ...copy, count: copy.items.length };
 };
 
+const IMOVEL_TITLES = [
+  "Atendimento sintético sobre Isenção de Autônomos - De Volta ao Centro",
+  "Patrimônio Cultural CAPC sintético - Consulta Prévia para Uso Comercial CPV",
+  "Patrimônio Cultural CAPC sintético - Cálculo de Potencial Construtivo",
+];
+const withImovelFileGuideServices = (copy: { count: number; items: Record<string, unknown>[] }) => {
+  const what = "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.";
+  IMOVEL_TITLES.forEach((title, i) => copy.items.push({ cat: "Imóvel e Construção", title, what, url: `https://servicos.curitiba.pr.gov.br/servico-sintetico/${9060 + i}`, online: null }));
+  return { ...copy, count: copy.items.length };
+};
+
 const MEIO_AMBIENTE_TITLES = [
   "Limpeza Pública", "Limpeza Pública sintética - Varrição", "Meio Milhão sintético de Árvores/ Entrega de mudas de árvores",
   "Horto Municipal do Guabirotuba sintético - Educação Ambiental",
@@ -153,7 +164,7 @@ const withMeioAmbienteFileGuideServices = (copy: { count: number; items: Record<
 export function buildDataDir(): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-eval-")));
   const carta = withFileGuideServices(readFileSync(join(FIXTURES, "carta_servicos_synthetic", "carta-servicos.json"), "utf8")) as { count: number; items: Record<string, unknown>[] };
-  writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withMeioAmbienteFileGuideServices(withSaudeFileGuideServices(withAlimentacaoFileGuideServices(withAlvarasFileGuideServices(carta))))));
+  writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withMeioAmbienteFileGuideServices(withImovelFileGuideServices(withSaudeFileGuideServices(withAlimentacaoFileGuideServices(withAlvarasFileGuideServices(carta)))))));
   mkdirSync(join(dir, "urbs"));
   for (const kind of ["linhas", "pontosLinha", "tabelaLinha", "pois"]) {
     copyFileSync(join(FIXTURES, "urbs_synthetic", `${kind}.json`), join(dir, "urbs", `2026_11_20_${kind}.json`));
