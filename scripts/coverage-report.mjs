@@ -55,6 +55,8 @@ export const GUIDE_TERMS = {
   cras: [["cras"], ["paif"], ["scfv"], ["protecao", "social", "basica"], ["fas", "para", "elas"]],
   creas: [["creas"], ["paefi"], ["acolhimento", "institucional", "pessoas", "idosas"]],
   mulher_violencia: [["mulher", "violencia"], ["mulheres", "violencia"], ["casa", "mulher", "brasileira"]],
+  pop_rua: [["centros", "pop"], ["casas", "passagem"], ["uai", "acolhimento"], ["acolhimento", "institucional", "adultos", "familias"]],
+  crianca_direitos: [["violacao", "direitos", "crianca"], ["acolhimento", "institucional", "crianca"]],
 };
 
 /** city_service_guide's notFor words (GUIDES[id].notFor; a test keeps them equal): such a title skips that guide. */

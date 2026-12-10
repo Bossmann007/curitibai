@@ -2212,7 +2212,9 @@
             "bpc",
             "cras",
             "creas",
-            "mulher_violencia"
+            "mulher_violencia",
+            "pop_rua",
+            "crianca_direitos"
           ]
         },
         "topic": {
@@ -2292,7 +2294,9 @@
                     "bpc",
                     "cras",
                     "creas",
-                    "mulher_violencia"
+                    "mulher_violencia",
+                    "pop_rua",
+                    "crianca_direitos"
                   ]
                 },
                 {
@@ -2497,7 +2501,9 @@
                       "bpc",
                       "cras",
                       "creas",
-                      "mulher_violencia"
+                      "mulher_violencia",
+                      "pop_rua",
+                      "crianca_direitos"
                     ]
                   },
                   "title": {

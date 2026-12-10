@@ -1663,6 +1663,112 @@ export const GUIDES = {
       ),
     ],
   },
+  pop_rua: {
+    title: "Pessoa em situação de rua: Centro POP, Casa de Passagem, acolhimento e abordagem social (156)",
+    what:
+      "Emergência: pessoa inconsciente ou ferida, SAMU 192; em perigo, Polícia Militar 190. Para quem vive na rua, a unidade de referência é o Centro " +
+      "POP; o acolhimento imediato, 24 horas, é a Casa de Passagem; a Unidade de Acolhimento Institucional (UAI) " +
+      "funciona como uma residência; o acolhimento de adultos de 18 a 59 anos e famílias é provisório. A equipe de " +
+      "abordagem social é pedida pela Central 156. Fontes: páginas da FAS e da Central 156.",
+    carta: [["centros", "pop"], ["casas", "passagem"], ["uai", "acolhimento"], ["acolhimento", "institucional", "adultos", "familias"]],
+    fromDocument: {
+      checkedAt: GUIDES_ASSISTENCIA_CHECKED_AT,
+      licenseNote: assistenciaLicense(
+        "the FAS pages on Proteção Social Especial de Média and Alta Complexidade, the FAS contacts page and questions " +
+          "page, the Central 156 category page \"Abordagem Social - Situação de Rua\" and the Prefeitura's 2026 folder for " +
+          "women (PDF of 2026-06-15, source of the Polícia Militar number 190)",
+      ),
+    },
+    note:
+      "Guide note (pop_rua): written from the FAS pages (steps 6 and 7) and the Central 156 category page (step 8), " +
+      "read 2026-12-09; 190 is the Polícia Militar number in the Prefeitura's 2026 folder. The FAS pages do not say how a person asks for a shelter place directly: they name the street " +
+      "outreach team (Central 156), the Centro POP as the reference unit, and the CREAS as able to ask for the shelter " +
+      "of adults. Not verified: vacancies, hours and addresses of each shelter. ",
+    steps: [
+      riskFirstStep(
+        "Primeiro, a emergência: se a pessoa estiver inconsciente ou ferida, SAMU 192 (página da Central 156); em " +
+          "perigo, Polícia Militar 190.",
+        " ou descrição da pessoa que está na rua",
+      ),
+      {
+        action:
+          "Explicar ao cidadão, pelas páginas da FAS: o Centro POP é a unidade de referência para pessoas em situação de " +
+          "rua; a Casa de Passagem acolhe na hora, 24 horas por dia; a UAI é um acolhimento 24 horas semelhante a uma " +
+          "residência; o acolhimento de adultos de 18 a 59 anos e famílias é provisório e pode ser pedido pelos CREAS e " +
+          "por outras políticas públicas. A FAS também atende pessoas com deficiência física ou intelectual leve a " +
+          "moderada nesse acolhimento.",
+      },
+      {
+        action:
+          "Achar a unidade: use a ferramenta city_facilities_search com o tipo \"centro pop\" ou \"central de " +
+          "encaminhamento social\".",
+      },
+      CARTA_PAGE,
+      OPEN_ONLINE,
+      openFixed(
+        "Abrir a página \"Proteção Social Especial de Alta Complexidade\" da FAS (Casa de Passagem, UAI, acolhimento).",
+        FAS_ALTA_URL,
+      ),
+      openFixed(
+        "Abrir a página \"Proteção Social Especial de Média Complexidade\" da FAS (Centros POP e abordagem social).",
+        FAS_MEDIA_URL,
+      ),
+      {
+        action:
+          "Para pedir a equipe de abordagem social a alguém na rua: abrir a página \"Abordagem Social - Situação de Rua\" " +
+          "da Central 156 (ou seguir o guia city_service_guide com service \"156\" e topic \"abordagem_social\"). " +
+          "Pela página, se a pessoa estiver desorientada ou perdida, quem faz o pedido aguarda a equipe no local.",
+        consent: "Abrir a página da categoria em 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: TOPICS_156.abordagem_social.url },
+      },
+    ],
+  },
+  crianca_direitos: {
+    title: "Criança ou adolescente com direitos violados: Disque 100 e acolhimento",
+    what:
+      "Emergência: Polícia Militar 190. Violação de direitos de criança ou adolescente (violência, negligência, " +
+      "abandono e outras): Disque 100, 24 horas, todos os dias, gratuito, de qualquer telefone; também por WhatsApp, " +
+      "chat e videochamada em Libras. O acolhimento institucional de crianças e adolescentes é pedido só pelo Poder " +
+      "Judiciário, pelo Ministério Público e pelo Conselho Tutelar, segundo a FAS.",
+    carta: [["violacao", "direitos", "crianca"], ["acolhimento", "institucional", "crianca"]],
+    fromDocument: {
+      checkedAt: GUIDES_ASSISTENCIA_CHECKED_AT,
+      licenseNote: assistenciaLicense(
+        "the gov.br service page on Disque 100 (last modified 2025-12-15), the FAS page on Alta Complexidade and the " +
+          "Prefeitura's 2026 folder for women (PDF of 2026-06-15, source of the Polícia Militar number 190)",
+      ),
+    },
+    note:
+      "Guide note (crianca_direitos): written from the gov.br Disque 100 page (step 5) and the FAS Alta Complexidade " +
+      "page (step 6), read 2026-12-09; 190 is the Polícia Militar number in the Prefeitura's 2026 folder. The Carta page " +
+      "of a service (step 4) may name a municipal channel that was not read here. No Conselho Tutelar phone or address " +
+      "is given: none was read from an official page. ",
+    steps: [
+      riskFirstStep(
+        "Primeiro, os números de emergência: em perigo agora, Polícia Militar 190; violação de direitos de criança ou " +
+          "adolescente, Disque 100 (24 horas, todos os dias, gratuito, de qualquer telefone).",
+        ", nome, escola ou foto da criança",
+      ),
+      {
+        action:
+          "Dizer ao cidadão, pela página do Disque 100: qualquer pessoa pode denunciar, sendo vítima ou sabendo do caso; " +
+          "a denúncia é registrada e encaminhada aos órgãos de proteção; quem quiser acompanhar liga de novo para o 100 " +
+          "com o número de protocolo. O CuritibAI não registra denúncia.",
+      },
+      {
+        action:
+          "Dizer ao cidadão, pela página da FAS: o acolhimento institucional de crianças e adolescentes (abrigo ou casa " +
+          "lar) é pedido só pelo Poder Judiciário, pelo Ministério Público ou pelo Conselho Tutelar; a família ou um " +
+          "vizinho não pede vaga direto.",
+      },
+      CARTA_PAGE,
+      openFixed("Abrir a página do Disque 100 no gov.br (canais: telefone, WhatsApp, chat e Libras).", DISQUE_100_URL),
+      openFixed(
+        "Abrir a página \"Proteção Social Especial de Alta Complexidade\" da FAS (acolhimento de crianças e adolescentes).",
+        FAS_ALTA_URL,
+      ),
+    ],
+  },
 } as const satisfies Record<string, GuideDef>;
 
 export type GuideId = keyof typeof GUIDES;

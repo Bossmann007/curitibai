@@ -1695,3 +1695,46 @@ describe("Assistência Social guides: CREAS, women in violence", () => {
     for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
   });
 });
+
+describe("Assistência Social guides: people living on the street, children", () => {
+  it("each guide links exactly the official pages it was written from", async () => {
+    expect(await fixedLinks("pop_rua")).toEqual([
+      `${FAS}protecao-social-especial-de-alta-complexidade/2638`,
+      `${FAS}protecao-social-especial-de-media-complexidade/2637`,
+      expect.stringMatching(/^https:\/\/156\.curitiba\.pr\.gov\.br\/Servico\/Abordagem-Social-Situacao-de-Rua\/440\//),
+    ]);
+    expect(await fixedLinks("crianca_direitos")).toEqual([DISQUE_100, `${FAS}protecao-social-especial-de-alta-complexidade/2638`]);
+  });
+
+  it("a guide about violence or risk starts with the emergency numbers, in the summary and in step 1", async () => {
+    await expectEmergencyFirst("pop_rua", ["192", "190"]);
+    await expectEmergencyFirst("crianca_direitos", ["190", "100"]);
+  });
+
+  it("child: says who asks for a shelter place and gives no Conselho Tutelar contact", async () => {
+    const o = await assistencia("crianca_direitos");
+    const text = [o.data.what, ...allSteps(o).map((s) => s.action)].join(" ");
+    expect(text).toMatch(/Judiciário, pelo Ministério Público (e|ou) pelo Conselho Tutelar/);
+    expect(text).not.toMatch(/Conselho Tutelar[^.]*\(41\)/);
+    expect(o.note).toMatch(/No Conselho Tutelar phone or address/);
+  });
+
+  it("written 2026-12-09 from the pages they name; the licence note says the Carta page was not read", async () => {
+    for (const id of ["pop_rua", "crianca_direitos"] as const) await expectWrittenFromPages(id);
+  });
+
+  it("Carta words: each guide's services route to it, and neighbouring titles keep the generated guide", () => {
+    const routes: [string, string | undefined][] = [
+      ["Centros POP sintéticos", "pop_rua"],
+      ["Casas de Passagem sintéticas", "pop_rua"],
+      ["UAI sintética - Acolhimento", "pop_rua"],
+      ["Acolhimento Institucional sintético para Adultos e Famílias", "pop_rua"],
+      ["Denunciar violação de direitos de criança sintética", "crianca_direitos"],
+      ["Acolhimento Institucional sintético - Criança", "crianca_direitos"],
+      ["Acolhimento sintético", undefined],
+      ["República Pop Rua sintética", undefined],
+      ["Família Acolhedora sintética", undefined],
+    ];
+    for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
+  });
+});
