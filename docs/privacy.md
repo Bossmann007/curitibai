@@ -68,10 +68,12 @@ behind it.
   plain http, but https answered with a valid certificate on 2026-11-22, so https is used; redirects to any other host
   or outside `/ServiceANA.asmx` are refused) and `https://www.teatroguaira.pr.gov.br` (robots.txt, the calendar pages
   under `/calendario-eventos` and event pages under `/Evento`; redirects to any other host or outside those paths are
-  refused) and `https://raw.githubusercontent.com` (only the three fixed files of this repository's `data` branch,
-  `/Bossmann007/curitibai/data/events/events.json`, `/Bossmann007/curitibai/data/phones/phones.json` and
-  `/Bossmann007/curitibai/data/phones/status.json`; redirects to
-  any other host or outside `/Bossmann007/curitibai/data` are refused; `CURITIBAI_REMOTE_DATA=0` turns it off) and
+  refused) and `https://raw.githubusercontent.com` (only fixed files of this repository: on its `data` branch
+  `/Bossmann007/curitibai/data/events/events.json`, `/Bossmann007/curitibai/data/phones/phones.json`,
+  `/Bossmann007/curitibai/data/phones/status.json` and `/Bossmann007/curitibai/data/fuel/curitiba.json`, and for
+  `city_service_guide` the sha256-pinned `/Bossmann007/curitibai/refs/tags/v<version>/guides/guides.json`, the same file
+  for every request ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)); redirects to
+  any other host or outside `/Bossmann007/curitibai/data` (or the tag's `guides/`) are refused; `CURITIBAI_REMOTE_DATA=0` turns it off) and
   `https://piloto-cbs.tributos.gov.br` (fixed `GET` routes under `/servico/calculadora-consumo/api/calculadora/dados-abertos`
   with only a validated date and the fixed Curitiba and Paraná codes; the user's search text is matched locally and never
   sent; redirects to any other host or outside that path are refused) and `https://servicodados.ibge.gov.br` (`city_statistics`: two fixed

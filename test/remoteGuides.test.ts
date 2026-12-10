@@ -9,14 +9,14 @@ import * as remote from "../src/tools/remoteGuides.js";
 import { stubFetch } from "./helpers.js";
 
 const clone = (g: object): GuideDef => JSON.parse(JSON.stringify(g)) as GuideDef;
-const demo = (): GuideDef => ({ ...clone(GUIDES.vale_creche), title: "Guia remoto sintético", carta: [["remoto", "sintetico"]] });
+const demo = (): GuideDef => ({ ...clone(GUIDES.itibus), title: "Guia remoto sintético", carta: [["remoto", "sintetico"]] });
 const parse = (guides: Record<string, unknown>, ids = Object.keys(guides)) => {
   const text = renderGuides(guides);
   return remote.parseGuidesFile(text, ids, FIRST_STEP, allowedUrl, sha256(text));
 };
 const isRisk = (g: GuideDef) => JSON.stringify(g.steps[0]) !== JSON.stringify(FIRST_STEP);
 /** Emergency channels: a guide that names one stays in the package, offline (docs/adr/0019). */
-const EMERGENCY = /\b(?:190|192|193|188|180|153|SAMU|CVV|CREAS|UPA|CAPS)\b|Disque 100|Conselho Tutelar/;
+const EMERGENCY = /\b(?:190|192|193|199|188|180|153|SAMU|CVV|CREAS|UPA|CAPS)\b|Disque 100|Conselho Tutelar/;
 const committed = readFileSync(GUIDES_PATH, "utf8");
 
 beforeEach(() => clearPublishedState());
