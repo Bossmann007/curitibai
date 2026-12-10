@@ -1108,12 +1108,12 @@ describe("PROCEC guides for Imóvel e Construção (written 2026-12-10)", () => 
     ["recurso_cmu", ["Recurso sintético ao CMU - Sobre CPV", "Recurso sintético ao CMU – Sobre CIL"], [7531, 7532], true],
     ["guia_amarela_drenagem", ["Guia Amarela sintética - faixa de drenagem"], [6819], false],
     ["copia_drenagem", ["Cópia sintética de Projetos de Drenagem"], [6963], false],
-    ["canalizacao", ["Canalização sintética de Valas", "Licença sintética para Canalização de Valas"], [7040], false],
+    ["canalizacao", ["Canalização sintética de Valas", "Licença sintética para Canalização de Valas"], [7040], true],
     ["cerca_energizada", ["Licença sintética de cerca energizada - COSEDI"], [6929], false],
     ["cosedi_autuacao", ["Defesa prévia sintética de autuação COSEDI"], [7789, 7790], false],
     ["itbi_volta_centro", ["Redução sintética de ITBI - De Volta ao Centro"], [7764], false],
     ["capc_intervencao", ["CAPC sintético - Restauro e Reforma"], [7575], false],
-    ["capc_publicidade", ["CAPC sintético - Publicidade em Imóvel do Patrimônio Cultural"], [7533], false],
+    ["capc_publicidade", ["CAPC sintético - Publicidade em Imóvel do Patrimônio Cultural"], [7533], true],
     ["parecer_smu", ["Solicita Parecer SMU sintético"], [7307], false],
   ] as const;
 
@@ -1145,6 +1145,12 @@ describe("PROCEC guides for Imóvel e Construção (written 2026-12-10)", () => 
     for (const t of ["Cosedi sintético - Fiscalização Segurança de Edificações", "Análise sintética de Projetos de Drenagem",
       "ISS sintético - Regularização do ISS de Obras", "CAPC sintético - Cálculo de Potencial Construtivo"]) expect(handWrittenFor(t), t).toBeUndefined();
     expect(handWrittenFor("Remissão sintética de IPTU - De Volta ao Centro")).toBe("iptu");
+  });
+
+  it.each(["correcao_cadastro", "guia_amarela_drenagem", "copia_drenagem"] as const)("%s: its page lists no documents, so no step asks for them", async (id) => {
+    const text = allSteps(await guide(id)).map((s) => `${s.action} ${s.consent ?? ""}`).join(" ");
+    expect(text).toMatch(/A página do assunto não lista documentos/);
+    expect(text).not.toMatch(/documentos pedidos|anexa(r)? os documentos/);
   });
 });
 

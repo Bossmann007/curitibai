@@ -250,6 +250,7 @@ interface ProcecGuide {
   contact?: [string, boolean];
   byName?: string;
   login?: string;
+  noDocuments?: true;
 }
 
 const procecGuide = (p: ProcecGuide, at = GUIDES_PROCEC_CHECKED_AT): GuideDef => ({
@@ -276,7 +277,7 @@ const procecGuide = (p: ProcecGuide, at = GUIDES_PROCEC_CHECKED_AT): GuideDef =>
     ...p.subjects.map(([code, subject, when, byName]) => ({
       action:
         `${when === undefined ? "" : `${when}: `}Abrir no PROCEC (Processo Eletrônico de Curitiba) o assunto "${subject}" ` +
-        `${byName === undefined ? "" : "(assunto achado pelo nome do serviço na Carta; confira se é o seu caso) "}e ler ali os documentos pedidos.`,
+        `${byName === undefined ? "" : "(assunto achado pelo nome do serviço na Carta; confira se é o seu caso) "}e ler ali ${p.noDocuments ? "o que a página explica" : "os documentos pedidos"}.`,
       consent: "Abrir procec.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
       link: { fixed: procecSubjectUrl(code) },
     })),
@@ -285,11 +286,17 @@ const procecGuide = (p: ProcecGuide, at = GUIDES_PROCEC_CHECKED_AT): GuideDef =>
       consent: "O cidadão entra no PROCEC e digita ali o login. O assistente não digita a senha.",
       types: ["CPF e senha do e-Cidadão, ou o login ISS-Curitiba"],
     },
-    {
-      action: `Preencher o pedido no PROCEC e anexar os documentos do assunto. Segundo a página do assunto: ${p.documents}`,
-      consent: "O cidadão preenche o pedido e anexa os documentos no site oficial. Nada é enviado nesta etapa.",
-      types: ["dados do pedido que o PROCEC pedir", "documentos anexados, só no PROCEC"],
-    },
+    p.noDocuments
+      ? {
+          action: `Preencher o pedido no PROCEC. A página do assunto não lista documentos: ${p.documents}`,
+          consent: "O cidadão preenche o pedido no site oficial. Nada é enviado nesta etapa.",
+          types: ["dados do pedido que o PROCEC pedir"],
+        }
+      : {
+          action: `Preencher o pedido no PROCEC e anexar os documentos do assunto. Segundo a página do assunto: ${p.documents}`,
+          consent: "O cidadão preenche o pedido e anexa os documentos no site oficial. Nada é enviado nesta etapa.",
+          types: ["dados do pedido que o PROCEC pedir", "documentos anexados, só no PROCEC"],
+        },
     {
       action: "Enviar o pedido e anotar o número do protocolo.",
       consent: "Enviar o pedido à Prefeitura pelo PROCEC. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
@@ -1783,9 +1790,10 @@ export const GUIDES = {
       "oficial: a correção aparece na DUCI, na Consulta Informativa de Lote ou no Mapa Cadastral.",
     carta: [["correcao", "dados", "cadastrais"]],
     subjects: [[7203, "Correção de dados cadastrais - SMU"]],
+    noDocuments: true,
     documents:
-      "a página não lista os documentos: remete ao guia do serviço no site da Prefeitura, não lido aqui. Ela liga duas " +
-      "tabelas (PDF) que mostram quais dados da DUCI e da Consulta Informativa de Lote são do Urbanismo e quais das Finanças.",
+      "ela remete ao guia do serviço no site da Prefeitura, não lido aqui, e liga duas tabelas (PDF) que mostram quais " +
+      "dados da DUCI e da Consulta Informativa de Lote são do Urbanismo e quais das Finanças.",
   }),
   indicacao_fiscal: imovelGuide({
     id: "indicacao_fiscal",
@@ -1830,7 +1838,8 @@ export const GUIDES = {
       "fazer projeto: o proprietário precisa de levantamento planialtimétrico.",
     carta: [["guia", "amarela", "drenagem"]],
     subjects: [[6819, "Guia Amarela - faixa não edificável de drenagem"]],
-    documents: "a página não lista documentos.",
+    noDocuments: true,
+    documents: "o que o PROCEC pede depois do login não foi visto aqui.",
   }),
   copia_drenagem: imovelGuide({
     id: "copia_drenagem",
@@ -1842,9 +1851,8 @@ export const GUIDES = {
       "vai só ao proprietário ou ao responsável técnico do projeto. A faixa não edificável é o guia guia_amarela_drenagem.",
     carta: [["copia", "projetos", "drenagem"]],
     subjects: [[6963, "Solicitação de cópia de projeto de drenagem"]],
-    documents:
-      "a página não lista documentos; para lote particular, o PROCEC confere pelo cadastro se quem pede é o proprietário " +
-      "ou o responsável técnico.",
+    noDocuments: true,
+    documents: "para lote particular, o PROCEC confere pelo cadastro se quem pede é o proprietário ou o responsável técnico.",
   }),
   canalizacao: imovelGuide({
     id: "canalizacao",
@@ -1854,7 +1862,7 @@ export const GUIDES = {
       "Ambiental para Intervenção em Recursos Hídricos (ARH), cujas instruções estão no site do Meio Ambiente da " +
       "Prefeitura (não lido aqui).",
     carta: [["canalizacao", "valas"]],
-    subjects: [[7040, "Canalização fundo de vale/rio/córrego/vala frente"]],
+    subjects: [[7040, "Canalização fundo de vale/rio/córrego/vala frente", undefined, "byName"]],
     documents: "registro de imóveis que comprove quem é o proprietário; a ARH.",
     byName: "Licença para Canalização de Valas e Córregos links the PROCEC home",
   }),
@@ -1914,9 +1922,9 @@ export const GUIDES = {
     subjects: [[7575, "CAPC - CIL intervenção de restauro, reforma, nova construção e ampliação"]],
     documents:
       "nome, CPF ou CNPJ, telefone, endereço e e-mail; indicação fiscal e matrícula; projeto de intervenção conforme o " +
-      "Decreto 543/2014 e anexos; conforme o caso, pesquisa histórica e mapeamento de danos (restauro), levantamento " +
-      "arquitetônico, fotos, estado de conservação, memorial descritivo, projeto gráfico, maquete e autorização do " +
-      "Estado ou do Iphan.",
+      "Decreto 543/2014 e anexos; pesquisa histórica e mapeamento de danos (para restauro); levantamento arquitetônico; " +
+      "documentação e relatório fotográficos; estado de conservação; memorial descritivo; projeto gráfico; maquete " +
+      "volumétrica; autorização do Estado ou do Iphan, se o bem for tombado por eles.",
     contact: ["capc@curitiba.pr.gov.br", false],
   }),
   capc_publicidade: imovelGuide({
@@ -1927,7 +1935,7 @@ export const GUIDES = {
       "PROCEC, depois da liberação pela CAPC ainda é preciso pedir o Alvará de Publicidade; em bem tombado pelo Estado, " +
       "e na sua paisagem e entorno, valem também as normas estaduais.",
     carta: [["publicidade", "patrimonio", "cultural"]],
-    subjects: [[7533, "CAPC - CIL publicidade em imóvel do patrimônio cultural"]],
+    subjects: [[7533, "CAPC - CIL publicidade em imóvel do patrimônio cultural", undefined, "byName"]],
     documents:
       "nome, CPF ou CNPJ, telefone, endereço e e-mail; indicação fiscal do local; projeto de instalação da publicidade; " +
       "fotos do imóvel.",

@@ -34,4 +34,4 @@ Lote site (403), network calls by the server and the screens after the PROCEC lo
 ## Check
 
 `scripts/verify` exit 0; `node scripts/coverage-report.mjs --carta <copy>`: Imóvel e Construção generated guides go
-from 86 to 72.
+from 86 to 72, Obras e Urbanismo from 8 to 7; no other category changes.

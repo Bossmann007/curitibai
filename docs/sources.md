@@ -2528,9 +2528,11 @@ by the owner for services of that category reached only by the generated guide. 
 (`/Home/AssuntoPorCodigo`, `POST /Home/InformacaoAssunto`, `POST /Home/Temas` and `/Home/Assuntos`, all read-only;
 curl, browser User-Agent, about one request a second; one GET and one POST repeated with curl's default User-Agent got
 the same answers; robots.txt 404). The PROCEC index HTML shows the e-Cidadão and ISS-Curitiba logins and "Meus
-Protocolos". The cerca energizada guide also read the three COSEDI forms its subject links (`mid.curitiba.pr.gov.br/2026/
-00464389.pdf`, `00464390.pdf`, `00464394.pdf`), and `correcao_cadastro` the two tables `mid.curitiba.pr.gov.br/2022/
-00335160.pdf` and `00335161.pdf`; none is linked by the guides.
+Protocolos". The cerca energizada guide also read the three COSEDI forms its subject links
+(`mid.curitiba.pr.gov.br/2026/00464389.pdf`, `00464390.pdf`, `00464394.pdf`), and `correcao_cadastro` the two tables
+`mid.curitiba.pr.gov.br/2022/00335160.pdf` and `00335161.pdf`; none is linked by the guides. The subjects of
+`correcao_cadastro`, `guia_amarela_drenagem` and `copia_drenagem` list no documents, so those guides say so and ask
+for none.
 
 | Guide | PROCEC codes | Carta mapping |
 |---|---|---|
@@ -2544,13 +2546,15 @@ Not written: alvará de obra and demolição, CVCO, Certidão de Demolição or 
 loteamento, CIC properties, potencial construtivo and Prancha Certa (`servicodigital.curitiba.pr.gov.br`, robots.txt
 `Disallow: /`); Consulta Informativa de Lote (`guiaamarela.curitiba.pr.gov.br` answered 403, not worked around);
 Prancha Autenticada (`geocuritiba.ippuc.org.br`, not an allowed host); SIMA, potencial construtivo DAM and Agenda Online
-plantão (not read); ligação de águas pluviais 7041, vistoria 7042 and drainage project analysis (no documents in the
-detail; the Carta link of "Análise de Projetos de Drenagem" points to 7309, substituição); "ISS - Informações para
+plantão (not read); ligação de águas pluviais 7041 (a one-sentence detail) and drainage project analysis (its detail,
+7202, only points to a `www.curitiba.pr.gov.br` page, which answers 403; its Carta link points to 7309, substituição);
+"Dúvidas Frequentes sobre Incentivos para Imóveis Protegidos" (its link points to 7576, potential calculation);
+"Cancelamento de Projeto Aprovado" (Carta link: the PROCEC home; not looked up further); "ISS - Informações para
 Regularização do ISS de Obras" (its link points to 7763, ISS reduction of De Volta ao Centro) and "Cosedi - Fiscalização"
 (its link points to 7790, recurso): title and code disagree; usucapião 7010 (restricted to the registry offices);
 impugnação Reurb 7478 (no answer); CAPC CPV 7534 and potencial 7576, compromisso de arruamento 7779, recolhimento 10%
-7640, autônomos 7765, events 7340, 7343, 7539, 7677 and subvenção 7775, 7776 (deferred by the 400-line PR limit or
-outside property use); section pages with no online link. The two "IPTU - De Volta ao Centro" services (7762, 7761)
+7640, autônomos 7765, events 7340, 7343, 7539, 7677 and subvenção 7775, 7776 (developer, business or event services,
+left for a later pull request); section pages with no online link. The two "IPTU - De Volta ao Centro" services (7762, 7761)
 already route to the `iptu` guide, which is about paying the IPTU, not this exemption; left as is and reported.
 
 Cartão Transporte guide: balance, blocking, QR code (`cartao_transporte`, written 2026-12-09; backlog item
