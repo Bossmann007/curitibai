@@ -533,7 +533,7 @@ The server never contacts `www.curitiba.pr.gov.br`. `city_services_search` reads
 The copy is of the listing pages of <https://www.curitiba.pr.gov.br/servicos/>. The service pages' host
 (`servicos.curitiba.pr.gov.br`) has robots.txt `Disallow: /`. The server contacts neither host.
 
-**Rule for whoever provides `carta-servicos.json` (since v0.13.2, amended in v0.129.0 by
+**Rule for whoever provides `carta-servicos.json` (since v0.13.2, amended on 2026-12-09 by
 [ADR 0018](adr/0018-carta-copy-by-owner-agent.md)):** the local copy must be saved by the user, or by an agent the user
 runs in an ordinary browser session, reading only the public listing pages of `www.curitiba.pr.gov.br/servicos/` as any
 visitor does, at a polite pace (about 2 s between pages). The detail pages on `servicos.curitiba.pr.gov.br` (robots.txt

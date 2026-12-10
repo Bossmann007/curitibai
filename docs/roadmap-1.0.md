@@ -461,7 +461,7 @@ no-login URBS ItiBus link for the citizen to open, and CuritibAI calls neither I
 The scoreboard prints 18 rows, 17 gated, 17 covered (100%; 94.4% over all 18). The citizen eval answers 156 of 158
 questions (q106 and q107 moved from the gap); 2 are gaps (other cities 2).
 
-At v0.129.0 (docs only) the owner's assistant agent saved a Carta copy on 2026-12-09 from the public listing pages of
+On 2026-12-09 (docs only) the owner's assistant agent saved a Carta copy on 2026-12-09 from the public listing pages of
 `www.curitiba.pr.gov.br/servicos/` (155 pages, about 2 s apart, in a real browser session; the detail pages on
 `servicos.curitiba.pr.gov.br` were not opened; [ADR 0018](adr/0018-carta-copy-by-owner-agent.md)). The copy holds 769
 unique services in 18 categories (the site pager implies 771, so 1 or 2 may be missing; the listing's paging is not
