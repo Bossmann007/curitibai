@@ -28,5 +28,5 @@ Moving `legisladoc` and `ipardes` (part 5, closed PR #187): a follow-up PR. Writ
 
 `test/fileOnlyGuides.test.ts` (a file-only guide by `carta_id`, the generated guide when the file is unavailable, a
 package guide never waits on the file, `open_step` names the file guide), `test/remoteGuides.test.ts` (the new load
-checks). Pack: `main` 247,578, this change 247,763 (+185, code only); `tools/list` 132,080 to 132,131 (+51, the id
-pattern). With 350 file-only guides added: the same 247,763 and 132,131, so 0 bytes per guide.
+checks). Pack: `main` 247,578, this change 247,799 (+221, code only); `tools/list` 132,080 to 132,131 (+51, the id
+pattern). With 350 file-only guides added: the same 247,799 and 132,131, so 0 bytes per guide.
