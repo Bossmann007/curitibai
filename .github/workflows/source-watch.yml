@@ -1,35 +1,26 @@
 name: source-watch
 
-# Weekly check of the live sources (scripts/watch-sources.mjs): the built server, with no data folder (as after an npx
-# install), gets one call per tool backed by a live source, through the tool's own parser and output schema, ALLOWED_HOSTS
-# and the per-host gate (docs/adr/0003). Any failure opens one issue with a fixed title, or comments on it when it is
-# already open. All passing: nothing. No allowed host has a robots.txt Visit-time (docs/sources.md); the hosts that do are
-# never called, the Carta host included. docs/development.md "Scheduled workflows" says how to turn it off.
 on:
   schedule:
-    # Wednesday 14:29 UTC: away from the nightly collection (02:37-05:13 UTC), the monthly Receita check (09:23 UTC,
-    # days 1-2), the weekly fuel run (11:41 UTC, Saturday and Monday) and the top of the hour.
     - cron: "29 14 * * 3"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Not the data-branch group: this workflow never pushes.
 concurrency:
   group: source-watch
   cancel-in-progress: false
 
 jobs:
-  watch:
-    # Forks and other branches never call the sources or open issues.
+  probe:
     if: github.repository == 'Bossmann007/curitibai' && github.ref == 'refs/heads/main'
-    # Standard GitHub-hosted runner only (free for public repositories); never a larger runner.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      issues: write
+    outputs:
+      report: ${{ steps.probe.outputs.report }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,22 +28,34 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      # No GH_TOKEN in these steps: dependency code and the sources' answers never see it.
       - run: npm ci --ignore-scripts --no-audit --no-fund && npm run --silent build
       - id: probe
-        run: node scripts/watch-sources.mjs "$RUNNER_TEMP/source-watch.md"
-      # Runs only when the probe failed; a crash with no report fails here too (no silent green).
-      - if: ${{ failure() && steps.probe.outcome == 'failure' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TITLE: "Source watch: a live source failed its weekly check"
         run: |
           report="$RUNNER_TEMP/source-watch.md"
-          [[ -s "$report" ]] || { echo "watch-sources crashed before writing a report"; exit 1; }
-          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json number,title \
-            --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
+          code=0
+          node scripts/watch-sources.mjs "$report" || code=$?
+          [[ $code -eq 0 ]] && exit 0
+          [[ $code -eq 1 && -s "$report" ]] || exit 1
+          delimiter="report_$(openssl rand -hex 16)"
+          { echo "report<<$delimiter"; cat "$report"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+
+  issue:
+    needs: probe
+    if: needs.probe.outputs.report != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ needs.probe.outputs.report }}
+          TITLE: "Source watch: a live source failed its weekly check"
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --author app/github-actions --limit 1000 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
           if [[ -n "$number" ]]; then
-            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file "$report"
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$REPORT"
           else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$report"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$REPORT"
           fi
+          exit 1

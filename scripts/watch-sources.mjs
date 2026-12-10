@@ -1,24 +1,9 @@
 #!/usr/bin/env node
-// Weekly source watch, run by .github/workflows/source-watch.yml (never by the MCP server). Starts the built server
-// (dist/server.js) over stdio with no data folder, as after an npx install, and makes one call per tool backed by a live
-// source. Each call goes through the tool's own parser, its output schema (checked by the MCP client), ALLOWED_HOSTS and
-// the per-host gate (docs/adr/0003). A call fails when it throws, returns isError, returns `stale: true` (a published copy
-// whose collector stopped) or has no data in its `need` field. Every tool is either in CHECKS or in SKIPPED with a
-// reason, so a new tool cannot go unwatched. Writes a Markdown report to the file named by the first argument and
-// exits 1 when any call failed.
-// Never reads GH_TOKEN; the workflow's next step opens or updates the issue.
 import { writeFileSync } from "node:fs";
 
 export const ISSUE_TITLE = "Source watch: a live source failed its weekly check";
 export const MESSAGE_MAX = 200;
-/** 17 calls at most 40 s each stay inside the workflow's 15-minute timeout. */
 const CALL_TIMEOUT_MS = 40_000;
-
-/**
- * One call per live tool. `need` is the result field (from the tool's output schema) that must hold data: a non-empty
- * array, or any non-null value where an empty answer is normal (weather_alerts count, guaira_events
- * and events_search total; a broken events collector shows as stale instead).
- */
 export const CHECKS = Object.freeze([
   { tool: "open_datasets_search", host: "dadosabertos.curitiba.pr.gov.br", args: { query: "saude", limit: 1 }, need: "datasets" },
   { tool: "dataset_files", host: "dadosabertos.curitiba.pr.gov.br", args: { dataset_id: "476294a4-e9e3-4eb0-a8b0-c774280c9932" }, need: "files" },
@@ -38,8 +23,6 @@ export const CHECKS = Object.freeze([
   { tool: "tax_reform_curitiba", host: "piloto-cbs.tributos.gov.br", args: { topic: "rates" }, need: "rates" },
   { tool: "city_statistics", host: "servicodados.ibge.gov.br", args: { topic: "population" }, need: "indicators" },
 ]);
-
-/** Tools not called, with the reason. */
 export const SKIPPED = Object.freeze({
   bus_departures: "local URBS files only (an npx install has none)",
   bus_line_stops: "local URBS files only",
@@ -57,20 +40,14 @@ export const SKIPPED = Object.freeze({
   sus_medicines: "bundled data, no network",
   school_ideb: "a first call starts a 190 MB INEP download in the background and answers status: downloading",
 });
-
-/** Plain one-line text for the issue: no control characters, @, backticks or angle brackets, capped. */
 export function clean(text) {
   return String(text)
-    .replace(/[\u0000-\u001f\u007f@`<>]/g, " ")
+    .replace(/:\/\//g, " ")
+    .replace(/[\u0000-\u001f\u007f@`<>[\]]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, MESSAGE_MAX);
 }
-
-/**
- * The failure of one call, or null when it passed. `outcome` is { result } (the callTool answer) or { thrown } (an
- * Error: timeout, transport, or a structuredContent the output schema rejected).
- */
 export function failureOf(check, outcome) {
   const fail = (error) => ({ tool: check.tool, host: check.host, error: clean(error) });
   if (outcome.thrown) return fail(outcome.thrown.message ?? outcome.thrown);
@@ -93,8 +70,6 @@ export function failureOf(check, outcome) {
   if (value == null || (Array.isArray(value) && value.length === 0)) return fail(`no ${check.need}`);
   return null;
 }
-
-/** Every tool from tools/list is checked or skipped; anything else is a failure entry. */
 export function unwatched(names) {
   const known = new Set([...CHECKS.map((c) => c.tool), ...Object.keys(SKIPPED)]);
   return names.filter((n) => !known.has(n)).map((n) => ({ tool: n, host: "?", error: "not in CHECKS or SKIPPED" }));

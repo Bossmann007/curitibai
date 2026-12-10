@@ -1,5 +1,3 @@
-// Types for scripts/watch-sources.mjs, so the tests can import it (the script itself is plain JavaScript).
-
 export interface Check {
   tool: string;
   host: string;

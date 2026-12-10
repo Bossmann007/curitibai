@@ -16,8 +16,9 @@ The owner learns within a week when one of the external sources changes format o
 
 ## Changes
 
-`.github/workflows/source-watch.yml` (contents: read, issues: write, actions pinned by SHA, only `GITHUB_TOKEN`, in the
-issue step only); `scripts/watch-sources.mjs` and its types; a row in `docs/development.md` "Scheduled workflows".
+`.github/workflows/source-watch.yml`: a probe job (contents: read; install, build and calls) and an issue job (issues:
+write; no install or build, `GITHUB_TOKEN` in its one step only, issue found by exact title among github-actions issues);
+actions pinned by SHA; `scripts/watch-sources.mjs` and its types; a row in `docs/development.md` "Scheduled workflows".
 
 ## Out of scope
 
