@@ -32,7 +32,7 @@ adds about 440 and about 640 Carta services have only the generated guide. The 6
 | A workflow token writing the `data` branch | the path is a release tag, and the hash pin |
 | Someone with push rights moving a tag | the hash pin: a mismatch is missing data |
 | A PR that edits `guides.json` by hand | the drift test (file equals generator output) in `scripts/verify` |
-| A network attacker | https, `fetchText` allowlist, same host and path on redirect, the hash pin |
+| A network attacker | https, `fetchText` allowlist, same host and path on redirect, the pin (of the decoded UTF-8 text) |
 | A reviewed file with a bad guide | the load checks above, before any guide is used |
 
 ## Consequences
