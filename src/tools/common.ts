@@ -150,10 +150,10 @@ export const SOURCE_REFUSED_MESSAGE = "the source refused this server; it is not
 
 /**
  * Maps thrown errors to a fixed error code. Never echoes source text or user input. `hint`, when given, ends the message
- * (it is the whole message for a code that has none).
+ * (it is the whole message for a code that has none); `lead`, when given, starts it.
  */
-export function failFrom(err: unknown, hint?: string): CallToolResult {
-  const f = (error: ErrorCode, message?: string) => fail(error, [message, hint].filter(Boolean).join(" "));
+export function failFrom(err: unknown, hint?: string, lead?: string): CallToolResult {
+  const f = (error: ErrorCode, message?: string) => fail(error, [lead, message, hint].filter(Boolean).join(" "));
   if (err instanceof UrlNotAllowedError) return f("url_not_allowed");
   // The host gate's next turn came after the call's time budget before anything was read: the host is busy, not down.
   if (err instanceof OutOfTimeError) return f("rate_limited", rateLimitedMessage(null));
