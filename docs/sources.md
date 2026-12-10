@@ -2512,14 +2512,32 @@ project's own words, the documents and rules its subject's detail lists; fee amo
 | `guarita` | 7627, 7628 (renovação) | Renewal: link carries 7628; first licence: by name |
 | `comercio_ambulante` | 6745 | Authorization: link carries 6745; the licence service: by name |
 
-Read but deferred by the 400-line pull request limit (CONTRIBUTING.md): quadro de sócios 6888, laudos 7059,
-protetor de passeio 6666, valet 6667, tapume 6665, recuo frontal 6668, arte urbana 7497, Distrito de Mídia 7646 and 7645
-(three Carta services), and the seven street vendor changes. Not written: services on `servicodigital.curitiba.pr.gov.br`
+Read but deferred by the 400-line pull request limit (CONTRIBUTING.md): valet 6667, tapume 6665, arte urbana 7497 and
+the seven street vendor changes. Not written: services on `servicodigital.curitiba.pr.gov.br`
 (robots.txt `Disallow: /`), `cadastrosincronizado` or `cnd-cidadao` (403 to non-browser clients, not worked around) and
 `alvarafuncionamento` (a script page, steps not readable); ETR legal representation and fuel station prior consultation
-(no documents in their detail); the temporary events alvará (its Carta link points to 7794, "Chamamento público - feiras
-e eventos especiais"); food truck (6600) and Plano Massa (7565), no detail returned; Alvará de Publicidade, URBS
-opinions, Certidão IAT and Equipamentos Comerciais (not read); services and section pages with no online link.
+(no documents in their detail); food truck (6600) and Plano Massa (7565), no detail returned; URBS opinions, Certidão
+IAT and Equipamentos Comerciais (not read); services and section pages with no online link.
+
+<a id="procec-guides-alvaras-second-batch"></a>
+
+Alvarás e Licenças guides, second batch (`distrito_midia`, `alvara_publicidade`, `laudos_alvara`, `quadro_socios`,
+`recuo_frontal`, `protetor_passeio`; written 2026-12-10). Ported from the closed pull request 176 into
+`guides/guides.json` (file-only guides, [ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)): no stub in the
+package. The PROCEC detail of subjects 7646 and 7645 (`distrito_midia`), 7059, 6888, 6668 and 6666 was requested again
+on 2026-12-10 the way the first batch was (`GET /Home/AssuntoPorCodigo`, `POST /Home/InformacaoAssunto` with the
+subject's id, about one request a second, a browser User-Agent, no login) and every fact of the guides checked against
+it; the home page of `https://cpp.curitiba.pr.gov.br/` (the SMU's Portal do Requerente) was read the same way for
+`alvara_publicidade`: the letreiro exemption of Portaria 01/2026 as the page states it, the e-Cidadão login and the
+contact e-mail (the portaria and Decreto 976/2024 were not read). `robots.txt`: PROCEC 404, CPP a 302 to its own 404
+page. The server never contacts these hosts. Which Carta service each guide takes comes from pull request 176's reading
+of a local Carta copy and was not checked again: `distrito_midia` the anúncio and letreiro services (links carry 7646
+and 7645) and the umbrella "Alvará de Publicidade - Distrito de Mídia" (by name); `alvara_publicidade` "Alvará de
+Publicidade" (not for "distrito" or "midia"); `laudos_alvara` 7059; `quadro_socios` 6888; `recuo_frontal` and
+`protetor_passeio` by name.
+
+Not ported: `eventos` (PROCEC 7338, 7341): pull request 176 said the Carta link of "Alvará Comercial - Temporário
+(Eventos)" points to 7794, another service, and left its mapping to the operator; with no Carta copy, it has no source here.
 
 <a id="procec-guides-imovel-e-construcao"></a>
 
@@ -2737,6 +2755,47 @@ above on the same day (no robots.txt), not repeated here.
 - `https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/doacoes-aos-fundos-municipais/1679`: `doacao_fundos`
   (the two funds, the 6% and 1% limits, the SMDH Assessoria Financeira line). Its donation forms
   (`servicos-fas.curitiba.pr.gov.br`) are not linked.
+
+<a id="alimentacao-guides"></a>
+
+Alimentação guides (`restaurante_popular`, `armazem_familia`, `sacolao_familia`, `mesa_solidaria`, `banco_alimentos`,
+`mercado_municipal`, `fazenda_urbana`; written 2026-12-10). Ported from the closed pull request 177 into
+`guides/guides.json` (file-only guides, [ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)): no stub in the
+package. Each page was requested by hand with curl on 2026-12-10 (default curl User-Agent, about one request a second)
+after the host's `robots.txt` was asked, and every fact of the guides checked against it; the server never contacts
+these hosts. Facts and links only, in this project's own words; only service phone lines and institutional e-mails are
+copied. `robots.txt` as seen: `locais.curitiba.pr.gov.br` 404, `bancodealimentos.curitiba.pr.gov.br` 404,
+`segurancaalimentar.curitiba.pr.gov.br` a 302 to its own `/Erro/404` page (no robots file), `156.curitiba.pr.gov.br`
+200 with only `Disallow: /APP/`. Not read: the Carta pages (`servicos.curitiba.pr.gov.br`), `www.curitiba.pr.gov.br`,
+`guia.curitiba.pr.gov.br`, `aprendere.curitiba.pr.gov.br` and `feiraslivres.curitiba.pr.gov.br` (the closed pull
+request recorded its `robots.txt` as `Disallow: /`; no page of it was fetched here, and the Feirantes and Feiras Livres
+services stay without a guide).
+
+- `https://locais.curitiba.pr.gov.br/secretaria-municipal-de-seguranca-alimentar-e-nutricional/831`: what each SMSAN
+  programme is (35 Armazéns, about 30% cheaper for registered families; Sacolão single price per kilo; five Restaurantes
+  Populares at symbolic prices), SMSAN phone and e-mail.
+- Locais unit pages: `restaurante-popular-matriz/231`, `restaurante-popular-sitio-cercado/258`,
+  `restaurante-popular-pinheirinho/1013`, `restaurante-popular-capanema/2546` (`restaurante_popular`);
+  `armazem-da-familia-bairro-alto/49`, `armazem-da-familia-sabara/817` (`armazem_familia`: hours, stock audit);
+  `sacolao-da-familia-rui-barbosa/2594`, `sacolao-da-familia-boqueirao/555` (`sacolao_familia`);
+  `mercado-municipal-de-curitiba/766`, `mercado-regional-cajuru/1080` (`mercado_municipal`); `fazenda-urbana-cajuru/2770`
+  (`fazenda_urbana`). Addresses, hours, service phones and e-mails.
+- `https://segurancaalimentar.curitiba.pr.gov.br/conteudo/tabela-armazem-da-familia/2744`: the weekly price table
+  (week of 07/12 to 12/12/2026), linked only; no price is copied.
+- `https://bancodealimentos.curitiba.pr.gov.br/` and `/FAQ`: `banco_alimentos` (Decreto 845/2019, who donates and who
+  receives, Alimenta Curitiba, e-Cidadão login, WhatsApp and e-mail) and `mesa_solidaria` (free meals every day, five
+  units, partner phone (41) 3350-3831; no unit address or hours on the pages).
+- `https://156.curitiba.pr.gov.br/Servico/Armazem-da-Familia/241/...`: the category page "Armazém da Família", re-read
+  for the `armazem_familia` pointer to the 156 topic (its request types: atendimento, cadastro, conservação, preços,
+  segurança).
+- Not given, because no page read states it (the closed pull request recorded the same): the Restaurante Popular meal
+  price (the pages say only "preços simbólicos"), the Sacolão price per kilo, the Armazém income rule, document list and
+  registration phone, and the Mesa Solidária unit addresses; the last two guides point to `city_facilities_search`
+  (types `armazem da familia` and `mesa solidaria`) instead. They come from `www.curitiba.pr.gov.br` (403 to bots, not
+  worked around) or search snippets only, and a search snippet is not a source here.
+- Which Carta service each guide takes comes from the closed pull request 177's reading of a local Carta copy (16
+  titles in Alimentação) and was not checked again: no Carta copy is on this machine. "Consultar Tabela de Preços"
+  routes to `armazem_familia` only as that bare title.
 
 <a id="meio-ambiente-guides"></a>
 

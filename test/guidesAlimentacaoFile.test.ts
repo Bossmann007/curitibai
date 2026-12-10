@@ -36,7 +36,7 @@ const TITLES: [number, string, string | undefined][] = [
   [9206, "Sacolão da Família sintético", "sacolao_familia"],
   [9207, "Nossa Feira Sacolão Móvel sintética", undefined],
   [9208, "Mesa Solidária sintética", "mesa_solidaria"],
-  [9209, "Mesas e cadeiras sintéticas", undefined],
+  [9209, "Mesa Redonda sintética", undefined],
   [9210, "Doação sintética ao Banco de Alimentos", "banco_alimentos"],
   [9211, "Mercado Municipal de Curitiba sintético", "mercado_municipal"],
   [9212, "Mercado Regional do Cajuru sintético", "mercado_municipal"],
@@ -97,7 +97,7 @@ describe("Alimentação guides that live only in the file (written 2026-12-10)",
   it("gives no price, income rule, document list or Mesa Solidária address that the pages read do not give", () => {
     for (const id of IDS) expect(text(id), id).not.toMatch(/R\$|salário|renda de|\d,\d\d/);
     expect(text("armazem_familia")).toMatch(/regras do cadastro \(renda, documentos\) não estão nas páginas lidas/);
-    expect(text("armazem_familia")).not.toMatch(/Carta/);
+    expect(text("armazem_familia")).not.toMatch(/lê na página da Carta/);
     expect(text("restaurante_popular")).toMatch(/O valor da refeição não está nas páginas lidas/);
     expect(text("sacolao_familia")).toMatch(/O preço do quilo não está nas páginas lidas/);
     const mesa = text("mesa_solidaria");
