@@ -2696,6 +2696,32 @@ staff names or personal phone lines are copied.
   [Central 156 category pages](#central-156-category-pages-since-0920)): SAMU 192 for a person unconscious or hurt
   (`pop_rua`).
 
+<a id="assistencia-social-guides-second-batch"></a>
+
+Assistência Social guides, second batch (`libras`, `cram_cic`, `bolsa_familia`, `pcd_direitos`, `pcd_emprego`,
+`migrante`, `pessoa_idosa`, `creafro`; written 2026-12-10). Each page was requested by hand with curl on 2026-12-10,
+about one request a second; the server never contacts these hosts. Facts and links only, in this project's own words;
+no staff names or personal phone lines are copied (only service lines and institutional e-mails). The Carta pages
+(`servicos.curitiba.pr.gov.br`, robots Disallow) and `www.curitiba.pr.gov.br` (403 to bots) were not read.
+
+- `https://pessoacomdeficiencia.curitiba.pr.gov.br/conteudo/central-de-libras/1228`, `.../atendimento-psicossocial/1227`
+  and `.../apoio-a-empregabilidade/1233` (robots.txt 404): `libras`, `pcd_direitos`, `pcd_emprego` (what each service
+  does, phones, WhatsApp lines and e-mails of the service, hours).
+- `https://mid.curitiba.pr.gov.br/2026/00465491.pdf` (CRAM folder, PDF of 2026-06-15): `cram_cic` (address, e-mail,
+  hours, services). Its phone has one digit too many and is not given; a web search result gave another street
+  number, so the guide says to confirm it. `https://mid.curitiba.pr.gov.br/2026/00465493.pdf` (re-read): 190, 153 and
+  the Casa da Mulher Brasileira, also the source of 190 in `pcd_direitos` and `creafro`.
+- `https://www.gov.br/pt-br/servicos/receber-o-bolsa-familia` (last modified 2026-05-18) and the Cadastro Único
+  service page (re-read): `bolsa_familia`.
+- `https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/politicas-para-migrantes/1698` and
+  `.../departamento-de-politicas-para-a-pessoa-idosa/1267` (robots.txt 404): `migrante` (the page writes CREAS for the
+  Centro de Referência de Assistência Social and links the CRAS search; the guide says CRAS) and `pessoa_idosa`.
+- `https://locais.curitiba.pr.gov.br/centro-de-referencia-afro-enedina-alves-marques/3153`: `creafro`.
+- `https://www.gov.br/pt-br/servicos/denunciar-violacao-de-direitos-humanos` and
+  `https://www.gov.br/mulheres/pt-br/ligue180` (re-read): Disque 100 (pessoas com deficiência, pessoas idosas,
+  discriminação étnica ou racial, migrants) and Ligue 180.
+
+
 <a id="meio-ambiente-guides"></a>
 
 Meio Ambiente guides (`arvore_rua`, `animais_156`, `fauna_silvestre`, `adote_praca`, `ressarcimento_arvore`,

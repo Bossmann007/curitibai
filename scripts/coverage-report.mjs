@@ -76,6 +76,14 @@ export const GUIDE_TERMS = {
   ressarcimento_arvore: [["ressarcimento", "danos"]],
   notificacao_ambiental: [["notificacao", "ambiental"], ["embargo", "ambiental"]],
   infracao_animais: [["mapcf"]],
+  libras: [["central", "libras"]],
+  cram_cic: [["cram", "cic"]],
+  bolsa_familia: [["bolsa", "familia"]],
+  pcd_direitos: [["deficiencia", "direitos", "violados"]],
+  pcd_emprego: [["empregabilidade", "deficiencia"]],
+  migrante: [["migrante"]],
+  pessoa_idosa: [["pessoa", "idosa"]],
+  creafro: [["creafro"]],
 };
 
 /** city_service_guide's notFor words (GUIDES[id].notFor; a test keeps them equal): such a title skips that guide. */
