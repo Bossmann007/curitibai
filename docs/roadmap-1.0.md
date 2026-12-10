@@ -14,7 +14,9 @@ means a guide with the official link, and the citizen acts ([ADR 0010](adr/0010-
    or "guide + official link, citizen acts" (`city_service_guide`, for a service that needs a login, and, since the
    owner's decision of 2026-12-09 ([ADR 0015](adr/0015-realtime-buses-guide-to-itibus.md)), for an official live page
    that needs no login but has no open feed or terms for third-party reuse: the citizen acts on the official page, as in
-   ADR 0010). A row marked `partial` or `—` is not covered. A row can also leave the table only when the app no longer offers it, with the
+   ADR 0010). A row marked `partial` or `—` is not covered. A data tool counts (✓) only when it works on a plain `npx`
+   install with no extra data file (the owner's rule of 2026-12-10): a row whose tools need a file the user downloads is
+   `partial`. A row can also leave the table only when the app no longer offers it, with the
    source that says so. A row can leave the count, and stay in the table, in one narrow case: it is how the app
    works, not a service of the city, and it is marked `out of scope`. Today that is one row, the AI assistant,
    by Enzo's decision of 2026-12-08: CuritibAI is an MCP server that gives tools to the assistant the user picks, so
@@ -472,3 +474,11 @@ unique services in 18 categories (the site pager implies 771, so 1 or 2 may be m
 deterministic). Gate 2, `node scripts/coverage-report.mjs --carta` on it: reachable 100%, data 44, guide 725 (716
 generated), reachable without the generated guides 6.9%. Most of the 100% rests on the generic generated guide, so the
 hand-written share is the number to raise. The copy stays outside the repository; no code changed.
+
+On 2026-12-10 the owner's rule makes the count honest: a row is ✓ only when its tools work on a plain `npx` install with
+no extra data file. The Consultas row (`city_services_search` needs the Carta copy), the Transport information row
+(the bus tools need the URBS export) and the Education information row (state schools come only from
+`city_points_search`, which needs the URBS export) become `partial`. Health information stays ✓: its UPAs, units, CAPS
+and vaccination sites answer over the network without a file. The scoreboard goes from 17 of 17 gated rows covered
+(100%; 94.4% over all 18) to 14 of 17 (82.4%; 77.8% over all 18): data 7 to 4, guide 10. Those tools, and `city_points_search` and
+`grocery_prices`, now start their missing-file answer with the official place to get the information.

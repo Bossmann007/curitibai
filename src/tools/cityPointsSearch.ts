@@ -189,6 +189,7 @@ export function mixedNote(present: readonly PoiCategoryId[]): string {
   const one = ids.length === 1;
   return `Some results are in ${ids.join(", ")}: ${one ? "this category is" : "these categories are"} ${MIXED_DETAIL}.`;
 }
+const HEALTH_CATEGORIES = new Set<PoiCategoryId>(["health_unit", "urgent_care", "specialized_health_unit", "caps", "health_district"]);
 export const HEALTH_NOTE = "NOT FOR EMERGENCIES: in an emergency call 192 (SAMU) or 193 (Corpo de Bombeiros).";
 
 function poiLicenseNote(file: string): string {
@@ -305,7 +306,8 @@ export const cityPointsSearch: ToolDef<typeof cityPointsSearchInput, typeof city
     if (args.radius_m !== undefined && args.near === undefined) {
       return fail("invalid_argument", "radius_m needs near ({lat, lon}).");
     }
-    const loaded = await loadUrbsOrFail("pois");
+    const health = args.category === undefined || HEALTH_CATEGORIES.has(args.category);
+    const loaded = await loadUrbsOrFail("pois", health ? HEALTH_NOTE : undefined);
     if (isFailure(loaded)) return loaded;
     const { points, excluded } = publicPoints(loaded.rows);
     const src = { file: loaded.file, date: loaded.date, skipped: loaded.skipped, excluded };
