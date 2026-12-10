@@ -998,7 +998,8 @@ describe("ItiBus guide (since 0.120.0, ADR 0015)", () => {
     expect(pointer!.action).toMatch(/bus_departures/);
     expect(pointer!.action).toMatch(/não em tempo real/);
     expect(o.note).toMatch(/never calls ItiBus/);
-    expect(o.note).toMatch(/not read here/);
+    expect(o.note).toMatch(/only checked in a browser/);
+    expect(o.note).toMatch(/2026-12-09/);
   });
 
   it("is written from the 2026-12-08 research, not from web search, and has a Carta word narrow enough to route nothing else", async () => {

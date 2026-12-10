@@ -14,6 +14,7 @@ import { datasetFiles } from "./datasetFiles.js";
 import { detranPrInfo } from "./detranPrInfo.js";
 import { eventsSearch } from "./eventsSearch.js";
 import { fuelPrices } from "./fuelPrices.js";
+import { groceryPrices } from "./groceryPrices.js";
 import { guairaEvents } from "./guairaEvents.js";
 import { healthUnitsSearch } from "./healthUnitsSearch.js";
 import { localCsvSummary } from "./localCsvSummary.js";
@@ -62,4 +63,5 @@ export const tools = [
   susMedicines,
   schoolIdeb,
   fuelPrices,
+  groceryPrices,
 ] as const;

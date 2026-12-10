@@ -317,6 +317,17 @@ describe("scripts/check-no-catalog", () => {
       expect(res.stderr).toContain(`  ${path}\n`);
     });
 
+    it.each(["2026-12-08_Clique_Economia_-_Cotacoes_-_Base_de_Dados.csv", "data/clique_economia/2026-12-08_clique_economia_x.CSV"])(
+      "fails when the Clique Economia file %j is force-added",
+      (path) => {
+        add(path, "data_pesquisa;rede\n", true);
+        const res = guard();
+        expect(res.status).toBe(1);
+        expect(res.stderr).toContain("git tracks a Clique Economia file");
+        expect(res.stderr).toContain(`  ${path}\n`);
+      },
+    );
+
     it.each(["evento.html", "captures/eventos-21-11-2026.HTM", "page.mhtml", "session.har", "docs/x.html"])(
       "fails when the capture %j is force-added outside test/fixtures/",
       (path) => {
@@ -328,7 +339,7 @@ describe("scripts/check-no-catalog", () => {
       },
     );
 
-    it.each(["test/fixtures/events_synthetic/list_page.html", "events_synthetic.json", "src/events.ts", "x/myevents/a.json", "page.html.md", "test/fixtures/useful_phones/telefones_uteis_trimmed.html", "src/tools/usefulPhones.ts", "test/fixtures/anp/synthetic.csv", "src/tools/fuelPrices.ts"])(
+    it.each(["test/fixtures/events_synthetic/list_page.html", "events_synthetic.json", "src/events.ts", "x/myevents/a.json", "page.html.md", "test/fixtures/useful_phones/telefones_uteis_trimmed.html", "src/tools/usefulPhones.ts", "test/fixtures/anp/synthetic.csv", "src/tools/fuelPrices.ts", "test/fixtures/clique_economia/day_a_semicolon_utf8.csv", "src/sources/cliqueEconomia.ts"])(
       "passes for %j",
       (path) => {
         add(path, "x\n", true);
@@ -340,7 +351,7 @@ describe("scripts/check-no-catalog", () => {
 
     it("the repo .gitignore keeps the events, phones and fuel folders and HTML captures out of a plain git add, but not the fixtures", () => {
       writeFileSync(join(repo, ".gitignore"), readFileSync(fileURLToPath(new URL("../.gitignore", import.meta.url))));
-      for (const path of ["events/events.json", "data/events/status.json", "phones/phones.json", "data/phones/status.json", "fuel/curitiba.json", "capture.html", "a/b.har"]) {
+      for (const path of ["events/events.json", "data/events/status.json", "phones/phones.json", "data/phones/status.json", "fuel/curitiba.json", "capture.html", "a/b.har", "clique_economia/notes.csv", "Downloads/2026-12-08_Clique_Economia_-_Cotacoes_-_Base_de_Dados.csv"]) {
         mkdirSync(dirname(join(repo, path)), { recursive: true });
         writeFileSync(join(repo, path), "x\n");
         const res = spawnSync("git", ["add", "--", path], { cwd: repo, env: gitEnv(), encoding: "utf8" });

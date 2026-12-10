@@ -17,7 +17,7 @@ describe("server info", () => {
 });
 
 describe("tools/list", () => {
-  it("lists exactly the thirty read-only tools with input and output schemas", async () => {
+  it("lists exactly the thirty-two read-only tools with input and output schemas", async () => {
     const client = await connectClient();
     const { tools: listed } = await client.listTools();
     expect(listed.map((t) => t.name).sort()).toEqual([
@@ -36,6 +36,7 @@ describe("tools/list", () => {
       "detran_pr_info",
       "events_search",
       "fuel_prices",
+      "grocery_prices",
       "guaira_events",
       "health_units_search",
       "local_csv_summary",
