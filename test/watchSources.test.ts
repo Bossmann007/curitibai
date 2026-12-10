@@ -95,13 +95,16 @@ describe("source-watch workflow", () => {
     expect(lines.filter((l) => /^\s*(- )?env:/.test(l))).toEqual(["      - env:"]);
     expect(probe).not.toContain("GH_TOKEN");
     expect(issue).toContain(`          TITLE: "${ISSUE_TITLE}"`);
+    expect(issue.split("\n").filter((l) => /^\s*REPORT:/.test(l))).toEqual(["          REPORT: ${{ needs.probe.outputs.report }}"]);
+    expect(probe).toContain("      report: ${{ steps.probe.outputs.report }}");
   });
 
   it("finds the open issue by exact title among github-actions issues, then comments on it or creates it", () => {
     expect(issueRun).toContain(
-      "gh issue list --repo \"$GITHUB_REPOSITORY\" --state open --author app/github-actions --limit 1000 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty'",
+      "gh issue list --repo \"$GITHUB_REPOSITORY\" --state open --author \"github-actions[bot]\" --limit 1000 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty'",
     );
     const existing = runIssueStep("42");
+    expect(existing.calls[0]).toContain("--author github-actions[bot] ");
     expect(existing.status).toBe(1);
     expect(existing.calls[1]).toBe("issue comment 42 --repo o/r --body body");
     const none = runIssueStep("");
