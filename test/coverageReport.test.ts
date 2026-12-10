@@ -57,7 +57,7 @@ describe("coverage-report", () => {
     expect(GUIDE_NEEDS).toEqual(needs);
     expect(BARE_FILLER).toEqual(GUIDE_BARE_FILLER);
     expect(classifyService("Estacionamento Regulamentado - EstaR").via).toBe("city_service_guide estar");
-    expect(Object.keys(GUIDE_NEEDS).sort()).toEqual(["animais_156", "defesa_civil", "estar"]);
+    expect(Object.keys(GUIDE_NEEDS).sort()).toEqual(["animais_156", "armazem_familia", "defesa_civil", "estar"]);
     expect(classifyService("Autuação do EstaR - estacionamento regulamentado").via).not.toBe("city_service_guide estar");
     expect(classifyService("EstaR - Estacionamento Regulamentado").via).toBe("city_service_guide estar");
   });

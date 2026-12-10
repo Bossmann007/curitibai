@@ -181,7 +181,7 @@ describe("Alimentação guides (written 2026-12-10)", () => {
     expect(await text("banco_alimentos")).toMatch(/O CuritibAI não doa, não paga e não cadastra/);
   });
 
-  it("Armazém: registration is the Carta online link, opened and logged into by the citizen", async () => {
+  it("Armazém: the Carta online link (purpose not verified) is opened and logged into by the citizen", async () => {
     const steps = allSteps(await assistencia("armazem_familia"));
     expect(steps[0]!.action).toMatch(/Não peça nesta conversa CPF, senha/);
     const login = steps.find((s) => /login/.test(s.action))!;
@@ -204,7 +204,9 @@ describe("Alimentação guides (written 2026-12-10)", () => {
     const routes: [string, string | undefined][] = [
       ["Restaurante Popular sintético", "restaurante_popular"],
       ["Armazém da Família sintético", "armazem_familia"],
-      ["Consultar Tabela de Preços sintética", "armazem_familia"],
+      ["Consultar Tabela de Preços", "armazem_familia"],
+      ["Consultar Tabela de Preços sintética", undefined],
+      ["Tabela de Preços Públicos", undefined],
       ["Sacolão da Família sintético", "sacolao_familia"],
       ["Nossa Feira Sacolão Móvel sintética", undefined],
       ["Mesa Solidária sintética", "mesa_solidaria"],

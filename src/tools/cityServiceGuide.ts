@@ -495,9 +495,9 @@ export const GUIDES = {
       "mais baratos que no varejo, para famílias cadastradas, segundo a página da SMSAN no portal Locais. As regras do " +
       "cadastro (renda, documentos) não estão nas páginas lidas: o cidadão as lê na página da Carta (passo 4).",
     carta: [["armazem", "familia"], ["tabela", "precos"]],
+    needs: { words: ["armazem"], bare: [["consultar", "tabela", "precos"]] },
     fromDocument: alimentacao(
-      "the SMSAN page and the pages of two Armazém da Família units on the Locais portal, the SMSAN weekly price table " +
-        "and the Central 156 category page \"Armazém da Família\"",
+"the SMSAN page and the pages of two Armazém da Família units on the Locais portal and the SMSAN weekly price table",
     ),
     note: "Guide note (armazem_familia): not verified: who may register and which documents are asked. ",
     steps: [
@@ -604,13 +604,15 @@ export const GUIDES = {
     ],
   },
   fazenda_urbana: {
-    title: "Fazenda Urbana do Cajuru: visita e atividades",
+    title: "Fazenda Urbana do Cajuru: endereço, horário e inscrição em atividades",
     what:
       "Fazenda Urbana da SMSAN anexa ao Mercado Regional do Cajuru (Av. Pref. Maurício Fruet, 1880), de segunda a " +
       "sexta, das 8h às 12h e das 13h às 17h, segundo o portal Locais.",
     carta: [["fazenda", "urbana"], ["fazendas", "urbanas"]],
     fromDocument: alimentacao("the Fazenda Urbana Cajuru page on the Locais portal"),
-    note: "Guide note (fazenda_urbana): the activity calendars the page names (guia and aprendere) answer 403 to bots and were not read. ",
+    note:
+      "Guide note (fazenda_urbana): only the Cajuru unit was read; other units not verified. The activity calendars the " +
+      "page names (guia and aprendere) answer 403 to bots and were not read. ",
     steps: [
       FIRST_STEP,
       {

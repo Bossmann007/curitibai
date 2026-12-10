@@ -2742,7 +2742,7 @@ Disallow), `www.curitiba.pr.gov.br` (403 to bots, so no meal price, Armazém inc
 - `https://bancodealimentos.curitiba.pr.gov.br/` and `/FAQ` (robots.txt 404): `banco_alimentos` (Decreto 845/2019, who
   donates and who receives, Alimenta Curitiba, WhatsApp and e-mail) and `mesa_solidaria` (free meals every day, five
   units, partner phone; no unit address on the site).
-- The Central 156 category page "Armazém da Família" (already read for `topic`): `armazem_familia` points to it.
+- `armazem_familia` points to the existing 156 `topic` `armazem_da_familia` (its page was read on 2026-12-09, not again).
 
 <a id="meio-ambiente-guides"></a>
 

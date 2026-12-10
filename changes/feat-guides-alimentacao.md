@@ -8,8 +8,9 @@ category Alimentação (local copy), written from official pages read on 2026-12
 
 - `restaurante_popular`, `sacolao_familia`, `mercado_municipal`, `fazenda_urbana`: the SMSAN page and unit pages on
   the Locais portal (addresses, hours, service contacts); no meal or per-kilo price, which no page read gives.
-- `armazem_familia`: the same Locais pages, the SMSAN weekly price table and the existing 156 category; registration is
-  the Carta online link, opened and logged into by the citizen; no income rule or document list is stated.
+- `armazem_familia`: the same Locais pages and the SMSAN weekly price table; it points to the existing 156 category and
+  to the Carta online link (its purpose not verified), opened and logged into by the citizen; no income rule or
+  document list is stated. "Consultar Tabela de Preços" routes here only as that bare title.
 - `mesa_solidaria` and `banco_alimentos`: the Banco de Alimentos de Curitiba site and FAQ; the guide never donates,
   pays or registers.
 - `scripts/coverage-report.mjs` gets the same Carta words; contracts regenerated; docs updated.
@@ -32,5 +33,5 @@ in the pull request.
 
 ## Check
 
-`scripts/verify` (check-pack is the known red step); `node scripts/coverage-report.mjs --carta <local copy>`:
+`scripts/verify`; `node scripts/coverage-report.mjs --carta <local copy>`:
 Alimentação generated 50 → 34.

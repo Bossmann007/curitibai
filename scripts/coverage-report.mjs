@@ -120,6 +120,7 @@ export const GUIDE_NEEDS = {
     bare: [["alerta", "defesa", "civil"], ["alertas", "defesa", "civil"]],
   },
   animais_156: { words: [], bare: [["protecao", "animal"]] },
+  armazem_familia: { words: ["armazem"], bare: [["consultar", "tabela", "precos"]] },
 };
 
 /** Words a bare title may have around it (BARE_FILLER in src/tools/cityServiceGuide.ts; a test keeps them equal). */
