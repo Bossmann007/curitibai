@@ -1024,10 +1024,8 @@ changes (owner request, 2026-11-23: monthly and automatic).
   requested ([ADR 0004](adr/0004-user-downloads-for-blocked-hosts.md)); nor the c3sl mirror or its RSYNC route. The
   user saves them in `CURITIBAI_DATA_DIR/clique_economia/` (the daily `..._Dicionario_de_Dados.csv` is skipped);
   `scripts/check-no-catalog` refuses a tracked copy.
-- Licence: CC BY 4.0, linked from the page footer, as `PORTAL_LICENSE_NOTE`; credit SMSAN and the portal, with the
-  portal's notice ([ADR 0017](adr/0017-clique-economia-grocery-prices.md)).
-- Not verified: the real file's separator, encoding and quoting (`;` and `,`, UTF-8 and Latin-1 are read), that
-  `0.00` means "not offered", and stores per file. Tests use synthetic files only.
+- Licence: CC BY 4.0 (page footer, `PORTAL_LICENSE_NOTE`); credit SMSAN and the portal ([ADR 0017](adr/0017-clique-economia-grocery-prices.md)).
+- Not verified: separator, encoding and quoting (`;`/`,`, UTF-8/Latin-1 are read), `0.00` as "not offered".
 
 ### `fuel_prices`: ANP fuel price survey, weekly copy (since 0.106.0)
 

@@ -6,7 +6,6 @@
 # Also fails if git tracks anything inside a folder named events, phones or fuel (the collectors' output,
 # CURITIBAI_DATA_DIR/events/, phones/ and fuel/; fuel/ holds rows of ANP's survey, never committed to main),
 # or an HTML capture (.html, .htm, .mhtml, .har) outside test/fixtures/: real pages of the events site are never committed.
-# Also fails if git tracks a Clique Economia file (*Clique_Economia*.csv, any folder, any letter case): the user's download.
 # The fixture is exempt only as a regular file (mode 100644) whose staged content matches the pinned sha256,
 # and the work-tree file at the fixture path, when present, must match the pinned sha256 too.
 # Usage: scripts/check-no-catalog [repo-dir]   (default: this repo; must be the top of a git checkout)

@@ -1,7 +1,6 @@
 # 0017. Clique Economia prices: a tool that returns rows from a known local file
 
-Status: Accepted (owner approval of the Clique Economia SPEC, 2026-12-08, OpenBot card curitibai-specs-2026-12-08,
-"Aprovar com essas escolhas"). Issue #128, backlog item 3.
+Status: Accepted (Enzo approved the Clique Economia SPEC on 2026-12-08). Issue #128, backlog item 3.
 
 ## Context
 
@@ -9,8 +8,7 @@ Issue #128 ranks Clique Economia (SMSAN grocery prices, CC BY 4.0, a daily CSV o
 markets) third. Its files are on `mid-dadosabertos.curitiba.pr.gov.br`, which robots.txt disallows
 ([ADR 0004](0004-user-downloads-for-blocked-hosts.md)). `local_csv_summary` cannot answer "where is it cheapest": it
 never returns rows, refuses address columns by name and refuses a filter with `group_by`, by design for files that may
-hold personal data ([ADR 0008](0008-local-csv-summary-small-counts.md)). A mode returning rows inside it would break
-the contract that protects the 156 file.
+hold personal data ([ADR 0008](0008-local-csv-summary-small-counts.md)); a row-returning mode would break that contract.
 
 ## Decision
 
@@ -26,13 +24,10 @@ column is a business address; the name-based refusal in `local_csv_summary` stay
 passes the contact-data mask. This is a new tool under [ADR 0005](0005-extend-a-tool-before-adding-one.md) because
 source, guards and answer shape differ.
 
-Where it is written: `src/sources/cliqueEconomia.ts`, `src/tools/groceryPrices.ts`, their tests,
-`scripts/check-no-catalog` (no tracked `*Clique_Economia*.csv`), `docs/sources.md`.
+Where it is written: `src/sources/cliqueEconomia.ts`, `src/tools/groceryPrices.ts`, `scripts/check-no-catalog`.
 
 ## Consequences
 
 - Prices are as fresh as the user's last download; the answer gives each offer's survey date and says so.
-- Not verified with the publisher: that `0.00` means "not offered", the real file's separator and encoding (both `;`
-  and `,`, UTF-8 and Latin-1 are read), and whether one `id_produto` is the same product in every chain.
-- Distance ranking needs a geocoder (a new host and decision). Automated download, including the RSYNC route the portal
-  recommends, is a separate decision; out of scope.
+- Not verified with the publisher: `0.00` as "not offered", the real separator and encoding, one `id_produto` per product.
+- Distance ranking (a geocoder) and automated download (including the portal's RSYNC route) are separate decisions.
