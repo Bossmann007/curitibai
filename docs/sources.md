@@ -2487,6 +2487,33 @@ read and falls back to the Carta step and the Central 156. Used:
   `br.org.curitiba.ici.appcuritiba`. The Lê Digital guide (step 4) asks the citizen to check the seller in the store;
   no store link is given.
 
+Cartão Transporte guide: balance, blocking, QR code (`cartao_transporte`, written 2026-12-09; backlog item
+4 of issue 128). Every URL below was requested once with `curl` (browser User-Agent) on 2026-12-09, or found by web
+search (the search engine's index) when the request was refused:
+
+- `https://sbe.curitiba.pr.gov.br/sbe-web/` (balance step): 200 after a redirect to `/sbe-web/login/login.html`, title
+  "SBE | Sistema de Bilhetagem Eletrônica URBS". Read: login by CPF and password, a sign-up link and password recovery;
+  credits expire one year after purchase (Lei municipal 12.957/2008, art. 26, §3); an internet purchase is released up to
+  72 hours after payment; credits must be loaded at a validator within 60 days. The balance screen is behind the login
+  and was not seen, so the guide says only that the SBE is where to look.
+- `https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/` (step 3, where blocking and QR are looked for): 403 to
+  `curl`, as the URBS site does to non-browser clients; not read. Found by web search with the title "Cartão Transporte -
+  URBS". The older form `/utilidades/cartao-transporte` was also indexed; the `/portal/` form is the one linked.
+- `https://www.curitiba.pr.gov.br/noticias/curitiba-app-traz-inovacoes-na-area-do-transporte-e-facilita-vida-dos-passageiros/82605`
+  (QR step): 403 to `curl`; not read. The index summary says the Curitiba App shows line timetables, suggests routes and
+  tops up transport credits; it says nothing about a QR code or a digital ticket.
+- `https://servicos.curitiba.pr.gov.br/perguntas-frequentes-cartao-transporte/1299` (the Prefeitura's service guide, FAQ
+  for the Cartão Transporte; not linked): 200, but a script page with no text in the HTML; its data come from an API
+  that needs an authentication handshake, which this project did not call. Its index summaries (web search) say: balance
+  and latest credits on the URBS site and in the Curitiba 156 app for a card registered in the SBE with a CPF; a lost
+  or stolen card is blocked by phone 156, in the app or in person at a URBS service point with a photo ID; an anonymous
+  (avulso) card cannot be blocked; a replacement card has a fee.
+
+Not verified, and so not promised by the guide: the balance screen, the blocking channels today, any fee, deadline or
+refund (the search summaries disagree: 48 hours against 5 business days, and some are years old), and whether the
+Cartão Transporte or the Curitiba App has a QR code or digital ticket for boarding: no official page read or found says
+so. The guide's `note` says all of this and `checked_at` is 2026-12-09 with the web-search licence note.
+
 ItiBus guide (`itibus`, since 0.120.0, written 2026-12-09; [ADR 0015](adr/0015-realtime-buses-guide-to-itibus.md)): from
 the owner's research of 2026-12-08 (issues 119, 120 and 121 of this repository). This project requested none of these
 pages, and the URBS site refuses non-browser clients, so the guide's `note` says the ItiBus page was not read here.

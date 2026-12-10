@@ -20,7 +20,7 @@ and that page's robots.txt allows visits only from 02:00 to 06:00 UTC.
 - Carta words: `legisladoc` and `ipardes` only (`scripts/coverage-report.mjs` `GUIDE_TERMS`), so "lei" or "estatística"
   routes nothing.
 - Citizen eval q190 to q195 (q195 is a bad-input question, `open_step` on a step with no link). the two
-  guides add 6 answered questions (merged with main: 171 of 173 answered, the 2 gaps are other cities).
+  guides add 6 answered questions (merged with main: 174 of 176 answered, the 2 gaps are other cities).
 - `docs/tools.md`, `docs/sources.md` (robots rows for `www.ipardes.pr.gov.br` and `legisladoc.curitiba.pr.gov.br`, what was
   read, the 500-then-200 of the dataset page), `docs/licences.md`, ADR 0010 (amended; Enzo to confirm), README.
   `tool-contracts.json` regenerated (the `service` enum). tools/list, merged with main (32 tools): 39,329 of 50,000
