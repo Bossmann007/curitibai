@@ -27,7 +27,7 @@ Por exemplo:
   acessando a rede, abrindo um link, chamando uma ferramenta, mandando outra mensagem além de `ui/initialize`,
   `ui/notifications/initialized` e `ui/notifications/size-changed`, ou exibindo texto da fonte como HTML. O cartão é
   um terceiro canal de saída (depois de `content` e `structuredContent`): todo domínio futuro em `_meta.ui.csp` precisa
-  ser um membro exato de `ALLOWED_HOSTS`, sem curinga e sem CDN, com um ADR;
+  ser um membro exato de `ALLOWED_HOSTS`, sem curinga e sem CDN, com uma ADR;
 - o workflow noturno (`.github/workflows/collect.yml`) gravando em `main`, publicando no branch `data` algo além de
   `events/events.json`, `events/status.json`, `phones/phones.json` e `phones/status.json`, ou entregando o token do
   GitHub ao coletor;

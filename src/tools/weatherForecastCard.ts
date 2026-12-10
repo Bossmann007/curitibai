@@ -1,8 +1,4 @@
 /**
- * The weather_forecast MCP Apps card is a third output channel (after content and structuredContent). It has no
- * network: the CSP below allows no fetch, image, frame or form, and the tool declares no `_meta.ui.csp`. Any future
- * `_meta.ui.csp` domain must be an exact member of ALLOWED_HOSTS in src/config.ts (no wildcard, no CDN), with an ADR.
- *
  * postMessage targetOrigin is "*": the View runs inside the host's sandbox proxy, whose origin the View cannot know,
  * and the spec gives no target origin for Views. The card only sends its own handshake and its size, never data.
  * Incoming messages are accepted only from window.parent.
