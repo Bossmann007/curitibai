@@ -37,6 +37,8 @@ export const GUIDE_TERMS = {
   vale_creche: [["vale", "creche"]],
   ouvidoria: [["ouvidoria", "cgm"], ["ouvidoria", "controladoria"], ["ouvidoria", "geral", "municipio"], ["curitiba", "ouve"]],
   itibus: [["itibus"]],
+  legisladoc: [["legisladoc"]],
+  ipardes: [["ipardes"]],
   emprega_curitiba: [["emprega", "curitiba"]],
   frequencia_escolar: [["frequencia", "escolar"]],
   alvara_pj: [["alvara", "pessoas", "juridicas"]],
