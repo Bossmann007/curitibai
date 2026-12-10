@@ -1092,6 +1092,111 @@ describe("PROCEC guides for Alvarás e Licenças (written 2026-12-09)", () => {
   });
 });
 
+describe("ISS guide: the service provider's DAM and payment", () => {
+  const SITE = "https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx";
+  const QUICK_GUIDE = "https://mid.curitiba.pr.gov.br/2025/00461106.pdf";
+  async function iss(openStep?: number, catalog: typeof CATALOG | null = null) {
+    const res = await cityServiceGuideResult("iss", openStep, catalog, { elicitUrl: async () => "accept" });
+    if (!res.ok) throw new Error(res.message);
+    return cityServiceGuideOutput.parse(res.payload);
+  }
+
+  it("is listed right after iptu in the service enum", () => {
+    expect(GUIDE_IDS.indexOf("iss")).toBe(GUIDE_IDS.indexOf("iptu") + 1);
+  });
+
+  it("links only the official quick guide and the ISS Curitiba login page, each as a consent step", async () => {
+    const o = await iss();
+    const links = allSteps(o).filter((s) => s.url !== null);
+    expect(links.map((s) => s.url)).toEqual([QUICK_GUIDE, SITE]);
+    for (const s of links) expect(s).toMatchObject({ needs_consent: true, link_source: "official_allowlist" });
+    expect(links.map((s) => s.url_host)).toEqual(["mid.curitiba.pr.gov.br", "isscuritiba.curitiba.pr.gov.br"]);
+  });
+
+  it("has the citizen type the ISS Curitiba login and the DAM period on the site, never in the conversation", async () => {
+    const o = await iss();
+    const typed = allSteps(o).flatMap((s) => s.citizen_types_on_site).join(" | ");
+    expect(typed).toMatch(/usuário e senha do ISS Curitiba/);
+    expect(typed).toMatch(/ano do exercício e mês/);
+    expect(typed).toMatch(/Inscrição Municipal/);
+    expect(allSteps(o).some((s) => /e-Cidadão/.test(s.consent ?? ""))).toBe(false);
+    expect(allSteps(o)[0]).toMatchObject({ needs_consent: false, url: null });
+    expect(allSteps(o)[0]!.action).toMatch(/Não peça nesta conversa/);
+  });
+
+  it("has its own pay step with PIX only if the DAM brings it, and the assistant never types PIX codes, card or bank data", async () => {
+    const o = await iss();
+    const pay = allSteps(o).at(-1)!;
+    expect(pay).toMatchObject({ needs_consent: true, url: null, citizen_types_on_site: ["dados de pagamento, só no banco"] });
+    expect(pay.consent).toMatch(/se o DAM trouxer PIX, também por PIX/);
+    expect(pay.consent).not.toMatch(/no banco, no app do banco ou por PIX/);
+    expect(pay.consent).toMatch(/O assistente nunca digita dados de cartão, senha de banco ou código PIX/);
+  });
+
+  it("does not promise a PIX code on the DAM, which no official page read says, and does not state due dates or discounts", async () => {
+    const o = await iss();
+    const text = [o.data.what, o.note, ...allSteps(o).map((s) => `${s.action} ${s.consent ?? ""}`)].join(" ");
+    expect(o.note).toMatch(/PIX/);
+    expect(o.note).toMatch(/not (confirmed|verified)/i);
+    expect(text).toMatch(/se o DAM (trouxer|tiver)/i);
+    expect(text).not.toMatch(/\d{1,2}\s?%|dia \d{1,2}\b/);
+    expect(o.note).toMatch(/Curitiba App/);
+    expect(o.note).toMatch(/ISS fixo/i);
+  });
+
+  it("tells the citizen to pay only a DAM issued in ISS Curitiba itself", async () => {
+    const o = await iss();
+    const text = allSteps(o).map((s) => s.action).join(" ");
+    expect(text).toMatch(/só um DAM emitido/);
+    expect(text).toMatch(/mensagem|e-mail|WhatsApp/);
+  });
+
+  it("open_step returns the ISS Curitiba link only when the user accepts and none when they decline", async () => {
+    const accepted = await iss(3);
+    expect(accepted.data.open_step).toMatchObject({ step: 3, result: "accepted", url: SITE });
+    const res = await cityServiceGuideResult("iss", 3, null, { elicitUrl: async () => "decline" });
+    if (!res.ok) throw new Error(res.message);
+    const declined = cityServiceGuideOutput.parse(res.payload);
+    expect(declined.data.open_step).toMatchObject({ result: "declined" });
+    expect(JSON.stringify(declined.data.open_step)).not.toContain("isscuritiba");
+  });
+
+  it("bad input: a step with no link, an out-of-range step and an unknown service give no link", async () => {
+    const noLink = await cityServiceGuideResult("iss", 1, null, { elicitUrl: async () => "accept" });
+    expect(noLink.ok).toBe(false);
+    const far = await cityServiceGuideResult("iss", 10, null, { elicitUrl: async () => "accept" });
+    expect(far.ok).toBe(false);
+    const client = await connectClient();
+    const bad = await client.callTool({ name: "city_service_guide", arguments: { service: "iss_pix" } });
+    expect(bad.isError).toBe(true);
+    const both = await client.callTool({ name: "city_service_guide", arguments: { service: "iss", carta_id: 1 } });
+    expect(errorOf(both)).toMatchObject({ error: "invalid_argument" });
+  });
+
+  it("is written from the official PDFs read on 2026-12-09, in this project's words", async () => {
+    const o = await iss();
+    expect(o.checked_at).toBe("2026-12-09");
+    expect(o.license_note).not.toMatch(/web search/);
+    expect(o.license_note).toMatch(/Unofficial; not affiliated/);
+    expect(o.license_note).toMatch(/00461106/);
+  });
+
+  it("Carta words are narrow: the DAM-issuing ISS title routes here, the other ISS titles and unrelated ones do not", () => {
+    expect(handWrittenFor("ISS - Declaração Serviços Tomados/Emissão DAM")).toBe("iss");
+    expect(handWrittenFor("ISS - Respostas a Dúvidas Frequentes")).toBeUndefined();
+    expect(handWrittenFor("ISS Curitiba - Acesso ao Sistema / Emissão da Nota Curitibana (NFS-e)")).toBeUndefined();
+    expect(handWrittenFor("ISS sem inscrição municipal para empresas")).toBeUndefined();
+    expect(handWrittenFor("IPTU sintético: emissão da guia DAM")).toBe("iptu");
+    expect(handWrittenFor("Emissão de DAM do alvará sintético")).toBeUndefined();
+  });
+
+  it("with a Carta copy that has no ISS service the guide still works and says there is no match", async () => {
+    const o = await iss(undefined, CATALOG);
+    expect(o.data.carta.status).toBe("no_match");
+    expect(allSteps(o).filter((s) => s.url !== null)).toHaveLength(2);
+  });
+});
+
 describe("Cartão Transporte guide: balance, blocking, QR", () => {
   const URBS_PAGE = "https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/";
   const SBE = "https://sbe.curitiba.pr.gov.br/sbe-web/";
