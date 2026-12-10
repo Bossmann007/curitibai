@@ -99,6 +99,7 @@ export interface ToolDef<I extends z.ZodRawShape, O extends z.ZodType> {
   handler: (args: z.infer<z.ZodObject<I>>, ctx?: ToolContext) => Promise<CallToolResult>;
   /** Overrides on top of READ_ONLY (e.g. openWorldHint: false for a tool with no network). */
   annotations?: Partial<ToolAnnotations>;
+  _meta?: Record<string, unknown>;
 }
 
 export function ok<T extends object>(payload: T): CallToolResult {

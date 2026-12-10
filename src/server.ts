@@ -8,6 +8,7 @@ import { tools } from "./tools/index.js";
 import { REMOTE_DATA_INVALID, remoteDataSetting } from "./sources/publishedData.js";
 import { READ_ONLY, type ElicitUrlAnswer, type ToolContext } from "./tools/common.js";
 import { VERSION } from "./config.js";
+import { WEATHER_CARD_HTML, WEATHER_CARD_MIME, WEATHER_CARD_URI } from "./tools/weatherForecastCard.js";
 import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
 import type { ServerNotification, ServerRequest } from "@modelcontextprotocol/sdk/types.js";
 
@@ -59,11 +60,18 @@ export function createServer(): McpServer {
         inputSchema: tool.inputSchema,
         outputSchema: tool.outputSchema,
         annotations: { ...READ_ONLY, ...tool.annotations, title: tool.title },
+        ...(tool._meta ? { _meta: tool._meta } : {}),
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each tool's handler is typed against its own schema
       ((args: any, extra: RequestHandlerExtra<ServerRequest, ServerNotification>) => tool.handler(args, toolContext(server, extra))) as any,
     );
   }
+  server.registerResource(
+    "weather_forecast_card",
+    WEATHER_CARD_URI,
+    { title: "Weather forecast card", description: "MCP Apps view for weather_forecast results.", mimeType: WEATHER_CARD_MIME },
+    async () => ({ contents: [{ uri: WEATHER_CARD_URI, mimeType: WEATHER_CARD_MIME, text: WEATHER_CARD_HTML }] }),
+  );
   return server;
 }
 
