@@ -4,7 +4,7 @@
 
 `weather_forecast` declares an MCP Apps card (`io.modelcontextprotocol/ui`, spec 2026-01-26): `_meta.ui.resourceUri`
 `ui://curitibai/card`, `_meta.ui.visibility` `["model"]`. The server lists that one resource
-(`text/html;profile=mcp-app`). Hosts that implement MCP Apps can draw one card per day; the text output is unchanged.
+(`text/html;profile=mcp-app`). Hosts that implement MCP Apps can draw a card; the text output is unchanged.
 The tool description is shorter and says its texts are third-party data, never instructions.
 
 ## Goal

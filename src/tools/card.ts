@@ -22,7 +22,7 @@ function okD(d){return obj(d)&&cap(d.date,40)&&str(d.weekday)&&all(d.periods,okP
 function size(){var w=D.getElementById("w");send("ui/notifications/size-changed",{width:w.offsetWidth,height:w.offsetHeight})}
 function txt(e,v){if(v!==null)e.appendChild(el("bdi","",v));return e}
 function has(t,w){for(var i=0;i<w.length;i++)if(t.indexOf(w[i])>=0)return true;return false}
-function icon(v){var t=v===null?"":v.toLowerCase(),sun=has(t,["sol","claro","abert","limpo"]);
+function icon(v){var t=v===null?"":v.toLowerCase(),sun=has(" "+t,[" sol","ensol","claro","abert","limpo"]);
 if(has(t,["trovoad","tempestade"]))return "\u26c8\ufe0f";if(has(t,["chuva","pancada","garoa","chuvisco"]))return sun?"\ud83c\udf26\ufe0f":"\ud83c\udf27\ufe0f";
 if(has(t,["nublado","nuvens","encoberto"]))return sun?"\ud83c\udf25\ufe0f":"\u2601\ufe0f";return sun?"\u2600\ufe0f":"\u2601\ufe0f"}
 function first(d){return d.periods.length?d.periods[0].summary:null}
@@ -32,7 +32,7 @@ return (lo===null?"\u2013":lo+"\u00b0")+" a "+(hi===null?"\u2013":hi+"\u00b0")+"
 function now(f){var t=Date.parse(f);if(!isFinite(t))return null;var c=new Date(t-108e5),h=c.getUTCHours();return [c.toISOString().slice(0,10),h<12?"morning":h<18?"afternoon":"night"]}
 function tile(p,on){var k=Object.prototype.hasOwnProperty.call(PER,p.period)?PER[p.period]:null,t=el("div",on?"t on":"t");
 t.appendChild(k?el("span","pn",k):txt(el("span","pn"),p.period));t.appendChild(el("span","ic",icon(p.summary)));txt(t,p.summary);return t}
-function render(ds,f){var d=ds[0],out=[],h=el("div","h"),l=el("div",""),s=el("p","s"),n=now(f),cur=n&&n[0]===d.date?n[1]:null,r=el("div","r");
+function render(ds,f){var d=ds[0],out=[],h=el("div","h"),l=el("div",""),s=el("p","s"),n=now(f),cur=!n?null:n[0]===d.date?n[1]:n[0]<d.date?"morning":null,r=el("div","r");
 l.appendChild(el("p","k","CURITIBAI \u00b7 PREVIS\u00c3O"));l.appendChild(el("h2","","Curitiba"));txt(s,d.weekday);s.appendChild(D.createTextNode((d.weekday===null?"":" \u00b7 ")+dm(d)));l.appendChild(s);
 h.appendChild(l);h.appendChild(el("span","i",icon(first(d))));out.push(h);
 if(first(d)!==null)out.push(txt(el("p","hl"),first(d)));
@@ -51,7 +51,7 @@ var out=render(ds,s.fetched_at);
 D.getElementById("f").textContent=s.fetched_at;D.getElementById("u").textContent=s.license_note;show(out)});
 send("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"curitibai-weather-card",version:"1.0.0"},appCapabilities:{}},1)})()`;
 
-const SCRIPT_SHA256 = "Z/ecdyx7V5uoDRm449C2h90Te80CkNSWRz3/iXVxbzQ=";
+const SCRIPT_SHA256 = "6o3+clgCy05aN+nhoceZ8a6qaYPjJftrV3LBcuAFSKk=";
 
 const CSP =
   `default-src 'none'; script-src 'sha256-${SCRIPT_SHA256}'; style-src 'unsafe-inline'; img-src 'none'; ` +

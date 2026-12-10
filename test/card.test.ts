@@ -8,11 +8,11 @@ import { connectClient, inmetRoutes, stubFetch } from "./helpers.js";
 type R = Record<string, unknown>;
 type Forecast = { fetched_at: string; source_url: string; data: { days: R[] } };
 const sha256 = (s: string, enc: "hex" | "base64" = "hex") => createHash("sha256").update(s, "utf8").digest(enc);
-const CARD_SHA256 = "dbf7e7f939a07f5c9498bdba7185ba6980ad88452acbf7fe69096d6edc8e0852";
+const CARD_SHA256 = "575e9384143c354a43ed5b5747c0ac66a863d3c3f23f635cb5a14e9ce557bd39";
 const CARD_TOOLS = ["weather_forecast"];
 const RENDERED_SHA256: Record<number, string> = {
-  3: "343cf65e45bff94bc5a99ed494cfe24645f46b85a0be4a5e038ae51cddec1986",
-  5: "e77e2aaa0094deb1efc8733d2c366eccd8fb871d2cfdfc67f4f4857669f44b55",
+  3: "7c5cdb39a482f772e8f861676252052af276411a9837a9a9854f89c573afb0c4",
+  5: "ab77a0071bc4d9152ec928cd005dcefd2ea284a812e21d77caf38c289292b244",
 };
 const TEXT_OUTPUT_SHA256_V0_128_0: Record<number, string> = {
   3: "af405fdbbc4a5e7220b84483d99ceea23c9cec92200aaa8c92f08d826551cb76",
@@ -214,8 +214,28 @@ describe("weather_forecast card: script under a DOM stub (R5, R7, R9, R10, R15)"
     expect(on("2030-02-01T14:59:00.000Z")).toEqual(["MANHÃ"]);
     expect(on("2030-02-01T15:00:00.000Z")).toEqual(["TARDE"]);
     expect(on("2030-02-01T23:30:00.000Z")).toEqual(["NOITE"]);
-    expect(on("2030-02-01T02:00:00.000Z")).toEqual([]);
+    expect(on("2030-02-01T02:00:00.000Z")).toEqual(["MANHÃ"]);
+    expect(on("2030-02-02T12:00:00.000Z")).toEqual([]);
     expect(on("not a date")).toEqual([]);
+  });
+
+  it("the icon comes from whole fixed words in the summary", async () => {
+    const res = await forecastResult(3);
+    const icon = (summary: string) => {
+      const sc = JSON.parse(JSON.stringify(res.structuredContent)) as Forecast;
+      (sc.data.days[0]!.periods as R[])[0]!.summary = summary;
+      const card = readyCard();
+      card.deliver(toolResult({ ...res, structuredContent: sc }));
+      let got = "";
+      walk(card.root, (n) => void (n.className === "i" && (got = textOf(n))));
+      return got;
+    };
+    expect(icon("Nublado com pancadas de chuva isoladas")).toBe("\ud83c\udf27\ufe0f");
+    expect(icon("Chuva com aberturas de sol")).toBe("\ud83c\udf26\ufe0f");
+    expect(icon("Sol entre nuvens")).toBe("\ud83c\udf25\ufe0f");
+    expect(icon("Muitas nuvens")).toBe("\u2601\ufe0f");
+    expect(icon("Ensolarado")).toBe("\u2600\ufe0f");
+    expect(icon("Trovoadas isoladas")).toBe("\u26c8\ufe0f");
   });
 
   it("R5/R6/R15: hostile texts stay text, unchanged; icons, classes and tags only from the fixed sets", () => {
@@ -312,10 +332,11 @@ describe("weather_forecast card: script under a DOM stub (R5, R7, R9, R10, R15)"
 describe("weather_forecast card: one shared View (layout by data shape)", () => {
   it.each([3, 5])("the forecast layout renders days=%i exactly as pinned (tags, classes, texts)", async (days) => {
     const card = readyCard();
-    card.deliver(toolResult(await forecastResult(days)));
-    const fetchedAt = textOf(card.byId.f!);
+    const res = await forecastResult(days);
+    const fetchedAt = "2030-02-01T15:00:00.000Z";
+    card.deliver(toolResult({ ...res, structuredContent: { ...(res.structuredContent as R), fetched_at: fetchedAt } }));
     const lines: string[] = [];
-    const ser = (n: StubNode, depth: number): void => { lines.push(`${depth}|${n.tag}|${n.className}|${n.text === null ? "" : n.text.replaceAll(fetchedAt, "<fetched_at>")}`); n.kids.forEach((k) => ser(k, depth + 1)); };
+    const ser = (n: StubNode, depth: number): void => { lines.push(`${depth}|${n.tag}|${n.className}|${n.text === null ? "" : n.text.replaceAll(fetchedAt, "<at>").replaceAll((res.structuredContent as Forecast).fetched_at, "<fetched_at>")}`); n.kids.forEach((k) => ser(k, depth + 1)); };
     ser(card.html, 0);
     expect(sha256(lines.join("\n"))).toBe(RENDERED_SHA256[days]);
   });
