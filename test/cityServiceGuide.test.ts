@@ -1056,7 +1056,11 @@ describe("PROCEC guides for Alvarás e Licenças (written 2026-12-09)", () => {
     const o = await guide(id);
     const pay = allSteps(o).filter((s) => /^Pagar/.test(s.action));
     expect(pay).toHaveLength(fee ? 1 : 0);
-    for (const s of pay) expect(s.consent).toMatch(/nunca digita dados de cartão/);
+    for (const s of pay) {
+      expect(s.consent).toMatch(/nunca digita dados de cartão/);
+      expect(s.consent).toMatch(/por PIX só se a guia trouxer/);
+      expect(s.consent).not.toMatch(/ou por PIX/);
+    }
     expect([o.data.what, ...allSteps(o).map((s) => s.action)].join(" ")).not.toMatch(/R\$|\breais\b/);
   });
 
@@ -1072,6 +1076,10 @@ describe("PROCEC guides for Alvarás e Licenças (written 2026-12-09)", () => {
   it("says when a Carta service was matched by name", async () => {
     expect((await guide("calcada")).note).toMatch(/Matched by name/);
     expect((await guide("alvara_pj")).note).not.toMatch(/Matched by name/);
+    const byName = (o: Output) => allSteps(o).filter((s) => /achado pelo nome do serviço na Carta; confira se é o seu caso/.test(s.action)).map((s) => s.url);
+    expect(byName(await guide("guarita"))).toEqual(["https://procec.curitiba.pr.gov.br/Home/Index/7627"]);
+    expect(byName(await guide("comercio_ambulante"))).toHaveLength(1);
+    expect(byName(await guide("alvara_pj"))).toEqual([]);
   });
 
   it("titles of other services keep the generated guide", () => {

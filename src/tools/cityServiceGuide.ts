@@ -221,7 +221,7 @@ interface ProcecGuide {
   what: string;
   carta: string[][];
   notFor?: string[];
-  subjects: [number, string, string?][];
+  subjects: [number, string, string?, "byName"?][];
   documents: string;
   fee?: string;
   contact?: [string, boolean];
@@ -250,8 +250,10 @@ const procecGuide = (p: ProcecGuide): GuideDef => ({
   steps: [
     FIRST_STEP,
     CARTA_PAGE,
-    ...p.subjects.map(([code, subject, when]) => ({
-      action: `${when === undefined ? "" : `${when}: `}Abrir no PROCEC (Processo Eletrônico de Curitiba) o assunto "${subject}" e ler ali os documentos pedidos.`,
+    ...p.subjects.map(([code, subject, when, byName]) => ({
+      action:
+        `${when === undefined ? "" : `${when}: `}Abrir no PROCEC (Processo Eletrônico de Curitiba) o assunto "${subject}" ` +
+        `${byName === undefined ? "" : "(assunto achado pelo nome do serviço na Carta; confira se é o seu caso) "}e ler ali os documentos pedidos.`,
       consent: "Abrir procec.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
       link: { fixed: procecSubjectUrl(code) },
     })),
@@ -269,7 +271,15 @@ const procecGuide = (p: ProcecGuide): GuideDef => ({
       action: "Enviar o pedido e anotar o número do protocolo.",
       consent: "Enviar o pedido à Prefeitura pelo PROCEC. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
     },
-    ...(p.fee === undefined ? [] : [{ ...PAY, action: p.fee }]),
+    ...(p.fee === undefined
+      ? []
+      : [{
+          action: p.fee,
+          consent:
+            "O cidadão paga a guia por conta própria, pelos meios que a guia indicar (por PIX só se a guia trouxer). O " +
+            "assistente nunca digita dados de cartão, senha de banco ou código PIX.",
+          types: ["dados de pagamento, só no banco ou no meio que a guia indicar"],
+        }]),
     {
       action: "Acompanhar o protocolo no próprio PROCEC (\"Meus Protocolos\") e responder ali ao que a Prefeitura pedir. Não prometa prazo nem resultado.",
       consent: "O cidadão acompanha e responde no PROCEC, com o login dele. Só envia algo se confirmar.",
@@ -878,8 +888,8 @@ export const GUIDES = {
       "definitiva e/ou drenagem pluvial implantada.",
     carta: [["licenca", "calcada", "meio", "fio"]],
     subjects: [
-      [6598, "Licença para construção de calçada", "Para a calçada"],
-      [6599, "Licença para guia rebaixada", "Para rebaixar o meio-fio"],
+      [6598, "Licença para construção de calçada", "Para a calçada", "byName"],
+      [6599, "Licença para guia rebaixada", "Para rebaixar o meio-fio", "byName"],
     ],
     documents:
       "endereço e indicação fiscal do imóvel; para a calçada, a largura e uma foto atual de toda a área (não do Google " +
@@ -897,8 +907,8 @@ export const GUIDES = {
     carta: [["mesas", "cadeiras"]],
     notFor: ["galerias"],
     subjects: [
-      [6664, "Mesas e cadeiras - instalação em logradouro público", "Primeira licença"],
-      [6674, "Mesas e cadeiras - renovação de licença em logradouro público", "Renovação"],
+      [6664, "Mesas e cadeiras - instalação em logradouro público", "Primeira licença", "byName"],
+      [6674, "Mesas e cadeiras - renovação de licença em logradouro público", "Renovação", "byName"],
     ],
     documents:
       "endereço e indicação fiscal; alvará de funcionamento (na primeira licença, ou certificado de MEI); na primeira " +
@@ -912,7 +922,7 @@ export const GUIDES = {
     title: "Remanso de calçada (recuo para estacionar ou embarcar): licença no PROCEC",
     what: "Intervenção na calçada para estacionar ou para embarque e desembarque de passageiros; segundo a página do PROCEC, a obra é paga pelo interessado.",
     carta: [["remanso"]],
-    subjects: [[6662, "Remanso SMU"]],
+    subjects: [[6662, "Remanso SMU", undefined, "byName"]],
     documents:
       "endereço e indicação fiscal; conforme o caso, anuência do síndico com a ata de eleição, certidão simplificada da " +
       "Junta Comercial ou certidão de breve relato; o projeto em PDF, no modelo da página; ART, RRT ou TRT quitada do " +
@@ -925,7 +935,7 @@ export const GUIDES = {
     title: "Bloqueio parcial em via pública: licença no PROCEC",
     what: "Implantar um bloqueio parcial em via pública. Segundo a página do PROCEC, o pedido leva abaixo-assinado de metade mais um dos moradores da quadra.",
     carta: [["bloqueio", "parcial"]],
-    subjects: [[6996, "Implantação de bloqueio parcial em via pública"]],
+    subjects: [[6996, "Implantação de bloqueio parcial em via pública", undefined, "byName"]],
     documents:
       "endereço e indicação fiscal; abaixo-assinado de 50% + 1 dos moradores da quadra; exposição dos motivos; conforme o " +
       "caso, anuência do síndico, certidão da Junta Comercial ou de breve relato; projeto em PDF; ART, RRT ou TRT quitada.",
@@ -941,7 +951,7 @@ export const GUIDES = {
       "Segurança (Conseg) ou uma empresa de segurança licenciada no Município; uma guarita por face de quadra.",
     carta: [["guarita"], ["guaritas"]],
     subjects: [
-      [7627, "Licença para instalação de guaritas de segurança", "Primeira licença"],
+      [7627, "Licença para instalação de guaritas de segurança", "Primeira licença", "byName"],
       [7628, "Renovação de licença para guaritas de segurança", "Renovação"],
     ],
     documents:
@@ -960,7 +970,7 @@ export const GUIDES = {
       "Segurança Alimentar e Nutricional.",
     carta: [["licenca", "comercio", "ambulante"], ["autorizacao", "vendedor", "ambulante"]],
     notFor: ["transferencia"],
-    subjects: [[6745, "Autorização para vendedor ambulante"]],
+    subjects: [[6745, "Autorização para vendedor ambulante", undefined, "byName"]],
     login: "Entrar no PROCEC com a conta e-Cidadão do próprio interessado: a página pede o login dele.",
     documents:
       "documento com foto e dados do requerente; as informações socioeconômicas que a página lista; o endereço do ponto; " +

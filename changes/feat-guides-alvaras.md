@@ -10,7 +10,8 @@ the citizen to open. No network call is added. 31 tools.
 - `src/tools/cityServiceGuide.ts`: `procecGuide` builds `alvara_pj`, `alvara_autonomo`, `taxas_alvara`, `calcada`,
   `mesas_cadeiras`, `remanso`, `bloqueio_parcial`, `guarita`, `comercio_ambulante`: open the PROCEC subject
   (`/Home/Index/<code>`), e-Cidadão login, fill in and attach (the page's documents, summarized), send only on
-  confirmation, follow up in PROCEC; a payment step only where the page names a fee, no amount. `checked_at`
+  confirmation, follow up in PROCEC; a payment step only where the page names a fee, no amount, with its own
+  consent (PIX only if the guia has it). A subject found by the Carta service's name says so in its open step. `checked_at`
   2026-12-09; the note says the screens after login were not seen and when a service was matched by name. `notFor`:
   `galerias` (Plano Massa), `transferencia` (ambulante).
 - `scripts/coverage-report.mjs` mirrors the new words; `test/fixtures/tool-contracts.json` regenerated. tools/list:
