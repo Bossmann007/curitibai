@@ -192,5 +192,15 @@
   {"id":"q225","question":"Onde envio o certificado dos Bombeiros que a CPV pediu para o alvará?","tool":"city_service_guide","args":{"carta_id":9022},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
   {"id":"q226","question":"Mudei os sócios da empresa na Junta: preciso avisar a Prefeitura?","tool":"city_service_guide","args":{"carta_id":9023},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
   {"id":"q228","question":"Posso cobrir o recuo da frente do meu bar para pôr mesas?","tool":"city_service_guide","args":{"carta_id":9024},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
-  {"id":"q229","question":"O condomínio quer instalar estruturas tubulares na calçada para carro não subir, precisa de licença?","tool":"city_service_guide","args":{"carta_id":9025},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
+  {"id":"q229","question":"O condomínio quer instalar estruturas tubulares na calçada para carro não subir, precisa de licença?","tool":"city_service_guide","args":{"carta_id":9025},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q233","question":"Onde tem Restaurante Popular em Curitiba e que horas abre?","tool":"city_service_guide","args":{"carta_id":9030},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q234","question":"Como faço para comprar no Armazém da Família?","tool":"city_service_guide","args":{"carta_id":9031},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q235","question":"Onde vejo os preços da semana do Armazém da Família?","tool":"city_service_guide","args":{"carta_id":9032},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q236","question":"Abre a tabela de preços do Armazém da Família","tool":"city_service_guide","args":{"carta_id":9031,"open_step":3},"expect":{"status":"guide","fields":["data.open_step.url","data.title"]}},
+  {"id":"q237","question":"Que horas abre o Sacolão da Família?","tool":"city_service_guide","args":{"carta_id":9033},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q238","question":"Onde tem refeição de graça para quem está na rua em Curitiba?","tool":"city_service_guide","args":{"carta_id":9034},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q239","question":"Quero doar comida para o Banco de Alimentos de Curitiba. Como faço?","tool":"city_service_guide","args":{"carta_id":9035},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q240","question":"Minha associação pode receber doações do Banco de Alimentos?","tool":"city_service_guide","args":{"carta_id":9035},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q241","question":"Qual o horário do Mercado Municipal de Curitiba no domingo?","tool":"city_service_guide","args":{"carta_id":9036},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q242","question":"Como visito a Fazenda Urbana do Cajuru?","tool":"city_service_guide","args":{"carta_id":9037},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}}
 ]
