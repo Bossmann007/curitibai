@@ -2228,13 +2228,14 @@ export async function cityServiceGuideResult(
   const loaded = guides !== null && Object.hasOwn(guides, id) ? { ...guides[id]!, title, carta, notFor, needs } : null;
   if (loaded !== null) return guideResult(id, loaded, openStep, catalog, ctx, notePrefix, requested);
   const unavailable = `Hand-written guide "${id}" unavailable (guides/guides.json: remote reading off, or not read or not valid). `;
-  const found = requested !== undefined ? [requested] : catalog === null || catalog instanceof Error ? [] : matchCarta(catalog, stub);
+  const noCarta = catalog === null || catalog instanceof Error;
+  const found = requested !== undefined ? [requested] : noCarta ? [] : matchCarta(catalog, stub);
   if (openStep === undefined && found.length === 1) return cartaGuideResult(found[0]!.id, undefined, catalog, ctx, unavailable);
   const page = found.length === 1 ? allowedUrl(found[0]!.official_url) : null;
   const channel =
-    `O cidadão pode pedir ${CHANNEL_156}: ${OPEN_156_URL}` +
-    (page === null ? `; serviços da Prefeitura: ${CITY_SERVICES_SOURCE_URL}. ` : `; página oficial deste serviço: ${page}. `);
-  const retry = catalog === null || catalog instanceof Error ? "" : "Call without open_step, or give the carta_id of one service (city_services_search).";
+    `The citizen can ask the Central 156, on its site or by phone 156 (24 hours, every day, holidays included, per the Central 156 site): ${OPEN_156_URL}` +
+    (page === null ? `; the Prefeitura's services: ${CITY_SERVICES_SOURCE_URL}. ` : `; this service's official page: ${page}. `);
+  const retry = noCarta ? "" : "Call without open_step, or give the carta_id of one service (city_services_search).";
   return { ok: false, error: "source_unavailable", message: `${unavailable}${channel}${retry}` };
 }
 

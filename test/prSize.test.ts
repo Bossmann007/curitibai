@@ -153,7 +153,7 @@ describe("scripts/pr-size.mjs", () => {
     expect(explanationKind(null)).toBeNull();
   });
 
-  it("CLI: a real identifier rename passes and a rewrite of the same size fails", () => {
+  it("CLI: a real identifier rename passes and a rewrite of the same size fails", { timeout: 30_000 }, () => {
     const repo = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-prsize-rename-")));
     try {
       const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_"))), GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" };

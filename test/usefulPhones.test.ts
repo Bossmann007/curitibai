@@ -164,4 +164,19 @@ describe("useful_phones with no phones file and no published copy", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("fetch failed"))));
     expect(await samu()).toMatchObject({ error: "source_unavailable", message: expect.stringMatching(LEAD) });
   });
+
+  it("a refused, limited or invalid published copy: the emergency numbers come first", async () => {
+    // 403 last: the host gate remembers a refusal for 10 minutes.
+    const answers: [Response, string][] = [
+      [new Response("", { status: 429 }), "rate_limited"],
+      [new Response("{not json", { status: 200 }), "invalid_data"],
+      [new Response("{}", { status: 200 }), "invalid_data"],
+      [new Response("", { status: 403 }), "source_unavailable"],
+    ];
+    for (const [res, error] of answers) {
+      clearPublishedState();
+      vi.stubGlobal("fetch", vi.fn(async () => res));
+      expect(await samu()).toMatchObject({ error, message: expect.stringMatching(LEAD) });
+    }
+  });
 });

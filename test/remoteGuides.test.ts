@@ -154,7 +154,7 @@ describe(`city_service_guide tool with ${REMOTE_DATA_ENV} off and no data folder
     for (const args of [{ service: "agenda_online" }, { service: "agenda_online", open_step: 2 }]) {
       const err = await call(args);
       expect(err.error).toBe("source_unavailable");
-      expect(err.message).toMatch(/telefone 156 \(24 horas/);
+      expect(err.message).toMatch(/phone 156 \(24 hours/);
       expect(err.message).not.toMatch(/city_services_search/);
       const urls = err.message.match(/https:\/\/\S+?(?=[\s,;)]|\.?$|\. )/g) ?? [];
       expect(urls.length).toBeGreaterThan(0);
