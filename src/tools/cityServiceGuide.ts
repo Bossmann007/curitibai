@@ -234,6 +234,84 @@ const SEND_156_REQUEST: StepDef = {
   consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
 };
 
+export const GUIDES_PROCEC_CHECKED_AT = "2026-12-09";
+const procecSubjectUrl = (code: number) => `https://procec.curitiba.pr.gov.br/Home/Index/${code}`;
+
+interface ProcecGuide {
+  id: string;
+  title: string;
+  what: string;
+  carta: string[][];
+  notFor?: string[];
+  subjects: [number, string, string?, "byName"?][];
+  documents: string;
+  fee?: string;
+  contact?: [string, boolean];
+  byName?: string;
+  login?: string;
+}
+
+const procecGuide = (p: ProcecGuide): GuideDef => ({
+  title: p.title,
+  what: p.what,
+  carta: p.carta,
+  ...(p.notFor === undefined ? {} : { notFor: p.notFor }),
+  fromDocument: {
+    checkedAt: GUIDES_PROCEC_CHECKED_AT,
+    licenseNote:
+      `Guide written by this project on ${GUIDES_PROCEC_CHECKED_AT} from the public detail of the PROCEC subject it ` +
+      "links (procec.curitiba.pr.gov.br, the text shown before login), in this project's own words. Carta links come " +
+      "from your local copy of the Prefeitura's Carta de Serviços. ",
+  },
+  note:
+    `Guide note (${p.id}): written from PROCEC subject ${p.subjects.map((s) => s[0]).join(" and ")} as read on ` +
+    `${GUIDES_PROCEC_CHECKED_AT}. The screens after the e-Cidadão login were not seen here, so the fill-in, send and ` +
+    "follow-up steps are generic; documents and rules may change: follow what the PROCEC page says. " +
+    (p.byName === undefined ? "" : `Matched by name, not by a code in its Carta link: ${p.byName}. `) +
+    "If a link fails, open procec.curitiba.pr.gov.br and pick the subject, or use the Central 156 (phone 156). ",
+  steps: [
+    FIRST_STEP,
+    CARTA_PAGE,
+    ...p.subjects.map(([code, subject, when, byName]) => ({
+      action:
+        `${when === undefined ? "" : `${when}: `}Abrir no PROCEC (Processo Eletrônico de Curitiba) o assunto "${subject}" ` +
+        `${byName === undefined ? "" : "(assunto achado pelo nome do serviço na Carta; confira se é o seu caso) "}e ler ali os documentos pedidos.`,
+      consent: "Abrir procec.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+      link: { fixed: procecSubjectUrl(code) },
+    })),
+    {
+      action: p.login ?? "Entrar no PROCEC com a conta e-Cidadão (o site também mostra o login ISS-Curitiba).",
+      consent: "O cidadão entra no PROCEC e digita ali o login. O assistente não digita a senha.",
+      types: ["CPF e senha do e-Cidadão, ou o login ISS-Curitiba"],
+    },
+    {
+      action: `Preencher o pedido no PROCEC e anexar os documentos do assunto. Segundo a página do assunto: ${p.documents}`,
+      consent: "O cidadão preenche o pedido e anexa os documentos no site oficial. Nada é enviado nesta etapa.",
+      types: ["dados do pedido que o PROCEC pedir", "documentos anexados, só no PROCEC"],
+    },
+    {
+      action: "Enviar o pedido e anotar o número do protocolo.",
+      consent: "Enviar o pedido à Prefeitura pelo PROCEC. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+    },
+    ...(p.fee === undefined
+      ? []
+      : [{
+          action: p.fee,
+          consent:
+            "O cidadão paga a guia por conta própria, pelos meios que a guia indicar (por PIX só se a guia trouxer). O " +
+            "assistente nunca digita dados de cartão, senha de banco ou código PIX.",
+          types: ["dados de pagamento, só no banco ou no meio que a guia indicar"],
+        }]),
+    {
+      action: "Acompanhar o protocolo no próprio PROCEC (\"Meus Protocolos\") e responder ali ao que a Prefeitura pedir. Não prometa prazo nem resultado.",
+      consent: "O cidadão acompanha e responde no PROCEC, com o login dele. Só envia algo se confirmar.",
+    },
+    ...(p.contact === undefined
+      ? []
+      : [{ action: `Dúvidas sobre este assunto: a página do PROCEC indica o e-mail ${p.contact[0]}${p.contact[1] ? "; atendimento presencial só com dia e hora marcados na Agenda Online (guia agenda_online)" : ""}.` }]),
+  ],
+});
+
 export const GUIDE_CARTAO_TRANSPORTE_CHECKED_AT = "2026-12-09";
 export const URBS_CARTAO_TRANSPORTE_URL = "https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/";
 export const URBS_SBE_URL = "https://sbe.curitiba.pr.gov.br/sbe-web/";
@@ -1125,6 +1203,151 @@ export const GUIDES = {
       },
     ],
   },
+  alvara_pj: procecGuide({
+    id: "alvara_pj",
+    title: "Alvará de empresa (pessoa jurídica): pedir, renovar ou alterar no PROCEC",
+    what:
+      "Alvará inicial, renovação ou alteração (endereço, atividade, nome empresarial ou forma de atuação) de pessoa " +
+      "jurídica, pelo PROCEC. Antes, a atividade precisa da Consulta Prévia de Viabilidade (CPV) liberada pela " +
+      "Secretaria Municipal do Urbanismo; o CuritibAI não consulta a CPV.",
+    carta: [["alvara", "pessoas", "juridicas"]],
+    subjects: [[6968, "Pedido de emissão ou alteração de alvará para pessoas jurídicas"]],
+    documents:
+      "documento de identificação do requerente; contrato social, requerimento de empresário individual ou estatuto, com " +
+      "as alterações registradas; a CPV liberada (a página diz quando ela é dispensada) e as autorizações que ela exigir; " +
+      "procuração, se quem pede ou quem entra no PROCEC não é o próprio interessado.",
+    fee: "Pagar a taxa de expediente e/ou de localização, se a Prefeitura lançar.",
+  }),
+  alvara_autonomo: procecGuide({
+    id: "alvara_autonomo",
+    title: "Alvará de profissional autônomo (pessoa física): pedir, renovar ou alterar no PROCEC",
+    what:
+      "Alvará inicial, renovação ou alteração (endereço, atividade, nome ou forma de atuação) de profissional autônomo, " +
+      "pelo PROCEC. Antes, a atividade precisa da Consulta Prévia de Viabilidade (CPV) liberada pela Secretaria " +
+      "Municipal do Urbanismo; o CuritibAI não consulta a CPV.",
+    carta: [["alvara", "comercial", "pessoa", "fisica"]],
+    subjects: [[6970, "Pedido de emissão ou alteração de alvará para autônomos"]],
+    documents:
+      "documento de identificação e CPF do requerente; o documento que a atividade exige (como carteira do conselho de " +
+      "classe, diploma ou certificado); a CPV liberada (a página diz quando ela é dispensada) e as autorizações que ela " +
+      "exigir; procuração, se quem pede ou quem entra no PROCEC não é o próprio interessado.",
+    fee: "Pagar o ISS fixo, se a Prefeitura lançar esse valor para a atividade.",
+  }),
+  taxas_alvara: procecGuide({
+    id: "taxas_alvara",
+    title: "Taxas de expediente e/ou localização do alvará: cancelamento ou restituição no PROCEC",
+    what: "Cancelar taxas de expediente e/ou localização lançadas, ou pedir de volta o valor pago, pelo PROCEC. Os dois assuntos pedem os mesmos documentos.",
+    carta: [["taxas", "expediente", "localizacao"]],
+    subjects: [
+      [6828, "Pedido de cancelamento de taxas de expediente e/ou localização", "Para cancelar"],
+      [6829, "Pedido de restituição de taxas de expediente e/ou localização", "Para pedir o valor de volta"],
+    ],
+    documents:
+      "cópia da última alteração contratual consolidada (ou do contrato social e das alterações), registrada; procuração, " +
+      "quando for o caso; as provas do que o pedido alega. As intimações podem chegar por e-mail.",
+  }),
+  calcada: procecGuide({
+    id: "calcada",
+    title: "Calçada e rebaixamento de meio-fio: licença no PROCEC",
+    what:
+      "Licença para construir a calçada em frente ao imóvel ou rebaixar o meio-fio para acesso de veículos ao lote. " +
+      "Segundo a página do PROCEC: a calçada é responsabilidade do proprietário (Lei 11.095/2004); reparo parcial que se " +
+      "enquadre no art. 26 dessa lei não precisa de licença; a licença de calçada é emitida em via com pavimentação " +
+      "definitiva e/ou drenagem pluvial implantada.",
+    carta: [["licenca", "calcada", "meio", "fio"]],
+    subjects: [
+      [6598, "Licença para construção de calçada", "Para a calçada", "byName"],
+      [6599, "Licença para guia rebaixada", "Para rebaixar o meio-fio", "byName"],
+    ],
+    documents:
+      "endereço e indicação fiscal do imóvel; para a calçada, a largura e uma foto atual de toda a área (não do Google " +
+      "Earth ou Street View); para o meio-fio, conforme o caso, anuência do síndico com a ata de eleição, certidão " +
+      "simplificada da Junta Comercial ou certidão de breve relato.",
+    contact: ["calcadas@curitiba.pr.gov.br", true],
+    byName: "the Carta service links the PROCEC home",
+  }),
+  mesas_cadeiras: procecGuide({
+    id: "mesas_cadeiras",
+    title: "Mesas e cadeiras na calçada (bares e restaurantes): licença ou renovação no PROCEC",
+    what:
+      "Mesas e cadeiras na calçada em frente a bar, restaurante ou similar construído no alinhamento predial (Decreto " +
+      "municipal 994/2026, segundo a página do PROCEC). As galerias do Plano Massa são outro serviço.",
+    carta: [["mesas", "cadeiras"]],
+    notFor: ["galerias"],
+    subjects: [
+      [6664, "Mesas e cadeiras - instalação em logradouro público", "Primeira licença", "byName"],
+      [6674, "Mesas e cadeiras - renovação de licença em logradouro público", "Renovação", "byName"],
+    ],
+    documents:
+      "endereço e indicação fiscal; alvará de funcionamento (na primeira licença, ou certificado de MEI); na primeira " +
+      "licença, certidão simplificada da Junta Comercial e o projeto do mobiliário em PDF, no modelo da página; na " +
+      "renovação, o número e a cópia da licença atual.",
+    contact: ["calcadas@curitiba.pr.gov.br", true],
+    byName: "the Carta service links the PROCEC home",
+  }),
+  remanso: procecGuide({
+    id: "remanso",
+    title: "Remanso de calçada (recuo para estacionar ou embarcar): licença no PROCEC",
+    what: "Intervenção na calçada para estacionar ou para embarque e desembarque de passageiros; segundo a página do PROCEC, a obra é paga pelo interessado.",
+    carta: [["remanso"]],
+    subjects: [[6662, "Remanso SMU", undefined, "byName"]],
+    documents:
+      "endereço e indicação fiscal; conforme o caso, anuência do síndico com a ata de eleição, certidão simplificada da " +
+      "Junta Comercial ou certidão de breve relato; o projeto em PDF, no modelo da página; ART, RRT ou TRT quitada do " +
+      "projeto e da execução.",
+    contact: ["calcadas@curitiba.pr.gov.br", true],
+    byName: "the Carta service links the PROCEC home",
+  }),
+  bloqueio_parcial: procecGuide({
+    id: "bloqueio_parcial",
+    title: "Bloqueio parcial em via pública: licença no PROCEC",
+    what: "Implantar um bloqueio parcial em via pública. Segundo a página do PROCEC, o pedido leva abaixo-assinado de metade mais um dos moradores da quadra.",
+    carta: [["bloqueio", "parcial"]],
+    subjects: [[6996, "Implantação de bloqueio parcial em via pública", undefined, "byName"]],
+    documents:
+      "endereço e indicação fiscal; abaixo-assinado de 50% + 1 dos moradores da quadra; exposição dos motivos; conforme o " +
+      "caso, anuência do síndico, certidão da Junta Comercial ou de breve relato; projeto em PDF; ART, RRT ou TRT quitada.",
+    fee: "Pagar a taxa da licença, se a Prefeitura lançar; o valor não é dado aqui.",
+    contact: ["calcadas@curitiba.pr.gov.br", true],
+    byName: "the Carta service has no online link",
+  }),
+  guarita: procecGuide({
+    id: "guarita",
+    title: "Guarita de segurança na calçada: licença ou renovação no PROCEC",
+    what:
+      "Guarita particular de segurança na calçada. Segundo a página do PROCEC, quem pede é um Conselho Comunitário de " +
+      "Segurança (Conseg) ou uma empresa de segurança licenciada no Município; uma guarita por face de quadra.",
+    carta: [["guarita"], ["guaritas"]],
+    subjects: [
+      [7627, "Licença para instalação de guaritas de segurança", "Primeira licença", "byName"],
+      [7628, "Renovação de licença para guaritas de segurança", "Renovação"],
+    ],
+    documents:
+      "indicação fiscal do imóvel em frente à guarita; os anexos do Decreto 280/2020 da página (o VI na renovação); " +
+      "Conseg: estatuto, ata e documento do representante; empresa: regularidade na Polícia Federal e certidão " +
+      "simplificada da JUCEPAR; documentos que comprovem a representação.",
+    byName: "Licença para Instalação de Guarita has no online link",
+  }),
+  comercio_ambulante: procecGuide({
+    id: "comercio_ambulante",
+    title: "Comércio ambulante: pedir a autorização de vendedor no PROCEC",
+    what:
+      "Autorização para vender na rua como ambulante. Segundo a página do PROCEC: quem pede mora em Curitiba e usa o " +
+      "próprio login; venda de alimentos pede curso de manipulação de alimentos; bebida alcoólica em área pública é " +
+      "proibida; artesanato e feiras livres são com o Instituto Municipal de Turismo e a Secretaria Municipal de " +
+      "Segurança Alimentar e Nutricional.",
+    carta: [["licenca", "comercio", "ambulante"], ["autorizacao", "vendedor", "ambulante"]],
+    notFor: ["transferencia"],
+    subjects: [[6745, "Autorização para vendedor ambulante", undefined, "byName"]],
+    login: "Entrar no PROCEC com a conta e-Cidadão do próprio interessado: a página pede o login dele.",
+    documents:
+      "documento com foto e dados do requerente; as informações socioeconômicas que a página lista; o endereço do ponto; " +
+      "foto 3x4 para o crachá e foto do equipamento; ciência assinada do comerciante em frente e, para alimentos, dos " +
+      "locais próximos que a página lista; certificado do curso de manipulação (alimentos); CRLV, se usar reboque, " +
+      "trailer ou veículo adaptado.",
+    contact: ["comercioambulante@curitiba.pr.gov.br", false],
+    byName: "Licença para Comércio Ambulante links the PROCEC home",
+  }),
 } as const satisfies Record<string, GuideDef>;
 
 export type GuideId = keyof typeof GUIDES;

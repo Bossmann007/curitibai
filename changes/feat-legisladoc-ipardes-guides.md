@@ -23,8 +23,8 @@ and that page's robots.txt allows visits only from 02:00 to 06:00 UTC.
   guides add 6 answered questions (merged with main: 176 of 178 answered, the 2 gaps are other cities).
 - `docs/tools.md`, `docs/sources.md` (robots rows for `www.ipardes.pr.gov.br` and `legisladoc.curitiba.pr.gov.br`, what was
   read, the 500-then-200 of the dataset page), `docs/licences.md`, ADR 0010 (amended; Enzo to confirm), README.
-  `tool-contracts.json` regenerated (the `service` enum). tools/list, merged with main (32 tools): 39,335 of 50,000
-  bytes (name, description, inputSchema) and 130,024 of 160,000 (whole list), from the smoke test.
+  `tool-contracts.json` regenerated (the `service` enum). tools/list, merged with main (32 tools): 39,467 of 50,000
+  bytes (name, description, inputSchema) and 130,420 of 160,000 (whole list), from the smoke test.
 - Tests (written first, failing before the code): both guides' links and consent steps, the host allowlist with the Ipardes
   host and its look-alikes, no blocked-host link, the licence conditions, the citation text, the not-verified hedges, bad
   input (a step with no link, out of range, a service id that is not exact), Carta routing, no personal name.
@@ -53,6 +53,6 @@ guide, closing an issue, the version and the release files (ADR 0016).
 
 ## Check
 
-- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke test: 39,335 of 50,000 and 129,886 of
+- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke test: 39,467 of 50,000 and 130,420 of
   160,000).
 - New tests fail before the code and pass after it.

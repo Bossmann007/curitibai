@@ -2198,7 +2198,16 @@
             "ouvidoria",
             "itibus",
             "legisladoc",
-            "ipardes"
+            "ipardes",
+            "alvara_pj",
+            "alvara_autonomo",
+            "taxas_alvara",
+            "calcada",
+            "mesas_cadeiras",
+            "remanso",
+            "bloqueio_parcial",
+            "guarita",
+            "comercio_ambulante"
           ]
         },
         "topic": {
@@ -2264,7 +2273,16 @@
                     "ouvidoria",
                     "itibus",
                     "legisladoc",
-                    "ipardes"
+                    "ipardes",
+                    "alvara_pj",
+                    "alvara_autonomo",
+                    "taxas_alvara",
+                    "calcada",
+                    "mesas_cadeiras",
+                    "remanso",
+                    "bloqueio_parcial",
+                    "guarita",
+                    "comercio_ambulante"
                   ]
                 },
                 {
@@ -2455,7 +2473,16 @@
                       "ouvidoria",
                       "itibus",
                       "legisladoc",
-                      "ipardes"
+                      "ipardes",
+                      "alvara_pj",
+                      "alvara_autonomo",
+                      "taxas_alvara",
+                      "calcada",
+                      "mesas_cadeiras",
+                      "remanso",
+                      "bloqueio_parcial",
+                      "guarita",
+                      "comercio_ambulante"
                     ]
                   },
                   "title": {

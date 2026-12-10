@@ -464,3 +464,11 @@ questions (q106 and q107 moved from the gap); 2 are gaps (other cities 2).
 At v0.127.0 no Curitiba App row changes status (18 rows, 17 gated, 17 covered). `city_service_guide` gets `legisladoc` and
 `ipardes` (where to find a municipal law, and Paraná statistics): guides, no network call, extras outside the table. The
 citizen eval gets q190 to q195, all answered by the two guides.
+
+On 2026-12-09 (docs only) the owner's assistant agent saved a Carta copy on 2026-12-09 from the public listing pages of
+`www.curitiba.pr.gov.br/servicos/` (155 pages, about 2 s apart, in a real browser session; the detail pages on
+`servicos.curitiba.pr.gov.br` were not opened; [ADR 0018](adr/0018-carta-copy-by-owner-agent.md)). The copy holds 769
+unique services in 18 categories (the site pager implies 771, so 1 or 2 may be missing; the listing's paging is not
+deterministic). Gate 2, `node scripts/coverage-report.mjs --carta` on it: reachable 100%, data 44, guide 725 (716
+generated), reachable without the generated guides 6.9%. Most of the 100% rests on the generic generated guide, so the
+hand-written share is the number to raise. The copy stays outside the repository; no code changed.
