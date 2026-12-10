@@ -1680,7 +1680,7 @@ describe("Assistência Social guides: CadÚnico, BPC, CRAS", () => {
       ["FAS para Elas sintético", "cras"],
       ["Programa Bolsa Família sintético", "bolsa_familia"],
       ["Doação sintética para Pessoas Idosas", undefined],
-      ["Pessoa Idosa sintética", undefined],
+      ["Pessoa Idosa sintética", "pessoa_idosa"],
     ];
     for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
   });
