@@ -192,5 +192,8 @@
   {"id":"q225","question":"Onde envio o certificado dos Bombeiros que a CPV pediu para o alvará?","tool":"city_service_guide","args":{"carta_id":9022},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
   {"id":"q226","question":"Mudei os sócios da empresa na Junta: preciso avisar a Prefeitura?","tool":"city_service_guide","args":{"carta_id":9023},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
   {"id":"q228","question":"Posso cobrir o recuo da frente do meu bar para pôr mesas?","tool":"city_service_guide","args":{"carta_id":9024},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
-  {"id":"q229","question":"O condomínio quer instalar estruturas tubulares na calçada para carro não subir, precisa de licença?","tool":"city_service_guide","args":{"carta_id":9025},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
+  {"id":"q229","question":"O condomínio quer instalar estruturas tubulares na calçada para carro não subir, precisa de licença?","tool":"city_service_guide","args":{"carta_id":9025},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q264","question":"Sou autônomo no centro, como peço a isenção do De Volta ao Centro?","tool":"city_service_guide","args":{"carta_id":9040},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q265","question":"Minha CPV num imóvel protegido foi negada, como recorro à CAPC?","tool":"city_service_guide","args":{"carta_id":9041},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q266","question":"Como peço o cálculo de potencial construtivo de um imóvel do patrimônio cultural?","tool":"city_service_guide","args":{"carta_id":9042},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
 ]

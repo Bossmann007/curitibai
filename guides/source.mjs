@@ -69,7 +69,7 @@ const procec = (p) => ({
     ...p.subjects.map(([code, subject, when]) => ({
       action:
         `${when ? `${when}: ` : ""}Abrir no PROCEC (Processo Eletrônico de Curitiba) o assunto "${subject}" ` +
-        `${p.byName ? "(assunto achado pelo nome do serviço na Carta; confira se é o seu caso) " : ""}e ler ali os documentos pedidos.`,
+        `${p.byName ? "(assunto achado pelo nome do serviço na Carta; confira se é o seu caso) " : ""}e ler ali ${p.noDocuments ? "o que a página explica" : "os documentos pedidos"}.`,
       consent: "Abrir procec.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
       link: { fixed: `https://procec.curitiba.pr.gov.br/Home/Index/${code}` },
     })),
@@ -78,11 +78,17 @@ const procec = (p) => ({
       consent: "O cidadão entra no PROCEC e digita ali o login. O assistente não digita a senha.",
       types: ["CPF e senha do e-Cidadão, ou o login ISS-Curitiba"],
     },
-    {
-      action: `Preencher o pedido no PROCEC e anexar os documentos do assunto. Segundo a página do assunto: ${p.documents}`,
-      consent: "O cidadão preenche o pedido e anexa os documentos no site oficial. Nada é enviado nesta etapa.",
-      types: ["dados do pedido que o PROCEC pedir", "documentos anexados, só no PROCEC"],
-    },
+    p.noDocuments
+      ? {
+          action: `Preencher o pedido no PROCEC. A página do assunto não lista documentos: ${p.documents}`,
+          consent: "O cidadão preenche o pedido no site oficial. Nada é enviado nesta etapa.",
+          types: ["dados do pedido que o PROCEC pedir"],
+        }
+      : {
+          action: `Preencher o pedido no PROCEC e anexar os documentos do assunto. Segundo a página do assunto: ${p.documents}`,
+          consent: "O cidadão preenche o pedido e anexa os documentos no site oficial. Nada é enviado nesta etapa.",
+          types: ["dados do pedido que o PROCEC pedir", "documentos anexados, só no PROCEC"],
+        },
     {
       action: "Enviar o pedido e anotar o número do protocolo.",
       consent: "Enviar o pedido à Prefeitura pelo PROCEC. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
@@ -282,6 +288,48 @@ export default {
       "certidão simplificada da Junta Comercial (empresa) ou certidão de breve relato do ano (associação); o projeto de " +
       "implantação, no modelo da página.",
     contact: ["calcadas@curitiba.pr.gov.br", true],
+    byName: true,
+  }),
+  iss_autonomos_volta_centro: procec({
+    id: "iss_autonomos_volta_centro",
+    title: "De Volta ao Centro: isenção para prestador autônomo de serviços, pedido no PROCEC (tema ISS)",
+    what:
+      "Isenção para prestadores autônomos de serviços com alvará de funcionamento ativo e vigente dentro do polígono " +
+      "definido pelo art. 4º da Lei Complementar 150/2025, excluindo-se os domicílios tributários, segundo a página do " +
+      "PROCEC. Quem decide é a Prefeitura; o CuritibAI não diz quem tem direito.",
+    carta: [["isencao", "autonomos", "volta", "centro"]],
+    subjects: [[7765, "Isenção de autônomos - De Volta ao Centro"]],
+    noDocuments: true,
+    documents: "ela só diz quem pode pedir; o que o PROCEC pede depois do login não foi visto aqui.",
+  }),
+  capc_cpv: procec({
+    id: "capc_cpv",
+    title: "Recurso à CAPC sobre Consulta Prévia de Viabilidade (CPV) negada ou condicionada: pedido no PROCEC",
+    what:
+      "Pedir à Câmara Técnica do Patrimônio Cultural Edificado e Paisagem Urbana (CAPC), pelo PROCEC, a análise de recurso " +
+      "de uma Consulta Prévia de Viabilidade (CPV). O CuritibAI não consulta a CPV.",
+    carta: [["capc", "cpv"]],
+    subjects: [[7534, "CAPC - Consulta Prévia de Viabilidade - CPV"]],
+    documents:
+      "nome ou razão social, CPF ou CNPJ, telefone, endereço completo, e-mail e indicação fiscal; a consulta CPV negada ou " +
+      "condicionada; o alvará de funcionamento anterior, no caso de renovação; fotos do imóvel. Outros documentos podem " +
+      "ser pedidos na análise.",
+    contact: ["capc@curitiba.pr.gov.br", false],
+  }),
+  capc_potencial: procec({
+    id: "capc_potencial",
+    title: "Imóvel do patrimônio cultural: cálculo e concessão de potencial construtivo pela CAPC no PROCEC",
+    what:
+      "Avaliação da CAPC, pelo PROCEC, para calcular e conceder potencial construtivo a imóvel do patrimônio cultural do " +
+      "Município de Curitiba. Segundo a página do PROCEC, a concessão pede o alvará de restauro ou de reforma " +
+      "simplificada, conforme a avaliação da CAPC, que pode dispensá-lo se o levantamento e o diagnóstico completo " +
+      "mostrarem o bem em bom estado de conservação.",
+    carta: [["capc", "calculo", "potencial"]],
+    subjects: [[7576, "CAPC - CIL cálculo e concessão de potencial para imóvel do patrimônio cultural"]],
+    documents:
+      "nome ou razão social, CPF ou CNPJ, telefone, endereço completo, e-mail e indicação fiscal; matrícula ou transcrição " +
+      "do imóvel atualizada em 90 dias; conforme o caso, levantamento arquitetônico e projeto de restauro aprovado. " +
+      "Outros documentos podem ser pedidos na análise.",
     byName: true,
   }),
   emprega_curitiba: {
