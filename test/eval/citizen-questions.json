@@ -186,5 +186,11 @@
   {"id":"q219","question":"Como eu doo parte do meu Imposto de Renda para o fundo da criança e do adolescente?","tool":"city_service_guide","args":{"carta_id":9012},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q220","question":"Quero doar parte do imposto de renda para o fundo da pessoa idosa. Qual é o limite?","tool":"city_service_guide","args":{"carta_id":9013},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q221","question":"Abre para mim a página de doações aos fundos municipais","tool":"city_service_guide","args":{"carta_id":9012,"open_step":3},"expect":{"status":"guide","fields":["data.open_step.url","data.title"]}},
-  {"id":"q222","question":"Onde eu vejo qual revenda aceita o vale do Gás do Povo?","tool":"city_service_guide","args":{"carta_id":9010},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}}
+  {"id":"q222","question":"Onde eu vejo qual revenda aceita o vale do Gás do Povo?","tool":"city_service_guide","args":{"carta_id":9010},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q223","question":"Como peço alvará para um letreiro na Rua Marechal Deodoro?","tool":"city_service_guide","args":{"carta_id":9020},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q224","question":"Minha loja tem alvará de funcionamento: preciso de alvará de publicidade para o letreiro?","tool":"city_service_guide","args":{"carta_id":9021},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q225","question":"Onde envio o certificado dos Bombeiros que a CPV pediu para o alvará?","tool":"city_service_guide","args":{"carta_id":9022},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q226","question":"Mudei os sócios da empresa na Junta: preciso avisar a Prefeitura?","tool":"city_service_guide","args":{"carta_id":9023},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q228","question":"Posso cobrir o recuo da frente do meu bar para pôr mesas?","tool":"city_service_guide","args":{"carta_id":9024},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q229","question":"O condomínio quer instalar estruturas tubulares na calçada para carro não subir, precisa de licença?","tool":"city_service_guide","args":{"carta_id":9025},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
 ]
