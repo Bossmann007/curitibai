@@ -34,6 +34,14 @@ const APP_LOGIN = (app) => ({
   types: [`CPF e dados de cadastro que o ${app} pedir`, `senha do ${app}`],
 });
 
+const OPEN_156 = {
+  action: "Abrir o site oficial da Central 156.",
+  consent: "Abrir 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+  link: { fixed: "https://156.curitiba.pr.gov.br/" },
+};
+
+const GUIDES_0_42_CHECKED_AT = "2026-11-25";
+
 export default {
   agenda_online: {
     title: "Agenda Online: agendar atendimento na Prefeitura",
@@ -265,6 +273,145 @@ export default {
         consent: "O cidadão busca o livro e o baixa no Curitiba App. É gratuito: nada é pago nem enviado.",
         types: ["nome ou autor do livro, na busca do app"],
       },
+    ],
+  },
+  estar: {
+    title: "EstaR: estacionamento regulamentado (comprar e ativar tempo)",
+    what:
+      "Estacionamento regulamentado nas ruas de Curitiba, gerido pela URBS. Segundo a URBS e a Prefeitura, o motorista " +
+      "compra créditos num aplicativo credenciado pela URBS ou num ponto de venda credenciado e ativa o tempo com a " +
+      "placa, o local e o tempo. Horários, tempo máximo e valores: placas de sinalização da quadra e site da URBS; este " +
+      "guia não traz números.",
+    // All three words: "estar" alone is a verb, and "estacionamento regulamentado" alone is also in titles of other
+    // services (an appeal, a credential) that the generated guide serves better. "Est@R" splits into "est" and "r",
+    // loose words, so that group also needs "regulamentado" (since 0.39.1).
+    carta: [["estar", "estacionamento", "regulamentado"], ["est", "r", "estacionamento", "regulamentado"]],
+    // This guide buys and activates time; a notice, appeal, fine or credential is another service (since 0.38.1).
+    notFor: [
+      "aviso", "avisos", "irregularidade", "irregularidades", "recurso", "recursos", "notificacao", "notificacoes",
+      "multa", "multas", "defesa", "credencial", "credenciais",
+    ],
+    // ...and a purchase or activation word, or the bare service title (since 0.39.1).
+    needs: {
+      words: ["compra", "comprar", "credito", "creditos", "ativacao", "ativar"],
+      bare: [["estar", "estacionamento", "regulamentado"], ["est", "r", "estacionamento", "regulamentado"]],
+    },
+    fromWebSearchAt: "2026-11-25",
+    note:
+      "Guide note (estar): the URBS EstaR page (step 3, www.urbs.curitiba.pr.gov.br/EstaR, title \"Est@R - URBS\" in " +
+      "web search) answers 403 to non-browser clients and was not read here; the app list, sales points and rules " +
+      "are on that page or the street signs. If it fails, use the Prefeitura's services page (step 2) or the Central " +
+      "156 (step 9, or phone 156). ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      {
+        action:
+          "Abrir a página do EstaR no site da URBS e procurar ali os aplicativos credenciados, os pontos de venda e as regras.",
+        consent: "Abrir www.urbs.curitiba.pr.gov.br/EstaR no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://www.urbs.curitiba.pr.gov.br/EstaR" },
+      },
+      {
+        action:
+          "Instalar um aplicativo credenciado pela URBS, ou ir a um ponto de venda credenciado. Instale só um aplicativo " +
+          "citado na página do EstaR da URBS (passo 3): há aplicativos de estacionamento que não são credenciados.",
+        consent:
+          "O cidadão instala por conta própria, na loja oficial do celular, um aplicativo da lista da URBS (ou vai a um " +
+          "ponto de venda credenciado). Nada é digitado nesta etapa.",
+      },
+      {
+        ...APP_LOGIN("aplicativo do EstaR"),
+        action: "Se usar o aplicativo: entrar ou fazer o cadastro, se ele pedir.",
+      },
+      {
+        action: "Cadastrar no aplicativo a placa do veículo.",
+        consent:
+          "O cidadão digita a placa do veículo no aplicativo (ou a informa no ponto de venda). Nada é pago nem ativado nesta etapa.",
+        types: ["placa do veículo"],
+      },
+      {
+        action: "Comprar créditos do EstaR.",
+        consent:
+          "O cidadão compra os créditos e paga por conta própria, no aplicativo ou no ponto de venda. O assistente nunca " +
+          "digita dados de cartão, senha de banco ou código PIX.",
+        types: ["dados de pagamento, só no aplicativo ou no ponto de venda"],
+      },
+      {
+        action: "Ativar o tempo ao estacionar, dentro do limite da placa de sinalização da quadra.",
+        consent:
+          "Ativar o tempo no aplicativo ou no ponto de venda, com a placa, o local e o tempo. Só se o cidadão confirmar; " +
+          "ele confere os dados antes.",
+        types: ["local (quadra) e tempo de estacionamento"],
+      },
+      {
+        ...OPEN_156,
+        action:
+          "Aviso de irregularidade do EstaR: ver na página do EstaR da URBS (passo 3) como consultar e regularizar; se " +
+          "não achar, abrir a Central 156 e perguntar ali.",
+      },
+    ],
+  },
+  vale_creche: {
+    title: "Vale-Creche: voucher para creche particular, decidido pela Prefeitura",
+    what:
+      "Programa Voucher Educacional \"Vale-Creche\" (Lei municipal 16.492, de 11 de março de 2025): em caráter " +
+      "excepcional, para crianças de 0 a 3 anos que estão na fila de espera da creche municipal, uma bolsa para estudar " +
+      "numa instituição particular até abrir vaga na rede pública. A família não escolhe entre o vale e a vaga: quem " +
+      "decide é a Secretaria Municipal da Educação (SME). O CuritibAI não sabe se o programa está aberto hoje nem o " +
+      "valor, e não promete o vale.",
+    carta: [["vale", "creche"]],
+    fromDocument: {
+      checkedAt: "2026-11-25",
+      licenseNote:
+        `Guide written by this project on ${GUIDES_0_42_CHECKED_AT} from Lei municipal 16.492 of 2025-03-11 (the SME's ` +
+        "PDF, step 4), an official act not protected by copyright (Lei 9.610/1998, art. 8, IV). Whether the program " +
+        "runs today, its value and its deadlines were not verified (see note). Carta links come from your local copy " +
+        "of the Prefeitura's Carta de Serviços. ",
+    },
+    note:
+      "Guide note (vale_creche): written from Lei municipal 16.492 of 2025-03-11 (arts. 1, 3, 4 and 6), read on " +
+      "2026-11-25. Not verified here: whether the program is open in 2026, the voucher's value (set every year by " +
+      "decree), the age range and deadlines in force, and how families are called; a web search on 2026-11-25 listed " +
+      "an SME page titled \"2026 - Programa Vale - Creche\", which was not read. The law describes no separate " +
+      "application: the SME decides, from the waiting list. Never promise the voucher or state a value. If in doubt, " +
+      "use the Educação portal (step 5) or the Central 156 (step 8, or phone 156). ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, sem prometer o vale: pela Lei 16.492/2025, o Vale-Creche é para crianças de 0 a 3 anos " +
+          "que estão na fila de espera da creche municipal, em caráter excepcional. A família não escolhe entre o vale " +
+          "e a vaga: a Secretaria Municipal da Educação (SME) decide. A lei não descreve um pedido separado do vale.",
+      },
+      CARTA_PAGE,
+      {
+        action: "Abrir o texto da Lei 16.492/2025 (PDF da Secretaria Municipal da Educação).",
+        consent: "Abrir o PDF da lei em mid-educacao.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://mid-educacao.curitiba.pr.gov.br/2025/4/pdf/00517415.pdf" },
+      },
+      {
+        action:
+          "Abrir o portal oficial da Educação e procurar ali \"Vale-Creche\": regras, prazos e valor deste ano estão " +
+          "nas páginas da SME.",
+        consent: "Abrir educacao.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://educacao.curitiba.pr.gov.br/" },
+      },
+      {
+        action:
+          "Se a criança ainda não está na fila de espera, o primeiro passo é o cadastro para vaga em creche: siga o " +
+          "guia city_service_guide com service \"creche\". A lei dá prioridade às famílias cadastradas no sistema " +
+          "online da SME.",
+      },
+      {
+        action:
+          "Dizer ao cidadão como a lei escolhe: prioridade para famílias com renda mensal de até 3 salários mínimos " +
+          "estaduais, cadastradas no sistema online da SME e em maior vulnerabilidade social. Os critérios da SME são " +
+          "definidos por decreto, que não foi lido aqui e pode trazer outras regras: não diga ao cidadão que ele não " +
+          "tem direito. Se a SME oferecer o vale, " +
+          "a família escolhe a escola particular (com os atos regulatórios em dia) e faz a matrícula; o valor é fixado " +
+          "por decreto a cada ano. Se surgir vaga num CMEI, a criança passa para a vaga pública no fim do ano letivo.",
+      },
+      OPEN_156,
     ],
   },
 };
