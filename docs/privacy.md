@@ -41,7 +41,7 @@ behind it.
 - **Services that need a login (`city_service_guide`, since 0.28.0; [ADR 0010](adr/0010-service-guides-consent-at-every-step.md)).**
   What CuritibAI never touches: it never logs in, submits, pays, schedules or opens a page; never asks for, receives,
   stores or logs a password, CPF, cartão SUS, card, address or any other personal data; and never fetches a page behind
-  a login (it makes no network call at all). Its input is a guide id or a Carta id (since 0.37.0), a step number and, since 0.92.0, one category of the Central 156 (an enum) only. It returns steps and
+  a login. Its one network call: the fixed, sha256-pinned `https://raw.githubusercontent.com/Bossmann007/curitibai/refs/tags/v<version>/guides/guides.json`, the same file for every request, at most hourly, off with `CURITIBAI_REMOTE_DATA=0` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)). Its input is a guide id or a Carta id (since 0.37.0), a step number and, since 0.92.0, one category of the Central 156 (an enum) only. It returns steps and
   official links (https, allowlisted hosts only). Each step that leaves the conversation is marked `needs_consent`,
   and the assistant is told to ask the user first, one step at a time, and never to type passwords or payment data.
   With `open_step`, the server asks the user's client to show the link for approval (MCP URL-mode elicitation). The
