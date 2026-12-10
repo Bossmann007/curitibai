@@ -388,7 +388,11 @@ const central156Steps = (topic: "arvore" | "animais", names: string[]): StepDef[
       consent: "O cidadão escolhe o tipo de pedido na página oficial da categoria. Nada é enviado nesta etapa.",
       types: ["tipo do pedido, na página oficial da categoria"],
     },
-    WRITE_156_REQUEST,
+    {
+      action: "O cidadão escreve o pedido direto no formulário oficial. Não peça para ver nem revisar o texto nesta conversa.",
+      consent: "O cidadão escreve no formulário oficial a descrição e, se o site pedir, o endereço do local. O assistente não pede esse texto.",
+      types: ["descrição do pedido", "endereço do local, se o site pedir"],
+    },
     SEND_156_REQUEST,
   ];
 };
@@ -1883,8 +1887,8 @@ export const GUIDES = {
         action:
           "Explicar ao cidadão, pela página do portal: pelo registro (fotos, vídeos ou áudios e a localização do animal) " +
           "ele recebe orientação sobre o que fazer, inclusive se o animal deve ir ao CAFS, ao Centro de Controle de " +
-          "Zoonoses e Vetores ou à Rede de Proteção Animal. A página diz que muitos animais levados ao CAFS não " +
-          "precisavam de atendimento: por isso, registrar e seguir a orientação antes de levar o animal.",
+          "Zoonoses e Vetores ou à Rede de Proteção Animal. A página diz que parte significativa dos animais levados ao " +
+          "CAFS não precisava de atendimento e que a orientação prévia poderia ter evitado isso.",
       },
       openFixed("Abrir a página \"O que é o portal Fauna Silvestre de Curitiba?\" (CAFS: endereço e horário).", FAUNA_ABOUT_URL),
       openFixed("Abrir a página \"Animal em risco\" do portal: o registro exige login no e-Cidadão.", FAUNA_RISK_URL),
@@ -1968,9 +1972,9 @@ export const GUIDES = {
     id: "notificacao_ambiental",
     title: "Notificação ambiental (prazo) e levantamento de embargo ambiental (PROCEC)",
     what:
-      "Quem recebeu Notificação Ambiental do Departamento de Licenciamento e Fiscalização da Secretaria do Meio Ambiente " +
-      "entrega no PROCEC os documentos pedidos nela; quem teve obra ou atividade embargada pede ali o levantamento do " +
-      "embargo (Lei Municipal 15.852/2021, art. 143, segundo a página do assunto).",
+      "Quem recebeu Notificação Ambiental (assunto MALF da Secretaria do Meio Ambiente) entrega no PROCEC os documentos " +
+      "pedidos nela; o levantamento do embargo decorrente de infração ambiental também é pedido ali (Lei Municipal " +
+      "15.852/2021, art. 143, segundo a página do assunto).",
     carta: [["notificacao", "ambiental"], ["embargo", "ambiental"]],
     subjects: [
       [7089, "Atendimento de prazo de notificação ambiental - MALF", "Notificação"],

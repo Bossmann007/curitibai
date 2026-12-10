@@ -1764,6 +1764,7 @@ describe("Meio Ambiente guides (written 2026-12-10)", () => {
       expect(first).toMatchObject({ needs_consent: false, url: null, citizen_types_on_site: [] });
       expect(first.action, id).toMatch(/não peça o relato do que aconteceu/);
       expect(o.data.what, id).toMatch(/telefone 156/);
+      expect(allSteps(o).map((s) => s.action + (s.consent ?? "")).join(" "), id).not.toMatch(/junto com o cidadão|Revise o texto/);
     }
   });
 
