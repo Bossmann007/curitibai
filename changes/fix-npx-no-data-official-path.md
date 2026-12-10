@@ -6,7 +6,7 @@ The eight tools that need a file a plain `npx` install does not have now start t
 official place to get the answer: the five bus tools (`bus_lines_search`, `bus_line_stops`, `bus_departures`,
 `next_buses_near`, `bus_route_between`; also `bus_stops_near` with `line_code`) with `city_service_guide` `itibus` and
 the URBS site or the 156; `city_services_search` and `city_points_search` with the Carta de Serviços page and the
-Central 156 (site and phone 156); `grocery_prices` with the Clique Economia dataset page. `grocery_prices` with no
+Central 156 (site and phone 156), and for a health category or none, `city_points_search` also ends with 192 (SAMU) and 193 (Bombeiros); `grocery_prices` with the Clique Economia dataset page. `grocery_prices` with no
 `CURITIBAI_DATA_DIR` now explains itself instead of a bare `data_dir_not_set`. Error codes are unchanged.
 
 The 1.0 scoreboard counts a row as data (✓) only when its tools work on a plain `npx` install with no extra data file

@@ -16,7 +16,7 @@ import {
   type UrbsKind,
 } from "../sources/urbs.js";
 import { PORTAL_DISCLAIMER } from "../sources/portal.js";
-import { fail, Int, IsoDate, officialFirst } from "./common.js";
+import { fail, Int, IsoDate, officialFirst, type ErrorCode } from "./common.js";
 import { CARTA_156_OFFICIAL } from "./cityServicesSearch.js";
 
 /** Shared by the three bus tools and city_points_search: `{data, source_url, checked_at, license_note, note}`. */
@@ -150,14 +150,15 @@ export function isMissingUrbsFile(err: unknown): boolean {
   return err instanceof UrbsFileMissingError || (err instanceof LocalFileError && err.code !== "file_not_allowed");
 }
 
-/** The error result for a loadUrbs failure of `kind` (v0.6 codes). */
-export function urbsFailure(kind: UrbsKind, err: unknown): CallToolResult {
-  if (err instanceof LocalFileError && err.code === "file_not_allowed") return fail("file_not_allowed");
+/** The error result for a loadUrbs failure of `kind` (v0.6 codes); `hint`, when given, ends every message. */
+export function urbsFailure(kind: UrbsKind, err: unknown, hint?: string): CallToolResult {
+  const f = (code: ErrorCode, message?: string) => fail(code, [message, hint].filter(Boolean).join(" "));
+  if (err instanceof LocalFileError && err.code === "file_not_allowed") return f("file_not_allowed");
   if (isMissingUrbsFile(err)) {
-    return fail("data_not_available", officialFirst(kind === "pois" ? CARTA_156_OFFICIAL : BUS_OFFICIAL, NOT_AVAILABLE(kind)));
+    return f("data_not_available", officialFirst(kind === "pois" ? CARTA_156_OFFICIAL : BUS_OFFICIAL, NOT_AVAILABLE(kind)));
   }
-  if (err instanceof InvalidUrbsDataError) return fail("invalid_data", err.message);
-  return fail(
+  if (err instanceof InvalidUrbsDataError) return f("invalid_data", err.message);
+  return f(
     "invalid_data",
     `The newest ${kind} file could not be read. To use an older file instead, delete it or change its name (for ` +
       `example add .bad) in the ${URBS_SUBDIR} folder.`,
@@ -165,11 +166,11 @@ export function urbsFailure(kind: UrbsKind, err: unknown): CallToolResult {
 }
 
 /** Loads the newest file of `kind`, or the error result to return (v0.6 codes). */
-export async function loadUrbsOrFail<K extends UrbsKind>(kind: K): Promise<UrbsFile<K> | CallToolResult> {
+export async function loadUrbsOrFail<K extends UrbsKind>(kind: K, hint?: string): Promise<UrbsFile<K> | CallToolResult> {
   try {
     return await loadUrbs(kind);
   } catch (err) {
-    return urbsFailure(kind, err);
+    return urbsFailure(kind, err, hint);
   }
 }
 
