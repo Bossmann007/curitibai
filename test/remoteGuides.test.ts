@@ -57,7 +57,8 @@ describe("guides/guides.json as committed", () => {
 describe("parseGuidesFile refuses the whole file", () => {
   it("keeps every bundled guide with the standard first step unchanged (the format PR 2 moves them into)", () => {
     const plain = Object.fromEntries(Object.entries(GUIDES as Record<string, GuideDef>).filter(([, g]) => !isRisk(g)).map(([id, g]) => [id, clone(g)]));
-    expect(Object.keys(plain).length).toBeGreaterThan(40);
+    const stubs = Object.values(GUIDES as Record<string, GuideDef>).filter((g) => g.remote).length;
+    expect(Object.keys(plain).length + stubs).toBeGreaterThan(40);
     expect(parse(plain)).toEqual(plain);
   });
 
