@@ -371,6 +371,26 @@ const meioAmbienteLicense = (pages: string): string =>
   "own words; the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your " +
   "local copy of the Prefeitura's Carta de Serviços. ";
 
+export const GUIDES_ASSISTENCIA_2_CHECKED_AT = "2026-12-10";
+const PCD_PAGE = "https://pessoacomdeficiencia.curitiba.pr.gov.br/conteudo/";
+const SMDH_PAGE = "https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/";
+export const LIBRAS_URL = `${PCD_PAGE}central-de-libras/1228`;
+export const PCD_PSICOSSOCIAL_URL = `${PCD_PAGE}atendimento-psicossocial/1227`;
+export const PCD_EMPREGO_URL = `${PCD_PAGE}apoio-a-empregabilidade/1233`;
+export const CRAM_FOLDER_URL = "https://mid.curitiba.pr.gov.br/2026/00465491.pdf";
+export const BOLSA_FAMILIA_URL = "https://www.gov.br/pt-br/servicos/receber-o-bolsa-familia";
+export const MIGRANTES_URL = `${SMDH_PAGE}politicas-para-migrantes/1698`;
+export const PESSOA_IDOSA_URL = `${SMDH_PAGE}departamento-de-politicas-para-a-pessoa-idosa/1267`;
+export const CREAFRO_URL = "https://locais.curitiba.pr.gov.br/centro-de-referencia-afro-enedina-alves-marques/3153";
+const assistencia2 = (pages: string) => ({
+  checkedAt: GUIDES_ASSISTENCIA_2_CHECKED_AT,
+  licenseNote:
+    `Guide written by this project on ${GUIDES_ASSISTENCIA_2_CHECKED_AT} from ${pages}, read that day, in this ` +
+    "project's own words; the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come " +
+    "from your local copy of the Prefeitura's Carta de Serviços. ",
+});
+const NO_MESSAGE = "O CuritibAI não liga, não agenda e não manda mensagem: o cidadão usa os canais oficiais por conta própria.";
+
 const CHANNEL_156 =
   "na Central 156, pelo site ou pelo telefone 156 (24 horas, todos os dias, inclusive feriados, segundo o site da Central 156)";
 
@@ -2192,6 +2212,231 @@ export const GUIDES = {
       "e comprovantes; quem representa o interessado, procuração com documento oficial e CPF do procurador; no recurso " +
       "da apreensão, também comprovante de posse do animal.",
   }, GUIDES_MEIO_AMBIENTE_CHECKED_AT),
+  libras: {
+    title: "Central de Libras: interpretação em Libras entre pessoas surdas e ouvintes",
+    what:
+      "Serviço municipal do Departamento dos Direitos da Pessoa com Deficiência para a comunicação entre pessoas surdas " +
+      "e ouvintes, segundo a página da Central de Libras: por vídeo-chamada ou presencial, com agendamento prévio no " +
+      "presencial; de segunda a sexta, das 8h às 12h e das 13h às 17h.",
+    carta: [["central", "libras"]],
+    fromDocument: assistencia2("the Central de Libras page of the Departamento dos Direitos da Pessoa com Deficiência"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página da Central de Libras: interpretação virtual pelo WhatsApp (41) 98534-2258 ou " +
+          "(41) 98535-0024; informações pelo telefone (41) 3221-2262, WhatsApp (41) 99255-8206 ou e-mail " +
+          "centraldelibras@curitiba.pr.gov.br. O atendimento presencial é agendado antes. A Central também faz encontros " +
+          `de conversação em Libras, divulgados nas redes do Departamento. ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página da Central de Libras.", LIBRAS_URL),
+      CARTA_PAGE,
+    ],
+  },
+  cram_cic: {
+    title: "CRAM CIC: Centro de Referência de Atendimento à Mulher em Situação de Violência",
+    what:
+      "Emergência: Polícia Militar 190; Guarda Municipal / Patrulha Maria da Penha 153; Ligue 180 (24 horas, todos os " +
+      "dias). O CRAM CIC é o centro municipal para mulheres em violência doméstica e familiar: acolhimento e escuta, " +
+      "atendimento com psicólogas e assistentes sociais, orientação sobre direitos e encaminhamento a outros serviços, " +
+      "de segunda a sexta, das 8h às 17h, segundo o folder do CRAM (junho de 2026).",
+    carta: [["cram", "cic"]],
+    fromDocument: assistencia2(
+      "the CRAM folder (PDF of 2026-06-15), the Prefeitura's 2026 folder for women (PDF of 2026-06-15) and the " +
+        "Ministério das Mulheres page on Ligue 180",
+    ),
+    note:
+      "Guide note (cram_cic): the CRAM folder prints the phone with one digit too many, so no CRAM phone is given; " +
+      "the street number is the folder's (458) and a web search result gave another, so the guide says to confirm it. ",
+    steps: [
+      riskFirstStep(
+        "Primeiro, os números de emergência: em perigo agora, Polícia Militar 190; ameaça à integridade física ou " +
+          "descumprimento de medida protetiva, Guarda Municipal / Patrulha Maria da Penha 153; orientação e denúncia, " +
+          "Ligue 180 (24 horas, todos os dias).",
+        ", nome do agressor",
+      ),
+      {
+        action:
+          "Dizer à pessoa, pelo folder do CRAM: Rua Orlando Luís Lamarca, 458, CIC (número segundo o folder; confirme " +
+          "pelo e-mail antes de ir), de segunda a sexta, das 8h às 17h, e-mail cramcic@curitiba.pr.gov.br. Atendimento " +
+          "24 horas: Casa da Mulher Brasileira, Av. Paraná, 870, Cabral (folder da Prefeitura de 2026; guia " +
+          `city_service_guide com service "mulher_violencia"). ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir o folder do CRAM (PDF de junho de 2026).", CRAM_FOLDER_URL),
+      openFixed("Abrir o folder da Prefeitura com os contatos da rede de atendimento à mulher (PDF de 2026).", MULHER_FOLDER_URL),
+      openFixed("Abrir a página do Ligue 180 (Ministério das Mulheres): também atende por WhatsApp e e-mail.", LIGUE_180_URL),
+      CARTA_PAGE,
+    ],
+  },
+  bolsa_familia: {
+    title: "Bolsa Família: como a família entra no programa (Cadastro Único) e recebe",
+    what:
+      "Programa federal de renda para famílias em situação de pobreza. Pela página do gov.br \"Receber o Bolsa " +
+      "Família\" (modificada em 18/05/2026), a regra principal é renda mensal de até R$ 218 por pessoa, a família " +
+      "precisa estar no Cadastro Único e a entrada não é automática: um sistema do Governo Federal analisa as regras e " +
+      "o limite do orçamento. O CuritibAI não diz se a família tem direito e não promete o benefício.",
+    carta: [["bolsa", "familia"]],
+    fromDocument: assistencia2("the gov.br service pages \"Receber o Bolsa Família\" (last modified 2026-05-18) and \"Inscrever-se no Cadastro Único\""),
+    note: "Guide note (bolsa_familia): written from the gov.br pages (steps 5 and 6). Never state that a family qualifies. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, pela página do gov.br: o primeiro passo é a inscrição no Cadastro Único, presencial, num " +
+          "CRAS ou posto do Cadastro Único (guia city_service_guide com service \"cadunico\"; CRAS: ferramenta " +
+          "city_facilities_search com o tipo \"cras\"). Quem trabalha com carteira assinada, é MEI ou tem outra renda pode " +
+          "receber, se a renda por pessoa estiver na regra. Selecionada, a família recebe pelos Correios o cartão da CAIXA " +
+          "em nome do responsável familiar; cada parcela pode ser sacada em até 120 dias, em lotéricas e CAIXA AQUI.",
+      },
+      {
+        action:
+          "Dizer ao cidadão, pela mesma página, os compromissos: frequência escolar mínima de 60% (4 e 5 anos) e de 75% " +
+          "(6 a 18 anos incompletos), vacinação e acompanhamento de peso e altura de crianças menores de 7 anos, pré-natal " +
+          "das gestantes. Quem não cumpriu pode recorrer no setor do Bolsa Família do município. O cadastro é atualizado a " +
+          "cada dois anos ou quando a família muda. Dúvidas: telefone 121 do MDS, gratuito.",
+      },
+      CARTA_PAGE,
+      openFixed("Abrir a página do gov.br \"Receber o Bolsa Família\".", BOLSA_FAMILIA_URL),
+      openFixed("Abrir a página do gov.br \"Inscrever-se no Cadastro Único\".", CADUNICO_SERVICE_URL),
+    ],
+  },
+  pcd_direitos: {
+    title: "Pessoa com deficiência com direitos violados: Disque 100 e Atendimento Psicossocial do Departamento",
+    what:
+      "Emergência: Polícia Militar 190. Violação de direitos de pessoa com deficiência: Disque 100 (24 horas, todos os " +
+      "dias, gratuito). O Atendimento Psicossocial do Departamento dos Direitos da Pessoa com Deficiência atende casos " +
+      "de pessoas com deficiência de qualquer idade que moram em Curitiba: omissão de cuidados, negligência, violência, " +
+      "cárcere privado, tortura, negativa de acesso a serviços e outros, segundo a página do setor.",
+    carta: [["deficiencia", "direitos", "violados"]],
+    fromDocument: assistencia2(
+      "the Atendimento Psicossocial page of the Departamento dos Direitos da Pessoa com Deficiência, the gov.br " +
+        "Disque 100 page and the Prefeitura's 2026 folder for women (PDF of 2026-06-15, source of 190)",
+    ),
+    steps: [
+      riskFirstStep(
+        "Primeiro, os números de emergência: em perigo agora, Polícia Militar 190; violação de direitos de pessoa com " +
+          "deficiência, Disque 100 (24 horas, todos os dias, gratuito, de qualquer telefone).",
+        ", nome ou deficiência da pessoa",
+      ),
+      {
+        action:
+          "Dizer ao cidadão, pela página do Atendimento Psicossocial: podem procurar o setor a pessoa com deficiência, a " +
+          "família, instituições e a comunidade. Canais: telefone (41) 3221-2262, WhatsApp (41) 98501-7856, e-mail " +
+          "redepcd@curitiba.pr.gov.br, de segunda a sexta, das 8h às 12h e das 13h às 17h. O CuritibAI não registra " +
+          `denúncia. ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página do Atendimento Psicossocial do Departamento.", PCD_PSICOSSOCIAL_URL),
+      openFixed("Abrir a página do Disque 100 no gov.br (canais: telefone, WhatsApp, chat e Libras).", DISQUE_100_URL),
+      CARTA_PAGE,
+    ],
+  },
+  pcd_emprego: {
+    title: "Emprego para pessoa com deficiência: Apoio à Empregabilidade do Departamento",
+    what:
+      "O Apoio à Empregabilidade do Departamento dos Direitos da Pessoa com Deficiência encaminha e acompanha pessoas " +
+      "com deficiência que buscam trabalho formal e capta vagas com empresas, segundo a página do setor.",
+    carta: [["empregabilidade", "deficiencia"]],
+    fromDocument: assistencia2("the Apoio à Empregabilidade page of the Departamento dos Direitos da Pessoa com Deficiência"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página do setor: telefone (41) 3221-2262, WhatsApp (41) 99974-2594, e-mail " +
+          "empregopcd@curitiba.pr.gov.br, de segunda a sexta, das 8h às 12h e das 13h às 17h. Empresas também falam com " +
+          `o setor para divulgar vagas. ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página do Apoio à Empregabilidade.", PCD_EMPREGO_URL),
+      CARTA_PAGE,
+    ],
+  },
+  migrante: {
+    title: "Migrantes e refugiados em Curitiba: documentos, CRAS e outros direitos",
+    what:
+      "Orientação para migrantes, refugiados e apátridas, pela página \"Políticas para Migrantes\" da Secretaria " +
+      "Municipal do Desenvolvimento Humano: com os documentos (RNM ou protocolo de refúgio, CPF e Carteira de " +
+      "Trabalho) a pessoa acessa as políticas públicas do Município; os benefícios sociais começam no CRAS, com o " +
+      "Cadastro Único.",
+    carta: [["migrante"]],
+    fromDocument: assistencia2("the SMDH page \"Políticas para Migrantes\" and the gov.br Disque 100 page"),
+    note:
+      "Guide note (migrante): the page names the Centro de Referência de Assistência Social with the acronym CREAS and " +
+      "links the CRAS search; this guide says CRAS. Not verified: where the Prefeitura gives documentary orientation in person. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, pela página: o RNM (Registro Nacional Migratório) ou o protocolo de refúgio é feito na " +
+          "Polícia Federal do Paraná, telefone (41) 3251-7527 ou (41) 3251-7500; o CPF, no site da Receita Federal; a " +
+          "Carteira de Trabalho, no gov.br. Benefícios como cesta básica, Bolsa Família e tarifa social de água e luz " +
+          "passam pela inscrição no Cadastro Único, no CRAS (ferramenta city_facilities_search com o tipo \"cras\").",
+      },
+      {
+        action:
+          "Dizer ao cidadão, pela mesma página: saúde gratuita pela Unidade de Saúde mais próxima; matrícula em CMEI e " +
+          "escolas; a Secretaria do Trabalho orienta estrangeiros sobre Carteira de Trabalho, direitos e cursos; diploma " +
+          "estrangeiro é validado pela plataforma Carolina Bori. Orientação jurídica: Defensoria Pública e Ministério " +
+          "Público do Paraná, OAB-PR. Violência contra migrantes e refugiados: Disque 100; emergência, 190.",
+      },
+      openFixed("Abrir a página \"Políticas para Migrantes\" da Secretaria Municipal do Desenvolvimento Humano.", MIGRANTES_URL),
+      CARTA_PAGE,
+    ],
+  },
+  pessoa_idosa: {
+    title: "Pessoa idosa: Espaços ConViver e outros serviços do Departamento de Políticas para a Pessoa Idosa",
+    what:
+      "Os Espaços ConViver oferecem oficinas e atividades coletivas para pessoas de 60 anos ou mais, segundo a página do " +
+      "Departamento de Políticas para a Pessoa Idosa (Secretaria Municipal do Desenvolvimento Humano). A página também " +
+      "cita a UNAPI (Universidade Aberta à Pessoa Idosa, gratuita, em Bairro Novo, Cajuru e Santa Felicidade) e o " +
+      "Programa Cuida Mais Paraná.",
+    carta: [["pessoa", "idosa"]],
+    fromDocument: assistencia2("the SMDH page of the Departamento de Políticas para a Pessoa Idosa, the gov.br Disque 100 page and the FAS page on Média Complexidade"),
+    note: "Guide note (pessoa_idosa): not verified: how to enrol in a Espaço ConViver and its hours (the page does not say). ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página, os Espaços ConViver: Água Verde (Av. Água Verde, 1320, (41) 3340-2180), Boa " +
+          "Vista (Av. Anita Garibaldi, 3002, (41) 3354-6928), Boqueirão (Av. Mal. Floriano Peixoto, 10.350, (41) " +
+          "3286-0804), Matriz (R. Monsenhor Celso, 35, (41) 3262-0719) e Santa Felicidade (R. Santa Bertilla Boscardin, " +
+          "213, (41) 3350-3576). A página não diz como se inscrever: o cidadão pergunta no Espaço.",
+      },
+      {
+        action:
+          "Pessoa idosa com direitos violados: Disque 100 ou o CREAS (guia city_service_guide com service \"creas\"). " +
+          NO_MESSAGE,
+      },
+      openFixed("Abrir a página do Departamento de Políticas para a Pessoa Idosa.", PESSOA_IDOSA_URL),
+      CARTA_PAGE,
+    ],
+  },
+  creafro: {
+    title: "CREAFRO: Centro de Referência Afro Enedina Alves Marques (racismo, intolerância religiosa, xenofobia)",
+    what:
+      "Emergência: Polícia Militar 190. Discriminação étnica ou racial: Disque 100 (24 horas, todos os dias, gratuito). " +
+      "O CREAFRO acolhe a população negra de Curitiba e orienta quem viveu racismo, intolerância religiosa ou " +
+      "xenofobia; também tem rodas de conversa, palestras e capacitações gratuitas, segundo a página do portal Locais.",
+    carta: [["creafro"]],
+    fromDocument: assistencia2(
+      "the CREAFRO page on the Locais portal, the gov.br Disque 100 page and the Prefeitura's 2026 folder for women " +
+        "(PDF of 2026-06-15, source of 190)",
+    ),
+    steps: [
+      riskFirstStep(
+        "Primeiro, os números de emergência: em perigo agora, Polícia Militar 190; discriminação étnica ou racial, " +
+          "Disque 100 (24 horas, todos os dias, gratuito, de qualquer telefone).",
+        ", nome de quem praticou a discriminação",
+      ),
+      {
+        action:
+          "Dizer à pessoa, pela página do portal Locais: o CREAFRO fica na R. Paula Gomes, 325, São Francisco, atende de " +
+          "segunda a sexta, das 9h às 19h, telefone (41) 3221-2714, e-mail creafro@curitiba.pr.gov.br, e é acessível " +
+          `para cadeirantes. O CuritibAI não registra denúncia. ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página do CREAFRO no portal Locais da Prefeitura.", CREAFRO_URL),
+      openFixed("Abrir a página do Disque 100 no gov.br (canais: telefone, WhatsApp, chat e Libras).", DISQUE_100_URL),
+      CARTA_PAGE,
+    ],
+  },
 } as const satisfies Record<string, GuideDef>;
 
 export type GuideId = keyof typeof GUIDES;

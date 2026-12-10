@@ -2233,7 +2233,15 @@
             "adote_praca",
             "ressarcimento_arvore",
             "notificacao_ambiental",
-            "infracao_animais"
+            "infracao_animais",
+            "libras",
+            "cram_cic",
+            "bolsa_familia",
+            "pcd_direitos",
+            "pcd_emprego",
+            "migrante",
+            "pessoa_idosa",
+            "creafro"
           ]
         },
         "topic": {
@@ -2334,7 +2342,15 @@
                     "adote_praca",
                     "ressarcimento_arvore",
                     "notificacao_ambiental",
-                    "infracao_animais"
+                    "infracao_animais",
+                    "libras",
+                    "cram_cic",
+                    "bolsa_familia",
+                    "pcd_direitos",
+                    "pcd_emprego",
+                    "migrante",
+                    "pessoa_idosa",
+                    "creafro"
                   ]
                 },
                 {
@@ -2560,7 +2576,15 @@
                       "adote_praca",
                       "ressarcimento_arvore",
                       "notificacao_ambiental",
-                      "infracao_animais"
+                      "infracao_animais",
+                      "libras",
+                      "cram_cic",
+                      "bolsa_familia",
+                      "pcd_direitos",
+                      "pcd_emprego",
+                      "migrante",
+                      "pessoa_idosa",
+                      "creafro"
                     ]
                   },
                   "title": {

@@ -1678,9 +1678,9 @@ describe("Assistência Social guides: CadÚnico, BPC, CRAS", () => {
       ["SCFV sintético", "cras"],
       ["Proteção Social Básica sintética no Domicílio", "cras"],
       ["FAS para Elas sintético", "cras"],
-      ["Programa Bolsa Família sintético", undefined],
+      ["Programa Bolsa Família sintético", "bolsa_familia"],
       ["Doação sintética para Pessoas Idosas", undefined],
-      ["Pessoa Idosa sintética", undefined],
+      ["Pessoa Idosa sintética", "pessoa_idosa"],
     ];
     for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
   });
@@ -1743,7 +1743,7 @@ describe("Assistência Social guides: CREAS, women in violence", () => {
       ["Mulheres em situação de violência: serviço sintético", "mulher_violencia"],
       ["Mulher e violência doméstica sintética", "mulher_violencia"],
       ["Casa da Mulher Brasileira sintética", "mulher_violencia"],
-      ["CRAM CIC sintético - Mulheres em situação de violência", undefined],
+      ["CRAM CIC sintético - Mulheres em situação de violência", "cram_cic"],
     ];
     for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
   });
@@ -1854,6 +1854,83 @@ describe("Meio Ambiente guides (written 2026-12-10)", () => {
       ["Levantamento sintético de Embargo Ambiental", "notificacao_ambiental"],
       ["Prazo sintético de Notificação Hidrossanitária", undefined],
       ["Recurso sintético a Auto de Apreensão - MAPCF", "infracao_animais"],
+    ];
+    for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
+  });
+});
+
+describe("Assistência Social guides, second batch (written 2026-12-10)", () => {
+  const ids = ["libras", "cram_cic", "bolsa_familia", "pcd_direitos", "pcd_emprego", "migrante", "pessoa_idosa", "creafro"] as const;
+  const PCD = "https://pessoacomdeficiencia.curitiba.pr.gov.br/conteudo/";
+  const SMDH = "https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/";
+
+  it("each guide links exactly the official pages it was written from", async () => {
+    expect(await fixedLinks("libras")).toEqual([`${PCD}central-de-libras/1228`]);
+    expect(await fixedLinks("cram_cic")).toEqual([
+      "https://mid.curitiba.pr.gov.br/2026/00465491.pdf",
+      "https://mid.curitiba.pr.gov.br/2026/00465493.pdf",
+      "https://www.gov.br/mulheres/pt-br/ligue180",
+    ]);
+    expect(await fixedLinks("bolsa_familia")).toEqual([
+      "https://www.gov.br/pt-br/servicos/receber-o-bolsa-familia",
+      "https://www.gov.br/pt-br/servicos/inscrever-se-no-cadastro-unico-para-programas-sociais-do-governo-federal",
+    ]);
+    expect(await fixedLinks("pcd_direitos")).toEqual([`${PCD}atendimento-psicossocial/1227`, DISQUE_100]);
+    expect(await fixedLinks("pcd_emprego")).toEqual([`${PCD}apoio-a-empregabilidade/1233`]);
+    expect(await fixedLinks("migrante")).toEqual([`${SMDH}politicas-para-migrantes/1698`]);
+    expect(await fixedLinks("pessoa_idosa")).toEqual([`${SMDH}departamento-de-politicas-para-a-pessoa-idosa/1267`]);
+    expect(await fixedLinks("creafro")).toEqual([
+      "https://locais.curitiba.pr.gov.br/centro-de-referencia-afro-enedina-alves-marques/3153",
+      DISQUE_100,
+    ]);
+  });
+
+  it("violence and violation guides start with the emergency numbers, in the summary and in step 1", async () => {
+    await expectEmergencyFirst("cram_cic", ["190", "153", "180"]);
+    await expectEmergencyFirst("pcd_direitos", ["190", "100"]);
+    await expectEmergencyFirst("creafro", ["190", "100"]);
+  });
+
+  it("CRAM: no CRAM phone (misprinted in the folder) and the street number is to be confirmed", async () => {
+    const o = await assistencia("cram_cic");
+    const text = [o.data.what, ...allSteps(o).map((s) => s.action)].join(" ");
+    expect(text).not.toMatch(/2865/);
+    expect(text).toMatch(/458, CIC \(número segundo o folder; confirme/);
+  });
+
+  it("Bolsa Família: never promised, entry not automatic, the Cadastro Único first", async () => {
+    const o = await assistencia("bolsa_familia");
+    expect(o.data.what).toMatch(/não é automática/);
+    expect(o.data.what).toMatch(/não promete o benefício/);
+    expect(allSteps(o).some((s) => /service "cadunico"/.test(s.action))).toBe(true);
+  });
+
+  it("written 2026-12-10, at most 10 steps; the licence note says the Carta page was not read; nobody is called for the citizen", async () => {
+    for (const id of ids) {
+      const o = await assistencia(id);
+      expect(o.checked_at, id).toBe("2026-12-10");
+      expect(o.license_note, id).toMatch(/Carta page of each service \(servicos\.curitiba\.pr\.gov\.br\) was not read/);
+      expect(allSteps(o).length, id).toBeLessThanOrEqual(10);
+      expect((await fixedLinks(id)).filter((u) => u?.includes("servicos.curitiba.pr.gov.br")), id).toEqual([]);
+    }
+  });
+
+  it("Carta words: each guide's services route to it, and neighbouring titles keep the generated guide", () => {
+    const routes: [string, string | undefined][] = [
+      ["Central sintética de Libras", "libras"],
+      ["CRAM CIC sintético", "cram_cic"],
+      ["Programa sintético Bolsa Família", "bolsa_familia"],
+      ["Pessoas com Deficiência sintéticas com Direitos Violados", "pcd_direitos"],
+      ["Pessoa com Deficiência", undefined],
+      ["Empregabilidade sintética de Pessoas com Deficiência", "pcd_emprego"],
+      ["Migrante", "migrante"],
+      ["Orientação sintética para Regularização Documental de Migrante", "migrante"],
+      ["Espaço sintético de Acolhida para Famílias Migrantes", undefined],
+      ["Serviço sintético de Convivência para Pessoa Idosa", "pessoa_idosa"],
+      ["Acolhimento Institucional sintético para Pessoas Idosas", "creas"],
+      ["Doação sintética IR Devido - Pessoas Idosas", undefined],
+      ["CREAFRO sintético", "creafro"],
+      ["Igualdade Racial", undefined],
     ];
     for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
   });
