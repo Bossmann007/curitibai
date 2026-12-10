@@ -48,6 +48,19 @@ also fails if git tracks anything in a folder named `events` (the collector's ou
 and external link that must not be kept) and run the collector with a fake clock and a fake network. The guard
 must run at the top of a checkout (exit 2 elsewhere).
 
+## Changes and releases
+
+Since 0.126.0 ([ADR 0016](adr/0016-version-at-release-from-change-fragments.md)) a feature PR adds one fragment
+`changes/<branch>.md` (`/` as `-`, lower case) and leaves `package.json`, `package-lock.json`, `server.json`,
+`CHANGELOG.md` and `SPEC.md` alone, so parallel PRs no longer conflict on the version. The fragment is `# <title>`,
+then `## Changelog` (the entry), `## Goal`, `## Changes`, `## Out of scope` and `## Check` (with `Approved: Enzo
+<date>` when needed); `###` is fine inside, links are written from the repository root.
+`node scripts/release.mjs --check` (a `scripts/verify` step) fails on a missing, empty, repeated or unknown section.
+To release: from `main`, `git switch -c release/X.Y.Z`, `node scripts/release.mjs [X.Y.Z]` (default: next minor; it
+writes nothing when a fragment is wrong or there is none), read the diff, `scripts/verify`, open the release PR, then
+merge and tag as below (only when `changes/` is empty at the merge commit; else a new release branch). PRs merged behind `main` are first tested together by the `verify` run on `main` after the
+merge: a red run there gets a fix PR before the next release.
+
 ## Release
 
 Only the owner publishes, by hand: `.github/workflows/publish.yml` runs only from "Run workflow" (never on a tag push
@@ -106,7 +119,7 @@ from it.
 
 Every later release:
 
-1. Merge the release PR, tag its merge commit `vX.Y.Z` on `main` and push the tag.
+1. Make the release PR with `scripts/release.mjs` (above), merge it, tag its merge commit `vX.Y.Z` on `main` and push the tag.
 2. First time only, at most 2 days before step 4 (a new trusted publisher expires if its first publish does not happen within 2 days): on npmjs.com, package `curitibai-mcp`, Settings, Trusted publishing: GitHub Actions, owner `Bossmann007`, repository `curitibai`, workflow `publish.yml`, Environment name = `release`.
 3. First time only, in the same form, under "Allowed actions", also allow `npm publish` (new configurations allow only `npm stage publish`).
 4. Actions, `publish`, "Run workflow" on `main` (or on the tag if `main` moved on), check the ref and the commit on the approval screen (see "Approving a run"), approve `release`; if the trusted publisher is wrong it fails and names the npmjs.com fields to check.

@@ -12,7 +12,7 @@ a new record that supersedes the old one; the old one stays, marked "Superseded 
 | [0003](0003-shared-per-host-request-gate.md) | Shared per-host request gate (`src/hostGate.ts`) | Accepted |
 | [0004](0004-user-downloads-for-blocked-hosts.md) | No automated access to hosts that disallow robots or refuse non-browsers | Accepted |
 | [0005](0005-extend-a-tool-before-adding-one.md) | Extend an existing tool (a `type` or `topic` value) before adding a new one | Accepted |
-| [0006](0006-spec-holds-the-current-version.md) | `SPEC.md` describes the current version only; releases are checked | Accepted |
+| [0006](0006-spec-holds-the-current-version.md) | `SPEC.md` describes the current version only; releases are checked | Accepted, amended by 0016 |
 | [0007](0007-data-branch-writers.md) | Writers of the `data` branch (three since 0.106.0): one concurrency group, one retry, never forced | Accepted |
 | [0008](0008-local-csv-summary-small-counts.md) | `local_csv_summary`: a floor of 5 rows, and no filter with `group_by` | Accepted |
 | [0009](0009-census-household-floor.md) | `census_at_point`: a floor of 20 occupied households per figure | Accepted |
@@ -22,4 +22,5 @@ a new record that supersedes the old one; the old one stays, marked "Superseded 
 | [0013](0013-direct-bus-lines-between-two-points.md) | `bus_route_between`: direct lines between two points from the stops file (same itinerary, SEQ order); no transfers | Accepted, amended by 0014 |
 | [0014](0014-bus-route-one-transfer.md) | `bus_route_between`: one transfer from the local itineraries (`max_transfers` 1, 200 m change), not a planner | Accepted |
 | [0015](0015-realtime-buses-guide-to-itibus.md) | Real-time buses: a `city_service_guide` guide (`itibus`) with the official no-login ItiBus link; no network call, no data tool | Accepted |
+| [0016](0016-version-at-release-from-change-fragments.md) | The version moves only in a release PR (`scripts/release.mjs`); feature PRs add a `changes/` fragment | Accepted |
 | [0017](0017-clique-economia-grocery-prices.md) | Clique Economia prices: `grocery_prices` returns store rows from the user's known daily files; no location, no download | Accepted |

@@ -14,6 +14,9 @@ node scripts/check-links.mjs
 step "release: package.json version is the newest CHANGELOG release; tags vX.Y.Z when the clone has tags (docs/adr/0006)"
 node scripts/check-release.mjs
 
+step "change fragments: each changes/*.md has a # title and ## Changelog, Goal, Changes, Out of scope, Check (docs/adr/0016)"
+node scripts/release.mjs --check
+
 step "npm ci --ignore-scripts (no dependency install script runs; none is needed)"
 npm ci --ignore-scripts --no-audit --no-fund --prefer-offline
 
