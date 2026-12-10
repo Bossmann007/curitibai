@@ -90,6 +90,17 @@ const saude = (pages) => ({
 });
 const SAUDE_JA = "https://saudeja.curitiba.pr.gov.br/";
 const SMS_PAGE = "https://saude.curitiba.pr.gov.br/conteudo/";
+const MEIO_AMBIENTE_AT = "2026-12-10";
+const SMMA = "https://meioambiente.curitiba.pr.gov.br/conteudo/";
+const COLETA_LIXO = "https://coletalixo.curitiba.pr.gov.br/";
+const meioAmbiente = (pages) => ({
+  checkedAt: MEIO_AMBIENTE_AT,
+  licenseNote:
+    `Guide written by this project on ${MEIO_AMBIENTE_AT} from ${pages}, read that day, in this project's own words; ` +
+    "the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your local copy " +
+    "of the Prefeitura's Carta de Serviços. ",
+});
+
 const GUIDES_0_42_CHECKED_AT = "2026-11-25";
 const GUIDES_0_43_CHECKED_AT = "2026-11-25";
 const CGM_EMAIL = "falecomacgm@curitiba.pr.gov.br";
@@ -1300,6 +1311,119 @@ export default {
       },
       openFixed("Abrir a página da Farmácia Curitibana: o cidadão procura ali o medicamento.", `${SMS_PAGE}farmacia-curitibana/1051`),
       openFixed("Abrir o procedimento da SMS sobre o fornecimento de medicamentos (PDF).", "https://mid.curitiba.pr.gov.br/2026/00464587.pdf"),
+      CARTA_PAGE,
+    ],
+  },
+  descarte_lixo: {
+    title: "Lixo: coleta comum e reciclável, lixo tóxico, eletroeletrônico, Câmbio Verde e Ecopontos",
+    what:
+      "Segundo a página \"Sobre a Limpeza Pública\" da Secretaria Municipal do Meio Ambiente, a Prefeitura oferece a " +
+      "coleta de lixo comum, a de recicláveis (programa Lixo Que Não É Lixo), o Câmbio Verde, a limpeza de rios e os " +
+      "Ecopontos, que recebem recicláveis, lixo eletrônico, entulho de pequenas reformas (até 10 carrinhos de mão ou " +
+      "1 m³), podas e móveis inservíveis. Pela Central 156, categoria \"Coleta\", pede-se a retirada de entulho (até 5 " +
+      "carrinhos de mão) ou de resto de grama e poda (até 10), com o material do lado de fora do imóvel (guia " +
+      "city_service_guide com service \"156\" e topic \"coleta\").",
+    carta: [["limpeza", "publica"]],
+    needs: { words: [], bare: [["limpeza", "publica"]] },
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente pages \"Sobre a Limpeza Pública\" and \"Câmbio Verde\", the Coleta de " +
+        "Lixo site (home, \"Lixo tóxico\" and \"Lixo Eletroeletrônico\") and the Central 156 category page \"Coleta\"",
+    ),
+    note:
+      "Guide note (descarte_lixo): the Coleta de Lixo pages are not dated and show 2018 figures; the lixo tóxico and " +
+      "lixo eletroeletrônico pages also embed a table titled \"Calendário 2020\", so no date or place from it is given. " +
+      "The calendars they link (lixo tóxico, Câmbio Verde) and the Ecopontos' addresses were not read: never give a " +
+      "date, a terminal or a swap point. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, pelo site Coleta de Lixo: o lixo tóxico de casa (pilhas, baterias, toner, embalagens de " +
+          "inseticida, tintas, cola, solventes, remédios vencidos até 10 kg, lâmpadas fluorescentes até 10 unidades, " +
+          "equipamentos eletrônicos portáteis, óleos de origem animal e vegetal em garrafa PET de 2 litros) não vai na " +
+          "coleta porta a porta: vai ao caminhão do lixo tóxico, que faz rodízio entre os terminais de Curitiba, das " +
+          "7h30 às 15h, e só recebe pequenas quantidades de domicílios. O eletroeletrônico estragado ou fora de uso vai " +
+          "ao caminhão da coleta seletiva, a um Ecoponto, aos pontos das " +
+          "Administrações Regionais do Boqueirão (Rua da Cidadania do Carmo) e do Tatuquara ou aos mutirões " +
+          "quadrimestrais.",
+      },
+      {
+        action:
+          "Explicar o Câmbio Verde, pela página da Secretaria: toda a população de Curitiba pode participar, levando a um " +
+          "ponto de troca, de dia e hora marcados no calendário anual da Secretaria (a troca é quinzenal), 4 kg de " +
+          "materiais recicláveis (papel, papelão, vidro, sucata ferrosa e não ferrosa) ou óleo de cozinha usado em " +
+          "garrafas PET de 2 litros; 4 litros de óleo usado valem 1 kg de hortifrúti. Outras informações: Central 156, telefone 156.",
+      },
+      openFixed("Abrir o site Coleta de Lixo da Prefeitura: o que vai em cada coleta.", COLETA_LIXO),
+      {
+        action: "No site Coleta de Lixo, consultar a frequência e o turno da coleta na rua.",
+        consent: "O cidadão escolhe o tipo de lixo e o endereço no site oficial, não nesta conversa. Nada é enviado.",
+        types: ["tipo de lixo", "endereço, só no site oficial"],
+      },
+      openFixed(
+        "Abrir a página \"Lixo tóxico\" e o link \"Calendário das coletas\" (a página também mostra uma tabela intitulada \"Calendário 2020\").",
+        `${COLETA_LIXO}lixo-toxico`,
+      ),
+      openFixed("Abrir a página \"Lixo Eletroeletrônico\".", `${COLETA_LIXO}lixo-eletroeletronico`),
+      openFixed("Abrir a página do Câmbio Verde e o link do calendário anual.", `${SMMA}cambio-verde/277`),
+      openFixed("Abrir a página \"Sobre a Limpeza Pública\" (serviços e Ecopontos).", `${SMMA}sobre-a-limpeza-publica/276`),
+      CARTA_PAGE,
+    ],
+  },
+  varricao_rocada: {
+    title: "Varrição e roçada de ruas: o que a Prefeitura faz e o que cabe ao dono do imóvel",
+    what:
+      "A Prefeitura faz a varrição manual e mecanizada e a roçada nas ruas e avenidas do Plano de Varrição e Limpeza " +
+      "Especial do Município. Nos demais logradouros, pelo art. 90 da Lei Municipal 11.095/2004, que a página da " +
+      "Secretaria Municipal do Meio Ambiente cita, o proprietário do imóvel mantém o passeio limpo, roçado e capinado, " +
+      "sem mandar os resíduos para sarjeta, leito de rua, boca de lobo ou terreno baldio.",
+    carta: [["limpeza", "publica", "varricao"], ["limpeza", "publica", "rocada"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Limpeza Pública - outros Serviços\" and the Central 156 category page \"Coleta\"",
+    ),
+    note:
+      "Guide note (varricao_rocada): the page lists neither the streets of the Plano nor a request type for varrição or " +
+      "roçada; never say whether a street is in the Plano. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão que a página não lista as ruas do Plano; para outras informações, ela indica a Central 156 " +
+          "(telefone 156). Resto de grama e de poda do lado de fora do imóvel, até 10 carrinhos de mão, é pedido à " +
+          "Central 156, categoria \"Coleta\", tipo \"Vegetais\" (guia city_service_guide com service \"156\" e topic \"coleta\").",
+      },
+      openFixed("Abrir a página \"Outros Serviços\" da Limpeza Pública (varrição, roçada, calçadões, feiras, rios).", `${SMMA}limpeza-publica-outros-servicos/280`),
+      OPEN_156,
+      CARTA_PAGE,
+    ],
+  },
+  hortos_mudas: {
+    title: "Mudas de árvores, plantio comunitário (Meio Milhão de Árvores) e visitas aos Hortos Municipais",
+    what:
+      "O Horto Municipal da Barreirinha produz as mudas plantadas em áreas públicas e no plantio comunitário, que a " +
+      "população faz dentro das próprias propriedades no projeto Meio Milhão de Árvores para Curitiba (500 mil mudas " +
+      "até 2028). Segundo a página dos Hortos Municipais, os hortos não vendem mudas ao público em geral; o da " +
+      "Barreirinha doa árvores aos participantes do programa pelas Administrações Regionais, que têm calendário mensal " +
+      "e regular das doações. O Horto do Guabirotuba produz flores só para os espaços municipais. Visitas técnicas e escolares aos dois " +
+      "hortos são agendadas mediante contato prévio.",
+    carta: [["plantios", "comunitarios"], ["meio", "milhao", "arvores"], ["horto", "guabirotuba"]],
+    fromDocument: meioAmbiente("the Secretaria Municipal do Meio Ambiente page \"Hortos Municipais de Curitiba\""),
+    note:
+      "Guide note (hortos_mudas): the page gives no sign-up step and not the Regionais' calendar; the seedling " +
+      "parameters PDF it links was not read. The Carta title \"Horto Municipal do Guabirotuba - Educação Ambiental\" " +
+      "names a school programme; the page gives only the booking of technical and school visits. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página: pedidos de plantio vão à Central 156 (árvore na rua: guia city_service_guide " +
+          "com service \"arvore_rua\"); a doação aos participantes do programa é pelas Administrações Regionais, cujo " +
+          "calendário a página não traz. Os hortos não abrem para visita livre; visitas técnicas e escolares são " +
+          "agendadas mediante contato prévio. Horto da Barreirinha: Rua Anita Garibaldi, 5550, (41) 3585-3171, " +
+          "hortobarreirinha@curitiba.pr.gov.br. Horto do Guabirotuba: Av. Salgado Filho, 1050, (41) 3221-2016, " +
+          `atendimentohorto@curitiba.pr.gov.br. ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página dos Hortos Municipais de Curitiba.", `${SMMA}hortos-municipais-de-curitiba/1246`),
       CARTA_PAGE,
     ],
   },
