@@ -325,6 +325,21 @@ export const BPC_IDOSO_URL = "https://www.gov.br/pt-br/servicos/solicitar-benefi
 export const BPC_PCD_URL = "https://www.gov.br/pt-br/servicos/solicitar-beneficio-assistencial-a-pessoa-com-deficiencia";
 export const FAS_BASICA_URL = "https://fas.curitiba.pr.gov.br/conteudo/protecao-social-basica/2635";
 export const FAS_PARA_ELAS_URL = "https://fas.curitiba.pr.gov.br/conteudo/fas-para-elas/2038";
+export const FAS_MEDIA_URL = "https://fas.curitiba.pr.gov.br/conteudo/protecao-social-especial-de-media-complexidade/2637";
+export const FAS_ALTA_URL = "https://fas.curitiba.pr.gov.br/conteudo/protecao-social-especial-de-alta-complexidade/2638";
+export const MULHER_FOLDER_URL = "https://mid.curitiba.pr.gov.br/2026/00465493.pdf";
+export const CASA_MULHER_URL =
+  "https://locais.curitiba.pr.gov.br/centro-de-referencia-de-atendimento-a-mulher-casa-da-mulher-brasileira/2117/";
+export const LIGUE_180_URL = "https://www.gov.br/mulheres/pt-br/ligue180";
+export const DISQUE_100_URL = "https://www.gov.br/pt-br/servicos/denunciar-violacao-de-direitos-humanos";
+
+const riskFirstStep = (emergency: string, extra: string): StepDef => ({
+  action:
+    `${emergency} Depois, pergunte só se o cidadão quer seguir este guia. Não peça nesta conversa CPF, senha, cartão, ` +
+    `endereço, nome, localização${extra} nem outro dado pessoal, e não peça o relato do que aconteceu: isso a pessoa ` +
+    "conta só ao serviço oficial.",
+});
+
 const openFixed = (action: string, url: string): StepDef => ({
   action,
   consent: `Abrir ${new URL(url).hostname} no navegador do cidadão. Nada é digitado.`,
@@ -1527,6 +1542,125 @@ export const GUIDES = {
         action:
           "O cidadão vai ao CRAS por conta própria. Dúvidas: Central 156 (telefone 156).",
       },
+    ],
+  },
+  creas: {
+    title: "CREAS: Proteção Social Especial (direitos violados, PAEFI, pessoa idosa ou com deficiência)",
+    what:
+      "Emergência: Polícia Militar 190. Violação de direitos de criança, pessoa idosa, pessoa com deficiência e " +
+      "outros grupos: Disque 100 (24 horas, gratuito). O CREAS (Centro de Referência Especializado de Assistência " +
+      "Social) atende famílias e pessoas em ameaça, risco ou com direitos violados que ainda têm vínculos familiares, " +
+      "segundo a FAS; Curitiba tem 10 CREAS, distribuídos de acordo com os Núcleos Regionais. Por ele passam o PAEFI, o serviço para pessoas com " +
+      "deficiência, idosas e suas famílias, e o acolhimento de pessoas idosas em instituições de longa permanência.",
+    carta: [["creas"], ["paefi"], ["acolhimento", "institucional", "pessoas", "idosas"]],
+    fromDocument: {
+      checkedAt: GUIDES_ASSISTENCIA_CHECKED_AT,
+      licenseNote: assistenciaLicense(
+        "the FAS pages on Proteção Social Especial de Média and Alta Complexidade, the gov.br service page on Disque 100 " +
+          "and the Prefeitura's 2026 folder for women (PDF of 2026-06-15, source of the Polícia Militar number 190)",
+      ),
+    },
+    note:
+      "Guide note (creas): written from the FAS pages (steps 7 and 8) and the gov.br Disque 100 page (step 9), read " +
+      "2026-12-09; 190 is the Polícia Militar number in the Prefeitura's 2026 folder. Not verified: the hours of each " +
+      "CREAS and which bairros each one serves (the CREAS layer does not say). ",
+    steps: [
+      riskFirstStep(
+        "Primeiro, os números de emergência: em perigo agora, Polícia Militar 190; violação de direitos de criança, " +
+          "pessoa idosa, pessoa com deficiência e outros grupos, Disque 100 (24 horas, gratuito, de qualquer telefone).",
+        ", nome de quem sofre ou pratica a violência",
+      ),
+      {
+        action:
+          "Explicar ao cidadão, pelas páginas da FAS: o CREAS atende quem está em ameaça, risco ou com direitos violados " +
+          "(abandono, maus-tratos físicos ou psíquicos, abuso sexual e outras violações), quando ainda há vínculo familiar, mesmo que fragilizado. Os serviços são o " +
+          "PAEFI (apoio e acompanhamento da família) e o serviço para famílias com pessoas com deficiência ou idosas com " +
+          "algum grau de dependência que tiveram direitos violados. O acolhimento de pessoas idosas de 60 anos ou mais em " +
+          "instituições de longa permanência parceiras começa no CREAS.",
+      },
+      {
+        action:
+          "Achar o CREAS: use a ferramenta city_facilities_search com o tipo \"creas\". Quais bairros cada CREAS atende " +
+          "não está na lista, então confirme na Central 156 (telefone 156).",
+      },
+      {
+        action:
+          "Dizer ao cidadão que o CuritibAI não registra denúncia: quem denuncia fala direto com o Disque 100 (passo 9), " +
+          "com a polícia (190) ou com o CREAS.",
+      },
+      CARTA_PAGE,
+      OPEN_ONLINE,
+      openFixed(
+        "Abrir a página \"Proteção Social Especial de Média Complexidade\" da FAS (CREAS e seus serviços).",
+        FAS_MEDIA_URL,
+      ),
+      openFixed(
+        "Abrir a página \"Proteção Social Especial de Alta Complexidade\" da FAS (acolhimento).",
+        FAS_ALTA_URL,
+      ),
+      openFixed("Abrir a página do Disque 100 no gov.br (canais: telefone, WhatsApp, chat e Libras).", DISQUE_100_URL),
+    ],
+  },
+  mulher_violencia: {
+    title: "Mulher em situação de violência: Casa da Mulher Brasileira, 180, 190 e 153",
+    what:
+      "Emergência: Polícia Militar 190; Guarda Municipal / Patrulha Maria da Penha 153 (ameaça à integridade física ou " +
+      "descumprimento de medida protetiva); Central de Atendimento à Mulher, Ligue 180 (24 horas, todos os dias). A " +
+      "Casa da Mulher Brasileira (Av. Paraná, 870, Cabral) atende 24 horas, todos os dias, e reúne Delegacia da Mulher, " +
+      "acolhimento e triagem, apoio psicossocial, Defensoria Pública, Ministério Público, Juizado, Polícia Militar e " +
+      "Patrulha Maria da Penha, segundo a Prefeitura.",
+    carta: [["mulher", "violencia"], ["mulheres", "violencia"], ["casa", "mulher", "brasileira"]],
+    notFor: ["cic"],
+    fromDocument: {
+      checkedAt: GUIDES_ASSISTENCIA_CHECKED_AT,
+      licenseNote: assistenciaLicense(
+        "the Prefeitura's 2026 folder for women (PDF of 2026-06-15), the Casa da Mulher Brasileira page on the Locais " +
+          "portal, the FAS page on Alta Complexidade and the Ministério das Mulheres page on Ligue 180",
+      ),
+    },
+    note:
+      "Guide note (mulher_violencia): written from the Prefeitura's 2026 folder (step 5), the Locais page (step 4), the " +
+      "FAS Alta Complexidade page and the Ligue 180 page (step 8), read 2026-12-09. The Delegacia Eletrônica " +
+      "(www.delegaciaeletronica.pr.gov.br) is named as text only: its host is not on this server's link allowlist. The " +
+      "shelter for women is confidential: this guide gives no shelter address and the assistant must not look for one. " +
+      "Not verified: how a woman is admitted to the shelter, beyond the folder's \"acolhimento e triagem\" at the Casa " +
+      "da Mulher Brasileira. ",
+    steps: [
+      riskFirstStep(
+        "Primeiro, os números de emergência: em perigo agora, Polícia Militar 190; ameaça à integridade física ou " +
+          "descumprimento de medida protetiva, Guarda Municipal / Patrulha Maria da Penha 153; orientação e denúncia, " +
+          "Ligue 180 (24 horas, todos os dias).",
+        ", nome do agressor",
+      ),
+      {
+        action:
+          "Dizer à pessoa, pelo folder da Prefeitura de 2026: a Casa da Mulher Brasileira fica na Av. Paraná, 870, Cabral, " +
+          "atende 24 horas, todos os dias, telefone (41) 3221-2701, e ali funcionam a Delegacia da Mulher, acolhimento e " +
+          "triagem, apoio psicossocial, autonomia econômica, Ministério Público, Juizado, Defensoria Pública, Polícia " +
+          "Militar e Patrulha Maria da Penha. Outros centros de referência da mulher: ferramenta city_facilities_search " +
+          "com o tipo \"centro de referencia da mulher\".",
+      },
+      {
+        action:
+          "Dizer à pessoa, pelo mesmo folder: o folder lista a Delegacia Eletrônica (www.delegaciaeletronica.pr.gov.br) e " +
+          "avisa que crimes de natureza sexual e tentativa de feminicídio são registrados só de forma presencial. O " +
+          "Botão do Pânico Virtual do aplicativo 190 é só para mulheres com medida protetiva de urgência. O acolhimento " +
+          "institucional para mulheres em situação de violência é sigiloso (FAS): não procure nem diga endereço de abrigo.",
+      },
+      openFixed(
+        "Abrir a página da Casa da Mulher Brasileira no portal Locais da Prefeitura.",
+        CASA_MULHER_URL,
+      ),
+      openFixed(
+        "Abrir o folder da Prefeitura com os contatos da rede de atendimento à mulher (PDF de 2026).",
+        MULHER_FOLDER_URL,
+      ),
+      CARTA_PAGE,
+      OPEN_ONLINE,
+      openFixed(
+        "Abrir a página do Ligue 180 (Ministério das Mulheres): também atende por WhatsApp e e-mail, que a página mostra.",
+        LIGUE_180_URL,
+      ),
     ],
   },
 } as const satisfies Record<string, GuideDef>;

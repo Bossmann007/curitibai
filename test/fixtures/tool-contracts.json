@@ -2210,7 +2210,9 @@
             "comercio_ambulante",
             "cadunico",
             "bpc",
-            "cras"
+            "cras",
+            "creas",
+            "mulher_violencia"
           ]
         },
         "topic": {
@@ -2288,7 +2290,9 @@
                     "comercio_ambulante",
                     "cadunico",
                     "bpc",
-                    "cras"
+                    "cras",
+                    "creas",
+                    "mulher_violencia"
                   ]
                 },
                 {
@@ -2491,7 +2495,9 @@
                       "comercio_ambulante",
                       "cadunico",
                       "bpc",
-                      "cras"
+                      "cras",
+                      "creas",
+                      "mulher_violencia"
                     ]
                   },
                   "title": {
