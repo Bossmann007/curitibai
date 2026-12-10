@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePhonesPage } from "../scripts/fetch-events.mjs";
 import { DATA_DIR_ENV } from "../src/localfs.js";
+import { resetHostRefusals } from "../src/http.js";
 import { clearPublishedState, REMOTE_DATA_ENV } from "../src/sources/publishedData.js";
 import { buildPhones, PHONES_SOURCE_URL, usefulPhonesOutput, usefulPhonesResult } from "../src/tools/usefulPhones.js";
 import { connectClient, errorOf, fixture } from "./helpers.js";
@@ -166,17 +167,30 @@ describe("useful_phones with no phones file and no published copy", () => {
   });
 
   it("a refused, limited or invalid published copy: the emergency numbers come first", async () => {
-    // 403 last: the host gate remembers a refusal for 10 minutes.
     const answers: [Response, string][] = [
+      [new Response("", { status: 403 }), "source_unavailable"],
       [new Response("", { status: 429 }), "rate_limited"],
       [new Response("{not json", { status: 200 }), "invalid_data"],
       [new Response("{}", { status: 200 }), "invalid_data"],
-      [new Response("", { status: 403 }), "source_unavailable"],
     ];
     for (const [res, error] of answers) {
       clearPublishedState();
+      resetHostRefusals();
       vi.stubGlobal("fetch", vi.fn(async () => res));
       expect(await samu()).toMatchObject({ error, message: expect.stringMatching(LEAD) });
+    }
+    resetHostRefusals();
+  });
+
+  it("a local copy dated in the future: the emergency numbers come first", async () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-phones-future-")));
+    try {
+      vi.stubEnv(DATA_DIR_ENV, dir);
+      mkdirSync(join(dir, "phones"));
+      writeFileSync(join(dir, "phones", "phones.json"), JSON.stringify(fileWith(ENTRIES, { checked_at: "2999-01-01T00:00:00.000Z" })));
+      expect(await samu()).toMatchObject({ error: "invalid_data", message: expect.stringMatching(LEAD) });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

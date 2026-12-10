@@ -25,7 +25,7 @@ matched service's page, else the service list), and names `city_services_search`
 
 A shared emergency-number table for every tool (a follow-up). `carta_id` with `open_step` and no Carta copy (does not
 depend on the guides file; unchanged). ADR 0019 is unchanged: a stub with the file unavailable
-still refuses `open_step` and the generated guide still answers when one Carta service matches.
+still refuses `open_step` and the generated guide still answers when one Carta service matches. A local phones copy dated in the future also leads with the numbers.
 
 ## Check
 

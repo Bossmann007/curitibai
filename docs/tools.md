@@ -64,9 +64,9 @@ v0.30, `CURITIBAI_REMOTE_DATA=0` (or `off`, `false`, `no`) turns this fallback o
 when it exists, else the copy the nightly collection publishes (see [Events](local-data.md#events-instituto-municipal-de-turismo-calendar-collected-by-a-separate-script)),
 and returns `{data, source_url, fetched_at, checked_at, stale, attribution, license_note, note}` (`fetched_at` and
 `checked_at` both hold the file's `checked_at`; `stale: true` after 3 days); its errors are
-`data_not_available` (no local file and no published copy, or `CURITIBAI_REMOTE_DATA=0`; the message starts with the
-emergency numbers SAMU 192, Bombeiros 193, Polícia Militar 190, CVV 188 and Defesa Civil 199, then says how to run
-the collector), `invalid_data` (not UTF-8 JSON, the wrong shape, a number in an unknown format, `checked_at` in the
+`data_not_available` (no local file and no published copy, or `CURITIBAI_REMOTE_DATA=0`; the message says how to run
+the collector; every error of reading the copy starts with the emergency numbers SAMU 192, Bombeiros 193, Polícia
+Militar 190, CVV 188 and Defesa Civil 199), `invalid_data` (not UTF-8 JSON, the wrong shape, a number in an unknown format, `checked_at` in the
 future, or over 512 KB),
 `source_unavailable` and `rate_limited` (the published copy could not be read), `file_not_allowed` and
 `invalid_argument`.

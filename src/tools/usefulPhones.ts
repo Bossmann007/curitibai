@@ -267,12 +267,12 @@ export const usefulPhones: ToolDef<typeof usefulPhonesInput, typeof usefulPhones
     if (args.query !== undefined && queryWords(args.query).length === 0) {
       return fail("invalid_argument", "query must contain at least one letter or digit.");
     }
+    const down = (code: ErrorCode, message?: string) => fail(code, [EMERGENCY_LEAD, message].filter(Boolean).join(" "));
     let data: PhonesData;
     let origin: DataOrigin;
     try {
       ({ data, origin } = await loadLocalOrPublished(loadPhones, PHONES_FILE, PHONES_MAX_BYTES, buildPhones));
     } catch (err) {
-      const down = (code: ErrorCode, message?: string) => fail(code, [EMERGENCY_LEAD, message].filter(Boolean).join(" "));
       if (err instanceof LocalFileError) {
         return err.code === "file_not_allowed" ? down("file_not_allowed") : down("data_not_available", NOT_AVAILABLE);
       }
@@ -286,7 +286,7 @@ export const usefulPhones: ToolDef<typeof usefulPhonesInput, typeof usefulPhones
       return down("invalid_data", `${PHONES_FILE} could not be read.`);
     }
     const now = new Date();
-    if (phonesAgeDays(data, now) < -1 / 24) return fail("invalid_data", `checked_at in ${PHONES_FILE} is in the future.`);
+    if (phonesAgeDays(data, now) < -1 / 24) return down("invalid_data", `checked_at in ${PHONES_FILE} is in the future.`);
     return ok(usefulPhonesResult(data, args, now, origin, await loadPhonesStatus(origin)));
   },
 };

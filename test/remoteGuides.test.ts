@@ -139,7 +139,12 @@ describe(`city_service_guide with ${REMOTE_DATA_ENV} off`, () => {
   it("with no Carta copy or with open_step a moved guide is an error; a risk guide stays whole, offline", async () => {
     for (const r of [await cityServiceGuideResult("agenda_online", undefined, null, undefined), await cityServiceGuideResult("agenda_online", 2, CATALOG, undefined)]) {
       expect(r.ok ? "" : r.message).toMatch(note);
+      expect(r.ok ? "" : r.error).toBe("source_unavailable");
     }
+    const step = await cityServiceGuideResult("agenda_online", 2, CATALOG, undefined);
+    const urls = step.ok ? [] : (step.message.match(/https:\/\/[^\s;]+?(?=\.?(?:\s|$)|;)/g) ?? []);
+    expect(urls).toContain(item.url);
+    for (const u of urls) expect(allowedUrl(u)).toBe(u);
     const risk = await cityServiceGuideResult("mulher_violencia", undefined, null, undefined);
     expect(risk.ok && risk.payload.data.steps?.length).toBe(GUIDES.mulher_violencia.steps.length);
   });
