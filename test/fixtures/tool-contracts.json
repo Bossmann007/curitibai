@@ -3647,13 +3647,20 @@
                   },
                   "skipped": {
                     "type": "integer"
+                  },
+                  "problem": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
                   "file",
                   "date",
                   "rows",
-                  "skipped"
+                  "skipped",
+                  "problem"
                 ],
                 "additionalProperties": false
               }

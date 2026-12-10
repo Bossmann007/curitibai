@@ -6,7 +6,6 @@ import { DATA_DIR_ENV } from "../src/localfs.js";
 import { groceryPricesOutput } from "../src/tools/groceryPrices.js";
 import { connectClient, errorOf } from "./helpers.js";
 
-// Invented chains, addresses and barcodes (test/fixtures/clique_economia), copied under the dated names the tool reads.
 const FIXTURES = new URL("./fixtures/clique_economia/", import.meta.url);
 const NAME = (date: string) => `${date}_Clique_Economia_-_Cotacoes_-_Base_de_Dados.csv`;
 let root: string;

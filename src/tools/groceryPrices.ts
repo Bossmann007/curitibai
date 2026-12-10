@@ -24,7 +24,7 @@ const Price = z.number().nullable();
 
 export const groceryPricesOutput = z.object({
   data: z.object({
-    files: z.array(z.object({ file: z.string(), date: IsoDate, rows: Int, skipped: Int })),
+    files: z.array(z.object({ file: z.string(), date: IsoDate, rows: Int, skipped: Int, problem: z.string().nullable() })),
     newest_date: IsoDate,
     total: Int,
     products_matched: Int,
@@ -45,6 +45,7 @@ export const groceryPricesOutput = z.object({
 });
 
 const words = (s: string | undefined) => (s === undefined ? [] : fold(s).split(/[^a-z0-9]+/).filter(Boolean));
+const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const hasAll = (text: string, ws: string[]) => ws.every((w) => fold(text).includes(w));
 
 const NOTE =
@@ -64,6 +65,10 @@ export const groceryPrices: ToolDef<typeof groceryPricesInput, typeof groceryPri
   annotations: { openWorldHint: false },
   handler: async ({ query, product_id, chain, address, days, limit, offset }) => {
     if (query === undefined && product_id === undefined) return fail("invalid_argument", "give query or product_id");
+    const [q, ch, ad] = [words(query), words(chain), words(address)];
+    if ((query !== undefined && q.length === 0) || (chain !== undefined && ch.length === 0) || (address !== undefined && ad.length === 0)) {
+      return fail("invalid_argument", "query, chain and address need at least one letter or digit");
+    }
     let loaded: Awaited<ReturnType<typeof loadClique>>;
     try {
       loaded = await loadClique(days);
@@ -80,11 +85,10 @@ export const groceryPrices: ToolDef<typeof groceryPricesInput, typeof groceryPri
       if (err instanceof CsvLimitError) return fail("invalid_data", "a field or line is too long for a Clique Economia file");
       throw err;
     }
-    const [q, ch, ad] = [words(query), words(chain), words(address)];
     const id = product_id?.trim();
     const hits = loaded.offers
       .filter((o) => (id === undefined || o.product_id === id) && hasAll(o.description, q) && hasAll(o.chain, ch) && hasAll(o.address, ad))
-      .sort((a, b) => a.lowest - b.lowest || (a.chain < b.chain ? -1 : a.chain > b.chain ? 1 : a.address < b.address ? -1 : 1));
+      .sort((a, b) => a.lowest - b.lowest || cmp(a.chain, b.chain) || cmp(a.address, b.address));
     const products = new Map<string, { product_id: string; description: string; offers: number; min_price: number }>();
     for (const o of hits) {
       const p = products.get(o.product_id);
