@@ -1,0 +1,9 @@
+data_pesquisa;id_empresa;rede;endereco_completo;codigo_categoria;id_produto;descricao;preco_regular;preco_atacado;preco_atacado_qtd;preco_promocao;preco_fidelidade
+2026-12-08;101;Rede Alfa;Rua Inventada, 100 - Bairro Ficticio - Curitiba/PR;1;7890000000017;ARROZ TIPO 1 -MARCA FICTICIA -5 KG;25.90;0.00;0;22.90;0.00
+2026-12-08;102;Rede Alfa;Rua Inventada, 200 - Bairro Modelo - Curitiba/PR;1;7890000000017;ARROZ TIPO 1 -MARCA FICTICIA -5 KG;25,90;0.00;0;0.00;24.50
+2026-12-08;201;Rede Beta;Avenida Ficticia, 10 - Bairro Exemplo - Curitiba/PR;1;7890000000017;ARROZ TIPO 1 -MARCA FICTICIA -5 KG;0.00;23.00;3;0.00;0.00
+2026-12-08;201;Rede Beta;Avenida Ficticia, 10 - Bairro Exemplo - Curitiba/PR;1;7890000000024;ARROZ TIPO 1 -OUTRA MARCA -1 KG;6.99;0.00;0;0.00;0.00
+2026-12-08;301;Mercado Gama;Travessa Exemplo, 5 - Bairro Modelo - Curitiba/PR;1;7890000000017;ARROZ TIPO 1 -MARCA FICTICIA -5 KG;;0.00;0;0.00;0.00
+2026-12-08;301;Mercado Gama;Travessa Exemplo, 5 - Bairro Modelo - Curitiba/PR;5;111114;CAFE A VACUO -MARCA FICTICIA -500 GR;abc;0.00;0;0.00;0.00
+31/12/2026;101;Rede Alfa;Rua Inventada, 100 - Bairro Ficticio - Curitiba/PR;1;7890000000024;ARROZ TIPO 1 -OUTRA MARCA -1 KG;7.10;0.00;0;0.00;0.00
+2026-12-08;201;Rede Beta;linha com campos a menos

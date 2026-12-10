@@ -19,8 +19,8 @@
 
 # CuritibAI
 
-CuritibAI is a read-only [MCP](https://modelcontextprotocol.io) server. It gives AI assistants 31 tools over public
-data about Curitiba (Brazil): buses, fuel prices per station, public health units, vaccination sites, city services, city facilities, voting places, police and fire areas, census figures, city statistics, places, events, weather, river levels and rain, Teatro Guaíra events,
+CuritibAI is a read-only [MCP](https://modelcontextprotocol.io) server. It gives AI assistants 32 tools over public
+data about Curitiba (Brazil): buses, fuel prices per station, grocery prices (from files you download), public health units, vaccination sites, city services, city facilities, voting places, police and fire areas, census figures, city statistics, places, events, weather, river levels and rain, Teatro Guaíra events,
 municipal holidays, municipal procurement, IDEB results of public schools, Detran-PR, the city's open-data portal, and step-by-step guides with official links to city services that need a login (the citizen acts, with consent at every step). The server writes no files (except `school_ideb`, which keeps INEP's file filtered to Curitiba in your temp folder), needs no account and does not store or log queries.
 
 **Independent, unofficial project. It has no link with the Prefeitura Municipal de Curitiba and is not affiliated
@@ -125,7 +125,7 @@ An empty `CURITIBAI_REMOTE_DATA` (some MCP clients pass empty variables by defau
 
 ## Tools at a glance
 
-All 31 tools are read-only. "Live" tools ask the source on each call (cached in memory for 10 minutes; 6 hours for
+All 32 tools are read-only. "Live" tools ask the source on each call (cached in memory for 10 minutes; 6 hours for
 the vaccination page and the GeoCuritiba layers; 15 minutes per ANA station; 1 hour for the Teatro Guaíra calendar; 24 hours for the Receita tax-reform data; 24 hours for the IBGE indicators, 7 days for their labels). "Local" tools read a file you keep in `CURITIBAI_DATA_DIR` and "Bundled" tools read data bundled in the code; both
 make no network call. "Nightly" tools read your local file when there is one, else the copy this project's
 nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turns it off); "Weekly" is the same with a weekly workflow. [Tool reference](docs/tools.md) has every input, output and error.
@@ -158,6 +158,7 @@ nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turn
 | Procurement | `procurement_search` | Procurement published by Curitiba municipal bodies in PNCP, and (`mode: "plan"`) a body's annual procurement plan as totals per category and unit; never the supplier | Live (PNCP) |
 | Taxes | `tax_reform_curitiba` | Tax reform (CBS/IBS) reference rates in Curitiba on a date (from 2027 flagged as Receita-simulated), NBS/NCM/cClassTrib codes, and a note on NFS-e in Curitiba; not tax advice | Live (Receita Federal pilot API); NFS-e note Bundled |
 | Prices | `fuel_prices` | Fuel prices per Curitiba station from ANP's weekly survey (last 4 weeks): brand, address, bairro, sale price and collection date, as published; gasolina, etanol, diesel, GNV, GLP 13 kg; no averages or rankings, no station company name or CNPJ | Weekly (ANP survey, collected to the `data` branch) |
+| Prices | `grocery_prices` | Supermarket offers of a product from SMSAN's Clique Economia survey, lowest published price first, with chain, store address and survey date; filters by chain and address words, no distance | Local (daily CSVs you save in `clique_economia/`) |
 | Statistics | `city_statistics` | Curitiba city-level IBGE indicators by year, by topic (population and IDHM, work and income, economy, education, health, territory and vehicle fleet): label (IBGE's own kept as `ibge_label`), unit and values as IBGE publishes them; city totals only, not a point's census sector (`place_at_point`) | Live (IBGE indicators API; cached 24 h) |
 | Detran | `detran_pr_info` | Detran-PR's 2026 licensing calendar and its units in and around Curitiba | Bundled (snapshot) |
 | Open data | `open_datasets_search` | Search the Portal de Dados Abertos de Curitiba catalogue | Live (portal) |

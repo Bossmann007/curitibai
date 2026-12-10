@@ -13,10 +13,12 @@ was `none`: 16 of 17 gated rows were covered. Map #118 asked how it becomes cove
   requests as a DoS attack. Whether URBS would grant an institutional credential to a public tool: not verified.
   [WebService documentation, 2024-11-26](https://dadosabertos.c3sl.ufpr.br/curitiba/TransporteColetivo/2024-11-26_Documenta%c3%a7%c3%a3o_WEB-SERVICE_%e2%80%93_TRANSPORTE_COLETIVO_DE_CURITIBA.pdf).
 - **#120 (another live source).** No open, documented live feed was found. The open data portal's files are fed from the
-  WebService and the day's positions arrive a day late. URBS's [ItiBus](https://www.urbs.curitiba.pr.gov.br/itibus) shows
-  live buses with no login (two sources agree) but has no documented API, licence or terms; a [2024 third-party
-  post](https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde) measured
-  about 60 s between updates on the page.
+  WebService and the day's positions arrive a day late. URBS's [ItiBus](https://www.urbs.curitiba.pr.gov.br/itibus) opens
+  without a login: a direct browser check on 2026-12-09 found it loading as "URBS - ItiBus 5" with a map, no password
+  field and the Urbs.Onibus.js scripts (curl gets 403); whether buses render on the map was not checked. It has no
+  documented API, licence or terms. A [2024 third-party
+  post](https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde) describes
+  its author's own socket.io server; a reader comment there points at the URBS `/mobile/itibus` URL, not checked.
 - **#121 (what the app needs).** The Curitiba App's transport module opens without a login
   ([Bem Paraná](https://www.bemparana.com.br/noticias/parana/curitiba-app-ia-consulta-onibus-sem-login/)); whether live
   positions work in that mode was not verified. ItiBus is the official no-login page, and the URBS site refuses

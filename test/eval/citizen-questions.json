@@ -158,5 +158,8 @@
   {"id":"q158","question":"Quanto está o botijão de gás em Curitiba, e onde?","tool":"fuel_prices","args":{"product":"glp"},"expect":{"status":"ok","fields":["data.rows.0.price_brl","data.rows.0.address","data.rows.0.collected_on","data.unit","data.total"]}},
   {"id":"q159","question":"Quanto está a gasolina no Portão?","tool":"fuel_prices","args":{"product":"gasolina","bairro":"portao"},"expect":{"status":"not_found","fields":["data.note"]}},
   {"id":"q180","question":"Tenho uma empresa de serviços em Curitiba: como emito a guia do ISS do mês e pago pelo PIX?","tool":"city_service_guide","args":{"service":"iss"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
-  {"id":"q181","question":"Minha empresa de serviços em Curitiba recebeu um DAM do ISS por WhatsApp: posso pagar pelo app do banco?","tool":"city_service_guide","args":{"service":"iss"},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
+  {"id":"q181","question":"Minha empresa de serviços em Curitiba recebeu um DAM do ISS por WhatsApp: posso pagar pelo app do banco?","tool":"city_service_guide","args":{"service":"iss"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q200","question":"Onde o arroz 5 kg está mais barato? Baixei os arquivos do Clique Economia.","tool":"grocery_prices","args":{"query":"arroz 5 kg"},"expect":{"status":"ok","fields":["data.offers.0.lowest","data.offers.0.chain","data.offers.0.address","data.offers.0.survey_date","license_note"]}},
+  {"id":"q201","question":"Tem promoção de arroz no Bairro Modelo?","tool":"grocery_prices","args":{"query":"arroz","address":"bairro modelo"},"expect":{"status":"ok","fields":["data.offers.0.lowest_kind","data.products"]},"tags":["ambiguous"]},
+  {"id":"q202","question":"Quanto custa o chocolate X na Rede Beta?","tool":"grocery_prices","args":{"query":"chocolate","chain":"beta"},"expect":{"status":"not_found","fields":["data.newest_date","note"]}}
 ]
