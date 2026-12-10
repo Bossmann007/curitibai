@@ -1,0 +1,61 @@
+name: source-watch
+
+on:
+  schedule:
+    - cron: "29 14 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-watch
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.repository == 'Bossmann007/curitibai' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      report: ${{ steps.probe.outputs.report }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run --silent build
+      - id: probe
+        run: |
+          report="$RUNNER_TEMP/source-watch.md"
+          code=0
+          node scripts/watch-sources.mjs "$report" || code=$?
+          [[ $code -eq 0 ]] && exit 0
+          [[ $code -eq 1 && -s "$report" ]] || exit 1
+          delimiter="report_$(openssl rand -hex 16)"
+          { echo "report<<$delimiter"; cat "$report"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+
+  issue:
+    needs: probe
+    if: needs.probe.outputs.report != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ needs.probe.outputs.report }}
+          TITLE: "Source watch: a live source failed its weekly check"
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --author "github-actions[bot]" --limit 1000 --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          if [[ -n "$number" ]]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$REPORT"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$REPORT"
+          fi
+          exit 1

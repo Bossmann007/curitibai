@@ -145,6 +145,8 @@ export function rateLimitedMessage(retryAfterS: number | null): string {
   return `The source is limiting requests; wait ${wait} before trying again.`;
 }
 
+export const officialFirst = (official: string, howToAdd: string) => `Official source: ${official}. ${howToAdd}`;
+
 /** Message for a final refusal (HTTP 401/403, or a CAPTCHA 429); see SourceRefusedError and REFUSAL_BLOCK_MS. */
 export const SOURCE_REFUSED_MESSAGE = "the source refused this server; it is not asked again for 10 minutes (per host)";
 

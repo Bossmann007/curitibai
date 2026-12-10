@@ -2570,10 +2570,36 @@ plantão (not read); ligação de águas pluviais 7041 (a one-sentence detail) a
 "Cancelamento de Projeto Aprovado" (Carta link: the PROCEC home; not looked up further); "ISS - Informações para
 Regularização do ISS de Obras" (its link points to 7763, ISS reduction of De Volta ao Centro) and "Cosedi - Fiscalização"
 (its link points to 7790, recurso): title and code disagree; usucapião 7010 (restricted to the registry offices);
-impugnação Reurb 7478 (no answer); CAPC CPV 7534 and potencial 7576, compromisso de arruamento 7779, recolhimento 10%
-7640, autônomos 7765, events 7340, 7343, 7539, 7677 and subvenção 7775, 7776 (developer, business or event services,
-left for a later pull request); section pages with no online link. The two "IPTU - De Volta ao Centro" services (7762, 7761)
+impugnação Reurb 7478 (no answer); compromisso de arruamento 7779, recolhimento 10% 7640, events 7340, 7343, 7539, 7677
+and subvenção 7775, 7776 (developer, business or event services, left for a later pull request; CAPC CPV 7534, potencial
+7576 and autônomos 7765 were written afterwards, see the [second batch](#procec-guides-imovel-second-batch)); section
+pages with no online link. The two "IPTU - De Volta ao Centro" services (7762, 7761)
 already route to the `iptu` guide, which is about paying the IPTU, not this exemption; left as is and reported.
+
+<a id="procec-guides-imovel-second-batch"></a>
+
+PROCEC guides of Imóvel e Construção, second batch (`iss_autonomos_volta_centro`, `capc_cpv`, `capc_potencial`; written
+2026-12-10). Ported from the closed pull request 179 into `guides/guides.json` (file-only guides,
+[ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)): no stub in the package. The PROCEC detail of subjects
+7765, 7534 and 7576 was requested again on 2026-12-10 (`GET /Home/AssuntoPorCodigo?codigoAssunto=<code>`, then
+`POST /Home/InformacaoAssunto` with the `idAssuntoTema` that answer returns, no login, about one request a second, a
+browser User-Agent) and every fact of the guides checked against it; `GET /Home/Index/<code>` answered 200 for the three
+links, and the index HTML shows "e-Cidadão", "ISS-Curitiba" and "Meus Protocolos". `robots.txt`: PROCEC 404. The server
+never contacts the host. None of the three subjects names a fee, so no guide has a payment step. 7765 lists no
+documents, only who may ask, so its guide says so and asks for none; the "atendimento preferencial" item of 7534 and
+7576 is not a document and is left out. The "Saiba mais" link of 7576 (`www.curitiba.pr.gov.br`) was not fetched.
+
+Which Carta service each guide takes comes from pull request 179's reading of a local Carta copy and was not checked
+again: `iss_autonomos_volta_centro` "Atendimento Sobre Isenção de Autônomos - De Volta ao Centro", `capc_cpv` "Patrimônio
+Cultural CAPC - Consulta Prévia para Uso Comercial em Imóvel Protegido CPV" and `capc_potencial` "Patrimônio Cultural CAPC
+- Cálculo de Potencial Construtivo para Imóvel Protegido" (by name; "Dúvidas Frequentes sobre Incentivos para Imóveis
+Protegidos", whose link points to 7576, keeps the generated guide). Package routing is untouched, so the assertions of
+pull request 170 about these titles still hold.
+
+Not ported: `ligacao_pluvial` (7041). Pull request 170 skipped it as a one-sentence detail, and its final head already
+had the "no documents" form, so pull request 179's reason for reversing the skip (the form came later) does not hold.
+Read again on 2026-12-10, the detail is still one sentence ("Direcionar as águas da chuva do seu terreno para galeria de
+águas pluviais"), with no condition or document; the skip stands until the owner decides otherwise.
 
 Cartão Transporte guide: balance, blocking, QR code (`cartao_transporte`, written 2026-12-09; backlog item
 4 of issue 128). Every URL below was requested once with `curl` (browser User-Agent) on 2026-12-09, or found by web
@@ -2755,6 +2781,28 @@ above on the same day (no robots.txt), not repeated here.
 - `https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/doacoes-aos-fundos-municipais/1679`: `doacao_fundos`
   (the two funds, the 6% and 1% limits, the SMDH Assessoria Financeira line). Its donation forms
   (`servicos-fas.curitiba.pr.gov.br`) are not linked.
+
+<a id="saude-file-guides"></a>
+
+Saúde guides, file-only (`especialidades`, `dengue`, `medicamentos`; written 2026-12-10, ported from the closed pull
+request 178): file-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id`. Each page was requested by hand with curl on 2026-12-10 (about 22:30 UTC), HTTP 200, after
+its host's `robots.txt`; the server never contacts these hosts. Facts and links only, in this project's own words;
+public service navigation, never medical advice. The Carta pages (`servicos.curitiba.pr.gov.br`) were not read; the six
+Carta titles the guides take ("Exames e Consultas Especializadas", "Especialidades e Regulação", "Denunciar Foco de
+Dengue", "Combate à Dengue", "Medicamentos", "Consultar medicamentos fornecidos") were checked against a local Carta copy.
+No guide names an emergency channel (the file test), so `medicamentos` says "a health service of the SUS Curitiba"
+where the procedure lists the units and UPAs.
+
+- `saudeja.curitiba.pr.gov.br/duvidas-frequentes` (`robots.txt` answers a 404 page): `especialidades` (the app books only
+  the first visit, also at the unit's reception; confirm a specialist visit or exam in the app, the guide saved there,
+  two cancellations, the third leaves the queue).
+- `saude.curitiba.pr.gov.br/conteudo/dengue/1434` (`robots.txt`: a 302 to `/Erro/404`): `dengue` (the Central 156 for
+  places with standing water, the endemic agents' visits); `.../farmacia-curitibana/1051`: `medicamentos` (the list).
+- `https://mid.curitiba.pr.gov.br/2026/00464587.pdf` (`robots.txt` 404; POP.DAPS.CAF.001, issued 2026-03-18, an SMS
+  procedure for staff): `medicamentos` (prescription, CPF of who picks up a controlled medicine, cadastro definitivo,
+  prescriptions from SUS Curitiba services, the Saúde Já app or SUS-contracted clinics and hospitals; others go through
+  a visit at the unit).
 
 <a id="alimentacao-guides"></a>
 

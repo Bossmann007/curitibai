@@ -5,7 +5,7 @@ import { CLIQUE_DATASET_URL, CLIQUE_LICENSE_NOTE, CLIQUE_MAX_DAYS, CLIQUE_SUBDIR
 import { CliqueDataError, CliqueMissingError, loadClique, type Offer } from "../sources/cliqueEconomia.js";
 import { fold } from "../text.js";
 import { guardedSummary } from "./cityServicesSearch.js";
-import { fail, Int, IsoDate, ok, type ToolDef } from "./common.js";
+import { fail, Int, IsoDate, officialFirst, ok, type ToolDef } from "./common.js";
 
 const MAX_PRODUCTS = 20;
 const STALE_DAYS = 7;
@@ -73,11 +73,14 @@ export const groceryPrices: ToolDef<typeof groceryPricesInput, typeof groceryPri
     try {
       loaded = await loadClique(days);
     } catch (err) {
-      if (err instanceof CliqueMissingError || (err instanceof LocalFileError && err.code === "file_not_found")) {
+      if (err instanceof CliqueMissingError || (err instanceof LocalFileError && err.code !== "file_not_allowed")) {
         return fail(
-          "file_not_found",
-          `No YYYY-MM-DD_Clique_Economia_*.csv in CURITIBAI_DATA_DIR/${CLIQUE_SUBDIR}/. Download the daily file from ` +
-            `${CLIQUE_DATASET_URL} and save it there with its name unchanged; see docs/local-data.md.`,
+          err instanceof LocalFileError ? err.code : "file_not_found",
+          officialFirst(
+            `the Prefeitura's Clique Economia prices (SMSAN), ${CLIQUE_DATASET_URL}`,
+            `No YYYY-MM-DD_Clique_Economia_*.csv in CURITIBAI_DATA_DIR/${CLIQUE_SUBDIR}/. Download the daily file ` +
+              "there with its name unchanged; see docs/local-data.md.",
+          ),
         );
       }
       if (err instanceof LocalFileError) return fail(err.code);
