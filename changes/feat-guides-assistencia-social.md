@@ -24,8 +24,7 @@ by official pages instead of the fixed generic steps.
 
 ## Changes
 
-Eight guides in `src/tools/cityServiceGuide.ts`; Carta words in `scripts/coverage-report.mjs`; tests in
-`test/cityServiceGuide.test.ts`; docs.
+Eight guides in `src/tools/cityServiceGuide.ts`, Carta words, tests and docs.
 
 ## Out of scope
 

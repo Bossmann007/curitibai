@@ -2717,9 +2717,8 @@ no staff names or personal phone lines are copied (only service lines and instit
   `.../departamento-de-politicas-para-a-pessoa-idosa/1267` (robots.txt 404): `migrante` (the page writes CREAS for the
   Centro de Referência de Assistência Social and links the CRAS search; the guide says CRAS) and `pessoa_idosa`.
 - `https://locais.curitiba.pr.gov.br/centro-de-referencia-afro-enedina-alves-marques/3153`: `creafro`.
-- `https://www.gov.br/pt-br/servicos/denunciar-violacao-de-direitos-humanos` and
-  `https://www.gov.br/mulheres/pt-br/ligue180` (re-read): Disque 100 (pessoas com deficiência, pessoas idosas,
-  discriminação étnica ou racial, migrants) and Ligue 180.
+- The Disque 100 and Ligue 180 pages (re-read): Disque 100 covers pessoas com deficiência, pessoas idosas,
+  discriminação étnica ou racial and migrants.
 
 <a id="meio-ambiente-guides"></a>
 
