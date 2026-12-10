@@ -21,7 +21,7 @@ const TITLES: [number, string, string | undefined][] = [
   [9503, "Doação sintética IR Devido - Crianças e Adolescentes", "doacao_fundos"],
   [9504, "Doação sintética IR Devido - Pessoas Idosas", "doacao_fundos"],
   [9505, "Tarifa sintética Zero a Caminho do Emprego", undefined],
-  [9506, "Doação sintética ao Banco de Alimentos", undefined],
+  [9506, "Doação sintética de Móveis Usados", undefined],
 ];
 const CATALOG = buildCatalog({
   source: "synthetic test data",
