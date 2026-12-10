@@ -84,6 +84,9 @@ export const GUIDE_TERMS = {
   migrante: [["migrante"]],
   pessoa_idosa: [["pessoa", "idosa"]],
   creafro: [["creafro"]],
+  gas_do_povo: [["gas", "povo"]],
+  tarifa_social: [["tarifa", "social", "energia"]],
+  doacao_fundos: [["doacao", "ir", "devido"]],
 };
 
 /** city_service_guide's notFor words (GUIDES[id].notFor; a test keeps them equal): such a title skips that guide. */

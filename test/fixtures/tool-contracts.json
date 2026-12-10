@@ -2241,7 +2241,10 @@
             "pcd_emprego",
             "migrante",
             "pessoa_idosa",
-            "creafro"
+            "creafro",
+            "gas_do_povo",
+            "tarifa_social",
+            "doacao_fundos"
           ]
         },
         "topic": {
@@ -2350,7 +2353,10 @@
                     "pcd_emprego",
                     "migrante",
                     "pessoa_idosa",
-                    "creafro"
+                    "creafro",
+                    "gas_do_povo",
+                    "tarifa_social",
+                    "doacao_fundos"
                   ]
                 },
                 {
@@ -2584,7 +2590,10 @@
                       "pcd_emprego",
                       "migrante",
                       "pessoa_idosa",
-                      "creafro"
+                      "creafro",
+                      "gas_do_povo",
+                      "tarifa_social",
+                      "doacao_fundos"
                     ]
                   },
                   "title": {

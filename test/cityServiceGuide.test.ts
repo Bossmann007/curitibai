@@ -1928,9 +1928,48 @@ describe("Assistência Social guides, second batch (written 2026-12-10)", () => 
       ["Espaço sintético de Acolhida para Famílias Migrantes", undefined],
       ["Serviço sintético de Convivência para Pessoa Idosa", "pessoa_idosa"],
       ["Acolhimento Institucional sintético para Pessoas Idosas", "creas"],
-      ["Doação sintética IR Devido - Pessoas Idosas", undefined],
+      ["Doação sintética IR Devido - Pessoas Idosas", "doacao_fundos"],
       ["CREAFRO sintético", "creafro"],
       ["Igualdade Racial", undefined],
+    ];
+    for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
+  });
+});
+
+describe("Assistência Social guides, third batch (written 2026-12-10)", () => {
+  const ids = ["gas_do_povo", "tarifa_social", "doacao_fundos"] as const;
+
+  it("each guide links exactly the official page it was written from", async () => {
+    expect(await fixedLinks("gas_do_povo")).toEqual(["https://www.gov.br/mds/pt-br/acoes-e-programas/gas-do-povo/gas-do-povo"]);
+    expect(await fixedLinks("tarifa_social")).toEqual(["https://www.gov.br/aneel/pt-br/assuntos/tarifas/tarifa-social"]);
+    expect(await fixedLinks("doacao_fundos")).toEqual([
+      "https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/doacoes-aos-fundos-municipais/1679",
+    ]);
+  });
+
+  it("written 2026-12-10, at most 10 steps, no benefit promised, no form or payment link, the Cadastro Único first", async () => {
+    for (const id of ids) {
+      const o = await assistencia(id);
+      expect(o.checked_at, id).toBe("2026-12-10");
+      expect(allSteps(o).length, id).toBeLessThanOrEqual(10);
+      expect((await fixedLinks(id)).filter((u) => /servicos(-fas)?\.curitiba\.pr\.gov\.br|gasdopovo/.test(u ?? "")), id).toEqual([]);
+    }
+    for (const id of ["gas_do_povo", "tarifa_social"] as const) {
+      const o = await assistencia(id);
+      expect(o.data.what, id).toMatch(/não diz se a família tem direito/);
+      expect(allSteps(o).some((s) => /service "cadunico"/.test(s.action)), id).toBe(true);
+    }
+    const tarifa = await assistencia("tarifa_social");
+    expect([tarifa.data.what, ...allSteps(tarifa).map((s) => s.action)].join(" ")).not.toMatch(/kWh/);
+  });
+
+  it("Carta words: each guide's services route to it, and neighbouring titles keep their guide", () => {
+    const routes: [string, string | undefined][] = [
+      ["Gás sintético do Povo", "gas_do_povo"],
+      ["Tarifa Social sintética de Energia Elétrica", "tarifa_social"],
+      ["Tarifa sintética Zero a Caminho do Emprego", undefined],
+      ["Doação sintética IR Devido - Crianças e Adolescentes", "doacao_fundos"],
+      ["Doação sintética ao Banco de Alimentos", undefined],
     ];
     for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
   });

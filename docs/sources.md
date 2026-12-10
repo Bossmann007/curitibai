@@ -2718,6 +2718,25 @@ no staff names or personal phone lines are copied (only service lines and instit
 - The Disque 100 and Ligue 180 pages (re-read): Disque 100 covers pessoas com deficiência, pessoas idosas,
   discriminação étnica ou racial and migrants.
 
+<a id="assistencia-social-guides-third-batch"></a>
+
+Assistência Social guides, third batch (`gas_do_povo`, `tarifa_social`, `doacao_fundos`; written 2026-12-10). Each
+page was requested by hand with curl on 2026-12-10; the server never contacts these hosts. Facts and links only, in
+this project's own words; no staff names are copied. The Carta pages and `www.curitiba.pr.gov.br` were not read.
+
+- `https://www.gov.br/mds/pt-br/acoes-e-programas/gas-do-povo/gas-do-povo`: `gas_do_povo` (who may take part,
+  automatic monthly selection, where to choose the shop, how to use the voucher, when new vouchers come). Its link to
+  `gasdopovo.mds.gov.br` is named, not linked (not on the allowlist).
+- `https://www.gov.br/aneel/pt-br/assuntos/tarifas/tarifa-social` (last modified 2025-07-04): `tarifa_social` (who
+  has the right, extra requirements, automatic since January 2022). Its discount amounts come from Medida Provisória
+  1.300/2025 and are not given.
+- `https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/doacoes-aos-fundos-municipais/1679`: `doacao_fundos`
+  (the two funds, the 6% and 1% limits, the SMDH Assessoria Financeira line). Its donation forms
+  (`servicos-fas.curitiba.pr.gov.br`) are not linked.
+- `https://mid.curitiba.pr.gov.br/2026/00465491.pdf` (CRAM folder, re-read with pdftotext): Rua Orlando Luís
+  Lamarca, 458, Monday to Friday 8h to 17h and `cramcic@curitiba.pr.gov.br` match `cram_cic`; the phone is still
+  printed with one digit too many. `cram_cic` is unchanged.
+
 <a id="meio-ambiente-guides"></a>
 
 Meio Ambiente guides (`arvore_rua`, `animais_156`, `fauna_silvestre`, `adote_praca`, `ressarcimento_arvore`,
