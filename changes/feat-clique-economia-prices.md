@@ -4,9 +4,8 @@
 
 - Clique Economia reader (`src/sources/cliqueEconomia.ts`) for the daily files the user saves in
   `CURITIBAI_DATA_DIR/clique_economia/`: day window, newest survey per chain, store and product, `.` or `,` prices, 0 or
-  empty as "not offered", the data dictionary skipped, a reason when no row has a `YYYY-MM-DD` date. No tool yet
-  ([ADR 0017](docs/adr/0017-clique-economia-grocery-prices.md)). `scripts/check-no-catalog` refuses a tracked
-  `*Clique_Economia*.csv`.
+  empty as "not offered", the data dictionary skipped, a reason when no row has a `YYYY-MM-DD` date; no tool yet
+  ([ADR 0017](docs/adr/0017-clique-economia-grocery-prices.md)). `check-no-catalog` refuses `*Clique_Economia*.csv`.
 
 ## Goal
 
