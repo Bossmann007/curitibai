@@ -724,7 +724,7 @@ export const GUIDES = {
   itibus: {
     title: "ItiBus: onde está o ônibus agora (página oficial da URBS)",
     what:
-      "O ItiBus, página oficial da URBS, mostra os ônibus no mapa, sem login; o cidadão abre o link no navegador dele. " +
+      "O ItiBus, página oficial da URBS, abre sem pedir login; o cidadão abre o link no navegador dele. " +
       "O CuritibAI não consulta o ItiBus nem a URBS e não tem a posição dos ônibus. As posições vêm da URBS e, segundo a " +
       "documentação do WebService da URBS (2024), os veículos informam a posição a cada 2 minutos.",
     carta: [["itibus"]],
@@ -732,16 +732,16 @@ export const GUIDES = {
       checkedAt: GUIDES_0_120_CHECKED_AT,
       licenseNote:
         "Guide written by this project on 2026-12-09 from the research of " + GUIDES_0_120_CHECKED_AT +
-        " in issues 119 to 121 (docs/adr/0015), in this project's own words; the ItiBus page was not read here. ",
+        " in issues 119 to 121 (docs/adr/0015), in this project's own words; the ItiBus page was only checked in a browser, on 2026-12-09. ",
     },
     note:
       "Guide note (itibus): this server never calls ItiBus, the URBS site or the URBS WebService (its login is personal " +
-      "and non-transferable, and the URBS site refuses non-browser clients), and the ItiBus page was not read here. The " +
+      "and non-transferable, and the URBS site refuses non-browser clients), and the ItiBus page was only checked in a browser. The " +
       "2-minute figure is the WebService documentation's (2024-11-26) for how often vehicles report, not a stated " +
       "refresh rate of ItiBus. Not verified: whether the " +
       "Curitiba App shows live positions without a login. " +
-      "The statement that the ItiBus page shows buses with no login rests on two sources, neither read by this project: " +
-      "the ItiBus page itself and a 2024 third-party post (tabnews.com.br, nigro). ",
+      "The no-login statement rests on a direct browser check on 2026-12-09: the ItiBus page loads as \"URBS - ItiBus 5\" " +
+      "with a map, no password field and the Urbs.Onibus.js scripts (curl gets 403). Not checked: whether buses render on the map. ",
     steps: [
       FIRST_STEP,
       {

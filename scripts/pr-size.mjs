@@ -27,7 +27,10 @@ export function parseNumstat(text) {
   for (let i = 0; i < parts.length; i++) {
     const m = /^(-|\d+)\t(-|\d+)\t(.*)$/s.exec(parts[i]);
     if (!m) continue;
-    const lines = (m[1] === "-" ? 0 : Number(m[1])) + (m[2] === "-" ? 0 : Number(m[2]));
+    const added = m[1] === "-" ? 0 : Number(m[1]);
+    // Lines deleted from changes/ do not count: the release PR moves the fragments into CHANGELOG.md and SPEC.md, and
+    // each fragment was counted when its own PR added it (docs/adr/0016).
+    const lines = added + (m[2] === "-" || m[3].startsWith("changes/") ? 0 : Number(m[2]));
     if (m[3] === "") {
       rows.push({ path: parts[i + 2] ?? "", lines, from: parts[i + 1] ?? "" });
       i += 2;
