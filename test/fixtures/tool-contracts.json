@@ -2214,7 +2214,14 @@
             "creas",
             "mulher_violencia",
             "pop_rua",
-            "crianca_direitos"
+            "crianca_direitos",
+            "arvore_rua",
+            "animais_156",
+            "fauna_silvestre",
+            "adote_praca",
+            "ressarcimento_arvore",
+            "notificacao_ambiental",
+            "infracao_animais"
           ]
         },
         "topic": {
@@ -2296,7 +2303,14 @@
                     "creas",
                     "mulher_violencia",
                     "pop_rua",
-                    "crianca_direitos"
+                    "crianca_direitos",
+                    "arvore_rua",
+                    "animais_156",
+                    "fauna_silvestre",
+                    "adote_praca",
+                    "ressarcimento_arvore",
+                    "notificacao_ambiental",
+                    "infracao_animais"
                   ]
                 },
                 {
@@ -2503,7 +2517,14 @@
                       "creas",
                       "mulher_violencia",
                       "pop_rua",
-                      "crianca_direitos"
+                      "crianca_direitos",
+                      "arvore_rua",
+                      "animais_156",
+                      "fauna_silvestre",
+                      "adote_praca",
+                      "ressarcimento_arvore",
+                      "notificacao_ambiental",
+                      "infracao_animais"
                     ]
                   },
                   "title": {

@@ -1738,3 +1738,69 @@ describe("Assistência Social guides: people living on the street, children", ()
     for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
   });
 });
+
+describe("Meio Ambiente guides (written 2026-12-10)", () => {
+  const ids = ["arvore_rua", "animais_156", "fauna_silvestre", "adote_praca", "ressarcimento_arvore", "notificacao_ambiental", "infracao_animais"] as const;
+  const P = "https://procec.curitiba.pr.gov.br/Home/Index/";
+
+  it("each guide links exactly the official pages it was written from", async () => {
+    expect(await fixedLinks("arvore_rua")).toEqual([expect.stringMatching(/^https:\/\/156\.curitiba\.pr\.gov\.br\/Servico\/Arvore\/9\//)]);
+    expect(await fixedLinks("animais_156")).toEqual([expect.stringMatching(/^https:\/\/156\.curitiba\.pr\.gov\.br\/Servico\/Animais\/6\//)]);
+    expect(await fixedLinks("fauna_silvestre")).toEqual([
+      "https://faunasilvestre.curitiba.pr.gov.br/conteudo/o-que-e-o-portal-fauna-silvestre-de-curitiba/1001",
+      "https://portal-faunasilvestre.curitiba.pr.gov.br/animal-em-risco",
+    ]);
+    expect(await fixedLinks("adote_praca")).toEqual(["https://adoteumapraca.curitiba.pr.gov.br/"]);
+    expect(await fixedLinks("ressarcimento_arvore")).toEqual([`${P}7679`]);
+    expect(await fixedLinks("notificacao_ambiental")).toEqual([`${P}7089`, `${P}7502`]);
+    expect(await fixedLinks("infracao_animais")).toEqual([`${P}7470`, `${P}7471`, `${P}7472`]);
+  });
+
+  it("tree and animal abuse guides start with the official report channel and ask for no personal data", async () => {
+    for (const id of ["arvore_rua", "animais_156"] as const) {
+      const o = await assistencia(id);
+      const first = allSteps(o)[0]!;
+      expect(first.action, id).toMatch(/^Primeiro, o canal oficial: .* Central 156, pelo site ou pelo telefone 156/);
+      expect(first).toMatchObject({ needs_consent: false, url: null, citizen_types_on_site: [] });
+      expect(first.action, id).toMatch(/não peça o relato do que aconteceu/);
+      expect(o.data.what, id).toMatch(/telefone 156/);
+    }
+  });
+
+  it("every step that sends something or logs in needs the citizen's consent; at most 10 steps; written 2026-12-10", async () => {
+    for (const id of ids) {
+      const o = await assistencia(id);
+      expect(o.checked_at, id).toBe("2026-12-10");
+      expect(o.license_note, id).toMatch(/2026-12-10/);
+      expect(allSteps(o).length, id).toBeLessThanOrEqual(10);
+      for (const s of allSteps(o).filter((x) => /^(Enviar|Entrar)/.test(x.action))) expect(s.needs_consent, `${id} ${s.action}`).toBe(true);
+    }
+  });
+
+  it("the 156 guides list only the request types they name, from the category pages", async () => {
+    const text = (o: Output) => allSteps(o).map((s) => s.action).join(" ");
+    expect(text(await assistencia("arvore_rua"))).toMatch(/"Corte irregular - Desmate".*"Mudas em vias públicas"/);
+    expect(text(await assistencia("arvore_rua"))).not.toMatch(/Remoção de tocos/);
+    expect(text(await assistencia("animais_156"))).toMatch(/"Maus-Tratos - Animais Domésticos"/);
+    expect((await assistencia("animais_156")).note).toMatch(/refused this project's requests \(403\)/);
+  });
+
+  it("Carta words: each guide's services route to it, and neighbouring titles keep the generated guide", () => {
+    const routes: [string, string | undefined][] = [
+      ["Árvore sintética - Denúncia Corte Irregular", "arvore_rua"],
+      ["Plantio sintético de Árvores em Vias Públicas", "arvore_rua"],
+      ["Árvore sintética - Consulta a Poda e Corte Autorizados", undefined],
+      ["Proteção Animal", "animais_156"],
+      ["Rede de Proteção Animal sintética - Castração", undefined],
+      ["Encontro sintético de animal silvestre", "fauna_silvestre"],
+      ["Adote sintético uma Praça", "adote_praca"],
+      ["Projeto sintético Adote uma Árvore", undefined],
+      ["Ressarcimento sintético de Danos", "ressarcimento_arvore"],
+      ["Prazo sintético de Notificação Ambiental - MALF", "notificacao_ambiental"],
+      ["Levantamento sintético de Embargo Ambiental", "notificacao_ambiental"],
+      ["Prazo sintético de Notificação Hidrossanitária", undefined],
+      ["Recurso sintético a Auto de Apreensão - MAPCF", "infracao_animais"],
+    ];
+    for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
+  });
+});

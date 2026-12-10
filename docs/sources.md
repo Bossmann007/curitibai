@@ -2660,6 +2660,29 @@ staff names or personal phone lines are copied.
   [Central 156 category pages](#central-156-category-pages-since-0920)): SAMU 192 for a person unconscious or hurt
   (`pop_rua`).
 
+<a id="meio-ambiente-guides"></a>
+
+Meio Ambiente guides (`arvore_rua`, `animais_156`, `fauna_silvestre`, `adote_praca`, `ressarcimento_arvore`,
+`notificacao_ambiental`, `infracao_animais`; written 2026-12-10). Each page was requested by hand with curl on
+2026-12-10, about one request a second; the server never contacts these hosts. Facts and links only, in this project's
+own words. The Carta pages (`servicos.curitiba.pr.gov.br`, robots Disallow) were not read.
+
+- Central 156 (robots.txt: only `/APP/` disallowed): the home page (phone 156, 24 hours, every day), the services
+  index and the category pages `Arvore/9` and `Animais/6` (`arvore_rua`, `animais_156`; same text as read for 0.92.0)
+  and `Coleta/27` (re-read, not used: no Meio Ambiente title maps to it).
+- `https://faunasilvestre.curitiba.pr.gov.br/conteudo/o-que-e-o-portal-fauna-silvestre-de-curitiba/1001` and
+  `https://portal-faunasilvestre.curitiba.pr.gov.br/animal-em-risco` (robots.txt 404): `fauna_silvestre` (register with
+  photos, videos or audio and the location, orientation on whether to take the animal to the CAFS, CAFS address and
+  hours; registering needs the e-Cidadão login). A WhatsApp number in the page code has no label and is not given.
+- `https://adoteumapraca.curitiba.pr.gov.br/` (robots.txt allows it): `adote_praca`.
+- PROCEC (robots.txt 404), as for the [Alvarás e Licenças guides](#procec-guides-alvaras-e-licencas): the page's own
+  read requests (`POST /Home/Secretarias`, `/Home/Temas`, `/Home/Assuntos`, `/Home/InformacaoAssunto`, `GET
+  /Home/AssuntoPorCodigo`) with a browser User-Agent, for the Meio Ambiente secretariat. Subjects 7679 (the only one of
+  theme "Ressarcimento de Danos"), 7089 and 7502 (MALF), 7470, 7471 and 7472 (MAPCF). Nothing was submitted.
+- Not read: `protecaoanimal.curitiba.pr.gov.br` (403 to curl, not worked around), so castração, adoção, microchipagem
+  and banco de ração keep the generated guide; `sima.curitiba.pr.gov.br` (robots.txt `Disallow: /`; its home page was
+  requested once before the robots.txt was read, and nothing else).
+
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
 
