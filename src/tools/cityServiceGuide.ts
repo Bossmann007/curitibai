@@ -798,7 +798,8 @@ export const GUIDES = {
     steps: [
       FIRST_STEP,
       {
-        action: "Abrir o site do LEGISLADOC, a busca oficial das leis e decretos municipais.",
+        action:
+          "Abrir o site do LEGISLADOC (Sistema Municipal de Legislação). O CuritibAI não abriu este endereço: não verificado se ele carrega.",
         consent: "Abrir legisladoc.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
         link: { fixed: LEGISLADOC_URL },
       },
@@ -853,12 +854,14 @@ export const GUIDES = {
     steps: [
       FIRST_STEP,
       {
-        action: "Abrir o Caderno Estatístico Municipal, produto pronto do Ipardes, e escolher o município Curitiba.",
+        action:
+          "Abrir o Caderno Estatístico Municipal, produto pronto do Ipardes, e procurar o município Curitiba (o que a página oferece não foi verificado: as Perguntas Frequentes dizem que o produto pode ser pesquisado por município).",
         consent: "Abrir www.ipardes.pr.gov.br (Caderno Estatístico Municipal) no navegador do cidadão. Nada é digitado.",
         link: { fixed: IPARDES_CADERNO_URL },
       },
       {
-        action: "Abrir o Perfil dos Municípios, outro produto pronto do Ipardes, e escolher o município Curitiba.",
+        action:
+          "Abrir o Perfil dos Municípios, outro produto pronto do Ipardes, e procurar o município Curitiba (o que a página oferece não foi verificado: as Perguntas Frequentes dizem que o produto pode ser pesquisado por município).",
         consent: "Abrir www.ipardes.pr.gov.br (Perfil dos Municípios) no navegador do cidadão. Nada é digitado.",
         link: { fixed: IPARDES_PERFIL_URL },
       },
@@ -1486,8 +1489,8 @@ export const cityServiceGuide: ToolDef<typeof cityServiceGuideInput, typeof city
   name: "city_service_guide",
   title: "Guide to a Curitiba service (login, sign-up or phone alerts)",
   description:
-    "Steps and official links for a city service with login or sign-up, Defesa Civil alerts, Vale-Creche (no value or " +
-    "promise), Ouvidoria channels (2024 guide: no phone), the ItiBus link, LEGISLADOC (city laws) or Ipardes " +
+    "Steps and official links for a city service with login or sign-up, Defesa Civil phone alerts, Vale-Creche " +
+    "(no value/promise), Ouvidoria channels (2024 guide: no phone), the ItiBus link, LEGISLADOC (city laws) or Ipardes " +
     "(statistics): hand-written (service) or from the user's Carta (carta_id). Never logs in, submits or sends. " +
     "Ask before each needs_consent step; never type passwords or payment data.",
   inputSchema: cityServiceGuideInput,

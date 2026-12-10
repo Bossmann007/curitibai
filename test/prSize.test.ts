@@ -20,6 +20,13 @@ describe("scripts/pr-size.mjs", () => {
     ]);
   });
 
+  it("counts only added lines under changes/ (a release PR deletes the fragments it moves, ADR 0016)", () => {
+    expect(parseNumstat("3\t40\tchanges/feat-a.md\0" + "0\t9\tsrc/changes/x.ts\0")).toEqual([
+      { path: "changes/feat-a.md", lines: 3 },
+      { path: "src/changes/x.ts", lines: 9 },
+    ]);
+  });
+
   it("excludes only lockfiles and the two generated snapshots; test/ counts", () => {
     expect(isExcluded("test/fixtures/tool-contracts.json")).toBe(true);
     expect(isExcluded("test/fixtures/structured-outputs.json")).toBe(true);

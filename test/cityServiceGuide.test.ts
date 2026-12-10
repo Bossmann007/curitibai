@@ -1099,6 +1099,13 @@ describe("LEGISLADOC and Ipardes guides (since 0.127.0)", () => {
     expect(o.checked_at).toBe("2026-12-09");
   });
 
+  it("hedges what was not verified: the LEGISLADOC address, and the Caderno and Perfil pages", async () => {
+    const leg = await guide("legisladoc");
+    expect(allSteps(leg)[1]!.action).toMatch(/não verificado se ele carrega/);
+    const ip = await guide("ipardes");
+    for (const i of [1, 2]) expect(allSteps(ip)[i]!.action).toMatch(/o que a página oferece não foi verificado/);
+  });
+
   it("open_step returns each LEGISLADOC and Ipardes link once the user accepts", async () => {
     expect((await guide("legisladoc", 2)).data.open_step).toMatchObject({ step: 2, result: "accepted", url: LEGISLADOC_URL });
     expect((await guide("ipardes", 4)).data.open_step).toMatchObject({ step: 4, result: "accepted", url: IPARDES_PAGES[2] });

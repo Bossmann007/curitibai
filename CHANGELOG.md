@@ -2,29 +2,12 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.127.0 - 2026-12-09
+## 0.126.0 - 2026-12-09
 
-`city_service_guide` gets two guides: `legisladoc` (how to find a Curitiba municipal law or decree) and `ipardes` (where to
-get Paraná state statistics for Curitiba). Guides only: no new tool, no network call, 31 tools (ADR 0005, ADR 0010
-amended). Issue 128 (the backlog order). Publishes nothing. Merenda escolar menus are left out: the run was at 22:04 UTC
-and that page's robots.txt allows visits only from 02:00 to 06:00 UTC.
-
-- `src/tools/cityServiceGuide.ts`: `legisladoc` (the LEGISLADOC site, the search typed only on the site, the dataset page
-  with its daily CSV, a warning that the 1,35 GB file is on a host that disallows automated access) and `ipardes` (Caderno
-  Estatístico Municipal, Perfil dos Municípios, BDE, and the citation rule in its own words; the answer cites
-  www.ipardes.pr.gov.br and the date read). `www.ipardes.pr.gov.br` joins `EXACT_HOSTS`: an exact host, not the `pr.gov.br`
-  zone (a Carta `online` link to it passes too). The description names both and stays under 400 characters: to make room, "Defesa Civil phone alerts" is "Defesa Civil alerts", "the Vale-Creche rules (no value, no promise)" is "Vale-Creche (no value or promise)", "the Ouvidoria's channels" is "Ouvidoria channels", "the ItiBus live-bus link" is "the ItiBus link" and "generated from the user's Carta copy" is "from the user's Carta"; "2024 guide: no phone" is kept. The LEGISLADOC steps say how the site's search works was not verified. No act text, no person's name, no Ipardes figure.
-- Carta words: `legisladoc` and `ipardes` only (`scripts/coverage-report.mjs` `GUIDE_TERMS`), so "lei" or "estatística"
-  routes nothing.
-- Citizen eval q160 to q165 (a bad-input question, `open_step` on a step with no link). 162 of 164 answered; the 2 gaps are
-  other cities.
-- `docs/tools.md`, `docs/sources.md` (robots rows for `www.ipardes.pr.gov.br` and `legisladoc.curitiba.pr.gov.br`, what was
-  read, the 500-then-200 of the dataset page), `docs/licences.md`, ADR 0010, README. `tool-contracts.json` regenerated (the
-  `service` enum). tools/list: 38,202 of 50,000 bytes (name, description, inputSchema) and 126,506 of 160,000 (whole
-  list), from the smoke test.
-- Tests (written first, failing before the code): both guides' links and consent steps, the host allowlist with the Ipardes
-  host and its look-alikes, no blocked-host link, the licence conditions, the citation text, bad input (a step with no link,
-  out of range, a service id that is not exact), Carta routing, no personal name.
+Feature PRs stop changing the version: each adds `changes/<branch>.md` (CHANGELOG entry and spec); a release PR made by
+`scripts/release.mjs` writes the version, the CHANGELOG heading and `SPEC.md`
+([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md), accepted by Enzo 2026-12-09; ADR 0006 amended). `--check` is a
+new `scripts/verify` step; `scripts/pr-size.mjs` skips lines deleted under `changes/`. Same tools. Publishes nothing.
 
 ## 0.121.0 - 2026-12-09
 

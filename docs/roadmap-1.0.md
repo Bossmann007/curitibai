@@ -463,4 +463,4 @@ questions (q106 and q107 moved from the gap); 2 are gaps (other cities 2).
 
 At v0.127.0 no Curitiba App row changes status (18 rows, 17 gated, 17 covered). `city_service_guide` gets `legisladoc` and
 `ipardes` (where to find a municipal law, and Paraná statistics): guides, no network call, extras outside the table. The
-citizen eval answers 162 of 164 questions (q160 to q165); the 2 gaps are other cities.
+citizen eval answers 162 of 164 questions (q190 to q195); the 2 gaps are other cities.
