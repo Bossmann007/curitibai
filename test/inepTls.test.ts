@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { X509Certificate } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import type { RequestListener } from "node:http";
 import { createServer, type Server } from "node:https";
 import { tmpdir } from "node:os";
@@ -48,9 +48,18 @@ describe("bundled INEP intermediate", () => {
   });
 });
 
+const SANDBOX_BLOCKS_LOOPBACK = !process.env.CI && await new Promise<boolean>((resolve) => {
+  const probe = createServer();
+  probe.once("error", (e: NodeJS.ErrnoException) => resolve(e.code === "EPERM"));
+  probe.listen(0, "127.0.0.1", () => probe.close(() => resolve(false)));
+});
+if (SANDBOX_BLOCKS_LOOPBACK) {
+  writeSync(2, "SKIPPED: TLS tests with a loopback server; listen on 127.0.0.1 failed with EPERM (sandbox without local binding). CI=true never skips.\n");
+}
+
 // A local HTTPS server that, like INEP, sends only its leaf. Synthetic root -> intermediate -> leaf made with openssl
 // in a temp folder for this run (no key is committed).
-describe("TLS with a server that sends only its leaf (synthetic chain)", () => {
+describe.skipIf(SANDBOX_BLOCKS_LOOPBACK)("TLS with a server that sends only its leaf (synthetic chain)", () => {
   let dir = "";
   const pem = (n: string) => readFileSync(join(dir, n), "utf8");
   const servers: Server[] = [];
