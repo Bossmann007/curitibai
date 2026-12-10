@@ -2538,6 +2538,29 @@ LEGISLADOC and Ipardes guides (`legisladoc` and `ipardes`, since 0.127.0, writte
 - `https://www.ipardes.pr.gov.br/Pagina/Perguntas-Frequentes` (200): the menu path Estatísticas to Caderno Estatístico Municipal, Perfil dos Municípios, Perfil das Regiões; the BDE steps (tema, variável, município and years, download); and the citation rule (public and free if the source is cited, with the original source, the site address and the day of the query). The guide paraphrases it. `https://www.ipardes.pr.gov.br/Pagina/Base-de-Dados-do-Estado` (200): 399 municípios, series from 1997, sources IBGE, state secretariats and ministries. `.../Pagina/Caderno-Estatistico-Municipal` and `.../Pagina/Perfil-dos-Municipios` (200): only a title and menus in the text read.
 - The Merenda escolar menus page of the Secretaria Municipal da Educação was not requested: its robots.txt allows visits only 02:00 to 06:00 UTC and the run was at 22:04 UTC. No guide for it.
 
+ISS guide (`iss`, written 2026-12-09; backlog item 11 of issue 128). Read with `curl` on 2026-12-09 (the
+server never contacts these hosts):
+
+- `https://mid.curitiba.pr.gov.br/2025/00461106.pdf` ("Guia rápido - Aba Emissão de DAM's 2025", Secretaria Municipal de
+  Planejamento, Finanças e Orçamento): the DAM types (normal, NFS-e, NFS-e retenção na fonte, estimativa, avulso) and the
+  fields each asks (ano do exercício, mês, data de vencimento or de pagamento). Linked in the guide (step 2). No PIX in it.
+- `https://mid.curitiba.pr.gov.br/2025/00461932.pdf` (NFS-e Nacional manual) and `.../00460862.pdf` (NFS-e manual):
+  the ISS of the NFS-e is paid by the DAM NFS-e from ISS Curitiba, tab "Emissão DAM's"; the address
+  `https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx` and the e-mail for ISS Curitiba questions. No PIX in them.
+- `https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx`: HTTP 200, the system's own login page (usuário and senha).
+  Linked in the guide (step 3). Not logged into.
+- `https://mid.curitiba.pr.gov.br/2025/00461108.pdf` (cadastro guide): "Novo Usuário" asks the Inscrição Municipal and the
+  CNPJ or CPF; the user and password are the system's own, not e-Cidadão.
+- PIX: the only mention found is the Curitiba App's App Store release notes ("Pagamento da guia de recolhimento do ISS
+  via PIX!", 2024; in the two extracts the line sits under version 3.1.35 (2024-06-28) and under 3.1.34 (2024-05-13), so
+  its version is not settled), fetched as `https://apps.apple.com/ar/app/curitiba-app/id1447887852?l=en-GB`. It is a store page,
+  about the app, and says nothing about the DAM of ISS Curitiba; not linked (host not on the allowlist), not checked in
+  the app. No Prefeitura PDF read for this guide has the word PIX (`mid.curitiba.pr.gov.br/2025/` 00461105, 00461106, 00461108, 00460862, 00461111, 00461932; `/2024/00438999`; `/2023/00414861`; `/2021/00324832`).
+- Not read: the pages on `www.curitiba.pr.gov.br` (Carta ISS pages /313, /601, /621, /711, the ISS fixo news 81715) answer
+  403 to non-browser clients; `servicos.curitiba.pr.gov.br` answers 200 with an empty script shell for any path;
+  `damissfixo.curitiba.pr.gov.br` (http only) did not connect. The guide therefore does not link them and does not cover
+  ISS fixo.
+
 Emprega Curitiba and Frequência escolar guides (`emprega_curitiba` and `frequencia_escolar`, written
 2026-12-09; issue 128, backlog items 7 and 8). The server never contacts these hosts. Read on 2026-12-09 with a plain
 HTTP client:
