@@ -40,13 +40,9 @@ const GuidesFile = z.strictObject({ "@generated": z.string(), format: z.literal(
  * exactly `ids`, a first step is not `firstStep` (a risk guide starts with its emergency step, so it is never served
  * from here), a step with a link has no consent text, or a fixed link is not `allowed(url) === url`.
  */
-export function parseGuidesFile(
-  body: string,
-  ids: readonly string[],
-  firstStep: unknown,
-  allowed: (raw: string) => string | null,
-  sha = GUIDES_SHA256,
-): Record<string, GuideDef> | null {
+type Allowed = (raw: string) => string | null;
+export function parseGuidesFile(body: string, ids: readonly string[], firstStep: unknown, allowed: Allowed, sha = GUIDES_SHA256):
+  Record<string, GuideDef> | null {
   if (createHash("sha256").update(body, "utf8").digest("hex") !== sha) return null;
   let json: unknown;
   try {
@@ -67,7 +63,7 @@ export function parseGuidesFile(
 }
 
 /** The checked guides, or null when remote reading is off or the file is missing, unreadable or refused. */
-export async function loadRemoteGuides(ids: readonly string[], firstStep: unknown, allowed: (raw: string) => string | null) {
+export async function loadRemoteGuides(ids: readonly string[], firstStep: unknown, allowed: Allowed) {
   if (!remoteDataEnabled()) return null;
   try {
     return await loadFixed(GUIDES_URL, PATH_PREFIX, GUIDES_MAX_BYTES, (body) => {
