@@ -1101,6 +1101,59 @@ describe("PROCEC guides for Alvarás e Licenças (written 2026-12-09)", () => {
   });
 });
 
+describe("PROCEC guides for Imóvel e Construção (written 2026-12-10)", () => {
+  const CASES = [
+    ["correcao_cadastro", ["Correção sintética de Dados Cadastrais"], [7203], false],
+    ["indicacao_fiscal", ["Criação sintética de Indicação Fiscal"], [7221], false],
+    ["recurso_cmu", ["Recurso sintético ao CMU - Sobre CPV", "Recurso sintético ao CMU – Sobre CIL"], [7531, 7532], true],
+    ["guia_amarela_drenagem", ["Guia Amarela sintética - faixa de drenagem"], [6819], false],
+    ["copia_drenagem", ["Cópia sintética de Projetos de Drenagem"], [6963], false],
+    ["canalizacao", ["Canalização sintética de Valas", "Licença sintética para Canalização de Valas"], [7040], true],
+    ["cerca_energizada", ["Licença sintética de cerca energizada - COSEDI"], [6929], false],
+    ["cosedi_autuacao", ["Defesa prévia sintética de autuação COSEDI"], [7789, 7790], false],
+    ["itbi_volta_centro", ["Redução sintética de ITBI - De Volta ao Centro"], [7764], false],
+    ["capc_intervencao", ["CAPC sintético - Restauro e Reforma"], [7575], false],
+    ["capc_publicidade", ["CAPC sintético - Publicidade em Imóvel do Patrimônio Cultural"], [7533], true],
+    ["parecer_smu", ["Solicita Parecer SMU sintético"], [7307], false],
+  ] as const;
+
+  async function guide(id: (typeof CASES)[number][0]) {
+    const res = await cityServiceGuideResult(id, undefined, null, undefined);
+    if (!res.ok) throw new Error(res.message);
+    return cityServiceGuideOutput.parse(res.payload);
+  }
+
+  it.each(CASES)("%s: titles route to it; PROCEC subjects, login, fill and send in order, no payment", async (id, titles, codes, byName) => {
+    for (const t of titles) expect(handWrittenFor(t), t).toBe(id);
+    const o = await guide(id);
+    const steps = allSteps(o);
+    const procec = steps.filter((s) => s.url_host === "procec.curitiba.pr.gov.br");
+    expect(procec.map((s) => s.url)).toEqual(codes.map((c) => `https://procec.curitiba.pr.gov.br/Home/Index/${c}`));
+    for (const s of procec) expect(s).toMatchObject({ needs_consent: true, link_source: "official_allowlist" });
+    const at = (re: RegExp) => steps.findIndex((s) => re.test(s.action));
+    expect(at(/^Entrar no PROCEC/)).toBeLessThan(at(/^Preencher o pedido no PROCEC/));
+    expect(at(/^Preencher o pedido no PROCEC/)).toBeLessThan(at(/^Enviar o pedido/));
+    expect(steps[at(/^Enviar o pedido/)]!.consent).toMatch(/Só se o cidadão confirmar/);
+    expect(steps.filter((s) => /^Pagar/.test(s.action))).toHaveLength(0);
+    expect(steps.length).toBeLessThanOrEqual(10);
+    expect(o.checked_at).toBe("2026-12-10");
+    expect(o.note).toMatch(new RegExp(`Guide note \\(${id}\\).*as read on 2026-12-10`));
+    expect(steps.some((s) => /achado pelo nome do serviço na Carta/.test(s.action))).toBe(byName);
+  });
+
+  it("titles whose Carta link names another subject, or already routed, keep their guide", () => {
+    for (const t of ["Cosedi sintético - Fiscalização Segurança de Edificações", "Análise sintética de Projetos de Drenagem",
+      "ISS sintético - Regularização do ISS de Obras", "CAPC sintético - Cálculo de Potencial Construtivo"]) expect(handWrittenFor(t), t).toBeUndefined();
+    expect(handWrittenFor("Remissão sintética de IPTU - De Volta ao Centro")).toBe("iptu");
+  });
+
+  it.each(["correcao_cadastro", "guia_amarela_drenagem", "copia_drenagem"] as const)("%s: its page lists no documents, so no step asks for them", async (id) => {
+    const text = allSteps(await guide(id)).map((s) => `${s.action} ${s.consent ?? ""}`).join(" ");
+    expect(text).toMatch(/A página do assunto não lista documentos/);
+    expect(text).not.toMatch(/documentos pedidos|anexa(r)? os documentos/);
+  });
+});
+
 describe("ISS guide: the service provider's DAM and payment", () => {
   const SITE = "https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx";
   const QUICK_GUIDE = "https://mid.curitiba.pr.gov.br/2025/00461106.pdf";
