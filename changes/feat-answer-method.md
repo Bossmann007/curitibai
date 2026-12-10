@@ -6,7 +6,7 @@ The server instructions now end with an answer method: one plain line that answe
 client can show rich content, a small card in plain text or Markdown (never HTML, with no links, images or markup copied
 from the result): title, key value, up to 3 short blocks, footer "Fonte: <source> · não oficial". Recipes cover
 weather (the summary as given and min-max °C, rain only if the summary says it), bus (next scheduled departure and stop,
-timetable, not real time), city service and health or danger (Polícia Militar 190, SAMU 192, Bombeiros 193, Defesa
+timetable, not real time), city service (what to do now, what to bring, where to go) and health or danger (Polícia Militar 190, SAMU 192, Bombeiros 193, Defesa
 Civil 199 and CVV 188 first). Only data from the tool result is used, apart from those numbers; a missing part is said
 to be not available, never guessed.
 
