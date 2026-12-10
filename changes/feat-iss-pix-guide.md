@@ -22,7 +22,7 @@ citizen acts and pays (ADR 0010); no network call is added. 31 tools. Publishes 
   (`docs/sources.md`).
 - `scripts/coverage-report.mjs`: only `GUIDE_TERMS` changed (`iss`); 17 gated rows, 17 covered, as before. `docs/tools.md`
   and README rows; `docs/sources.md` lists what was read and what was not.
-- Citizen eval: q180 and q181 answer with the guide; the bank answers 167 of 169 questions, the 2 gaps are other cities.
+- Citizen eval: q180 and q181 answer with the guide; the bank answers 170 of 172 questions, the 2 gaps are other cities.
 - Tests (written first, 11 failing before the code): the two links and their consent, the provider's own login and DAM
   fields typed only on the site, the own pay step with PIX only if the DAM brings it, no PIX promise and no dates or
   percentages, the "pay only a DAM issued there" rule, `open_step` accept and decline, a bad-input case (a step with no
