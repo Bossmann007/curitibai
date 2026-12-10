@@ -6,6 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { buildRelease } from "./release.mjs";
 
 export const LIMIT = 400;
 export const EXPLANATION = "Large PR because:";
@@ -122,6 +123,69 @@ export function checkPrSize(rows, body, limit = LIMIT, fullLines = () => 0, head
   return { total, counted, ok: false, explained: false, note };
 }
 
+export const RELEASE_FILES = ["package.json", "package-lock.json", "server.json", "CHANGELOG.md", "SPEC.md"];
+const FRAGMENT = /^changes\/[^/]+\.md$/;
+
+/**
+ * Whether a diff is exactly the output of scripts/release.mjs (docs/adr/0016), which is exempt from the limit.
+ * `changed` is `git diff --name-status --no-renames` as { status, path }; `baseFragments` every changes/*.md at the
+ * base; `headFragments` the names of changes/*.md at head; `base` the four base inputs of buildRelease; `head` the
+ * RELEASE_FILES at head, as bytes. Returns { ok: true, version, count } or { ok: false, why }.
+ */
+export function verifyRelease(input) {
+  try {
+    return releaseVerdict(input);
+  } catch (e) {
+    return { ok: false, why: e instanceof Error ? e.message.split("\n")[0] : String(e) };
+  }
+}
+
+function releaseVerdict({ changed, baseFragments, headFragments, base, head }) {
+  const baseNames = new Set(baseFragments.map((f) => `changes/${f.name}`));
+  const stray = changed.find((c) => !(c.status === "M" && RELEASE_FILES.includes(c.path)) && !(c.status === "D" && FRAGMENT.test(c.path) && baseNames.has(c.path)));
+  if (stray) return { ok: false, why: `${stray.path} (${stray.status}) is not a release file or a deleted base fragment` };
+  if (headFragments.length > 0) return { ok: false, why: `head still has ${headFragments.join(", ")}` };
+  const version = JSON.parse(Buffer.from(head["package.json"]).toString("utf8")).version;
+  if (typeof version !== "string") return { ok: false, why: "head package.json has no version" };
+  const prefix = `## ${version} - `;
+  const heading = Buffer.from(head["CHANGELOG.md"]).toString("utf8").split("\n").find((l) => l.startsWith(prefix));
+  const date = heading?.slice(prefix.length);
+  if (date === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, why: `head CHANGELOG.md has no "${prefix}YYYY-MM-DD" heading` };
+  const r = buildRelease({ version, date, fragments: baseFragments, files: base });
+  if (r.errors.length > 0) return { ok: false, why: `release.mjs: ${r.errors.join("; ")}` };
+  const differs = RELEASE_FILES.find((f) => !Buffer.from(r.files[f], "utf8").equals(Buffer.from(head[f])));
+  if (differs) return { ok: false, why: `${differs} differs from what scripts/release.mjs writes for ${version} on ${date}` };
+  return { ok: true, version, count: baseFragments.length };
+}
+
+/** verifyRelease on git objects of `base` and `head` (never the working tree); any git or parse error is a no. */
+function releaseAt(base, head) {
+  const opts = { maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] };
+  const git = (...args) => execFileSync("git", args, opts);
+  const show = (rev, path) => git("show", `${rev}:${path}`);
+  const text = (rev, path) => {
+    const buf = show(rev, path);
+    const s = buf.toString("utf8");
+    if (!Buffer.from(s, "utf8").equals(buf)) throw new Error(`${rev}:${path} is not UTF-8`);
+    return s;
+  };
+  const fragments = (rev) => git("ls-tree", "-z", "--name-only", rev, "changes/").toString("utf8").split("\0").filter((p) => FRAGMENT.test(p));
+  try {
+    const fields = git("diff", "--name-status", "-z", "--no-renames", base, head).toString("utf8").split("\0");
+    const changed = [];
+    for (let i = 0; i + 1 < fields.length; i += 2) changed.push({ status: fields[i], path: fields[i + 1] });
+    return verifyRelease({
+      changed,
+      baseFragments: fragments(base).map((p) => ({ name: p.slice("changes/".length), text: text(base, p) })),
+      headFragments: fragments(head),
+      base: { packageJson: text(base, "package.json"), packageLock: text(base, "package-lock.json"), serverJson: text(base, "server.json"), changelog: text(base, "CHANGELOG.md") },
+      head: Object.fromEntries(RELEASE_FILES.map((f) => [f, show(head, f)])),
+    });
+  } catch (e) {
+    return { ok: false, why: e instanceof Error ? e.message.split("\n")[0] : String(e) };
+  }
+}
+
 function main(argv) {
   const [base, head = "HEAD"] = argv;
   if (!base) {
@@ -174,6 +238,12 @@ function main(argv) {
     console.log(`pr-size: OK, over the limit and explained by a "${EXPLANATION}" line in the PR body`);
     return 0;
   }
+  const release = releaseAt(base, head);
+  if (release.ok) {
+    console.log(`pr-size: verified release ${release.version} from ${release.count} fragments`);
+    return 0;
+  }
+  console.log(`pr-size: not a verified release: ${release.why}`);
   if (r.note) console.error(`pr-size: ${r.note}`);
   console.error(`pr-size: FAIL: over ${LIMIT} lines. Split the PR, or (only for generated files or a mechanical rename) add a line "${EXPLANATION} generated: <path>[, <path>]" or "${EXPLANATION} mechanical rename OLD -> NEW" to the PR body.`);
   return 1;

@@ -55,7 +55,9 @@ checked by a script: that a feature PR leaves the five files alone (CI has no re
   fragments remove the certain conflict, not every one.
 - A fragment merged after `scripts/release.mjs` ran but before the release PR merges ships its code without its entry:
   `changes/` must be empty at the release merge commit before tagging; if not, make a new release branch from `main`.
-- A release PR grows with its fragments (CHANGELOG and `SPEC.md` lines count toward the 400-line PR limit): release
-  every few changes.
+- A verified release PR is exempt from the 400-line PR limit: `scripts/pr-size.mjs` reruns `buildRelease` on the base
+  fragments and files (git objects, not the working tree) and exempts the PR only when the diff is the five release
+  files plus deleted base fragments and all five equal that output byte for byte; its text was counted in the fragment
+  PRs. Any other change, or a fragment merged to `main` after the release ran, falls back to the normal count.
 - Undo: revert the merge of the PR that added this. Before that, fold any fragments left on `main` with
   `scripts/release.mjs` (a release PR); every PR after the revert bumps the version again as under ADR 0006.

@@ -21,3 +21,11 @@ export function checkPrSize(
   headOf?: (path: string) => string,
   swapped?: (path: string, from: string | undefined, oldName: string, newName: string) => boolean,
 ): { total: number; counted: NumstatRow[]; ok: boolean; explained: boolean; note?: string };
+export const RELEASE_FILES: string[];
+export function verifyRelease(input: {
+  changed: { status: string; path: string }[];
+  baseFragments: { name: string; text: string }[];
+  headFragments: string[];
+  base: { packageJson: string; packageLock: string; serverJson: string; changelog: string };
+  head: Record<string, string | Uint8Array>;
+}): { ok: true; version: string; count: number } | { ok: false; why: string };

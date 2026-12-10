@@ -60,6 +60,9 @@ gerados `test/fixtures/tool-contracts.json` e `test/fixtures/structured-outputs.
 caminho que não conta (lockfile ou snapshot) para fora conta inteiro. Texto copiado de um arquivo para outro novo (por
 exemplo um trecho do README que vira um arquivo em `docs/`) não é renomeação e conta inteiro. Linhas apagadas em
 `changes/` não contam: o pull request de release só move os fragmentos para o `CHANGELOG.md` e o `SPEC.md`.
+Um pull request de release verificado não tem limite: o script refaz o `scripts/release.mjs` sobre os fragmentos da
+base e isenta só quando os cinco arquivos de release batem byte a byte e nada mais mudou (ADR 0016), porque esse texto
+já contou nos pull requests dos fragmentos.
 
 Acima de 400, só passa com uma linha visível no corpo do pull request (dentro de um comentário HTML ou de um bloco de
 código ela não vale), e só por dois motivos que o script confere:
