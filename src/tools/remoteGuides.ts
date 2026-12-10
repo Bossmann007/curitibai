@@ -10,7 +10,7 @@ import type { GuideDef } from "./cityServiceGuide.js";
  * release tag of this package's version (package.json), never a URL built from the query. Served equals reviewed: the
  * body's sha256 must be GUIDES_SHA256 (scripts/build-guides.mjs prints it; test/remoteGuides.test.ts fails on drift).
  */
-export const GUIDES_SHA256 = "627503ed967826108df1a0fedb503866674945c1efd66922f40bcfb34e80e0fc";
+export const GUIDES_SHA256 = "660904b36781293eae1b84c1358c7594a9f62ebdba1b4cf0c44a9293707ba4fb";
 export const GUIDES_MAX_BYTES = 1_000_000;
 const PATH_PREFIX = `/Bossmann007/curitibai/refs/tags/v${VERSION}/guides`;
 export const GUIDES_URL = `${PUBLISHED_ORIGIN}${PATH_PREFIX}/guides.json`;

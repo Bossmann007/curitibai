@@ -1435,7 +1435,7 @@ export default {
       "O bloqueio 119 e o alerta 345 hidrossanitários marcam lotes com irregularidade, ou sem informação, nas " +
       "instalações hidrossanitárias, para o proprietário corrigir. Segundo os assuntos do PROCEC: com rede pública " +
       "coletora de esgoto, a retirada exige o certificado ou laudo de regularidade da ligação, da SANEPAR (pedido pelo " +
-      "0800 200 0115); lote vago, em demolição ou em obra, que não gera esgoto, prova isso com fotos; sem rede, a " +
+      "0800 200 0115); lote vago, em demolição ou em construção, que não gera esgoto, prova isso com fotos; sem rede, a " +
       "retirada depende de comprovar um sistema alternativo de tratamento de esgoto. Um pedido por matrícula de água.",
     carta: [["bloqueio", "hidrossanitario"], ["sistema", "alternativo", "esgoto"]],
     subjects: [
