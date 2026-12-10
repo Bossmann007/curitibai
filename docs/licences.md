@@ -55,6 +55,9 @@
   is on `main` or in the npm pack (`test/fixtures/anp/` is synthetic). Unofficial; not affiliated with ANP. See
   [sources.md](sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01060).
 - **LEGISLADOC dataset and Ipardes pages** (`city_service_guide` `legisladoc` and `ipardes`, 0.127.0): the guides link them and copy no data. The dataset "Sistema Municipal de Legislação - LEGISLADOC" is the SGM's, on the Portal de Dados Abertos (CC BY 4.0 as recorded above for the portal's footer, not seen in the dataset page's text read 2026-12-09; conditions in its usage rules, read that day: cite the body, say it came from the Portal and carry its no-guarantee sentence); its acts name people, so CuritibAI reads none. Ipardes says its information is public and free to use if the source is cited with the site address and the day of the query (FAQ, read 2026-12-09); the Ipardes guide cites itself that way.
+- **SMSAN Clique Economia** (`grocery_prices`, 0.128.0): CC BY 4.0 (Portal de Dados Abertos de Curitiba). The user
+  downloads the files; no copy is in this repository (tests use synthetic files); every answer credits SMSAN and the
+  portal with its notice. See [sources.md](sources.md#clique-economia-smsan-grocery-prices-local-files).
 - **SMS Curitiba medicine list** (`sus_medicines`, 0.97.0): no licence found (checked 2026-12-09; the host's robots.txt
   is 404); facts only (names, strengths, forms and the conditions printed next to them), with the Secretaria Municipal da
   Saúde cited and the PDF URL in every result (ADR 0001). The PDF's front matter, which names municipal staff, is not

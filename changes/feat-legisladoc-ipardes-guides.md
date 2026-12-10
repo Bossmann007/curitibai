@@ -3,7 +3,7 @@
 ## Changelog
 
 `city_service_guide` gets two guides: `legisladoc` (how to find a Curitiba municipal law or decree) and `ipardes` (where to
-get Paraná state statistics for Curitiba). Guides only: no new tool, no network call, 31 tools (ADR 0005, ADR 0010
+get Paraná state statistics for Curitiba). Guides only: no new tool, no network call, the tool count unchanged (ADR 0005, ADR 0010
 amended). Issue 128 (the backlog order). Publishes nothing. Merenda escolar menus are left out: the run was at 22:04 UTC
 and that page's robots.txt allows visits only from 02:00 to 06:00 UTC.
 
@@ -19,12 +19,12 @@ and that page's robots.txt allows visits only from 02:00 to 06:00 UTC.
   Civil phone alerts" and "2024 guide: no phone" are kept.
 - Carta words: `legisladoc` and `ipardes` only (`scripts/coverage-report.mjs` `GUIDE_TERMS`), so "lei" or "estatística"
   routes nothing.
-- Citizen eval q190 to q195 (q195 is a bad-input question, `open_step` on a step with no link). 162 of 164 answered; the 2
-  gaps are other cities.
+- Citizen eval q190 to q195 (q195 is a bad-input question, `open_step` on a step with no link). the two
+  guides add 6 answered questions (merged with main: 165 of 167 answered, the 2 gaps are other cities).
 - `docs/tools.md`, `docs/sources.md` (robots rows for `www.ipardes.pr.gov.br` and `legisladoc.curitiba.pr.gov.br`, what was
   read, the 500-then-200 of the dataset page), `docs/licences.md`, ADR 0010 (amended; Enzo to confirm), README.
-  `tool-contracts.json` regenerated (the `service` enum). tools/list: 38,205 of 50,000 bytes (name, description,
-  inputSchema) and 126,509 of 160,000 (whole list), from the smoke test.
+  `tool-contracts.json` regenerated (the `service` enum). tools/list, merged with main (32 tools): 39,289 of 50,000
+  bytes (name, description, inputSchema) and 129,886 of 160,000 (whole list), from the smoke test.
 - Tests (written first, failing before the code): both guides' links and consent steps, the host allowlist with the Ipardes
   host and its look-alikes, no blocked-host link, the licence conditions, the citation text, the not-verified hedges, bad
   input (a step with no link, out of range, a service id that is not exact), Carta routing, no personal name.
@@ -53,6 +53,6 @@ guide, closing an issue, the version and the release files (ADR 0016).
 
 ## Check
 
-- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke test: 38,205 of 50,000 and 126,509 of
+- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke test: 39,289 of 50,000 and 129,886 of
   160,000).
 - New tests fail before the code and pass after it.
