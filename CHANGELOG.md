@@ -2,6 +2,280 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.127.0 - 2026-12-10
+
+Release of 15 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### Carta copy by the owner's agent: a decision record and the 2026-12-09 coverage
+
+Docs only: records the owner's decision (Enzo Bossmann, 2026-12-09) that his assistant agent may save the local Carta
+copy `carta-servicos.json`, and the figures of the copy it saved. No code, tool, test or fixture changes. Publishes
+nothing.
+
+- [ADR 0018](docs/adr/0018-carta-copy-by-owner-agent.md): the copy may be saved by the user or by an agent the user runs
+  in an ordinary browser session, reading only the public listing pages of `www.curitiba.pr.gov.br/servicos/` at a polite
+  pace (about 2 s between pages). The detail pages on `servicos.curitiba.pr.gov.br` (robots `Disallow: /`) were never
+  opened. No capture code, script or scheduler was added to this repository and none may be; the copy stays outside it
+  (`scripts/check-no-catalog` unchanged). ADR 0004 and the ADR index note the amendment.
+- `docs/sources.md` (`city_services_search`): the rule for whoever provides the copy now allows it; the Completeness row
+  has the 2026-12-09 copy: 769 unique services in 18 categories (the pager implies 771; the listing paging is not
+  deterministic, several passes were merged, a capture-recapture estimate gives about 770, so 1 or 2 may be missing).
+- `docs/local-data.md` Carta rules match. `docs/roadmap-1.0.md` gate 2: `node scripts/coverage-report.mjs --carta` on the
+  copy gives reachable 100%, data 44, guide 725 (716 generated), reachable without the generated guides 6.9%.
+
+### Cartão Transporte guide: balance, blocking, QR code
+
+The `cartao_transporte` guide of `city_service_guide` answers three things a resident asks: where to check the card
+balance, how to block a lost or stolen card, and whether a QR code or digital ticket can be used. Backlog item 4 of
+issue 128; the class is guide ([ADR 0010](docs/adr/0010-service-guides-consent-at-every-step.md)), extended in place
+([ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md)). Richer steps, not a `topic` input: no input or schema
+change, 31 tools. Publishes nothing.
+
+- `src/tools/cityServiceGuide.ts`, `cartao_transporte` only: 9 steps (was 7). Step 3 is the URBS Cartão Transporte page
+  (replaces the URBS root link); step 4 the URBS SBE (Sistema de Bilhetagem Eletrônica), marked "não verificado" in its
+  text, and step 5 the login step; step 6 blocking, with no link and also marked "não verificado" (the citizen asks the
+  channel the URBS page names; the assistant does not call, type or send a document); step 7 QR code or digital ticket,
+  linking the Prefeitura's Curitiba App news; steps 8 and 9 are the old card-data and payment steps. The assistant never
+  types card data, a password, a CPF or PIX.
+- Sources, in the guide's `note` and `docs/sources.md`: the SBE login page was read (200) and says credits expire one
+  year after purchase, an internet purchase is released up to 72 hours after payment and credits must be loaded within
+  60 days. The URBS page and the news answer 403 to non-browser clients, so they were found by web search and not read;
+  the Guia de Serviços FAQ for the card is a script page backed by an API this project did not call. **No page read or
+  found confirms a QR code or digital ticket for the Cartão Transporte**: the step says so and the guide must not claim
+  one. Blocking channels, fees, deadlines and refunds are not stated as facts (the search summaries disagree and are
+  years old). `checked_at` is 2026-12-09, with the web-search licence note.
+- Citizen eval: q160 (balance), q161 (lost card), q162 (QR code) answer with the guide.
+- Tests: the three official links and their steps, the citizen-acts consent rule, the "não verificado" marks, no promise
+  of fee, deadline or refund and no QR claim, the note's source statements, `open_step` 4; bad input: `open_step` on the
+  step with no link or out of range asks nothing, and `topic` with this guide is `invalid_argument`.
+- `docs/tools.md` and `docs/sources.md` updated. Tool description, input schema and `outputSchema` unchanged.
+
+### Clique Economia reader
+
+- Clique Economia reader (`src/sources/cliqueEconomia.ts`) for the daily files the user saves in
+  `CURITIBAI_DATA_DIR/clique_economia/`: day window, newest survey per chain, store and product, `.` or `,` prices, 0 or
+  empty as "not offered", the data dictionary skipped, a reason when no row has a `YYYY-MM-DD` date; no tool yet
+  ([ADR 0017](docs/adr/0017-clique-economia-grocery-prices.md)). `check-no-catalog` refuses `*Clique_Economia*.csv`.
+
+### Emprega Curitiba and Frequência escolar guides
+
+`city_service_guide` gets two services, backlog items 7 and 8 of issue 128 (accepted by the owner): `emprega_curitiba`
+(how a resident looks for jobs through the Prefeitura's portal, with the in-person course programs it lists) and
+`frequencia_escolar` (how a parent or student checks school attendance; the citizen types the student's login). Class
+guide ([ADR 0010](docs/adr/0010-service-guides-consent-at-every-step.md)): the citizen acts and the assistant never
+types a login, password or personal data; extends the tool per [ADR 0005](docs/adr/0005-extend-a-tool-before-adding-one.md).
+31 tools. Publishes nothing.
+
+- `src/tools/cityServiceGuide.ts`: both entries sit right after `creche` in `GUIDES`; two links only. `emprega_curitiba`
+  (7 steps): the usual first step, `https://emprega.curitiba.pr.gov.br/` (read 2026-12-09, HTTP 200; the page runs in
+  the browser, so its title, description and script text were read, not the citizen's screens; the step says the courses
+  the portal cites belong to the in-person Sine Municipal and Liceu de Ofícios programs), the Carta page, account and
+  résumé (citizen types, assistant does not), search for vacancies, apply (only on the citizen's yes), and a pointer to
+  `city_facilities_search` for the Sine and the Liceu de Ofícios, whose cards on the portal are the source of the course
+  and unemployment-insurance statements (not about the vacancy search; the note says so). `frequencia_escolar` (6
+  steps): the first step, the Carta page, the Educação portal `https://educacao.curitiba.pr.gov.br/` (HTTP 200, no
+  attendance page), where attendance may appear (stated as unverified), the student or guardian login typed only on the
+  official site, and the school as the channel for a wrong count. Both are written from web search results
+  (`fromWebSearchAt` 2026-12-09) and say in `note` what was not read.
+- Source gaps, reported: no official Prefeitura page on how a parent checks attendance was found. The Governo do
+  Paraná's online report card (`www.parana.pr.gov.br`) is not on the link allowlist and is not linked; the allowlist is
+  not extended. `www.curitiba.pr.gov.br` news pages and `aprendere.curitiba.pr.gov.br` answer 403 to non-browser
+  clients and were not read; `servicos.curitiba.pr.gov.br` pages return an empty shell. Details in `docs/sources.md`.
+- `scripts/coverage-report.mjs`: `GUIDE_TERMS` gets `emprega_curitiba` (`emprega` + `curitiba`) and `frequencia_escolar`
+  (`frequencia` + `escolar`), narrow so the Sine, the Liceu de Ofícios and the school registration keep their routes.
+  `test/fixtures/tool-contracts.json` regenerated (the `service` enum). `docs/tools.md` and `README.md` name the new
+  services. The tool description is unchanged.
+- Citizen eval: q170 to q175 answer with the guides.
+- Tests: links, consent and login text, no promise of a vacancy or of attendance data, the notes' not-read statements,
+  the Carta words, `open_step`, and a bad-input case (unknown service id, a `topic` on these services, steps with no
+  link or out of range, `carta_id` with `service`), each as `invalid_argument` or a schema error.
+
+### grocery_prices: Clique Economia supermarket prices from files you download
+
+- New tool `grocery_prices` ([ADR 0017](docs/adr/0017-clique-economia-grocery-prices.md)): supermarket offers of a
+  product from SMSAN's Clique Economia files in `CURITIBAI_DATA_DIR/clique_economia/`, lowest published price first,
+  with chain, store address and survey date; `query` and/or `product_id`, `chain`, `address` (words), `days` (7, at
+  most 14), `limit`, `offset`; `products` and a "not comparable" note when words match several products; a note when
+  the newest file is over 7 days old. No network, no location. 32 tools. Errors `file_not_found` (with the dataset
+  link), `invalid_data`, `invalid_argument` (also for a query, chain or address with no word).
+- Security review of 3d053ae: short-code ids and categories only, text cut at 120 and masked, file names
+  `[0-9A-Za-z._-]`, finite wholesale quantity, `.gitignore` for `clique_economia/` and `*Clique_Economia*.csv`.
+- Docs: README, `docs/tools.md`, `docs/local-data.md`, `docs/licences.md`, `docs/privacy.md`, server instructions;
+  citizen eval q200 to q202; `test/fixtures/tool-contracts.json` regenerated.
+
+### PROCEC guides for 12 Alvarás e Licenças services
+
+`city_service_guide` gets 9 hand-written guides for 12 services of the Carta category Alvarás e Licenças that were
+reached only by the generated guide (owner's request of 2026-12-09; hand-written guides win, ADR 0012). Each is written
+from the public detail of its PROCEC subject (procec.curitiba.pr.gov.br, read 2026-12-09) and links that subject for
+the citizen to open. No network call is added. 31 tools.
+
+- `src/tools/cityServiceGuide.ts`: `procecGuide` builds `alvara_pj`, `alvara_autonomo`, `taxas_alvara`, `calcada`,
+  `mesas_cadeiras`, `remanso`, `bloqueio_parcial`, `guarita`, `comercio_ambulante`: open the PROCEC subject
+  (`/Home/Index/<code>`), e-Cidadão login, fill in and attach (the page's documents, summarized), send only on
+  confirmation, follow up in PROCEC; a payment step only where the page names a fee, no amount, with its own
+  consent (PIX only if the guia has it). A subject found by the Carta service's name says so in its open step. `checked_at`
+  2026-12-09; the note says the screens after login were not seen and when a service was matched by name. `notFor`:
+  `galerias` (Plano Massa), `transferencia` (ambulante).
+- `scripts/coverage-report.mjs` mirrors the new words; `test/fixtures/tool-contracts.json` regenerated. tools/list:
+  38,312 of 50,000 bytes and 126,834 of 160,000 (smoke test).
+- `docs/tools.md`, `docs/sources.md` (codes, Carta mapping, deferred and skipped services with reasons), README.
+
+### Assistência Social guides: CREAS and women in violence
+
+`city_service_guide` gets hand-written guides `creas` and `mulher_violencia`, which replace the generated guide for 9
+services of the Carta category Assistência Social (local copy of 2026-12-09), written from official pages read on
+2026-12-09. Both start with the emergency numbers their sources give, in `what` and in step 1, and step 1 says not to
+ask for personal data or the account of what happened. Publishes nothing.
+
+- `creas`: the FAS Média and Alta Complexidade pages and the gov.br Disque 100 page; 190 and Disque 100 first.
+- `mulher_violencia`: the Prefeitura's 2026 folder for women, the Casa da Mulher Brasileira Locais page, the FAS Alta
+  Complexidade page and the Ligue 180 page; 190, 153 (Guarda Municipal / Patrulha Maria da Penha) and 180 first; no
+  shelter address; the Delegacia Eletrônica named as text with the folder's caveat. CRAM CIC keeps the generated guide
+  (`notFor` "cic"): no page of that unit was read.
+- Both keep the matched service's Carta online link. `scripts/coverage-report.mjs` gets the same Carta words and
+  `notFor`; `test/fixtures/tool-contracts.json` regenerated; `docs/tools.md` and `docs/sources.md` updated.
+
+### Assistência Social guides: people living on the street and children's rights
+
+`city_service_guide` gets hand-written guides `pop_rua` and `crianca_direitos`, which replace the generated guide for 6
+services of the Carta category Assistência Social (local copy of 2026-12-09), written from official pages read on
+2026-12-09. Both start with the emergency numbers their sources give, in `what` and in step 1, and step 1 says not to
+ask for personal data or the account of what happened. Publishes nothing.
+
+- `pop_rua`: the FAS Média and Alta Complexidade, contacts and questions pages and the Central 156 category "Abordagem
+  Social - Situação de Rua"; SAMU 192 and 190 first; says the FAS pages give no way to ask for a shelter place directly.
+  Keeps the matched service's Carta online link.
+- `crianca_direitos`: the gov.br Disque 100 page and the FAS Alta Complexidade page; 190 and Disque 100 first; the
+  children's shelter is asked only by the Judiciário, the Ministério Público or the Conselho Tutelar; no Conselho
+  Tutelar contact (none read).
+- `scripts/coverage-report.mjs` gets the same Carta words; `test/fixtures/tool-contracts.json` regenerated;
+  `docs/tools.md` and `docs/sources.md` updated.
+
+### Assistência Social guides: CadÚnico, BPC and CRAS
+
+`city_service_guide` gets hand-written guides `cadunico`, `bpc` and `cras`, which replace the generated guide for 8
+services of the Carta category Assistência Social (local copy of 2026-12-09), written from official pages read on
+2026-12-09 ([ADR 0012](docs/adr/0012-generated-carta-guides.md): a hand-written guide wins). Publishes nothing.
+
+- `cadunico`: the gov.br Cadastro Único service and app pages (in person, free, documents, two-year update; no benefit
+  promised). `bpc`: the two gov.br BPC service pages; Meu INSS is named as text (not on the link allowlist); login,
+  choice, data and sending are separate consent steps. `cras`: the FAS Proteção Social Básica and FAS para Elas pages;
+  keeps the matched service's Carta online link. Each has `checked_at` 2026-12-09 and a licence note naming its pages
+  and saying the Carta page was not read.
+- `scripts/coverage-report.mjs` `GUIDE_TERMS` gets the same Carta words; `test/fixtures/tool-contracts.json`
+  regenerated (the `service` enum); `docs/tools.md` and `docs/sources.md` list the guides and pages.
+
+### PROCEC guides for 14 Imóvel e Construção services
+
+`city_service_guide` gets 12 hand-written guides for 15 Carta services (14 of Imóvel e Construção, one of Obras e
+Urbanismo) that were reached only by the generated guide (owner's request of 2026-12-10; hand-written guides win, ADR
+0012). Each is written from the public detail of its PROCEC subject (procec.curitiba.pr.gov.br, read 2026-12-10) and
+links that subject for the citizen to open. No network call is added.
+
+- `src/tools/cityServiceGuide.ts`: `procecGuide` takes the reading date (default 2026-12-09) and `imovelGuide`
+  passes 2026-12-10; new guides `correcao_cadastro`, `indicacao_fiscal`, `recurso_cmu`, `guia_amarela_drenagem`,
+  `copia_drenagem`, `canalizacao`, `cerca_energizada`, `cosedi_autuacao`, `itbi_volta_centro`, `capc_intervencao`,
+  `capc_publicidade`, `parecer_smu`; no payment step (no subject names a fee); send only on confirmation.
+- `scripts/coverage-report.mjs` mirrors the new words; `test/fixtures/tool-contracts.json` regenerated.
+- `docs/tools.md`, `docs/sources.md` (codes, Carta mapping, skipped services with reasons), README.
+
+### Meio Ambiente guides: trees, animals, wild animals, Adote uma Praça and PROCEC
+
+`city_service_guide` gets seven hand-written guides that replace the generated guide for 12 services of the Carta
+category Meio Ambiente (local copy), written from official pages read on 2026-12-10
+([ADR 0012](docs/adr/0012-generated-carta-guides.md): a hand-written guide wins). Publishes nothing.
+
+- `arvore_rua` and `animais_156`: the Central 156 category pages "Árvore" and "Animais"; step 1 gives the report
+  channel the page gives (Central 156, site or phone 156) and says not to ask for personal data or the account of what
+  happened. `animais_156` takes only the bare title "Proteção Animal" (`needs`), so the Rede de Proteção Animal services
+  keep the generated guide.
+- `fauna_silvestre`: the Portal Fauna Silvestre pages (register, orientation, CAFS address and hours).
+- `adote_praca`: the Adote uma Praça site (modalities, documents, map, Serviços Digitais protocol).
+- `ressarcimento_arvore`, `notificacao_ambiental`, `infracao_animais`: PROCEC subjects 7679, 7089 and 7502, 7470 to
+  7472, through `procecGuide` with its `at` date argument set to 2026-12-10.
+- `scripts/coverage-report.mjs` gets the same Carta words and `needs`; `test/fixtures/tool-contracts.json` regenerated;
+  `docs/tools.md` and `docs/sources.md` updated.
+
+### ISS guide: the service provider's DAM and its payment, through the official channel
+
+Backlog item 11 of issue 128 (owner accepted the whole backlog): `city_service_guide` gets the `iss` service, a guide to how
+a service provider in Curitiba issues the ISS payment slip (DAM) in the official ISS Curitiba system and pays it. The
+citizen acts and pays (ADR 0010); no network call is added. 31 tools. Publishes nothing.
+
+- `src/tools/cityServiceGuide.ts`: guide `iss`, a new entry right after `iptu` (a new service, not iptu extended: another
+  system, login and fields; ADR 0005). 7 steps: the usual first step; the Prefeitura's "Guia rápido - Aba Emissão de DAM's
+  2025" PDF (`mid.curitiba.pr.gov.br/2025/00461106.pdf`); the ISS Curitiba page
+  (`isscuritiba.curitiba.pr.gov.br/iss/default.aspx`); its own login (not e-Cidadão); the DAM type and period; issuing the
+  DAM, with the rule to pay only one issued there, never one received by message; its own pay step, which says the citizen
+  pays at the bank or in the bank app and by PIX only if the DAM brings it (the shared `PAY` step is not used, because it
+  names PIX as a channel). Carta words `["iss", "dam"]`, narrow so the other ISS titles do not route here. Tool description
+  unchanged; `test/fixtures/tool-contracts.json` regenerated (the `service` enum). tools/list: 39,310 of 50,000 bytes (name,
+  description, inputSchema) and 129,953 of 160,000 (whole list), from the smoke test.
+- **PIX is not confirmed by any official page read.** The Prefeitura's PDFs and the ISS Curitiba page have no mention of
+  PIX; the only one found is the Curitiba App's store release note of 2024 (not linked, not checked in the app). The guide
+  says the citizen pays by PIX if the DAM or the app offers it, else at the bank, and its `note` says so. The service pages on
+  `www.curitiba.pr.gov.br` answered 403 and were not read; ISS fixo, parcelamento and the NFS-e emission are not covered
+  (`docs/sources.md`).
+- `scripts/coverage-report.mjs`: only `GUIDE_TERMS` changed (`iss`); 17 gated rows, 17 covered, as before. `docs/tools.md`
+  and README rows; `docs/sources.md` lists what was read and what was not.
+- Citizen eval: q180 and q181 answer with the guide; the bank answers 170 of 172 questions, the 2 gaps are other cities.
+- Tests (written first, 11 failing before the code): the two links and their consent, the provider's own login and DAM
+  fields typed only on the site, the own pay step with PIX only if the DAM brings it, no PIX promise and no dates or
+  percentages, the "pay only a DAM issued there" rule, `open_step` accept and decline, a bad-input case (a step with no
+  link, an out-of-range step, an unknown service, `service` with `carta_id`), the licence envelope, the narrow Carta words,
+  a Carta copy with no ISS service.
+
+### Guides to LEGISLADOC and Ipardes
+
+`city_service_guide` gets two guides: `legisladoc` (how to find a Curitiba municipal law or decree) and `ipardes` (where to
+get Paraná state statistics for Curitiba). Guides only: no new tool, no network call, the tool count unchanged (ADR 0005, ADR 0010
+amended). Issue 128 (the backlog order). Publishes nothing. Merenda escolar menus are left out: the run was at 22:04 UTC
+and that page's robots.txt allows visits only from 02:00 to 06:00 UTC.
+
+- `src/tools/cityServiceGuide.ts`: `legisladoc` (the LEGISLADOC site, the search typed only on the site, the dataset page
+  with its daily CSV, a warning that the 1,35 GB file is on a host that disallows automated access) and `ipardes` (Caderno
+  Estatístico Municipal, Perfil dos Municípios, BDE, and the citation rule in its own words; the answer cites
+  www.ipardes.pr.gov.br and the date read). `www.ipardes.pr.gov.br` joins `EXACT_HOSTS`: an exact host, not the `pr.gov.br`
+  zone (a Carta `online` link to it passes too). The steps say not verified for what was not read: the LEGISLADOC address
+  (never opened), how its search works, and what the Caderno and Perfil pages offer.
+- The tool description names both and stays at 400 characters: to make room, "the Vale-Creche rules (no value, no
+  promise)" is "Vale-Creche (no value/promise)", "the Ouvidoria's channels" is "Ouvidoria channels", "the ItiBus live-bus
+  link" is "the ItiBus link" and "generated from the user's Carta copy" is "from the user's Carta"; "phone" in "Defesa
+  Civil phone alerts" and "2024 guide: no phone" are kept.
+- Carta words: `legisladoc` and `ipardes` only (`scripts/coverage-report.mjs` `GUIDE_TERMS`), so "lei" or "estatística"
+  routes nothing.
+- Citizen eval q190 to q195 (q195 is a bad-input question, `open_step` on a step with no link). the two
+  guides add 6 answered questions (merged with main: 176 of 178 answered, the 2 gaps are other cities).
+- `docs/tools.md`, `docs/sources.md` (robots rows for `www.ipardes.pr.gov.br` and `legisladoc.curitiba.pr.gov.br`, what was
+  read, the 500-then-200 of the dataset page), `docs/licences.md`, ADR 0010 (amended; Enzo to confirm), README.
+  `tool-contracts.json` regenerated (the `service` enum). tools/list, merged with main (32 tools): 39,467 of 50,000
+  bytes (name, description, inputSchema) and 130,420 of 160,000 (whole list), from the smoke test.
+- Tests (written first, failing before the code): both guides' links and consent steps, the host allowlist with the Ipardes
+  host and its look-alikes, no blocked-host link, the licence conditions, the citation text, the not-verified hedges, bad
+  input (a step with no link, out of range, a service id that is not exact), Carta routing, no personal name.
+
+### PR-size exempts a verified release PR
+
+`scripts/pr-size.mjs` no longer fails a release PR made by `scripts/release.mjs`: over the 400-line limit, it rebuilds
+the release from the base fragments and files (git objects only) and passes when the diff is exactly that output
+([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)). Any other change falls back to the normal
+count.
+
+### ItiBus guide: no-login claim from a direct check, tool title
+
+Text-only follow-up to PR 155, from the Change Reviewer's notes. No new behaviour, no network call, 31 tools.
+
+- The statement that the ItiBus page shows live buses with no login is no longer sourced to two sources. Its source is a
+  direct browser check on 2026-12-09: the page loads as "URBS - ItiBus 5" with a map, no password field and the
+  Urbs.Onibus.js scripts (curl gets 403). Not checked: whether buses render on the map. The `itibus` guide's `note` and
+  `what`, `docs/adr/0015-realtime-buses-guide-to-itibus.md`, `docs/sources.md` and `docs/tools.md` say so.
+- The 2024 tabnews post is cited only as a reader's pointer to the URBS `/mobile/itibus` URL. It does not say whether that
+  page needs a login, and its "about 60 s between updates" figure is removed from the docs; it is not a source for it.
+- `city_service_guide` title: "Guide to a Curitiba service (steps and official links)". The old title said "(login,
+  sign-up or phone alerts)", which no longer matched the ItiBus, Vale-Creche and Ouvidoria guides. Description unchanged.
+- A code comment PR 155 added to the `itibus` entry is removed.
+
 ## 0.126.0 - 2026-12-09
 
 Feature PRs stop changing the version: each adds `changes/<branch>.md` (CHANGELOG entry and spec); a release PR made by
