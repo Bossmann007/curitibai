@@ -354,6 +354,34 @@ const assistencia2 = (pages: string) => ({
 });
 const NO_MESSAGE = "O CuritibAI não liga, não agenda e não manda mensagem: o cidadão usa os canais oficiais por conta própria.";
 
+export const GUIDES_SAUDE_CHECKED_AT = "2026-12-10";
+const SMS_PAGE = "https://saude.curitiba.pr.gov.br/conteudo/";
+export const SAUDE_MENTAL_URL = `${SMS_PAGE}saude-mental/1953`;
+export const SAUDE_BUCAL_URL = `${SMS_PAGE}saude-bucal/1563`;
+export const ZOONOSES_URL = `${SMS_PAGE}zoonoses-e-vetores/1603`;
+export const SAUDE_JA_URGENCIA_URL = "https://saudeja.curitiba.pr.gov.br/atendimento-urgencia/menu";
+export const MS_SUICIDIO_URL = "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao";
+const saude = (pages: string) => ({
+  checkedAt: GUIDES_SAUDE_CHECKED_AT,
+  licenseNote:
+    `Guide written by this project on ${GUIDES_SAUDE_CHECKED_AT} from ${pages}, read that day, in this project's own ` +
+    "words: public service navigation, not medical advice. The Carta page of each service (servicos.curitiba.pr.gov.br) " +
+    "was not read. Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
+});
+const NO_HEALTH_DATA = ", sintomas, diagnóstico, nome de remédio, número do Cartão SUS";
+const SAMU_UPA =
+  "Primeiro, diga ao cidadão: alguém que não respira, com sangramento intenso ou que não responde: ligar já para o " +
+  "SAMU 192; outra urgência: ir pessoalmente a uma UPA 24 horas (segundo o Saúde Já).";
+const CVV_188 =
+  "Pensamentos de acabar com a própria vida: também o CVV, telefone 188, ligação gratuita, 24 horas (segundo o Ministério da Saúde).";
+const SAMU_SIGNS = "SAMU 192 para alguém que não respira, com sangramento intenso ou que não responde";
+
+const WRITE_156_OWN: StepDef = {
+  action: "O cidadão escreve o pedido direto no formulário oficial. Não peça para ver nem revisar o texto nesta conversa.",
+  consent: "O cidadão escreve no formulário oficial a descrição e, se o site pedir, o endereço do local. O assistente não pede esse texto.",
+  types: ["descrição do pedido", "endereço do local, se o site pedir"],
+};
+
 const CHANNEL_156 =
   "na Central 156, pelo site ou pelo telefone 156 (24 horas, todos os dias, inclusive feriados, segundo o site da Central 156)";
 
@@ -380,11 +408,7 @@ const central156Steps = (topic: "arvore" | "animais", names: string[]): StepDef[
       consent: "O cidadão escolhe o tipo de pedido na página oficial da categoria. Nada é enviado nesta etapa.",
       types: ["tipo do pedido, na página oficial da categoria"],
     },
-    {
-      action: "O cidadão escreve o pedido direto no formulário oficial. Não peça para ver nem revisar o texto nesta conversa.",
-      consent: "O cidadão escreve no formulário oficial a descrição e, se o site pedir, o endereço do local. O assistente não pede esse texto.",
-      types: ["descrição do pedido", "endereço do local, se o site pedir"],
-    },
+    WRITE_156_OWN,
     SEND_156_REQUEST,
   ];
 };
@@ -426,6 +450,85 @@ export const GUIDES = {
         action: "Confirmar o agendamento e anotar o comprovante.",
         consent: "Confirmar o agendamento no site oficial. Só se o cidadão confirmar.",
       },
+    ],
+  },
+  urgencia: {
+    title: "Urgência e emergência: SAMU 192, SIATE 193 e UPAs 24 horas",
+    what:
+      `Emergência: ${SAMU_SIGNS}; UPA 24 horas para outra urgência; SIATE 193 para acidente de trânsito com vítima; CVV ` +
+      "188 em risco de suicídio. As 9 UPAs são procuradas pessoalmente, segundo o Saúde Já.",
+    carta: [["samu"], ["urgencia", "emergencia"]],
+    fromDocument: saude("the Saúde Já urgency pages and FAQ and the Ministério da Saúde page on suicide prevention"),
+    steps: [
+      riskFirstStep(`${SAMU_UPA} Acidente de trânsito com vítima: SIATE 193. ${CVV_188}`, NO_HEALTH_DATA),
+      { action: `Dizer ao cidadão: a página de urgência do Saúde Já lista as 9 UPAs com endereço; o Saúde Já não agenda UPA. ${NO_MESSAGE}` },
+      openFixed("Abrir a página de urgência do Saúde Já (SAMU 192 e endereços das UPAs).", SAUDE_JA_URGENCIA_URL),
+      CARTA_PAGE,
+    ],
+  },
+  saude_mental: {
+    title: "Saúde mental no SUS Curitiba: Unidade de Saúde, CAPS e crise",
+    what:
+      "Emergência: SAMU 192 ou UPA 24 horas nos casos graves com risco à vida; CVV 188 em risco de suicídio. Porta de " +
+      "entrada: a Unidade de Saúde; casos graves e persistentes: o CAPS do distrito sanitário, segundo a SMS.",
+    carta: [["saude", "mental"], ["caps"]],
+    fromDocument: saude("the Saúde Mental page of the Secretaria Municipal da Saúde and the Ministério da Saúde page on suicide prevention"),
+    steps: [
+      riskFirstStep(
+        "Primeiro, diga ao cidadão: caso grave, com risco à vida: ligar para o SAMU 192 ou ir a uma UPA 24 horas " +
+          `(segundo a página Saúde Mental). ${CVV_188}`,
+        NO_HEALTH_DATA,
+      ),
+      {
+        action:
+          "Dizer ao cidadão, pela página Saúde Mental: a Unidade de Saúde de referência orienta e encaminha ao serviço " +
+          "especializado; casos graves e persistentes podem buscar o CAPS do distrito sanitário; leitos psiquiátricos são " +
+          `pedidos pelos serviços de saúde, não pelo cidadão. ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página Saúde Mental da Secretaria Municipal da Saúde.", SAUDE_MENTAL_URL),
+      openFixed("Abrir a página do Ministério da Saúde sobre prevenção do suicídio (onde buscar ajuda).", MS_SUICIDIO_URL),
+      CARTA_PAGE,
+    ],
+  },
+  dentista: {
+    title: "Dentista no SUS Curitiba: Unidade de Saúde e urgência odontológica nas UPAs",
+    what: `Emergência: ${SAMU_SIGNS}. Dentista do SUS: na Unidade de Saúde; com ela fechada, urgência em quatro UPAs, segundo a SMS.`,
+    carta: [["dentista"]],
+    fromDocument: saude("the Saúde Bucal page of the Secretaria Municipal da Saúde and the Saúde Já urgency pages and FAQ"),
+    steps: [
+      riskFirstStep(SAMU_UPA, NO_HEALTH_DATA),
+      {
+        action:
+          "Dizer ao cidadão, pela página Saúde Bucal: a Unidade de Saúde atende as urgências odontológicas no horário dela; " +
+          "com a unidade fechada, as UPAs Boa Vista, Cajuru, Fazendinha e Sítio Cercado, nos horários da página. O " +
+          "primeiro atendimento com o dentista é marcado pelo Saúde Já (guia saude_ja) ou na recepção da unidade.",
+      },
+      openFixed("Abrir a página Saúde Bucal da Secretaria Municipal da Saúde (horários das UPAs).", SAUDE_BUCAL_URL),
+      CARTA_PAGE,
+    ],
+  },
+  zoonoses: {
+    title: "Zoonoses: vacina antirrábica, morcego caído, animal agressor sem tutor, macaco morto",
+    what:
+      `Emergência: ${SAMU_SIGNS}; outra urgência, UPA 24 horas. Vacina antirrábica de cães e gatos na UVZ; pedidos ` +
+      "pela Central 156, segundo a página Zoonoses e Vetores da SMS.",
+    carta: [["controle", "zoonoses"]],
+    fromDocument: saude("the Zoonoses e Vetores page of the Secretaria Municipal da Saúde and the Saúde Já urgency page and FAQ"),
+    steps: [
+      riskFirstStep(SAMU_UPA, NO_HEALTH_DATA),
+      {
+        action:
+          "Dizer ao cidadão, pela página Zoonoses e Vetores: vacina antirrábica levando o cão ou gato à UVZ, Rua Lodovico " +
+          "Kaminski, 1381, CIC, segunda a sexta, 8h–12h e 13h–17h. Pela Central 156 (a página diz ligar 156): morcego " +
+          "caído ou ao alcance de pessoas; cão ou gato agressor sem tutor; macaco morto (não tocar); animal peçonhento; " +
+          "esporotricose. Não prometa prazo nem visita.",
+      },
+      openFixed("Abrir a página Zoonoses e Vetores da Secretaria Municipal da Saúde.", ZOONOSES_URL),
+      OPEN_156,
+      LOGIN_ECIDADAO,
+      WRITE_156_OWN,
+      SEND_156_REQUEST,
+      CARTA_PAGE,
     ],
   },
   iptu: {

@@ -41,6 +41,40 @@ const OPEN_156 = {
   link: { fixed: "https://156.curitiba.pr.gov.br/" },
 };
 
+const LOGIN_ECIDADAO = {
+  action: "Entrar no site com a conta e-Cidadão, se o site pedir.",
+  consent:
+    "O cidadão entra com a conta e-Cidadão: ele mesmo digita CPF e senha no site oficial. O assistente não digita a senha.",
+  types: ["CPF (ou cartão SUS no Saúde Já)", "senha do e-Cidadão"],
+};
+
+const WRITE_156_OWN = {
+  action: "O cidadão escreve o pedido direto no formulário oficial. Não peça para ver nem revisar o texto nesta conversa.",
+  consent: "O cidadão escreve no formulário oficial a descrição e, se o site pedir, o endereço do local. O assistente não pede esse texto.",
+  types: ["descrição do pedido", "endereço do local, se o site pedir"],
+};
+
+const SEND_156_REQUEST = {
+  action: "Enviar o pedido e anotar o protocolo.",
+  consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+};
+
+const SAUDE_AT = "2026-12-10";
+const saude = (pages) => ({
+  checkedAt: SAUDE_AT,
+  licenseNote:
+    `Guide written by this project on ${SAUDE_AT} from ${pages}, read that day, in this project's own words: public ` +
+    "service navigation, not medical advice. The Carta page of each service (servicos.curitiba.pr.gov.br) was not read. " +
+    "Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
+});
+const SAUDE_JA = "https://saudeja.curitiba.pr.gov.br/";
+const SMS_PAGE = "https://saude.curitiba.pr.gov.br/conteudo/";
+const openFixed = (action, url) => ({
+  action,
+  consent: `Abrir ${new URL(url).hostname} no navegador do cidadão. Nada é digitado.`,
+  link: { fixed: url },
+});
+
 const GUIDES_0_42_CHECKED_AT = "2026-11-25";
 const GUIDES_0_43_CHECKED_AT = "2026-11-25";
 const CGM_EMAIL = "falecomacgm@curitiba.pr.gov.br";
@@ -958,6 +992,85 @@ export default {
         consent: "Abrir desenvolvimentohumano.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
         link: { fixed: "https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/doacoes-aos-fundos-municipais/1679" },
       },
+      CARTA_PAGE,
+    ],
+  },
+  especialidades: {
+    title: "Exames e consultas especializadas no SUS Curitiba: encaminhamento e confirmação no Saúde Já",
+    what:
+      "Consulta com especialista e exame não são marcados pelo cidadão: a Unidade de Saúde encaminha a partir do primeiro " +
+      "atendimento. Quando a vaga sai, o cidadão recebe uma mensagem e confirma no Saúde Já, segundo as dúvidas " +
+      "frequentes do Saúde Já. Não há promessa de data.",
+    carta: [["consultas", "especializadas"], ["especialidades", "regulacao"]],
+    fromDocument: saude("the Saúde Já FAQ"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelas dúvidas frequentes do Saúde Já: o Saúde Já não marca especialista nem exame; marca o " +
+          "primeiro atendimento na Unidade de Saúde (também na recepção da unidade), e dali a equipe encaminha para " +
+          "consulta, exame ou especialista conforme a necessidade.",
+      },
+      {
+        action:
+          "Com a mensagem de consulta ou exame marcado, o cidadão confirma no aplicativo Saúde Já; a guia com o código fica " +
+          "salva no aplicativo e não precisa ser impressa. Pode cancelar até 2 vezes; no terceiro cancelamento sai da " +
+          "fila. Não prometa data nem vaga, e não pergunte nesta conversa qual é o exame, a especialidade nem a doença.",
+      },
+      openFixed("Abrir as dúvidas frequentes do Saúde Já.", `${SAUDE_JA}duvidas-frequentes`),
+      openFixed("Abrir o site oficial do Saúde Já.", SAUDE_JA),
+      LOGIN_ECIDADAO,
+      {
+        action: "Confirmar ou cancelar a consulta ou o exame reservado e guardar a guia no aplicativo.",
+        consent: "O cidadão confirma ou cancela no Saúde Já. Só se o cidadão confirmar.",
+      },
+      CARTA_PAGE,
+    ],
+  },
+  dengue: {
+    title: "Dengue: avisar um possível criadouro do mosquito pela Central 156",
+    what:
+      "A Central 156 recebe avisos de locais com grandes depósitos de água parada que podem ser criadouro do Aedes " +
+      "aegypti (caixa d'água aberta, prédio abandonado, piscina sem tratamento, banheira ou tanque sem uso), segundo a " +
+      "página Dengue da Secretaria Municipal da Saúde.",
+    carta: [["denunciar", "dengue"], ["combate", "dengue"]],
+    fromDocument: saude("the Dengue page of the Secretaria Municipal da Saúde"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página Dengue: o aviso é feito pela Central 156. Agentes de Combate às Endemias visitam " +
+          "imóveis, terrenos e locais públicos, procuram focos e orientam. Não prometa prazo nem visita.",
+      },
+      openFixed("Abrir a página Dengue da Secretaria Municipal da Saúde.", `${SMS_PAGE}dengue/1434`),
+      OPEN_156,
+      LOGIN_ECIDADAO,
+      WRITE_156_OWN,
+      SEND_156_REQUEST,
+      CARTA_PAGE,
+    ],
+  },
+  medicamentos: {
+    title: "Medicamentos do SUS Curitiba (Farmácia Curitibana): lista e retirada na Unidade de Saúde",
+    what:
+      "A farmácia da Unidade de Saúde fornece os medicamentos da lista da Farmácia Curitibana com receita de um serviço de " +
+      "saúde do SUS Curitiba, segundo o procedimento da SMS para o fornecimento de medicamentos (2026). Não é orientação " +
+      "médica: dose e uso, com quem receitou ou com o farmacêutico.",
+    carta: [["medicamentos"]],
+    notFor: ["controlados"],
+    fromDocument: saude("the Farmácia Curitibana page and the SMS procedure POP.DAPS.CAF.001 (issued 2026-03-18)"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelo procedimento da SMS: levar a receita (remédio controlado: também o CPF de quem retira, " +
+          "mostrado só na farmácia); ter cadastro definitivo na Unidade de Saúde (sem ele, a farmácia orienta a fazer); a " +
+          "receita vem de um serviço de saúde do SUS Curitiba (a do aplicativo Saúde Já não precisa ser impressa) ou de " +
+          "clínica ou hospital conveniado ao SUS. Receita de outro município ou de fora do SUS: passar por consulta na " +
+          "Unidade de Saúde. O estoque não é conhecido. Não pergunte nesta conversa qual é o remédio nem a doença.",
+      },
+      openFixed("Abrir a página da Farmácia Curitibana: o cidadão procura ali o medicamento.", `${SMS_PAGE}farmacia-curitibana/1051`),
+      openFixed("Abrir o procedimento da SMS sobre o fornecimento de medicamentos (PDF).", "https://mid.curitiba.pr.gov.br/2026/00464587.pdf"),
       CARTA_PAGE,
     ],
   },

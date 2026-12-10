@@ -1936,3 +1936,52 @@ describe("Assistência Social guides, second batch (written 2026-12-10)", () => 
     for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
   });
 });
+
+describe("Saúde risk guides, bundled (written 2026-12-10)", () => {
+  const ids = ["urgencia", "saude_mental", "dentista", "zoonoses"] as const;
+  const SMS = "https://saude.curitiba.pr.gov.br/conteudo/";
+  const MS_SUICIDIO = "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao";
+
+  it("each guide links exactly the official pages it was written from", async () => {
+    expect(await fixedLinks("urgencia")).toEqual(["https://saudeja.curitiba.pr.gov.br/atendimento-urgencia/menu"]);
+    expect(await fixedLinks("saude_mental")).toEqual([`${SMS}saude-mental/1953`, MS_SUICIDIO]);
+    expect(await fixedLinks("dentista")).toEqual([`${SMS}saude-bucal/1563`]);
+    expect(await fixedLinks("zoonoses")).toEqual([`${SMS}zoonoses-e-vetores/1603`, "https://156.curitiba.pr.gov.br/"]);
+  });
+
+  it("start with the emergency channel in the summary and step 1, CVV 188 where suicide risk can come up, and ask no health data", async () => {
+    await expectEmergencyFirst("urgencia", ["SAMU 192", "UPA 24 horas", "SIATE 193", "CVV", "188"]);
+    await expectEmergencyFirst("saude_mental", ["SAMU 192", "UPA 24 horas", "CVV", "188"]);
+    await expectEmergencyFirst("dentista", ["SAMU 192"]);
+    await expectEmergencyFirst("zoonoses", ["SAMU 192", "UPA 24 horas"]);
+    for (const id of ids) {
+      const first = allSteps(await assistencia(id))[0]!.action;
+      expect(first.split("Depois,")[0], id).toMatch(/UPA 24 horas/);
+      expect(first, id).toMatch(/sintomas, diagnóstico, nome de remédio, número do Cartão SUS/);
+    }
+  });
+
+  it("written 2026-12-10, at most 10 steps, not medical advice, no Carta page read, no promised date", async () => {
+    for (const id of ids) {
+      const o = await assistencia(id);
+      expect(o.checked_at, id).toBe("2026-12-10");
+      expect(o.license_note, id).toMatch(/not medical advice\. The Carta page of each service \(servicos\.curitiba\.pr\.gov\.br\) was not read/);
+      expect(allSteps(o).length, id).toBeLessThanOrEqual(10);
+      expect(allSteps(o).map((s) => s.action).join(" "), id).not.toMatch(/\bprazo de \d|em até \d/);
+    }
+  });
+
+  it("Carta words: each guide's services route to it, and neighbouring titles keep the generated guide or their tool", () => {
+    const routes: [string, string | undefined][] = [
+      ["Urgências e Emergências sintéticas - Chame SAMU ou SIATE", "urgencia"],
+      ["Urgência e Emergência sintética", "urgencia"],
+      ["Saúde Mental sintética", "saude_mental"],
+      ["Caps sintético - Centro de Atenção Psicossocial", "saude_mental"],
+      ["Dentista sintético: Atendimento Diurno", "dentista"],
+      ["Controle sintético de Zoonoses", "zoonoses"],
+      ["Saúde Já sintético", "saude_ja"],
+      ["Vacinação sintética", undefined],
+    ];
+    for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
+  });
+});

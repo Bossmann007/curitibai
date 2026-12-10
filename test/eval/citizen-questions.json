@@ -192,5 +192,9 @@
   {"id":"q225","question":"Onde envio o certificado dos Bombeiros que a CPV pediu para o alvará?","tool":"city_service_guide","args":{"carta_id":9022},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
   {"id":"q226","question":"Mudei os sócios da empresa na Junta: preciso avisar a Prefeitura?","tool":"city_service_guide","args":{"carta_id":9023},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
   {"id":"q228","question":"Posso cobrir o recuo da frente do meu bar para pôr mesas?","tool":"city_service_guide","args":{"carta_id":9024},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
-  {"id":"q229","question":"O condomínio quer instalar estruturas tubulares na calçada para carro não subir, precisa de licença?","tool":"city_service_guide","args":{"carta_id":9025},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
+  {"id":"q229","question":"O condomínio quer instalar estruturas tubulares na calçada para carro não subir, precisa de licença?","tool":"city_service_guide","args":{"carta_id":9025},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q243","question":"Onde procuro atendimento de saúde mental ou um CAPS pelo SUS em Curitiba?","tool":"city_service_guide","args":{"service":"saude_mental"},"expect":{"status":"guide","fields":["data.steps","data.what"]}},
+  {"id":"q244","question":"Onde tem dentista de urgência no fim de semana pelo SUS?","tool":"city_service_guide","args":{"service":"dentista"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q245","question":"Como retiro remédio na Farmácia Curitibana do SUS?","tool":"city_service_guide","args":{"carta_id":9040},"expect":{"status":"guide","fields":["data.steps","data.what"]}},
+  {"id":"q246","question":"Tem uma piscina abandonada cheia de água perto de casa, como aviso por causa da dengue?","tool":"city_service_guide","args":{"carta_id":9041},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
 ]
