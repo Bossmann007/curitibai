@@ -235,6 +235,7 @@ const SEND_156_REQUEST: StepDef = {
 };
 
 export const GUIDES_PROCEC_CHECKED_AT = "2026-12-09";
+export const GUIDES_IMOVEL_CHECKED_AT = "2026-12-10";
 const procecSubjectUrl = (code: number) => `https://procec.curitiba.pr.gov.br/Home/Index/${code}`;
 
 interface ProcecGuide {
@@ -251,21 +252,21 @@ interface ProcecGuide {
   login?: string;
 }
 
-const procecGuide = (p: ProcecGuide): GuideDef => ({
+const procecGuide = (p: ProcecGuide, at = GUIDES_PROCEC_CHECKED_AT): GuideDef => ({
   title: p.title,
   what: p.what,
   carta: p.carta,
   ...(p.notFor === undefined ? {} : { notFor: p.notFor }),
   fromDocument: {
-    checkedAt: GUIDES_PROCEC_CHECKED_AT,
+    checkedAt: at,
     licenseNote:
-      `Guide written by this project on ${GUIDES_PROCEC_CHECKED_AT} from the public detail of the PROCEC subject it ` +
+      `Guide written by this project on ${at} from the public detail of the PROCEC subject it ` +
       "links (procec.curitiba.pr.gov.br, the text shown before login), in this project's own words. Carta links come " +
       "from your local copy of the Prefeitura's Carta de Serviços. ",
   },
   note:
     `Guide note (${p.id}): written from PROCEC subject ${p.subjects.map((s) => s[0]).join(" and ")} as read on ` +
-    `${GUIDES_PROCEC_CHECKED_AT}. The screens after the e-Cidadão login were not seen here, so the fill-in, send and ` +
+    `${at}. The screens after the e-Cidadão login were not seen here, so the fill-in, send and ` +
     "follow-up steps are generic; documents and rules may change: follow what the PROCEC page says. " +
     (p.byName === undefined ? "" : `Matched by name, not by a code in its Carta link: ${p.byName}. `) +
     "If a link fails, open procec.curitiba.pr.gov.br and pick the subject, or use the Central 156 (phone 156). ",
@@ -311,6 +312,8 @@ const procecGuide = (p: ProcecGuide): GuideDef => ({
       : [{ action: `Dúvidas sobre este assunto: a página do PROCEC indica o e-mail ${p.contact[0]}${p.contact[1] ? "; atendimento presencial só com dia e hora marcados na Agenda Online (guia agenda_online)" : ""}.` }]),
   ],
 });
+
+const imovelGuide = (p: ProcecGuide) => procecGuide(p, GUIDES_IMOVEL_CHECKED_AT);
 
 export const GUIDE_CARTAO_TRANSPORTE_CHECKED_AT = "2026-12-09";
 export const URBS_CARTAO_TRANSPORTE_URL = "https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/";
@@ -1769,6 +1772,182 @@ export const GUIDES = {
       ),
     ],
   },
+  correcao_cadastro: imovelGuide({
+    id: "correcao_cadastro",
+    title: "Correção de dados cadastrais do lote (número predial, área, CEP, bairro): pedido no PROCEC",
+    what:
+      "Corrigir ou completar dados do lote que são da Secretaria Municipal do Urbanismo na Declaração Unificada de " +
+      "Cadastro do Imóvel (DUCI) ou na Consulta Informativa de Lote: área, número predial, bairro, regional, zoneamento, " +
+      "planta de loteamento, lote e quadra, testada oficial, alinhamento predial e CEP. Segundo a página do PROCEC, o " +
+      "endereço do sublote e a metragem da testada são da Secretaria de Finanças (outro pedido), e não sai documento " +
+      "oficial: a correção aparece na DUCI, na Consulta Informativa de Lote ou no Mapa Cadastral.",
+    carta: [["correcao", "dados", "cadastrais"]],
+    subjects: [[7203, "Correção de dados cadastrais - SMU"]],
+    documents:
+      "a página não lista os documentos: remete ao guia do serviço no site da Prefeitura, não lido aqui. Ela liga duas " +
+      "tabelas (PDF) que mostram quais dados da DUCI e da Consulta Informativa de Lote são do Urbanismo e quais das Finanças.",
+  }),
+  indicacao_fiscal: imovelGuide({
+    id: "indicacao_fiscal",
+    title: "Criação de indicação fiscal para lote que não tem a sua: pedido no PROCEC",
+    what:
+      "Para lote descrito como \"parte de\" uma ou mais indicações fiscais, sem indicação fiscal própria (por exemplo, " +
+      "lote de usucapião ou de divisão judicial, já com matrícula individual). Segundo a página do PROCEC: não vale para " +
+      "\"parte ideal\" ou \"fração ideal\" (condomínio: desmembramento na Secretaria de Finanças); não sai documento " +
+      "oficial (a nova indicação vem no processo e aparece na Consulta Informativa de Lote ou no carnê do IPTU); o IPTU " +
+      "pode aumentar, com cobrança dos últimos 5 anos, conforme a análise.",
+    carta: [["criacao", "indicacao", "fiscal"]],
+    subjects: [[7221, "Criação de indicação fiscal"]],
+    documents:
+      "quem pede é o proprietário que está na matrícula ou um procurador; com mais de um proprietário, todos consentem, " +
+      "por procuração ou termo assinado anexado. A página não traz outra lista de documentos.",
+  }),
+  recurso_cmu: imovelGuide({
+    id: "recurso_cmu",
+    title: "Recurso ao Conselho Municipal do Urbanismo (CMU) sobre a CIL (antiga Consulta Amarela) ou a CPV: PROCEC",
+    what:
+      "Recorrer de decisão ou análise de parâmetros construtivos da Consulta Informativa de Lote (CIL), ou de Consulta " +
+      "Prévia de Viabilidade (CPV) negada ou condicionada depois da reanálise. O CuritibAI não consulta a CIL nem a CPV.",
+    carta: [["recurso", "cmu"]],
+    subjects: [
+      [7531, "Recurso CMU - Consulta Informativa do Lote - CIL", "Recurso sobre a CIL", "byName"],
+      [7532, "Recurso CMU - Consulta Prévia de Viabilidade - CPV", "Recurso sobre a CPV", "byName"],
+    ],
+    documents:
+      "nome ou razão social, CPF ou CNPJ, telefone, endereço, e-mail e indicação fiscal do imóvel; conforme o caso, fotos " +
+      "do local e do entorno, croquis, projeto ou levantamento; na CPV também foto da calçada, descrição da atividade e o " +
+      "alvará anterior (renovação, alteração ou inclusão de ramo). Outros documentos podem ser pedidos na análise.",
+    contact: ["assessoriasmu@curitiba.pr.gov.br", false],
+    byName: "both Carta services link the PROCEC theme page, not a subject",
+  }),
+  guia_amarela_drenagem: imovelGuide({
+    id: "guia_amarela_drenagem",
+    title: "Faixa não edificável de drenagem do lote (Guia Amarela): análise no PROCEC",
+    what:
+      "Saber o que está cadastrado sobre a faixa não edificável de drenagem do lote: a distância, a partir do eixo da " +
+      "canalização ou do curso d'água aberto, onde não se pode construir, calculada pelo Departamento de Pontes e " +
+      "Drenagens (Lei 7.833/1991). Segundo a página do PROCEC, a resposta traz só um croqui ilustrativo e não basta para " +
+      "fazer projeto: o proprietário precisa de levantamento planialtimétrico.",
+    carta: [["guia", "amarela", "drenagem"]],
+    subjects: [[6819, "Guia Amarela - faixa não edificável de drenagem"]],
+    documents: "a página não lista documentos.",
+  }),
+  copia_drenagem: imovelGuide({
+    id: "copia_drenagem",
+    title: "Cópia de projeto de drenagem arquivado (rua ou lote particular): pedido no PROCEC",
+    what:
+      "Cópia de projetos e estudos de drenagem de vias públicas, ou segunda via de projeto de drenagem ou do Termo de " +
+      "Conclusão de Obras de Drenagem de lote particular. Segundo a página do PROCEC: a cópia não é \"as built\" (conferir " +
+      "no local, com profissional contratado); não vale como licença de ligação de águas pluviais; a segunda via de lote " +
+      "vai só ao proprietário ou ao responsável técnico do projeto. A faixa não edificável é o guia guia_amarela_drenagem.",
+    carta: [["copia", "projetos", "drenagem"]],
+    subjects: [[6963, "Solicitação de cópia de projeto de drenagem"]],
+    documents:
+      "a página não lista documentos; para lote particular, o PROCEC confere pelo cadastro se quem pede é o proprietário " +
+      "ou o responsável técnico.",
+  }),
+  canalizacao: imovelGuide({
+    id: "canalizacao",
+    title: "Canalização de vala, córrego ou fundo de vale: pedido no PROCEC",
+    what:
+      "Canalizar vala de drenagem, córrego ou fundo de vale. Segundo a página do PROCEC, o pedido leva a Autorização " +
+      "Ambiental para Intervenção em Recursos Hídricos (ARH), cujas instruções estão no site do Meio Ambiente da " +
+      "Prefeitura (não lido aqui).",
+    carta: [["canalizacao", "valas"]],
+    subjects: [[7040, "Canalização fundo de vale/rio/córrego/vala frente"]],
+    documents: "registro de imóveis que comprove quem é o proprietário; a ARH.",
+    byName: "Licença para Canalização de Valas e Córregos links the PROCEC home",
+  }),
+  cerca_energizada: imovelGuide({
+    id: "cerca_energizada",
+    title: "Cerca energizada (cerca elétrica): licença de instalação no PROCEC (COSEDI)",
+    what:
+      "Segundo a página do PROCEC, toda cerca energizada precisa de licença de instalação da Prefeitura (Decreto " +
+      "municipal 518/2026, que regulamenta a Lei 11.035/2004), dada pela COSEDI (Coordenadoria de Segurança de " +
+      "Edificações e Imóveis). Os formulários pedem um responsável técnico (registro no CREA ou CRT, ART ou TRT).",
+    carta: [["cerca", "energizada"]],
+    subjects: [[6929, "Licença para instalação de cerca energizada - COSEDI"]],
+    documents:
+      "os três formulários que a página liga, preenchidos e assinados (requerimento da licença, termo de " +
+      "responsabilidade e autorização para requerer e retirar a licença) e os documentos do art. 3º do Decreto 518/2026.",
+  }),
+  cosedi_autuacao: imovelGuide({
+    id: "cosedi_autuacao",
+    title: "Autuação da COSEDI (segurança de edificações): defesa prévia ou recurso no PROCEC",
+    what:
+      "Defesa prévia ou recurso administrativo contra autuação da COSEDI. Segundo a página do PROCEC, os dois pedem um " +
+      "requerimento próprio, que a página liga no site da Carta de Serviços da Prefeitura (o CuritibAI não abre esse site).",
+    carta: [["defesa", "previa", "cosedi"]],
+    subjects: [
+      [7789, "Defesa prévia de autuação COSEDI", "Defesa prévia"],
+      [7790, "Recurso administrativo de autuação COSEDI", "Recurso"],
+    ],
+    documents:
+      "o requerimento de defesa prévia ou recurso; documento com foto de quem pede; procuração do proprietário ou " +
+      "responsável, se for representante contratado; no recurso, também certidão de inteiro teor da matrícula " +
+      "atualizada, laudo técnico com ART e, em condomínio, ata de eleição do síndico atualizada.",
+  }),
+  itbi_volta_centro: imovelGuide({
+    id: "itbi_volta_centro",
+    title: "Curitiba de Volta ao Centro: redução ou isenção de ITBI, pedido no PROCEC",
+    what:
+      "Redução ou isenção de ITBI do programa De Volta ao Centro (Lei Complementar 150/2025, art. 22, IV), para imóvel " +
+      "que recebeu o incentivo construtivo da lei, com CVCO que diga isso. Quem decide é a Prefeitura; o CuritibAI não " +
+      "diz quem tem direito.",
+    carta: [["itbi", "volta", "centro"]],
+    subjects: [[7764, "Redução e isenção de ITBI - De Volta ao Centro"]],
+    documents:
+      "documento de identificação do proprietário (ou titular do domínio útil) e dos compradores; matrícula; o CVCO da " +
+      "Secretaria do Urbanismo que diga que o imóvel recebeu o incentivo; conforme a hipótese da lei, declaração da " +
+      "COHAB-CT de que o comprador está na fila de moradia popular ou comprovantes de renda dos 6 meses anteriores; " +
+      "certidão de casamento, se for o caso; escritura de compra e venda ou documento equivalente.",
+  }),
+  capc_intervencao: imovelGuide({
+    id: "capc_intervencao",
+    title: "Imóvel do patrimônio cultural: avaliação da CAPC para restauro, reforma, ampliação ou nova construção",
+    what:
+      "Avaliação da Câmara Técnica do Patrimônio Cultural Edificado e Paisagem Urbana (CAPC), pelo PROCEC, antes de " +
+      "intervir em imóvel do patrimônio cultural de Curitiba. Segundo a página do PROCEC, não vale para reforma " +
+      "simplificada (alvará próprio), e bem tombado pelo Estado, pelo Iphan ou pelo Município pede já no pedido a " +
+      "autorização desses órgãos.",
+    carta: [["capc", "restauro"]],
+    subjects: [[7575, "CAPC - CIL intervenção de restauro, reforma, nova construção e ampliação"]],
+    documents:
+      "nome, CPF ou CNPJ, telefone, endereço e e-mail; indicação fiscal e matrícula; projeto de intervenção conforme o " +
+      "Decreto 543/2014 e anexos; conforme o caso, pesquisa histórica e mapeamento de danos (restauro), levantamento " +
+      "arquitetônico, fotos, estado de conservação, memorial descritivo, projeto gráfico, maquete e autorização do " +
+      "Estado ou do Iphan.",
+    contact: ["capc@curitiba.pr.gov.br", false],
+  }),
+  capc_publicidade: imovelGuide({
+    id: "capc_publicidade",
+    title: "Publicidade em imóvel do patrimônio cultural: avaliação da CAPC no PROCEC",
+    what:
+      "Avaliação da CAPC para instalar publicidade em imóvel do patrimônio cultural de Curitiba. Segundo a página do " +
+      "PROCEC, depois da liberação pela CAPC ainda é preciso pedir o Alvará de Publicidade; em bem tombado pelo Estado, " +
+      "e na sua paisagem e entorno, valem também as normas estaduais.",
+    carta: [["publicidade", "patrimonio", "cultural"]],
+    subjects: [[7533, "CAPC - CIL publicidade em imóvel do patrimônio cultural"]],
+    documents:
+      "nome, CPF ou CNPJ, telefone, endereço e e-mail; indicação fiscal do local; projeto de instalação da publicidade; " +
+      "fotos do imóvel.",
+    contact: ["capc@curitiba.pr.gov.br", false],
+    byName: "Patrimônio Cultural CAPC - Análise de Publicidade em Imóvel do Patrimônio Cultural links the PROCEC home",
+  }),
+  parecer_smu: imovelGuide({
+    id: "parecer_smu",
+    title: "Parecer da Secretaria Municipal do Urbanismo (SMU) sobre assunto sem canal próprio: PROCEC",
+    what:
+      "Pedir informação ou parecer à SMU sobre assunto do Urbanismo que não tem canal específico no portal da " +
+      "Prefeitura. Segundo a página do PROCEC, assuntos de outras secretarias não são analisados; antes, procure o " +
+      "assunto nos serviços da Prefeitura.",
+    carta: [["solicita", "parecer", "smu"]],
+    subjects: [[7307, "Solicita parecer SMU"]],
+    documents:
+      "nome ou razão social, documento com foto e assinatura, CPF ou CNPJ, telefone, e-mail e indicação fiscal do " +
+      "imóvel; outros documentos podem ser pedidos na análise.",
+    contact: ["protsmu@curitiba.pr.gov.br", false],
+  }),
 } as const satisfies Record<string, GuideDef>;
 
 export type GuideId = keyof typeof GUIDES;

@@ -2214,7 +2214,19 @@
             "creas",
             "mulher_violencia",
             "pop_rua",
-            "crianca_direitos"
+            "crianca_direitos",
+            "correcao_cadastro",
+            "indicacao_fiscal",
+            "recurso_cmu",
+            "guia_amarela_drenagem",
+            "copia_drenagem",
+            "canalizacao",
+            "cerca_energizada",
+            "cosedi_autuacao",
+            "itbi_volta_centro",
+            "capc_intervencao",
+            "capc_publicidade",
+            "parecer_smu"
           ]
         },
         "topic": {
@@ -2296,7 +2308,19 @@
                     "creas",
                     "mulher_violencia",
                     "pop_rua",
-                    "crianca_direitos"
+                    "crianca_direitos",
+                    "correcao_cadastro",
+                    "indicacao_fiscal",
+                    "recurso_cmu",
+                    "guia_amarela_drenagem",
+                    "copia_drenagem",
+                    "canalizacao",
+                    "cerca_energizada",
+                    "cosedi_autuacao",
+                    "itbi_volta_centro",
+                    "capc_intervencao",
+                    "capc_publicidade",
+                    "parecer_smu"
                   ]
                 },
                 {
@@ -2503,7 +2527,19 @@
                       "creas",
                       "mulher_violencia",
                       "pop_rua",
-                      "crianca_direitos"
+                      "crianca_direitos",
+                      "correcao_cadastro",
+                      "indicacao_fiscal",
+                      "recurso_cmu",
+                      "guia_amarela_drenagem",
+                      "copia_drenagem",
+                      "canalizacao",
+                      "cerca_energizada",
+                      "cosedi_autuacao",
+                      "itbi_volta_centro",
+                      "capc_intervencao",
+                      "capc_publicidade",
+                      "parecer_smu"
                     ]
                   },
                   "title": {
