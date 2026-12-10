@@ -9,7 +9,7 @@ import * as remote from "../src/tools/remoteGuides.js";
 import { stubFetch } from "./helpers.js";
 
 const clone = (g: object): GuideDef => JSON.parse(JSON.stringify(g)) as GuideDef;
-const demo = (): GuideDef => ({ ...clone(GUIDES.itibus), title: "Guia remoto sintético", carta: [["remoto", "sintetico"]] });
+const demo = (): GuideDef => ({ ...clone(GUIDES.cadunico), title: "Guia remoto sintético", carta: [["remoto", "sintetico"]] });
 const parse = (guides: Record<string, unknown>, ids = Object.keys(guides)) => {
   const text = renderGuides(guides);
   return remote.parseGuidesFile(text, ids, FIRST_STEP, allowedUrl, sha256(text));

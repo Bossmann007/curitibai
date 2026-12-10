@@ -41,6 +41,8 @@ const OPEN_156 = {
 };
 
 const GUIDES_0_42_CHECKED_AT = "2026-11-25";
+const GUIDES_0_43_CHECKED_AT = "2026-11-25";
+const CGM_EMAIL = "falecomacgm@curitiba.pr.gov.br";
 
 export default {
   agenda_online: {
@@ -412,6 +414,150 @@ export default {
           "por decreto a cada ano. Se surgir vaga num CMEI, a criança passa para a vaga pública no fim do ano letivo.",
       },
       OPEN_156,
+    ],
+  },
+  ouvidoria: {
+    title: "Ouvidoria da Prefeitura (CGM): canais oficiais, sem telefone no guia de 2024",
+    what:
+      "Canais da Ouvidoria da Controladoria Geral do Município (CGM) para pedir informações, sugerir, reclamar, " +
+      "elogiar e denunciar, segundo o guia de uso da CGM de 2024: o Portal Curitiba Ouve (serviços públicos) e o " +
+      `e-mail ${CGM_EMAIL} (atos ilícitos contra a Prefeitura e conduta antiética de servidores). Esse guia não ` +
+      "publica telefone da Ouvidoria: o CuritibAI não dá nenhum número como sendo da Ouvidoria. Sem se identificar: " +
+      "para denúncias, o guia de 2024 prevê a forma anônima (sem resposta nem acompanhamento) no Portal Curitiba " +
+      "Ouve (o CuritibAI não conferiu isso hoje no site); para reclamação comum isso não foi verificado. O e-mail não é um canal anônimo: o endereço de quem envia " +
+      "aparece nele (observação do CuritibAI, não do guia de 2024). Mesmo na forma anônima, o texto e os anexos podem " +
+      "identificar o cidadão (observação do CuritibAI, não do guia de 2024). O CuritibAI não pode garantir que a forma " +
+      "anônima proteja a identidade do cidadão (observação do CuritibAI, não do guia de 2024).",
+    // Not the bare word: other offices have an ouvidoria of their own (Saúde, URBS); this guide is the CGM's.
+    // "Ouvidoria-Geral do Município" is taken as the Prefeitura's (the note says that name was not verified).
+    carta: [["ouvidoria", "cgm"], ["ouvidoria", "controladoria"], ["ouvidoria", "geral", "municipio"], ["curitiba", "ouve"]],
+    fromDocument: {
+      checkedAt: "2026-11-25",
+      licenseNote:
+        `Guide written by this project on ${GUIDES_0_43_CHECKED_AT} from "Ouvidoria da CGM – Guia de uso" (the ` +
+        "Prefeitura's PDF, created 2024-05-10, step 9): facts and link only, in this project's own words. The Portal " +
+        "Curitiba Ouve address is the one that PDF gives; it was not opened here. Carta links come from your local " +
+        "copy of the Prefeitura's Carta de Serviços. ",
+    },
+    note:
+      "Guide note (ouvidoria): written from the CGM's \"Ouvidoria da CGM – Guia de uso\", dated 2024-05-10, read on " +
+      "2026-11-25; the channels may have changed since 2024. That guide publishes no phone number for the Ouvidoria. " +
+      "Never give a phone number as the Ouvidoria's: the Central 156 (step 7) is where that guide sends a citizen for " +
+      "a protocol, not the Ouvidoria's own line. The Portal Curitiba Ouve address (step 4) comes from that PDF and was " +
+      "not opened here. Not verified: whether the \"Ouvidoria da CGM\" is the same office a citizen may call the " +
+      "\"Ouvidoria-Geral do Município\" (the PDF does not use that name). That an e-mail shows the sender's address, so " +
+      "e-mail is not an anonymous channel, is this project's own observation, not the PDF's. Not verified: what " +
+      "registration the Curitiba Ouve site asks today (the 2024 PDF says the anonymous form needs no account), and " +
+      "whether a plain reclamação, not a denúncia, can be anonymous (this project's record of the PDF does not say). " +
+      "That the text and the attachments a citizen sends can identify them (the summary, steps 4 and 5) is also this " +
+      "project's own observation, not the PDF's. So is \"o CuritibAI não pode garantir que a forma anônima proteja a " +
+      "identidade do cidadão\", said in the summary and steps 4 and 5: this project does not know what the Curitiba " +
+      "Ouve site records about the visit. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão: o guia de uso da Ouvidoria da CGM (2024) não publica telefone da Ouvidoria; não dê " +
+          "nenhum número como sendo dela. Os canais dependem do assunto: serviços públicos (Saúde, Educação, Ação " +
+          "Social, Meio Ambiente e outros) vão ao Portal Curitiba Ouve; denúncias de atos ilícitos contra a Prefeitura " +
+          "(por exemplo fraude de empresa contratada) ou de conduta antiética de servidor vão ao e-mail da CGM.",
+      },
+      CARTA_PAGE,
+      {
+        action:
+          "Abrir o Portal Curitiba Ouve, o canal da Ouvidoria para assuntos de serviços públicos. Pelo guia de 2024, " +
+          "uma denúncia também pode ser registrada ali: o cidadão escolhe a forma (identificada ou anônima) e pode " +
+          "anexar fotos e documentos, e a forma anônima não pede cadastro e não recebe resposta nem acompanhamento (o " +
+          "CuritibAI não conferiu isso hoje no site). Observação do CuritibAI, não do guia de 2024: " +
+          "o texto e os anexos podem identificar o cidadão; para reduzir o risco de ser identificado, o cidadão pode " +
+          "deixar de fora o que a denúncia não precisa: nome, endereço, telefone, rosto, a localização gravada na foto, o nome " +
+          "do arquivo, nomes ou rostos de outras pessoas, placas de carro, números de documentos, e-mail, datas ou " +
+          "lugares que identifiquem o cidadão e qualquer detalhe que só o cidadão conheça. Observação do CuritibAI, não do " +
+          "guia de 2024: o CuritibAI não pode garantir que a forma anônima proteja a identidade do cidadão, e não sabe " +
+          "o que o site registra sobre o acesso.",
+        consent:
+          "Abrir www.curitiba.pr.gov.br/lei13460/ no navegador do cidadão. Nada é digitado. O endereço vem do guia " +
+          "de 2024 e não foi aberto pelo CuritibAI.",
+        link: { fixed: "https://www.curitiba.pr.gov.br/lei13460/" },
+      },
+      {
+        action:
+          `Para denunciar ato ilícito contra a Prefeitura ou conduta antiética de servidor: o cidadão escreve, do seu ` +
+          `próprio e-mail, para ${CGM_EMAIL}. O assistente não envia o e-mail. O e-mail não é um canal anônimo: o ` +
+          "endereço de quem envia aparece nele (observação do CuritibAI, não do guia de 2024). O texto e os anexos do " +
+          "e-mail também podem identificar o cidadão (observação do CuritibAI, não do guia de 2024). Quem não quer se " +
+          "identificar usa a forma anônima no Portal Curitiba Ouve (passo 4), segundo o guia de 2024, que o CuritibAI " +
+          "não conferiu hoje no site; o CuritibAI não pode garantir que a forma anônima proteja a identidade do " +
+          "cidadão (observação do CuritibAI, não do guia de 2024).",
+        consent:
+          `O cidadão escreve e envia a mensagem só no seu próprio programa de e-mail, para ${CGM_EMAIL}, não nesta ` +
+          "conversa. O assistente não escreve nem envia nada.",
+        types: [`texto da denúncia, só no e-mail do cidadão para ${CGM_EMAIL}`],
+      },
+      {
+        action:
+          "Dizer ao cidadão as três formas que o guia de 2024 descreve: identificada (cadastro no e-Cidadão e protocolo " +
+          "na Central 156), sigilosa (também com e-Cidadão, mas os dados pessoais de quem denuncia ficam em sigilo e a " +
+          "resposta chega pelo e-mail cadastrado) e anônima (sem cadastro; a denúncia é registrada, mas sem resposta " +
+          "nem acompanhamento). Quem escolhe é o cidadão. No site Curitiba Ouve (passo 4), o guia mostra só as opções " +
+          "identificada e anônima. Cadastro: pelo guia de 2024, a identificada e a sigilosa pedem cadastro no e-Cidadão e a " +
+          "anônima não; o que o site pede hoje não foi verificado (o CuritibAI não o abriu). O registro " +
+          "do guia feito pelo CuritibAI não diz se essas formas valem também para uma reclamação comum: se ela pode " +
+          "ser anônima não foi verificado.",
+      },
+      {
+        ...OPEN_156,
+        action:
+          "Para a forma identificada, o guia de 2024 pede um protocolo da Central 156: abrir o site oficial da Central " +
+          "156 (ou seguir o guia city_service_guide com service \"156\").",
+      },
+      {
+        action:
+          "Dizer ao cidadão o prazo que o guia de 2024 dá: a CGM tem 30 dias para responder (Lei federal " +
+          "13.460/2017), prorrogáveis por igual período quando informado (não vale para a forma anônima, que não recebe " +
+          "resposta). Não prometa prazo menor.",
+      },
+      {
+        action: "Abrir o guia de uso da Ouvidoria da CGM (PDF de 2024 da Prefeitura).",
+        consent: "Abrir o PDF em mid.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: "https://mid.curitiba.pr.gov.br/2024/00446690.pdf" },
+      },
+    ],
+  },
+  itibus: {
+    title: "ItiBus: onde está o ônibus agora (página oficial da URBS)",
+    what:
+      "O ItiBus, página oficial da URBS, abre sem pedir login; o cidadão abre o link no navegador dele. " +
+      "O CuritibAI não consulta o ItiBus nem a URBS e não tem a posição dos ônibus. As posições vêm da URBS e, segundo a " +
+      "documentação do WebService da URBS (2024), os veículos informam a posição a cada 2 minutos.",
+    carta: [["itibus"]],
+    fromDocument: {
+      checkedAt: "2026-12-08",
+      licenseNote:
+        "Guide written by this project on 2026-12-09 from the research of " + "2026-12-08" +
+        " in issues 119 to 121 (docs/adr/0015), in this project's own words; the ItiBus page was only checked in a browser, on 2026-12-09. ",
+    },
+    note:
+      "Guide note (itibus): this server never calls ItiBus, the URBS site or the URBS WebService (its login is personal " +
+      "and non-transferable, and the URBS site refuses non-browser clients), and the ItiBus page was only checked in a browser. The " +
+      "2-minute figure is the WebService documentation's (2024-11-26) for how often vehicles report, not a stated " +
+      "refresh rate of ItiBus. Not verified: whether the " +
+      "Curitiba App shows live positions without a login. " +
+      "The no-login statement rests on a direct browser check on 2026-12-09: the ItiBus page loads as \"URBS - ItiBus 5\" " +
+      "with a map, no password field and the Urbs.Onibus.js scripts (curl gets 403). Not checked: whether buses render on the map. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action: "Abrir o ItiBus, a página oficial da URBS com a posição dos ônibus, e procurar ali a linha.",
+        consent: "Abrir www.urbs.curitiba.pr.gov.br/itibus no navegador do cidadão. Não pede login. Nada é digitado.",
+        link: { fixed: "https://www.urbs.curitiba.pr.gov.br/itibus" },
+      },
+      {
+        action:
+          "Para horários programados, não em tempo real, usar as ferramentas next_buses_near (próximos ônibus perto de um " +
+          "ponto), bus_departures (horários de uma linha ou de um ponto) e bus_stops_near; para itinerários, " +
+          "bus_line_stops e bus_route_between. Não prometer posição nem hora de chegada.",
+      },
     ],
   },
 };
