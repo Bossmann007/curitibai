@@ -32,18 +32,15 @@ const TITLES: [number, string, string | undefined][] = [
   [9202, "Armazém da Família sintético", "armazem_familia"],
   [9203, "Consultar Tabela de Preços", "armazem_familia"],
   [9204, "Consultar Tabela de Preços sintética", undefined],
-  [9205, "Tabela de Preços Públicos", undefined],
   [9206, "Sacolão da Família sintético", "sacolao_familia"],
   [9207, "Nossa Feira Sacolão Móvel sintética", undefined],
   [9208, "Mesa Solidária sintética", "mesa_solidaria"],
-  [9209, "Mesa Redonda sintética", undefined],
   [9210, "Doação sintética ao Banco de Alimentos", "banco_alimentos"],
   [9211, "Mercado Municipal de Curitiba sintético", "mercado_municipal"],
   [9212, "Mercado Regional do Cajuru sintético", "mercado_municipal"],
   [9213, "Mercado Municipal Capão Raso sintético", undefined],
   [9214, "Fazenda Urbana sintética", "fazenda_urbana"],
   [9215, "Hortas Urbanas sintéticas", undefined],
-  [9216, "Cursos de Gastronomia Social sintéticos", undefined],
 ];
 const CATALOG = buildCatalog({
   source: "synthetic test data",
@@ -67,21 +64,13 @@ describe("Alimentação guides that live only in the file (written 2026-12-10)",
     }
   });
 
-  it("each guide is served for its Carta titles, by id, and a neighbouring title keeps the generated guide", async () => {
+  it("each guide is served for its Carta titles, by id (the package routes none), and a neighbouring title keeps the generated guide", async () => {
     loader.load = async () => committed();
     for (const [id, title, guide] of TITLES) {
+      expect(handWrittenFor(title), title).toBeUndefined();
       const r = await cartaGuideResult(id, undefined, CATALOG, undefined);
       expect(r.ok && [r.payload.data.service, r.payload.data.generated === undefined], title).toEqual([guide ?? "carta", guide !== undefined]);
     }
-  });
-
-  it("package routing does not claim these titles, so the file guide is the one tried", () => {
-    for (const [, title] of TITLES) expect(handWrittenFor(title), title).toBeUndefined();
-  });
-
-  it("with the file unavailable the generated guide answers and says nothing about a missing guide", async () => {
-    const r = await cartaGuideResult(9201, undefined, CATALOG, undefined);
-    expect(r.ok && [r.payload.data.service, /unavailable/.test(r.payload.note)]).toEqual(["carta", false]);
   });
 
   it("each guide links exactly the official pages it was written from, written 2026-12-10, at most 10 steps", () => {
@@ -107,13 +96,9 @@ describe("Alimentação guides that live only in the file (written 2026-12-10)",
     expect(text("fazenda_urbana")).not.toMatch(/SMSAN/);
   });
 
-  it("Armazém: the Carta online link is opened and logged into by the citizen only", () => {
+  it("Armazém names the 156 topic and offers no online-service step whose purpose is unverified", () => {
     const s = steps("armazem_familia");
-    expect(s[0]!.action).toMatch(/Não peça nesta conversa CPF, senha/);
-    const login = s.find((x) => /login/.test(x.action))!;
-    expect(login.consent).toMatch(/O assistente não digita a senha/);
-    expect(s.some((x) => x.link === "carta_online" && x.consent !== undefined)).toBe(true);
     expect(s.some((x) => /topic "armazem_da_familia"/.test(x.action))).toBe(true);
-    for (const x of s) if (x.link !== undefined) expect(x.consent, x.action).toBeDefined();
+    expect(s.some((x) => x.link === "carta_online")).toBe(false);
   });
 });

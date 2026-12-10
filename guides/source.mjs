@@ -41,18 +41,6 @@ const OPEN_156 = {
   link: { fixed: "https://156.curitiba.pr.gov.br/" },
 };
 
-const OPEN_ONLINE = {
-  action: "Abrir o serviço online indicado pela página oficial do serviço.",
-  consent: "Abrir o serviço online oficial no navegador do cidadão. Nada é digitado.",
-  link: "carta_online",
-};
-
-const LOGIN_IF_ASKED = {
-  action: "Entrar no site oficial, se ele pedir login.",
-  consent: "O cidadão digita o login no site oficial. O assistente não digita a senha.",
-  types: ["login que o site pedir"],
-};
-
 const NO_MESSAGE = "O CuritibAI não liga, não agenda e não manda mensagem: o cidadão usa os canais oficiais por conta própria.";
 
 const openFixed = (action, url) => ({
@@ -995,7 +983,7 @@ export default {
     ],
   },
   restaurante_popular: {
-    title: "Restaurante Popular: refeição a preço simbólico, de segunda a sexta",
+    title: "Restaurante Popular: refeição a preço simbólico",
     what:
       "Restaurantes da Secretaria Municipal de Segurança Alimentar e Nutricional (SMSAN) que servem refeições " +
       "balanceadas a preços simbólicos para trabalhadores formais e informais, aposentados, estudantes e quem circula " +
@@ -1028,7 +1016,9 @@ export default {
       "the SMSAN page, the pages of two Armazém da Família units on the Locais portal, the SMSAN weekly price table and " +
         "the Central 156 category page \"Armazém da Família\"",
     ),
-    note: "Guide note (armazem_familia): not verified: who may register and which documents are asked. ",
+    note:
+      "Guide note (armazem_familia): not verified: who may register and which documents are asked; the Carta page's online " +
+      "link is not offered as a step because what it does was not verified. ",
     steps: [
       FIRST_STEP,
       {
@@ -1044,8 +1034,6 @@ export default {
         "https://segurancaalimentar.curitiba.pr.gov.br/conteudo/tabela-armazem-da-familia/2744",
       ),
       CARTA_PAGE,
-      OPEN_ONLINE,
-      LOGIN_IF_ASKED,
     ],
   },
   sacolao_familia: {
@@ -1072,8 +1060,8 @@ export default {
     title: "Mesa Solidária: refeições gratuitas para quem está em vulnerabilidade",
     what:
       "Projeto da SMSAN com organizações sociais que oferece café da manhã, almoço e jantar gratuitos, todos os dias, " +
-      "inclusive fins de semana e feriados, em instalações municipais (cinco unidades), prioritariamente para pessoas em " +
-      "situação de rua e em vulnerabilidade e risco social, segundo o site do Banco de Alimentos de Curitiba.",
+      "inclusive fins de semana e feriados, em instalações municipais (cinco unidades), para pessoas em situação de " +
+      "rua e em vulnerabilidade social, segundo o site do Banco de Alimentos de Curitiba.",
     carta: [["mesa", "solidaria"]],
     fromDocument: alimentacao("the home page and the FAQ of the Banco de Alimentos de Curitiba site"),
     note:
@@ -1097,7 +1085,7 @@ export default {
     what:
       "Programa da SMSAN (Decreto Municipal 845/2019) que recebe alimentos de empresas cadastradas e os doa a " +
       "organizações sociais cadastradas que atendem pessoas em insegurança alimentar, segundo o site e o FAQ do Banco " +
-      "de Alimentos. Quem recebe são as entidades, não famílias. O CuritibAI não doa, não paga e não cadastra.",
+      "de Alimentos. Quem recebe são, em regra, as organizações, não famílias. O CuritibAI não doa, não paga e não cadastra.",
     carta: [["banco", "alimentos"]],
     fromDocument: alimentacao("the home page and the FAQ of the Banco de Alimentos de Curitiba site"),
     steps: [
