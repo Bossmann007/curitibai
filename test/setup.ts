@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeEach, vi } from "vitest";
@@ -15,6 +15,10 @@ import { resetOverpassCooldown } from "../src/sources/osm.js";
 import { clearReceitaState, RECEITA_GATE } from "../src/sources/receita.js";
 import { clearIbgeState, IBGE_GATE } from "../src/sources/ibge.js";
 import { resetIdebState, setIdebTestHooks } from "../src/sources/ideb.js";
+import { GUIDES_URL } from "../src/tools/remoteGuides.js";
+
+// The guides file is served from the repository, never the network (docs/adr/0019).
+const GUIDES_FILE = readFileSync(new URL("../guides/guides.json", import.meta.url), "utf8");
 
 // school_ideb downloads over node:https (not fetch) into a temp folder: every test gets its own empty folder and a
 // transport that fails, so no test reaches INEP or writes under the real os.tmpdir()/curitibai.
@@ -49,6 +53,7 @@ beforeEach(() => {
     },
   });
   vi.stubGlobal("fetch", vi.fn(async (input: unknown) => {
+    if (String(input) === GUIDES_URL) return new Response(GUIDES_FILE);
     throw new Error(`unexpected network call in test: ${String(input)}`);
   }));
 });
