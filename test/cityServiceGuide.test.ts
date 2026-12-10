@@ -1091,3 +1091,127 @@ describe("PROCEC guides for Alvarás e Licenças (written 2026-12-09)", () => {
     ]) expect(handWrittenFor(t), t).toBeUndefined();
   });
 });
+
+describe("Emprega Curitiba and Frequência escolar guides", () => {
+  const EMPREGA_URL = "https://emprega.curitiba.pr.gov.br/";
+  const EDUCACAO_URL = "https://educacao.curitiba.pr.gov.br/";
+  async function guide(service: "emprega_curitiba" | "frequencia_escolar", catalog: typeof CATALOG | null = null) {
+    const res = await cityServiceGuideResult(service, undefined, catalog, undefined);
+    if (!res.ok) throw new Error(res.message);
+    return cityServiceGuideOutput.parse(res.payload);
+  }
+  const fixedLinks = (o: Output) => allSteps(o).filter((s) => s.link_source === "official_allowlist" && s.url !== CITY_SERVICES_SOURCE_URL);
+
+  it("Emprega: the one fixed link is the official portal, a consent step with nothing typed", async () => {
+    const o = await guide("emprega_curitiba");
+    expect(fixedLinks(o).map((s) => s.url)).toEqual([EMPREGA_URL]);
+    expect(fixedLinks(o)[0]).toMatchObject({ needs_consent: true, url_host: "emprega.curitiba.pr.gov.br", citizen_types_on_site: [] });
+    expect(fixedLinks(o)[0]!.action).toMatch(/cursos que o portal cita são dos programas presenciais Sine Municipal e Liceu de Ofícios/);
+    expect(fixedLinks(o)[0]!.action).not.toMatch(/vagas de emprego e cursos/);
+  });
+
+  it("Emprega: the citizen creates the account and applies; the assistant does neither and no step takes the data here", async () => {
+    const o = await guide("emprega_curitiba");
+    const steps = allSteps(o);
+    const account = steps.find((s) => /criar a conta/.test(s.action))!;
+    expect(account.needs_consent).toBe(true);
+    expect(account.consent).toMatch(/O assistente não digita a senha/);
+    expect(account.citizen_types_on_site.join(" ")).toMatch(/senha/);
+    expect(steps.find((s) => /Candidatar-se/.test(s.action))!.consent).toMatch(/Só se o cidadão confirmar/);
+    expect(steps[0]!.action).toMatch(/Não peça nesta conversa CPF, senha/);
+    expect(o.data.what).toMatch(/não faz o cadastro nem a candidatura/);
+    expect(account.action).toMatch(/Segundo notícias da Prefeitura, vistas só em resultado de busca/);
+  });
+
+  it("Emprega: promises no vacancy, names what was and was not read, and the Sine pointer is a tool that exists", async () => {
+    const o = await guide("emprega_curitiba");
+    const sine = allSteps(o).find((s) => /city_facilities_search/.test(s.action))!;
+    expect(sine).toMatchObject({ needs_consent: false, url: null });
+    expect(sine.action).toMatch(/city_facilities_search.*"sine" ou "liceu de oficios"/);
+    expect(o.data.what).toMatch(/cursos gratuitos, segundo o portal/);
+    expect(allSteps(o).filter((s) => /Procurar vagas/.test(s.action)).every((s) => !/curso/.test(s.action + (s.consent ?? "")))).toBe(true);
+    expect(o.note).toMatch(/the portal's own cards about the Sine and the Liceu/);
+    expect(sine.action).toMatch(/Não prometa vaga/);
+    expect(o.note).toMatch(/answer 403 to non-browser clients and were not read here/);
+    expect(o.note).toMatch(/Aprendere course portal.*is not linked/);
+    expect(o.license_note).toMatch(/web search/);
+    expect(o.checked_at).toBe("2026-12-09");
+  });
+
+  it("Frequência: the only fixed link is the Educação portal; no state or app link, since none is on the allowlist", async () => {
+    const o = await guide("frequencia_escolar");
+    expect(fixedLinks(o).map((s) => s.url)).toEqual([EDUCACAO_URL]);
+    expect(allSteps(o).filter((s) => s.url !== null).every((s) => s.needs_consent)).toBe(true);
+    expect(isAllowedUrl("https://www.parana.pr.gov.br/servicos/Educacao/Alunos-e-responsaveis/Consultar-boletim-escolar-GPoy6JNQ")).toBe(false);
+  });
+
+  it("Frequência: the student login is typed by the citizen only, never here, and the assistant sees no attendance data", async () => {
+    const o = await guide("frequencia_escolar");
+    const login = allSteps(o).find((s) => /login do aluno/.test(s.consent ?? ""))!;
+    expect(login.needs_consent).toBe(true);
+    expect(login.consent).toMatch(/O assistente não digita login, matrícula nem CPF/);
+    expect(login.citizen_types_on_site).toEqual(["login do aluno ou do responsável que o app ou o site pedir"]);
+    expect(o.data.what).toMatch(/não tem dados de frequência/);
+    expect(o.data.what).toMatch(/Não foi achada uma página oficial/);
+    expect(o.data.what).toMatch(/se a consulta pedir o login .* \(não conferido aqui\)/);
+    const where = allSteps(o).find((s) => /Curitiba App/.test(s.action))!;
+    expect(where.action).toMatch(/nada disto foi conferido aqui/);
+    expect(where.action).toMatch(/vistas só em resultado de busca/);
+  });
+
+  it("Frequência: says what was not verified and sends corrections to the school", async () => {
+    const o = await guide("frequencia_escolar");
+    expect(o.note).toMatch(/no official Prefeitura page that explains how a parent checks attendance was found/);
+    expect(o.note).toMatch(/Not verified: that either channel shows the attendance/);
+    const last = allSteps(o).at(-1)!;
+    expect(last).toMatchObject({ needs_consent: false, url: null });
+    expect(last.action).toMatch(/secretaria da escola/);
+    expect(last.action).toMatch(/o assistente não os faz/);
+  });
+
+  it("both guides keep the consent invariants with and without a Carta copy", async () => {
+    for (const service of ["emprega_curitiba", "frequencia_escolar"] as const) {
+      for (const catalog of [CATALOG, null]) {
+        const o = await guide(service, catalog);
+        for (const s of allSteps(o)) {
+          expect(s.needs_consent).toBe(s.consent !== null);
+          if (s.url !== null) expect(s.needs_consent).toBe(true);
+          if (s.url !== null && s.link_source === "official_allowlist") expect(isAllowedUrl(s.url)).toBe(true);
+        }
+        expect(o.note).toMatch(/Consent rule: one step at a time/);
+      }
+    }
+  });
+
+  it("open_step 2 returns each guide's official link once the user accepts", async () => {
+    for (const [service, url] of [["emprega_curitiba", EMPREGA_URL], ["frequencia_escolar", undefined]] as const) {
+      const res = await cityServiceGuideResult(service, service === "emprega_curitiba" ? 2 : 3, null, { elicitUrl: async () => "accept" });
+      if (!res.ok) throw new Error(res.message);
+      const o = cityServiceGuideOutput.parse(res.payload);
+      expect(o.data.open_step).toMatchObject({ result: "accepted", url: url ?? EDUCACAO_URL });
+    }
+  });
+
+  it("Carta words are narrow: the exact titles route here, neighbouring services do not", () => {
+    expect(handWrittenFor("Emprega Curitiba")).toBe("emprega_curitiba");
+    expect(handWrittenFor("Sine Municipal - vagas de emprego")).toBeUndefined();
+    expect(handWrittenFor("Liceu de Ofícios - cursos")).toBeUndefined();
+    expect(handWrittenFor("Frequência escolar sintética")).toBe("frequencia_escolar");
+    expect(handWrittenFor("Cadastramento escolar")).toBe("creche");
+    expect(handWrittenFor("Frequência do servidor sintética")).toBeUndefined();
+  });
+
+  it("bad input: an unknown service id (schema), a topic on these services and a step with no link are invalid_argument", async () => {
+    vi.stubEnv(DATA_DIR_ENV, tmp);
+    const client = await connectClient();
+    const call = (args: Record<string, unknown>) => client.callTool({ name: "city_service_guide", arguments: args });
+    const unknown = (await call({ service: "frequencia" })) as { isError?: boolean; content?: { text?: string }[] };
+    expect(unknown.isError).toBe(true);
+    expect(unknown.content?.[0]?.text).toMatch(/Invalid option|invalid_value|Invalid input/i);
+    expect(errorOf(await call({ service: "emprega_curitiba", topic: "coleta" }))).toMatchObject({ error: "invalid_argument" });
+    expect(errorOf(await call({ service: "frequencia_escolar", open_step: 1 }))).toMatchObject({ error: "invalid_argument" });
+    expect(errorOf(await call({ service: "frequencia_escolar", open_step: 9 }))).toMatchObject({ error: "invalid_argument" });
+    expect(((await call({ service: "frequencia_escolar", open_step: 99 })) as { isError?: boolean }).isError).toBe(true);
+    expect(errorOf(await call({ service: "emprega_curitiba", carta_id: 9101 }))).toMatchObject({ error: "invalid_argument" });
+  });
+});
