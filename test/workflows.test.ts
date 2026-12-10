@@ -49,7 +49,7 @@ const code = (text: string) => text.split("\n").map((l) => l.replace(/\s#.*$/, "
 
 describe("GitHub Actions workflows", () => {
   it("found the workflows", () => {
-    expect(workflows.map((w) => w.name).sort()).toEqual(["collect.yml", "fuel-prices.yml", "publish.yml", "receita-version.yml", "verify.yml"]);
+    expect(workflows.map((w) => w.name).sort()).toEqual(["collect.yml", "fuel-prices.yml", "publish.yml", "receita-version.yml", "source-watch.yml", "verify.yml"]);
   });
 
   it("use only the standard ubuntu-latest runner (free for public repositories), never a larger one", () => {

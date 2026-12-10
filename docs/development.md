@@ -132,8 +132,9 @@ Every later release:
 | `.github/workflows/receita-version.yml` | Days 1 and 2 of each month, 09:23 UTC (day 2 is a retry; no change since day 1 means no commit, no issue) | Receita calculator version check: `receita/version.json` on `data`, one issue when it changed ([docs/sources.md](sources.md#monthly-check-of-the-receita-federal-calculator-version-since-0211)) |
 
 | `.github/workflows/fuel-prices.yml` | Saturday 11:41 UTC, Monday 11:41 UTC (retry; unchanged rows mean no commit) | ANP fuel prices for Curitiba: `fuel/curitiba.json` on `data` ([docs/sources.md](sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01060)) |
+| `.github/workflows/source-watch.yml` | Wednesday 14:29 UTC | One call per live tool through the built server (`scripts/watch-sources.mjs`); any failure opens one issue "Source watch: a live source failed its weekly check", or comments on it while it is open; nothing when all pass |
 
-All three also run by hand (Actions, "Run workflow", or `gh workflow run <file>`) and only on `Bossmann007/curitibai`
+All four also run by hand (Actions, "Run workflow", or `gh workflow run <file>`) and only on `Bossmann007/curitibai`
 `main`.
 
 What to expect in the job log of `scripts/publish-data-file.sh` (since 0.110.0; `scripts/publish-fuel-prices.sh` in 0.106.0-0.109.0): one `fetch-fuel-prices: file=...`
