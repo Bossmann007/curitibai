@@ -145,7 +145,6 @@ export function rateLimitedMessage(retryAfterS: number | null): string {
   return `The source is limiting requests; wait ${wait} before trying again.`;
 }
 
-/** A missing-data message for a tool whose file a plain npx install lacks: the official place first, then how to add it. */
 export const officialFirst = (official: string, howToAdd: string) => `Official source: ${official}. ${howToAdd}`;
 
 /** Message for a final refusal (HTTP 401/403, or a CAPTCHA 429); see SourceRefusedError and REFUSAL_BLOCK_MS. */

@@ -55,7 +55,6 @@ const andList = (items: readonly string[]) =>
 export const BUS_CONFIRM_NOTE =
   "Confirm on the official channel before you go: https://www.urbs.curitiba.pr.gov.br/ (URBS) or the 156.";
 
-/** Official place for bus questions when the URBS files are missing: the ItiBus guide (ADR 0015), the URBS site, the 156. */
 export const BUS_OFFICIAL =
   'city_service_guide with service "itibus" (URBS ItiBus, where a bus is now), and https://www.urbs.curitiba.pr.gov.br/ ' +
   "(URBS) or the 156 for lines and timetables";
