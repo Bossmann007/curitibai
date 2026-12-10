@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePhonesPage } from "../scripts/fetch-events.mjs";
 import { DATA_DIR_ENV } from "../src/localfs.js";
-import { REMOTE_DATA_ENV } from "../src/sources/publishedData.js";
+import { resetHostRefusals } from "../src/http.js";
+import { clearPublishedState, REMOTE_DATA_ENV } from "../src/sources/publishedData.js";
 import { buildPhones, PHONES_SOURCE_URL, usefulPhonesOutput, usefulPhonesResult } from "../src/tools/usefulPhones.js";
 import { connectClient, errorOf, fixture } from "./helpers.js";
 
@@ -143,5 +144,53 @@ describe("useful_phones tool", () => {
     }
     expect(errorOf(await call({ query: "--" }))).toMatchObject({ error: "invalid_argument" });
     expect((await call({ query: "x".repeat(100), limit: 50 })).isError).toBeFalsy();
+  });
+});
+
+describe("useful_phones with no phones file and no published copy", () => {
+  const LEAD = /^Emergency: SAMU 192, Bombeiros 193, Polícia Militar 190, CVV 188, Defesa Civil 199\./;
+  beforeEach(() => void (clearPublishedState(), vi.stubEnv(DATA_DIR_ENV, undefined)));
+  afterEach(() => void (vi.unstubAllEnvs(), vi.unstubAllGlobals()));
+  const samu = async () => errorOf(await (await connectClient()).callTool({ name: "useful_phones", arguments: { query: "samu" } })) as { error: string; message: string };
+
+  it("remote reading off: the emergency numbers come first", async () => {
+    vi.stubEnv(REMOTE_DATA_ENV, "0");
+    expect(await samu()).toMatchObject({ error: "data_not_available", message: expect.stringMatching(LEAD) });
+  });
+
+  it("not published yet (HTTP 404) or GitHub down: the emergency numbers come first", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 404 })));
+    expect(await samu()).toMatchObject({ error: "data_not_available", message: expect.stringMatching(LEAD) });
+    clearPublishedState();
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("fetch failed"))));
+    expect(await samu()).toMatchObject({ error: "source_unavailable", message: expect.stringMatching(LEAD) });
+  });
+
+  it("a refused, limited or invalid published copy: the emergency numbers come first", async () => {
+    const answers: [Response, string][] = [
+      [new Response("", { status: 403 }), "source_unavailable"],
+      [new Response("", { status: 429 }), "rate_limited"],
+      [new Response("{not json", { status: 200 }), "invalid_data"],
+      [new Response("{}", { status: 200 }), "invalid_data"],
+    ];
+    for (const [res, error] of answers) {
+      clearPublishedState();
+      resetHostRefusals();
+      vi.stubGlobal("fetch", vi.fn(async () => res));
+      expect(await samu()).toMatchObject({ error, message: expect.stringMatching(LEAD) });
+    }
+    resetHostRefusals();
+  });
+
+  it("a local copy dated in the future: the emergency numbers come first", async () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-phones-future-")));
+    try {
+      vi.stubEnv(DATA_DIR_ENV, dir);
+      mkdirSync(join(dir, "phones"));
+      writeFileSync(join(dir, "phones", "phones.json"), JSON.stringify(fileWith(ENTRIES, { checked_at: "2999-01-01T00:00:00.000Z" })));
+      expect(await samu()).toMatchObject({ error: "invalid_data", message: expect.stringMatching(LEAD) });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
