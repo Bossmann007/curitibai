@@ -90,6 +90,10 @@ export function buildDataDir(): string {
     copyFileSync(join(FIXTURES, "urbs_synthetic", `${kind}.json`), join(dir, "urbs", `2026_11_20_${kind}.json`));
   }
   copyFileSync(join(FIXTURES, "csv", "synthetic_sample.csv"), join(dir, "synthetic_sample.csv"));
+  mkdirSync(join(dir, "clique_economia"));
+  for (const [fixture, date] of [["day_a_semicolon_utf8", "2026-12-08"], ["day_b_comma_latin1", "2026-12-05"]]) {
+    copyFileSync(join(FIXTURES, "clique_economia", `${fixture}.csv`), join(dir, "clique_economia", `${date}_Clique_Economia_-_Cotacoes_-_Base_de_Dados.csv`));
+  }
   const checkedAt = new Date(NOW - 3_600_000).toISOString();
   const entries = parsePhonesPage(readFileSync(join(FIXTURES, "useful_phones", "telefones_uteis_trimmed.html"), "utf8")).entries;
   mkdirSync(join(dir, "phones"));

@@ -1,6 +1,6 @@
 # Local data files
 
-Ten tools read files you keep in the folder set by `CURITIBAI_DATA_DIR` ([Quick start](../README.md#quick-start) shows how to
+Eleven tools read files you keep in the folder set by `CURITIBAI_DATA_DIR` ([Quick start](../README.md#quick-start) shows how to
 set it). The server never downloads these files. This section says what each tool needs and how to get it.
 
 ## Summarising a file you downloaded (for example the 156 file)
@@ -59,6 +59,22 @@ names and counts. Data rows (after the first line) are never returned. What it d
 The automated tests use small synthetic files; a one-off manual run on a 137 MB synthetic file took about 1 s. It was
 also checked once, on 2026-11-19, against the 2026-11-18 daily 156 file: header accepted, 12 columns, 0 malformed
 rows.
+
+## Grocery prices (Clique Economia)
+
+`grocery_prices` (since 0.128.0) reads the daily price survey of the Secretaria Municipal de Segurança Alimentar e
+Nutricional (SMSAN). **The server never downloads it** (its file host disallows automated access,
+[ADR 0004](adr/0004-user-downloads-for-blocked-hosts.md)). In a browser:
+
+1. Open <https://dadosabertos.curitiba.pr.gov.br/conjuntodado/detalhe?chave=245ef1b9-f82a-42ed-a711-1dec4ccd4be1>
+   and download one or more daily files `YYYY-MM-DD_Clique_Economia_-_Cotacoes_-_Base_de_Dados.csv` (none on weekends).
+2. Save them, names unchanged, in a folder `clique_economia` inside `CURITIBAI_DATA_DIR`.
+3. Ask, for example: "onde o arroz 5 kg está mais barato?".
+
+The tool reads the newest file and the files of the `days` before it (default 7, at most 14), keeps the newest survey
+per chain, store address and product, and needs the dataset's 12 columns by name (`invalid_data` otherwise). It takes
+no location: `address` filters by words in the store address. Prices are the survey's, each with its date: check at the
+store. Credit: Prefeitura Municipal de Curitiba, SMSAN, Clique Economia, Portal de Dados Abertos de Curitiba, CC BY 4.0.
 
 ## Finding a city service (Carta de Serviços)
 

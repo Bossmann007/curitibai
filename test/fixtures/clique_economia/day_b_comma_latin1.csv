@@ -1,0 +1,3 @@
+data_pesquisa,id_empresa,rede,endereco_completo,codigo_categoria,id_produto,descricao,preco_regular,preco_atacado,preco_atacado_qtd,preco_promocao,preco_fidelidade
+2026-12-05,101,Rede Alfa,"Rua Inventada, 100 - Bairro Ficticio - Curitiba/PR",1,7890000000017,ARROZ TIPO 1 -MARCA FICTICIA -5 KG,21.00,0,0,0,0
+2026-12-05,301,Mercado Gama,"Travessa Exemplo, 5 - Bairro Modelo - Curitiba/PR",5,111114,CAFÉ A VÁCUO -MARCA FICTICIA -500 GR,"15,49",0,0,0,0

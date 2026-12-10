@@ -23,4 +23,5 @@ a new record that supersedes the old one; the old one stays, marked "Superseded 
 | [0014](0014-bus-route-one-transfer.md) | `bus_route_between`: one transfer from the local itineraries (`max_transfers` 1, 200 m change), not a planner | Accepted |
 | [0015](0015-realtime-buses-guide-to-itibus.md) | Real-time buses: a `city_service_guide` guide (`itibus`) with the official no-login ItiBus link; no network call, no data tool | Accepted |
 | [0016](0016-version-at-release-from-change-fragments.md) | The version moves only in a release PR (`scripts/release.mjs`); feature PRs add a `changes/` fragment | Accepted |
+| [0017](0017-clique-economia-grocery-prices.md) | Clique Economia prices: `grocery_prices` returns store rows from the user's known daily files; no location, no download | Accepted |
 | [0018](0018-carta-copy-by-owner-agent.md) | The Carta copy may be saved by the user or by an agent the user runs in an ordinary browser session, reading only the public listing pages; no capture code in this project | Accepted |
