@@ -2684,8 +2684,8 @@ staff names or personal phone lines are copied.
   Maria da Penha, 180, 190 Polícia Militar, the Casa da Mulher Brasileira (24 h), the Delegacia Eletrônica caveat and
   the Botão do Pânico Virtual. Also the source of 190 in the other risk guides.
 - `https://locais.curitiba.pr.gov.br/centro-de-referencia-de-atendimento-a-mulher-casa-da-mulher-brasileira/2117/`
-  and `https://www.gov.br/mulheres/pt-br/ligue180`: `mulher_violencia`. CRAM CIC keeps the generated guide (`notFor`
-  "cic"): no page of that unit was read.
+  and `https://www.gov.br/mulheres/pt-br/ligue180`: `mulher_violencia`. CRAM CIC (`notFor` "cic") has its own guide,
+  `cram_cic` ([second batch](#assistencia-social-guides-second-batch)).
 - The two FAS Média and Alta Complexidade pages (above): `pop_rua` (Centro POP, Casa de Passagem, UAI, shelter of
   adults and families asked by the CREAS and other policies) and `crianca_direitos` (children's shelter asked only by
   the Judiciário, the Ministério Público or the Conselho Tutelar). The FAS contacts page (`/conteudo/contatos/421`) and
@@ -2707,10 +2707,8 @@ no staff names or personal phone lines are copied (only service lines and instit
 - `https://pessoacomdeficiencia.curitiba.pr.gov.br/conteudo/central-de-libras/1228`, `.../atendimento-psicossocial/1227`
   and `.../apoio-a-empregabilidade/1233` (no robots.txt): `libras`, `pcd_direitos`, `pcd_emprego` (what each service
   does, phones, WhatsApp lines and e-mails of the service, hours).
-- `https://mid.curitiba.pr.gov.br/2026/00465491.pdf` (CRAM folder, PDF of 2026-06-15): `cram_cic` (address, e-mail,
-  hours, services). Its phone has one digit too many and is not given; a web search result gave another street
-  number, so the guide says to confirm it. `https://mid.curitiba.pr.gov.br/2026/00465493.pdf` (re-read): 190, 153 and
-  the Casa da Mulher Brasileira, also the source of 190 in `pcd_direitos` and `creafro`.
+- `https://mid.curitiba.pr.gov.br/2026/00465491.pdf` (CRAM folder, PDF of 2026-06-15): `cram_cic` (its misprinted
+  phone is not given). The women's folder (re-read): 190 and 153, also 190 in `pcd_direitos` and `creafro`.
 - `https://www.gov.br/pt-br/servicos/receber-o-bolsa-familia` (last modified 2026-05-18) and the Cadastro Único
   service page (re-read): `bolsa_familia`.
 - `https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/politicas-para-migrantes/1698` and

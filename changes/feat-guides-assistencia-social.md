@@ -13,8 +13,7 @@ category Assistência Social (local copy), written from official pages read on 2
 - `migrante` and `pessoa_idosa`: the Secretaria Municipal do Desenvolvimento Humano pages.
 - `creafro`: the Locais page and Disque 100; step 1 gives 190 and Disque 100, as in `pcd_direitos`. No guide asks
   for personal data or the account of what happened.
-- `scripts/coverage-report.mjs` gets the same Carta words; `test/fixtures/tool-contracts.json` regenerated;
-  `docs/tools.md` and `docs/sources.md` updated.
+- `scripts/coverage-report.mjs` gets the same Carta words; contracts regenerated; docs updated.
 
 ## Goal
 

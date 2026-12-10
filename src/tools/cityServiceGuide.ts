@@ -2389,7 +2389,7 @@ export const GUIDES = {
       "cita a UNAPI (Universidade Aberta à Pessoa Idosa, gratuita, em Bairro Novo, Cajuru e Santa Felicidade) e o " +
       "Programa Cuida Mais Paraná.",
     carta: [["pessoa", "idosa"]],
-    fromDocument: assistencia2("the SMDH page of the Departamento de Políticas para a Pessoa Idosa and the gov.br Disque 100 page"),
+    fromDocument: assistencia2("the SMDH page of the Departamento de Políticas para a Pessoa Idosa, the gov.br Disque 100 page and the FAS page on Média Complexidade"),
     note: "Guide note (pessoa_idosa): not verified: how to enrol in a Espaço ConViver and its hours (the page does not say). ",
     steps: [
       FIRST_STEP,
