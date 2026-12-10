@@ -11,13 +11,14 @@ const SCRIPT = String.raw`(function(){
 var P=window.parent,D=document,ready=0;
 function send(m,p,id){var o={jsonrpc:"2.0",method:m,params:p};if(id)o.id=id;P.postMessage(o,"*")}
 function el(t,c,x){var e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function str(v){return v===null||typeof v==="string"}
+function cap(v,n){return typeof v==="string"&&v.length<=n}
+function str(v){return v===null||cap(v,2000)}
 function num(v){return v===null||(typeof v==="number"&&isFinite(v))}
-function all(l,f){if(!Array.isArray(l))return false;for(var i=0;i<l.length;i++)if(!f(l[i]))return false;return true}
+function all(l,f,n){if(!Array.isArray(l)||l.length>n)return false;for(var i=0;i<l.length;i++)if(!f(l[i]))return false;return true}
 function obj(v){return v!==null&&typeof v==="object"&&!Array.isArray(v)}
 var PER={morning:["Manh\u00e3","pl m"],afternoon:["Tarde","pl a"],night:["Noite","pl n"],whole_day:["Dia todo","pl w"]};
-function okP(p){return obj(p)&&typeof p.period==="string"&&str(p.summary)&&num(p.temp_min_c)&&num(p.temp_max_c)&&num(p.humidity_min_pct)&&num(p.humidity_max_pct)&&str(p.wind_direction)&&str(p.wind_intensity)&&str(p.sunrise)&&str(p.sunset)}
-function okD(d){return obj(d)&&typeof d.date==="string"&&str(d.weekday)&&all(d.periods,okP)}
+function okP(p){return obj(p)&&cap(p.period,40)&&str(p.summary)&&num(p.temp_min_c)&&num(p.temp_max_c)&&num(p.humidity_min_pct)&&num(p.humidity_max_pct)&&str(p.wind_direction)&&str(p.wind_intensity)&&str(p.sunrise)&&str(p.sunset)}
+function okD(d){return obj(d)&&cap(d.date,40)&&str(d.weekday)&&all(d.periods,okP,4)}
 function size(){var w=D.getElementById("w");send("ui/notifications/size-changed",{width:w.offsetWidth,height:w.offsetHeight})}
 function txt(e,v){if(v!==null)e.appendChild(el("bdi","",v));return e}
 function deg(v){return v===null?"\u2013":v+"\u00b0"}
@@ -36,13 +37,13 @@ if(ev.source!==P)return;var m=ev.data;if(!obj(m)||m.jsonrpc!=="2.0")return;
 if(!ready){if(m.id===1&&!("method" in m)&&obj(m.result)){ready=1;var h=m.result.hostContext;if(obj(h)&&h.theme==="dark")D.documentElement.className="dk";send("ui/notifications/initialized",{});size()}return}
 if(m.method!=="ui/notifications/tool-result"||"id" in m||!obj(m.params))return;
 var p=m.params;if(p.isError===true)return show([el("p","e","Previs\u00e3o indispon\u00edvel agora. Tente de novo mais tarde.")]);
-var s=p.structuredContent;if(!obj(s)||!obj(s.data)||typeof s.fetched_at!=="string"||typeof s.source_url!=="string")return;
-var ds=s.data.days;if(!all(ds,okD))return;
+var s=p.structuredContent;if(!obj(s)||!obj(s.data)||!cap(s.fetched_at,40)||!cap(s.source_url,200))return;
+var ds=s.data.days;if(!all(ds,okD,5))return;
 var out=[];for(var i=0;i<ds.length;i++)out.push(day(ds[i]));
 D.getElementById("f").textContent=s.fetched_at;D.getElementById("u").textContent=s.source_url;show(out)});
 send("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"curitibai-weather-card",version:"1.0.0"},appCapabilities:{}},1)})()`;
 
-const SCRIPT_SHA256 = "eZThnNhLgnyHyHKRJrfUWFPGoojMZtDD0l0X6e1N56Q=";
+const SCRIPT_SHA256 = "e5VUGm4bxSUhMUuPmNli9nQRWpQ6ik4jcCpW+Q2j+T8=";
 
 const CSP =
   `default-src 'none'; script-src 'sha256-${SCRIPT_SHA256}'; style-src 'unsafe-inline'; img-src 'none'; ` +
