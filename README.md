@@ -111,7 +111,8 @@ To use `local_csv_summary`, `city_services_search`, `city_points_search`, `event
 (Claude Code: `claude mcp add curitibai -e CURITIBAI_DATA_DIR=/absolute/path/to/a/folder -- node ...`). Without it,
 `local_csv_summary` returns `{"error":"data_dir_not_set"}`, `city_services_search` returns
 `{"error":"data_not_available"}` (the bus tools and `city_points_search` too, except `bus_stops_near`, which then
-lists the nearby stops without their lines from IPPUC's GeoCuritiba layer), and the other tools work as usual.
+lists the nearby stops without their lines from IPPUC's GeoCuritiba layer), and the other tools work as usual. The
+message of those errors, and of `grocery_prices`, starts with the official place to get the answer.
 `events_search` and `useful_phones` work without it: they then read the copy the nightly collection publishes
 ([Events and useful phones](#events-and-useful-phones)); `fuel_prices` likewise reads the weekly copy ([Fuel prices](#fuel-prices)). [Local data files](docs/local-data.md) says what to put in that folder.
 
