@@ -2473,14 +2473,18 @@ the owner's research of 2026-12-08 (issues 119, 120 and 121 of this repository).
 pages, and the URBS site refuses non-browser clients, so the guide's `note` says the ItiBus page was not read here.
 Used:
 
-- `https://www.urbs.curitiba.pr.gov.br/itibus`: the official page that shows live buses with no login (two sources
-  agree; undocumented, no licence or terms found). Linked in the guide (step 2), for the citizen to open.
+- `https://www.urbs.curitiba.pr.gov.br/itibus`: the official page. No-login source: a direct browser check on 2026-12-09
+  (not by this server, which gets 403 from curl): it loads as "URBS - ItiBus 5" with a map, no password field and the
+  Urbs.Onibus.js scripts. Not checked: whether buses render on the map. Undocumented, no licence or terms found. Linked in
+  the guide (step 2), for the citizen to open.
 - The URBS WebService documentation of 2024-11-26
   (`https://dadosabertos.c3sl.ufpr.br/curitiba/TransporteColetivo/2024-11-26_Documenta%c3%a7%c3%a3o_WEB-SERVICE_%e2%80%93_TRANSPORTE_COLETIVO_DE_CURITIBA.pdf`):
   vehicles report their position every 2 minutes (one source). The guide gives that figure as the document's, not as
   ItiBus's refresh rate; the documentation states no rate limit, and its login is personal and non-transferable.
 - `https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde` (2024-10-02):
-  a third-party post that measured about 60 s between updates on the page. Not used in the guide's text.
+  a third-party post, cited only as a reader's pointer to the URBS `/mobile/itibus` URL, not checked. The post does not
+  say whether that page needs a login and describes its author's own socket.io server; no refresh figure is taken from
+  it. Not used in the guide's text.
 
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
