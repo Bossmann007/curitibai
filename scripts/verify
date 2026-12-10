@@ -38,7 +38,7 @@ npm run --silent build
 step "package contents: npm pack --dry-run --json holds only dist/*.js, README.md, LICENSE, docs/licences.md and package.json (CHANGELOG.md stays in the repository); no data-local/, tests, fixtures, src/, .env* or *.local; required licence notices (REQUIRED_NOTICES) present; packed size printed, under 252,000 bytes"
 node scripts/check-pack.mjs
 
-step "stdio smoke test (tools/list of the 31 tools; useful_phones, city_services_search, city_service_guide open_step fallback, bus_departures, bus_stops_near, next_buses_near, bus_route_between and city_points_search on the synthetic fixtures; events_search with no copy and CURITIBAI_REMOTE_DATA=0; city_facilities_search list types; CURITIBAI_REMOTE_DATA=maybe stops the server at start; tools/list size: name, description and inputSchema at most 50,000 bytes, whole list at most 160,000, docs/adr/0005)"
+step "stdio smoke test (tools/list of the 32 tools; useful_phones, city_services_search, city_service_guide open_step fallback, bus_departures, bus_stops_near, next_buses_near, bus_route_between and city_points_search on the synthetic fixtures; events_search with no copy and CURITIBAI_REMOTE_DATA=0; city_facilities_search list types; CURITIBAI_REMOTE_DATA=maybe stops the server at start; tools/list size: name, description and inputSchema at most 50,000 bytes, whole list at most 160,000, docs/adr/0005)"
 node scripts/smoke.mjs
 
 step "bus_stops_near timing guard (17,496 generated stop rows, budget about 100 ms, fails over 400 ms)"

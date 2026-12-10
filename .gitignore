@@ -17,3 +17,6 @@ fuel/
 *.mhtml
 *.har
 !test/fixtures/**/*.html
+clique_economia/
+*Clique_Economia*.csv
+!test/fixtures/clique_economia/

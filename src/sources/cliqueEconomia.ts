@@ -11,7 +11,10 @@ export const CLIQUE_LICENSE_NOTE =
   "Fonte: Secretaria Municipal de Segurança Alimentar e Nutricional (SMSAN), Clique Economia, Portal de Dados Abertos " +
   `de Curitiba, ${CLIQUE_DATASET_URL}. ${PORTAL_LICENSE_NOTE}`;
 
-const NAME_RE = /^(\d{4}-\d{2}-\d{2})_Clique_Economia_.*\.csv$/i;
+const NAME_RE = /^(\d{4}-\d{2}-\d{2})_Clique_Economia_[0-9A-Za-z._-]*\.csv$/i;
+const CODE_RE = /^[0-9A-Za-z._-]{1,40}$/;
+const MAX_TEXT_CHARS = 120;
+const cut = (s: string) => (s.length > MAX_TEXT_CHARS ? `${s.slice(0, MAX_TEXT_CHARS)}…` : s);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export const CLIQUE_COLUMNS = [
@@ -110,6 +113,10 @@ export function parseClique(text: string, file: string): { offers: Offer[]; rows
       skipped++;
       return;
     }
+    if (!CODE_RE.test(get("id_produto")) || !CODE_RE.test(get("codigo_categoria"))) {
+      skipped++;
+      return;
+    }
     const qty = Number(get("preco_atacado_qtd").replace(",", "."));
     const prices = {
       regular: parsePrice(get("preco_regular")),
@@ -124,13 +131,13 @@ export function parseClique(text: string, file: string): { offers: Offer[]; rows
     }
     offers.push({
       product_id: get("id_produto"),
-      description: get("descricao"),
+      description: cut(get("descricao")),
       category_code: get("codigo_categoria"),
-      chain: get("rede"),
-      address: get("endereco_completo"),
+      chain: cut(get("rede")),
+      address: cut(get("endereco_completo")),
       survey_date: date,
       ...prices,
-      wholesale_min_qty: prices.wholesale !== null && qty > 0 ? qty : null,
+      wholesale_min_qty: prices.wholesale !== null && Number.isFinite(qty) && qty > 0 ? qty : null,
       lowest: low.lowest,
       lowest_kind: low.kind,
     });
