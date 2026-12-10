@@ -101,7 +101,9 @@ describe("loadRemoteGuides (the network is a stub serving the committed file)", 
 
   it("reads the committed file from the one fixed URL", async () => {
     const calls = stubFetch({ [`GET ${remote.GUIDES_URL}`]: { body: committed } });
-    expect(Object.keys((await load()) ?? {}).sort()).toEqual([...ids].sort());
+    const fileIds = Object.keys((JSON.parse(committed) as { guides: object }).guides);
+    expect(Object.keys((await load()) ?? {}).sort()).toEqual(fileIds);
+    expect(fileIds).toEqual(expect.arrayContaining(ids));
     expect(calls.map((c) => c.url)).toEqual([remote.GUIDES_URL]);
   });
 

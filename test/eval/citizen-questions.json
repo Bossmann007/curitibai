@@ -176,5 +176,11 @@
   {"id":"q195","question":"Abre o primeiro passo do guia do Ipardes","tool":"city_service_guide","args":{"service":"ipardes","open_step":1},"expect":{"status":"error","error":"invalid_argument"}},
   {"id":"q200","question":"Onde o arroz 5 kg está mais barato? Baixei os arquivos do Clique Economia.","tool":"grocery_prices","args":{"query":"arroz 5 kg"},"expect":{"status":"ok","fields":["data.offers.0.lowest","data.offers.0.chain","data.offers.0.address","data.offers.0.survey_date","license_note"]}},
   {"id":"q201","question":"Tem promoção de arroz no Bairro Modelo?","tool":"grocery_prices","args":{"query":"arroz","address":"bairro modelo"},"expect":{"status":"ok","fields":["data.offers.0.lowest_kind","data.products"]},"tags":["ambiguous"]},
-  {"id":"q202","question":"Quanto custa o chocolate X na Rede Beta?","tool":"grocery_prices","args":{"query":"chocolate","chain":"beta"},"expect":{"status":"not_found","fields":["data.newest_date","note"]}}
+  {"id":"q202","question":"Quanto custa o chocolate X na Rede Beta?","tool":"grocery_prices","args":{"query":"chocolate","chain":"beta"},"expect":{"status":"not_found","fields":["data.newest_date","note"]}},
+  {"id":"q223","question":"Como peço alvará para um letreiro na Rua Marechal Deodoro?","tool":"city_service_guide","args":{"carta_id":9020},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q224","question":"Minha loja tem alvará de funcionamento: preciso de alvará de publicidade para o letreiro?","tool":"city_service_guide","args":{"carta_id":9021},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q225","question":"Onde envio o certificado dos Bombeiros que a CPV pediu para o alvará?","tool":"city_service_guide","args":{"carta_id":9022},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q226","question":"Mudei os sócios da empresa na Junta: preciso avisar a Prefeitura?","tool":"city_service_guide","args":{"carta_id":9023},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q228","question":"Posso cobrir o recuo da frente do meu bar para pôr mesas?","tool":"city_service_guide","args":{"carta_id":9024},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q229","question":"O condomínio quer instalar estruturas tubulares na calçada para carro não subir, precisa de licença?","tool":"city_service_guide","args":{"carta_id":9025},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
 ]
