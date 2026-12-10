@@ -14,7 +14,7 @@ import {
 } from "../sources/publishedData.js";
 import { fold } from "../text.js";
 import { queryWords } from "./cityServicesSearch.js";
-import { fail, failFrom, Int, IsoDateTime, ok, type ToolDef } from "./common.js";
+import { type ErrorCode, fail, failFrom, Int, IsoDateTime, ok, type ToolDef } from "./common.js";
 
 /** Written by scripts/fetch-events.mjs (the phones step, locally or by the nightly workflow); this tool only reads it. */
 export const PHONES_FILE = "phones/phones.json";
@@ -243,6 +243,8 @@ export function usefulPhonesResult(
   };
 }
 
+const EMERGENCY_LEAD = "Emergency: SAMU 192, Bombeiros 193, Polícia Militar 190, CVV 188, Defesa Civil 199.";
+
 const NOT_AVAILABLE =
   `No phones file. Run scripts/fetch-events.mjs between 02:00 and 05:50 UTC with CURITIBAI_DATA_DIR set; it writes ` +
   `${PHONES_FILE} there. Or leave ${REMOTE_DATA_ENV} unset to read the published copy (see docs/local-data.md).`;
@@ -265,25 +267,26 @@ export const usefulPhones: ToolDef<typeof usefulPhonesInput, typeof usefulPhones
     if (args.query !== undefined && queryWords(args.query).length === 0) {
       return fail("invalid_argument", "query must contain at least one letter or digit.");
     }
+    const down = (code: ErrorCode, message?: string) => fail(code, [EMERGENCY_LEAD, message].filter(Boolean).join(" "));
     let data: PhonesData;
     let origin: DataOrigin;
     try {
       ({ data, origin } = await loadLocalOrPublished(loadPhones, PHONES_FILE, PHONES_MAX_BYTES, buildPhones));
     } catch (err) {
       if (err instanceof LocalFileError) {
-        return err.code === "file_not_allowed" ? fail("file_not_allowed") : fail("data_not_available", NOT_AVAILABLE);
+        return err.code === "file_not_allowed" ? down("file_not_allowed") : down("data_not_available", NOT_AVAILABLE);
       }
       if (err instanceof FileTooLargeError) {
-        return fail("invalid_data", `${PHONES_FILE} is larger than ${PHONES_MAX_BYTES / 1024} KB.`);
+        return down("invalid_data", `${PHONES_FILE} is larger than ${PHONES_MAX_BYTES / 1024} KB.`);
       }
-      if (err instanceof InvalidPhonesError) return fail("invalid_data", err.message);
-      if (err instanceof NotPublishedError) return fail("data_not_available", NOT_PUBLISHED);
-      if (err instanceof InvalidPublishedError) return fail("invalid_data", `The published ${PHONES_FILE} is not valid JSON.`);
-      if (err instanceof SourceUnavailableError || err instanceof UrlNotAllowedError) return failFrom(err);
-      return fail("invalid_data", `${PHONES_FILE} could not be read.`);
+      if (err instanceof InvalidPhonesError) return down("invalid_data", err.message);
+      if (err instanceof NotPublishedError) return down("data_not_available", NOT_PUBLISHED);
+      if (err instanceof InvalidPublishedError) return down("invalid_data", `The published ${PHONES_FILE} is not valid JSON.`);
+      if (err instanceof SourceUnavailableError || err instanceof UrlNotAllowedError) return failFrom(err, undefined, EMERGENCY_LEAD);
+      return down("invalid_data", `${PHONES_FILE} could not be read.`);
     }
     const now = new Date();
-    if (phonesAgeDays(data, now) < -1 / 24) return fail("invalid_data", `checked_at in ${PHONES_FILE} is in the future.`);
+    if (phonesAgeDays(data, now) < -1 / 24) return down("invalid_data", `checked_at in ${PHONES_FILE} is in the future.`);
     return ok(usefulPhonesResult(data, args, now, origin, await loadPhonesStatus(origin)));
   },
 };

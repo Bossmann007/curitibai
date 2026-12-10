@@ -177,10 +177,11 @@ export const GUIDES_EMPREGA_FREQUENCIA_CHECKED_AT = "2026-12-09";
 export const EMPREGA_CURITIBA_URL = "https://emprega.curitiba.pr.gov.br/";
 export const EDUCACAO_URL = "https://educacao.curitiba.pr.gov.br/";
 
+const OPEN_156_URL = "https://156.curitiba.pr.gov.br/";
 const OPEN_156: StepDef = {
   action: "Abrir o site oficial da Central 156.",
   consent: "Abrir 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
-  link: { fixed: "https://156.curitiba.pr.gov.br/" },
+  link: { fixed: OPEN_156_URL },
 };
 
 const WRITE_156_REQUEST: StepDef = {
@@ -2085,7 +2086,7 @@ const ELICITATION_RESULT = { accept: "accepted", decline: "declined", cancel: "c
 type Output = z.infer<typeof cityServiceGuideOutput>;
 type Base = Omit<Output["data"], "steps" | "open_step">;
 type Envelope = Pick<Output, "source_url" | "checked_at" | "license_note">;
-type Result = { ok: true; payload: Output } | { ok: false; message: string };
+type Result = { ok: true; payload: Output } | { ok: false; message: string; error?: "source_unavailable" };
 
 const DELEGATION_INFO = { text: DELEGATION, source_url: AUTORIZACAO_DIGITAL_URL };
 
@@ -2227,9 +2228,15 @@ export async function cityServiceGuideResult(
   const loaded = guides !== null && Object.hasOwn(guides, id) ? { ...guides[id]!, title, carta, notFor, needs } : null;
   if (loaded !== null) return guideResult(id, loaded, openStep, catalog, ctx, notePrefix, requested);
   const unavailable = `Hand-written guide "${id}" unavailable (guides/guides.json: remote reading off, or not read or not valid). `;
-  const found = requested !== undefined ? [requested] : catalog === null || catalog instanceof Error ? [] : matchCarta(catalog, stub);
+  const noCarta = catalog === null || catalog instanceof Error;
+  const found = requested !== undefined ? [requested] : noCarta ? [] : matchCarta(catalog, stub);
   if (openStep === undefined && found.length === 1) return cartaGuideResult(found[0]!.id, undefined, catalog, ctx, unavailable);
-  return { ok: false, message: `${unavailable}Call without open_step, or give the carta_id of one service (city_services_search).` };
+  const page = found.length === 1 ? allowedUrl(found[0]!.official_url) : null;
+  const channel =
+    `The citizen can ask the Central 156, on its site or by phone 156 (24 hours, every day, holidays included, per the Central 156 site): ${OPEN_156_URL}` +
+    (page === null ? `; the Prefeitura's services: ${CITY_SERVICES_SOURCE_URL}. ` : `; this service's official page: ${page}. `);
+  const retry = noCarta ? "" : "Call without open_step, or give the carta_id of one service (city_services_search).";
+  return { ok: false, error: "source_unavailable", message: `${unavailable}${channel}${retry}` };
 }
 
 /** The 156 guide for one category of its service list (service 156 with a topic). */
@@ -2491,6 +2498,6 @@ export const cityServiceGuide: ToolDef<typeof cityServiceGuideInput, typeof city
         : args.service !== undefined
           ? await cityServiceGuideResult(args.service, args.open_step, await readCatalog(), ctx)
           : await cartaGuideResult(args.carta_id!, args.open_step, await readCatalog(), ctx);
-    return res.ok ? ok(res.payload) : fail("invalid_argument", res.message);
+    return res.ok ? ok(res.payload) : fail(res.error ?? "invalid_argument", res.message);
   },
 };
