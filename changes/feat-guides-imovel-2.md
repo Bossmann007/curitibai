@@ -16,7 +16,7 @@ is sent to the Prefeitura.
 
 ## Goal
 
-A citizen asking how to connect the lot's rainwater to the street drain, how a self-employed worker gets the De Volta
+A citizen asking how to connect the lot's rainwater to the storm drain network (galeria de águas pluviais), how a self-employed worker gets the De Volta
 ao Centro exemption, or how to appeal a heritage building's CPV gets the real PROCEC subject instead of generic steps.
 
 ## Changes
