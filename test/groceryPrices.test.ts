@@ -96,6 +96,9 @@ describe("grocery_prices", () => {
 
   it("errors: no query or product_id, no clique_economia folder, no dated file, wrong header, no data folder", async () => {
     expect(errorOf(await call({ chain: "alfa" }))).toMatchObject({ error: "invalid_argument" });
+    for (const args of [{ query: "--" }, { query: "arroz", chain: "!!" }, { query: "arroz", address: "..." }, { product_id: "7890000000017", address: "- -" }]) {
+      expect(errorOf(await call(args)), JSON.stringify(args)).toMatchObject({ error: "invalid_argument" });
+    }
     for (const sub of ["nofolder", "empty"]) {
       vi.stubEnv(DATA_DIR_ENV, join(root, sub));
       const e = errorOf(await call({ query: "arroz" })) as { error: string; message: string };
