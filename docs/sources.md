@@ -2705,7 +2705,7 @@ no staff names or personal phone lines are copied (only service lines and instit
 (`servicos.curitiba.pr.gov.br`, robots Disallow) and `www.curitiba.pr.gov.br` (403 to bots) were not read.
 
 - `https://pessoacomdeficiencia.curitiba.pr.gov.br/conteudo/central-de-libras/1228`, `.../atendimento-psicossocial/1227`
-  and `.../apoio-a-empregabilidade/1233` (robots.txt 404): `libras`, `pcd_direitos`, `pcd_emprego` (what each service
+  and `.../apoio-a-empregabilidade/1233` (no robots.txt): `libras`, `pcd_direitos`, `pcd_emprego` (what each service
   does, phones, WhatsApp lines and e-mails of the service, hours).
 - `https://mid.curitiba.pr.gov.br/2026/00465491.pdf` (CRAM folder, PDF of 2026-06-15): `cram_cic` (address, e-mail,
   hours, services). Its phone has one digit too many and is not given; a web search result gave another street
@@ -2714,9 +2714,9 @@ no staff names or personal phone lines are copied (only service lines and instit
 - `https://www.gov.br/pt-br/servicos/receber-o-bolsa-familia` (last modified 2026-05-18) and the Cadastro Único
   service page (re-read): `bolsa_familia`.
 - `https://desenvolvimentohumano.curitiba.pr.gov.br/conteudo/politicas-para-migrantes/1698` and
-  `.../departamento-de-politicas-para-a-pessoa-idosa/1267` (robots.txt 404): `migrante` (the page writes CREAS for the
+  `.../departamento-de-politicas-para-a-pessoa-idosa/1267` (no robots.txt): `migrante` (the page writes CREAS for the
   Centro de Referência de Assistência Social and links the CRAS search; the guide says CRAS) and `pessoa_idosa`.
-- `https://locais.curitiba.pr.gov.br/centro-de-referencia-afro-enedina-alves-marques/3153`: `creafro`.
+- `https://locais.curitiba.pr.gov.br/centro-de-referencia-afro-enedina-alves-marques/3153` (robots.txt 404): `creafro`.
 - The Disque 100 and Ligue 180 pages (re-read): Disque 100 covers pessoas com deficiência, pessoas idosas,
   discriminação étnica ou racial and migrants.
 
