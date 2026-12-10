@@ -185,6 +185,9 @@ export const GUIDES_0_120_CHECKED_AT = "2026-12-08";
 /** URBS's ItiBus, the official page with the buses' live positions and no login; never opened by this project. */
 export const ITIBUS_URL = "https://www.urbs.curitiba.pr.gov.br/itibus";
 
+export const ISS_GUIDE_CHECKED_AT = "2026-12-09";
+export const ISS_DAM_QUICK_GUIDE_URL = "https://mid.curitiba.pr.gov.br/2025/00461106.pdf";
+export const ISS_CURITIBA_URL = "https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx";
 export const GUIDES_EMPREGA_FREQUENCIA_CHECKED_AT = "2026-12-09";
 export const EMPREGA_CURITIBA_URL = "https://emprega.curitiba.pr.gov.br/";
 export const EDUCACAO_URL = "https://educacao.curitiba.pr.gov.br/";
@@ -297,6 +300,75 @@ export const GUIDES = {
         consent: "Emitir a guia no site oficial. Só se o cidadão confirmar.",
       },
       PAY,
+    ],
+  },
+  iss: {
+    title: "ISS: emitir o DAM e pagar (prestador de serviço)",
+    what:
+      "O ISS de quem presta serviço em Curitiba é recolhido por DAM (Documento de Arrecadação Municipal), emitido no " +
+      "sistema ISS Curitiba, na aba \"Emissão DAM's\" (o DAM NFS-e é o das notas fiscais de serviço eletrônicas). O " +
+      "cidadão emite e paga; o CuritibAI não consulta o sistema nem tem valor, vencimento ou desconto. Se o DAM " +
+      "trouxer PIX, ele paga por PIX no app do banco; nenhuma página oficial lida confirma isso.",
+    carta: [["iss", "dam"]],
+    fromDocument: {
+      checkedAt: ISS_GUIDE_CHECKED_AT,
+      licenseNote:
+        "Guide written by this project on " + ISS_GUIDE_CHECKED_AT + " in its own words from the Prefeitura's " +
+        "\"Guia rápido - Aba Emissão de DAM's 2025\" (mid.curitiba.pr.gov.br/2025/00461106.pdf), its NFS-e manual " +
+        "and the ISS Curitiba login page, all read that day. ",
+    },
+    note:
+      "Guide note (iss): PIX is not confirmed. None of the Prefeitura's pages read says that the DAM issued in ISS Curitiba " +
+      "carries a PIX code; the only mention found is the Curitiba App's store release note (2024) about " +
+      "paying the ISS guia by PIX, which is a store page and was not checked in the app. So the guide says: if the DAM " +
+      "or the app offers PIX, the citizen pays that way, else at the bank. The Prefeitura's service pages on " +
+      "www.curitiba.pr.gov.br (the Carta pages, the ISS FAQ, the ISS fixo news) refused automated requests (403) and were " +
+      "not read. Not covered: ISS fixo (autônomos and sociedades, another slip), the parcelamento, and issuing the " +
+      "NFS-e itself, which the manual says is now done on the national portal. Due dates and discounts are not given: " +
+      "the citizen reads them on the DAM. If a link fails, use the Central 156 (phone 156) or isscuritiba@curitiba.pr.gov.br, " +
+      "the e-mail the Prefeitura's manual gives for ISS Curitiba questions. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action: "Abrir o guia rápido da Prefeitura sobre a aba \"Emissão DAM's\" para ver qual DAM serve (NFS-e, NFS-e retenção na fonte, normal, estimativa ou avulso).",
+        consent: "Abrir o PDF oficial em mid.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: ISS_DAM_QUICK_GUIDE_URL },
+      },
+      {
+        action: "Abrir o sistema ISS Curitiba, o endereço que o manual da Prefeitura indica.",
+        consent: "Abrir isscuritiba.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: ISS_CURITIBA_URL },
+      },
+      {
+        action:
+          "Entrar no ISS Curitiba com o usuário e a senha do próprio sistema (não é a conta e-Cidadão). Quem ainda não " +
+          "tem usuário usa \"Novo Usuário\" no site, com a Inscrição Municipal e o CNPJ (ou CPF).",
+        consent:
+          "O cidadão entra no ISS Curitiba: ele mesmo digita usuário e senha no site oficial, e, se ainda não tem " +
+          "cadastro, a Inscrição Municipal e o CNPJ ou CPF. O assistente não digita a senha nem esses dados.",
+        types: ["usuário e senha do ISS Curitiba", "Inscrição Municipal e CNPJ ou CPF, só no cadastro de novo usuário"],
+      },
+      {
+        action:
+          "Na aba \"Emissão DAM's\", escolher o tipo de DAM e informar o período que o site pedir (ano do exercício, mês e, " +
+          "conforme o tipo, data de vencimento ou de pagamento).",
+        consent: "O cidadão escolhe o tipo de DAM e digita o período no site oficial. Nada é emitido nem pago nesta etapa.",
+        types: ["tipo de DAM", "ano do exercício e mês", "data de vencimento ou de pagamento, conforme o tipo de DAM"],
+      },
+      {
+        action:
+          "Emitir o DAM e conferir os dados e o valor na própria guia. Se o DAM trouxer QR Code ou código PIX, o cidadão " +
+          "pode pagar por ele; se não trouxer, paga no banco com o código de barras. Pagar só um DAM emitido por ele " +
+          "mesmo no ISS Curitiba, nunca um recebido por mensagem, e-mail ou WhatsApp.",
+        consent: "Emitir o DAM no site oficial. Só se o cidadão confirmar.",
+      },
+      {
+        action: "Pagar o DAM, se houver valor a pagar.",
+        consent:
+          "O cidadão paga por conta própria, no banco ou no app do banco; se o DAM trouxer PIX, também por PIX. O " +
+          "assistente nunca digita dados de cartão, senha de banco ou código PIX.",
+        types: ["dados de pagamento, só no banco"],
+      },
     ],
   },
   cartao_transporte: {
