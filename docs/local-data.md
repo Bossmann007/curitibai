@@ -79,8 +79,8 @@ store. Credit: Prefeitura Municipal de Curitiba, SMSAN, Clique Economia, Portal 
 ## Finding a city service (Carta de Serviços)
 
 `city_services_search` answers "how do I ... at the Prefeitura?" from a local copy of the city's service catalog.
-The server never contacts `www.curitiba.pr.gov.br`. `city_services_search` reads only a copy that you save yourself, by hand, in an ordinary browser session, into `CURITIBAI_DATA_DIR/carta-servicos.json`. An earlier local copy (2026-11-19/20) was deleted and is not used.
-No automated capture of that host is part of this project (see [docs/sources.md](sources.md)). **This project does not ship or fetch the catalog**: its content belongs to the Prefeitura Municipal de Curitiba, and no
+The server never contacts `www.curitiba.pr.gov.br`. `city_services_search` reads only a copy that you save yourself, or that an agent you run saves for you, in an ordinary browser session reading only the public listing pages at a polite pace, into `CURITIBAI_DATA_DIR/carta-servicos.json` ([ADR 0018](adr/0018-carta-copy-by-owner-agent.md)). An earlier local copy (2026-11-19/20) was deleted and is not used.
+No script, scheduler or capture code for that host is part of this project, and the detail pages on `servicos.curitiba.pr.gov.br` are never opened (see [docs/sources.md](sources.md)). **This project does not ship or fetch the catalog**: its content belongs to the Prefeitura Municipal de Curitiba, and no
 terms of use or licence for it was found. To use the tool, put a file named `carta-servicos.json` in the folder set by
 `CURITIBAI_DATA_DIR` (the same folder `local_csv_summary` uses), with this shape:
 
