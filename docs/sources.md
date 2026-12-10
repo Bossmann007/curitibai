@@ -2723,6 +2723,8 @@ no staff names or personal phone lines are copied (only service lines and instit
 Assistência Social guides, third batch (`gas_do_povo`, `tarifa_social`, `doacao_fundos`; written 2026-12-10). Each
 page was requested by hand with curl on 2026-12-10; the server never contacts these hosts. Facts and links only, in
 this project's own words; no staff names are copied. The Carta pages and `www.curitiba.pr.gov.br` were not read.
+`www.gov.br/robots.txt` (200, 55 Disallow lines) disallows nothing under `/mds/` or `/aneel/`;
+`desenvolvimentohumano.curitiba.pr.gov.br/robots.txt` answers 302 (no robots.txt).
 
 - `https://www.gov.br/mds/pt-br/acoes-e-programas/gas-do-povo/gas-do-povo`: `gas_do_povo` (who may take part,
   automatic monthly selection, where to choose the shop, how to use the voucher, when new vouchers come). Its link to
