@@ -2,8 +2,8 @@
 
 ## Changelog
 
-The MCP Apps card moves to one shared view, `ui://curitibai/card`, which picks its layout from the shape of the result
-and draws nothing when no layout matches. Only `weather_forecast` uses it, with the same rendered card. The view now
+The MCP Apps card moves to one shared view, `ui://curitibai/card`. It draws only a result whose keys and types match its
+one layout (the forecast) and nothing otherwise. Only `weather_forecast` uses it, with the same rendered card. The view now
 draws nothing for a result with a text over 2,000 characters, more than 5 days or 4 periods, instead of showing it.
 
 ## Goal

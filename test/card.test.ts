@@ -8,7 +8,7 @@ import { connectClient, inmetRoutes, stubFetch } from "./helpers.js";
 type R = Record<string, unknown>;
 type Forecast = { fetched_at: string; source_url: string; data: { days: R[] } };
 const sha256 = (s: string, enc: "hex" | "base64" = "hex") => createHash("sha256").update(s, "utf8").digest(enc);
-const CARD_SHA256 = "63db59cf003f2f7619b68c007b664b2c74cba706a3d76047ada58cd2ea9d738a";
+const CARD_SHA256 = "a9886e3ab43372fab8f0057c39d75b3d6d9f095180de7dac1a6101446e542f6b";
 const CARD_TOOLS = ["weather_forecast"];
 const RENDERED_SHA256_V0_128_0: Record<number, string> = {
   3: "7f1cfd0c4add7f59d7b25cbc4613f4ab4d5ebdcbfaa8ca893f55277d45c3cce4",
@@ -264,6 +264,9 @@ describe("weather_forecast card: script under a DOM stub (R5, R7, R9, R10, R15)"
       broken((c) => (c.data.days.length = 4)),
       broken((_c, p) => (p.summary = "x".repeat(2001))),
       broken((_c, p) => (p.period = "x".repeat(41))),
+      broken((c) => (c.data.days[0]!.date = "2030-02-01".padEnd(41, "x"))),
+      broken((c) => (c.data.days[0]!.periods as R[]).push(...(c.data.days[0]!.periods as R[]).slice(0, 2))),
+      broken((c) => (c.data.days = [])),
       broken((c) => c.data.days.push(...c.data.days)),
       broken((c) => (c.data.days[0]!.periods as unknown[]).push(1, 2)),
       broken((c) => (c.fetched_at = "x".repeat(41))),
@@ -302,7 +305,7 @@ describe("weather_forecast card: one shared View (layout by data shape)", () => 
     for (const { tool, out } of samples) {
       const card = readyCard();
       card.deliver(toolResult({ content: [], structuredContent: out }));
-      expect(card.root.kids.length > 0, tool).toBe(CARD_TOOLS.includes(tool));
+      expect([card.root.kids.length > 0, textOf(card.byId.f!) !== "", textOf(card.byId.u!) !== ""], tool).toEqual(Array(3).fill(CARD_TOOLS.includes(tool)));
     }
   });
 });

@@ -38,12 +38,12 @@ if(!ready){if(m.id===1&&!("method" in m)&&obj(m.result)){ready=1;var h=m.result.
 if(m.method!=="ui/notifications/tool-result"||"id" in m||!obj(m.params))return;
 var p=m.params;if(p.isError===true)return show([el("p","e","Previs\u00e3o indispon\u00edvel agora. Tente de novo mais tarde.")]);
 var s=p.structuredContent;if(!obj(s)||!obj(s.data)||!cap(s.fetched_at,40)||!cap(s.source_url,200))return;
-var ds=s.data.days;if(!all(ds,okD,5))return;
+var ds=s.data.days;if(!all(ds,okD,5)||!ds.length)return;
 var out=[];for(var i=0;i<ds.length;i++)out.push(day(ds[i]));
 D.getElementById("f").textContent=s.fetched_at;D.getElementById("u").textContent=s.source_url;show(out)});
 send("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"curitibai-weather-card",version:"1.0.0"},appCapabilities:{}},1)})()`;
 
-const SCRIPT_SHA256 = "e5VUGm4bxSUhMUuPmNli9nQRWpQ6ik4jcCpW+Q2j+T8=";
+const SCRIPT_SHA256 = "42Nf/aLwKcJhcdV+NB7YG5/XK64W+u82U9fCVezl/Kk=";
 
 const CSP =
   `default-src 'none'; script-src 'sha256-${SCRIPT_SHA256}'; style-src 'unsafe-inline'; img-src 'none'; ` +
