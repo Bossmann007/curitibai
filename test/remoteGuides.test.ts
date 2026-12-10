@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildGuidesFile, GUIDES_PATH, renderGuides, sha256 } from "../scripts/build-guides.mjs";
 import { ALLOWED_HOSTS } from "../src/config.js";
 import { clearPublishedState, REMOTE_DATA_ENV } from "../src/sources/publishedData.js";
-import { allowedUrl, FIRST_STEP, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
+import { buildCatalog } from "../src/tools/cityServicesSearch.js";
+import { allowedUrl, cartaGuideResult, cityServiceGuideResult, FIRST_STEP, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
 import * as remote from "../src/tools/remoteGuides.js";
 import { stubFetch } from "./helpers.js";
 
@@ -102,5 +103,33 @@ describe("loadRemoteGuides (the network is a stub serving the committed file)", 
     const calls = stubFetch({});
     expect(await load()).toBeNull();
     expect(calls).toEqual([]);
+  });
+});
+
+describe(`city_service_guide with ${REMOTE_DATA_ENV} off`, () => {
+  const CATALOG = buildCatalog({
+    source: "synthetic test data",
+    captured: "2026-11-20",
+    count: 1,
+    items: [{ cat: "Teste", title: "Agendamento sintético", what: "Texto sintético.", url: "https://servicos.curitiba.pr.gov.br/x/9301", online: null }],
+  });
+  beforeEach(() => vi.stubEnv(REMOTE_DATA_ENV, "0"));
+  const note = /^Hand-written guide "agenda_online" unavailable/;
+
+  it("a moved guide gives the generated guide of its one Carta service, by service or carta_id, with the notice", async () => {
+    for (const r of [await cityServiceGuideResult("agenda_online", undefined, CATALOG, undefined), await cartaGuideResult(9301, undefined, CATALOG, undefined)]) {
+      expect(r.ok && [r.payload.data.service, r.payload.data.generated?.carta_id, note.test(r.payload.note)]).toEqual(["carta", 9301, true]);
+    }
+  });
+
+  it("with no Carta copy, or with open_step, a moved guide is an error, never part of a guide", async () => {
+    for (const r of [await cityServiceGuideResult("agenda_online", undefined, null, undefined), await cityServiceGuideResult("agenda_online", 2, CATALOG, undefined)]) {
+      expect(r.ok ? "" : r.message).toMatch(note);
+    }
+  });
+
+  it("a risk guide stays whole, offline", async () => {
+    const r = await cityServiceGuideResult("mulher_violencia", undefined, null, undefined);
+    expect(r.ok && r.payload.data.steps?.length).toBe(GUIDES.mulher_violencia.steps.length);
   });
 });

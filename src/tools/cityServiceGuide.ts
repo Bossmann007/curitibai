@@ -2702,7 +2702,10 @@ export async function cityServiceGuideResult(
   const stub: GuideDef = GUIDES[id];
   if (!stub.remote) return guideResult(id, stub, openStep, catalog, ctx, notePrefix, requested);
   const guides = await loading;
-  if (guides !== null && Object.hasOwn(guides, id)) return guideResult(id, guides[id]!, openStep, catalog, ctx, notePrefix, requested);
+  // Title and routing always come from the package stub; the file gives the rest.
+  const { title, carta, notFor, needs } = stub;
+  const loaded = guides !== null && Object.hasOwn(guides, id) ? { ...guides[id]!, title, carta, notFor, needs } : null;
+  if (loaded !== null) return guideResult(id, loaded, openStep, catalog, ctx, notePrefix, requested);
   const unavailable = `Hand-written guide "${id}" unavailable (guides/guides.json: remote reading off, or not read or not valid). `;
   const found = requested !== undefined ? [requested] : catalog === null || catalog instanceof Error ? [] : matchCarta(catalog, stub);
   if (openStep === undefined && found.length === 1) return cartaGuideResult(found[0]!.id, undefined, catalog, ctx, unavailable);
@@ -2952,6 +2955,8 @@ export const cityServiceGuide: ToolDef<typeof cityServiceGuideInput, typeof city
   inputSchema: cityServiceGuideInput,
   outputSchema: cityServiceGuideOutput,
   handler: async (args, ctx) => {
+    // Every call requests the guides file (one in-flight load is shared), so timing does not tell which guide was asked.
+    void loadRemoteGuides(REMOTE_IDS, FIRST_STEP, allowedUrl);
     if ((args.service === undefined) === (args.carta_id === undefined)) {
       return fail("invalid_argument", "Give exactly one of service (a hand-written guide) or carta_id (a Carta service id).");
     }

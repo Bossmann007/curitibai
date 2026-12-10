@@ -118,7 +118,7 @@ lists the nearby stops without their lines from IPPUC's GeoCuritiba layer), and 
 **Turn remote reading off** with `CURITIBAI_REMOTE_DATA=0` (or `off`, `false`, `no`; `1`, `on`, `true`, `yes` or unset
 leave it on; any other value stops the server at start with a configuration error) in the server's environment: `events_search` and
 `useful_phones` then read only the local file, as before 0.18.0, and `bus_stops_near` only the URBS export, as before
-0.29.0 (`data_not_available` without it); these three then make no network call. Once the hand-written guides move out of the package ([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)), `city_service_guide` then answers with the bundled risk guides and the generated guide. The live tools still ask their sources.
+0.29.0 (`data_not_available` without it); these three then make no network call. `city_service_guide` then keeps its bundled guides, risk guides included; the guides it reads from this repository ([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)) answer with the generated guide. The live tools still ask their sources.
 An empty `CURITIBAI_REMOTE_DATA` (some MCP clients pass empty variables by default) also stops the server, with the configuration error on stderr: unset it, or set it to `0` or `1`.
 
 <a id="tools"></a>
