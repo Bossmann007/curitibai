@@ -77,6 +77,27 @@ const EVENTS = [
   link: `https://turismo.curitiba.pr.gov.br/evento/evento-sintetico-${e.id}/${e.id}`,
 }));
 
+function withFileGuideServices(fixtureText: string): unknown {
+  const copy = JSON.parse(fixtureText) as { count: number; items: Record<string, unknown>[] };
+  const titles = [
+    "Gás sintético do Povo",
+    "Tarifa Social sintética de Energia Elétrica",
+    "Doação sintética IR Devido - Crianças e Adolescentes",
+    "Doação sintética IR Devido - Pessoas Idosas",
+  ];
+  titles.forEach((title, i) =>
+    copy.items.push({
+      cat: "Assistência Social",
+      title,
+      what: "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.",
+      url: `https://servicos.curitiba.pr.gov.br/servico-sintetico/${9010 + i}`,
+      online: null,
+    }),
+  );
+  copy.count = copy.items.length;
+  return copy;
+}
+
 const ALVARAS_TITLES = [
   "Alvará sintético para instalação de letreiro - Distrito de Mídia",
   "Alvará de Publicidade sintético",
@@ -98,7 +119,7 @@ const withAlvarasFileGuideServices = (copy: { count: number; items: Record<strin
  */
 export function buildDataDir(): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-eval-")));
-  const carta = JSON.parse(readFileSync(join(FIXTURES, "carta_servicos_synthetic", "carta-servicos.json"), "utf8")) as { count: number; items: Record<string, unknown>[] };
+  const carta = withFileGuideServices(readFileSync(join(FIXTURES, "carta_servicos_synthetic", "carta-servicos.json"), "utf8")) as { count: number; items: Record<string, unknown>[] };
   writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withAlvarasFileGuideServices(carta)));
   mkdirSync(join(dir, "urbs"));
   for (const kind of ["linhas", "pontosLinha", "tabelaLinha", "pois"]) {
