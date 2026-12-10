@@ -2756,6 +2756,28 @@ above on the same day (no robots.txt), not repeated here.
   (the two funds, the 6% and 1% limits, the SMDH Assessoria Financeira line). Its donation forms
   (`servicos-fas.curitiba.pr.gov.br`) are not linked.
 
+<a id="saude-file-guides"></a>
+
+Saúde guides, file-only (`especialidades`, `dengue`, `medicamentos`; written 2026-12-10, ported from the closed pull
+request 178): file-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id`. Each page was requested by hand with curl on 2026-12-10 (about 22:30 UTC), HTTP 200, after
+its host's `robots.txt`; the server never contacts these hosts. Facts and links only, in this project's own words;
+public service navigation, never medical advice. The Carta pages (`servicos.curitiba.pr.gov.br`) were not read; the six
+Carta titles the guides take ("Exames e Consultas Especializadas", "Especialidades e Regulação", "Denunciar Foco de
+Dengue", "Combate à Dengue", "Medicamentos", "Consultar medicamentos fornecidos") were checked against a local Carta copy.
+No guide names an emergency channel (the file test), so `medicamentos` says "a health service of the SUS Curitiba"
+where the procedure lists the units and UPAs.
+
+- `saudeja.curitiba.pr.gov.br/duvidas-frequentes` (`robots.txt` answers a 404 page): `especialidades` (the app books only
+  the first visit, also at the unit's reception; confirm a specialist visit or exam in the app, the guide saved there,
+  two cancellations, the third leaves the queue).
+- `saude.curitiba.pr.gov.br/conteudo/dengue/1434` (`robots.txt`: a 302 to `/Erro/404`): `dengue` (the Central 156 for
+  places with standing water, the endemic agents' visits); `.../farmacia-curitibana/1051`: `medicamentos` (the list).
+- `https://mid.curitiba.pr.gov.br/2026/00464587.pdf` (`robots.txt` 404; POP.DAPS.CAF.001, issued 2026-03-18, an SMS
+  procedure for staff): `medicamentos` (prescription, CPF of who picks up a controlled medicine, cadastro definitivo,
+  prescriptions from SUS Curitiba services, the Saúde Já app or SUS-contracted clinics and hospitals; others go through
+  a visit at the unit).
+
 <a id="alimentacao-guides"></a>
 
 Alimentação guides (`restaurante_popular`, `armazem_familia`, `sacolao_familia`, `mesa_solidaria`, `banco_alimentos`,
