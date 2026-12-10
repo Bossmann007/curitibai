@@ -33,10 +33,8 @@ const Guide = z.strictObject({
 const GuidesFile = z.strictObject({ "@generated": z.string(), format: z.literal(1), guides: z.record(z.string().regex(/^[a-z0-9][a-z0-9_]*$/), Guide) });
 
 type Allowed = (raw: string) => string | null;
-const deepFreeze = <T>(o: T): T => {
-  for (const v of Object.values(o as object)) if (typeof v === "object" && v !== null) deepFreeze(v);
-  return Object.freeze(o);
-};
+const deepFreeze = <T>(o: T): T =>
+  Object.freeze(Object.values(o as object).forEach((v) => typeof v === "object" && v !== null && deepFreeze(v)) ?? o);
 
 /**
  * The guides, or null: the whole file is refused when its sha256 is not `sha`, it fails the schema, its ids are not

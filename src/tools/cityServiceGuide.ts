@@ -108,7 +108,7 @@ export interface GuideDef {
   remote?: true;
 }
 
-const remote = (title: string, rule: Pick<GuideDef, "carta" | "notFor" | "needs">): GuideDef => ({ title, what: "", ...rule, steps: [], remote: true });
+const remote = (rule: Pick<GuideDef, "title" | "carta" | "notFor" | "needs">): GuideDef => ({ ...rule, what: "", steps: [], remote: true });
 
 export const FIRST_STEP: StepDef = {
   action:
@@ -622,9 +622,22 @@ export const GUIDES = {
       PAY,
     ],
   },
-  agenda_online: remote("Agenda Online: agendar atendimento na Prefeitura", { carta: [["agendamento"]] }),
-  creche: remote("Creche (CMEI): cadastro para vaga", { carta: [["creche"], ["cadastramento", "escolar"]], notFor: ["vale"] }),
-  emprega_curitiba: remote("Emprega Curitiba: vagas de emprego e programas de qualificação (portal da Prefeitura)", { carta: [["emprega", "curitiba"]] }),
+  agenda_online: remote({
+    title: "Agenda Online: agendar atendimento na Prefeitura",
+    carta: [["agendamento"]],
+  }),
+  creche: remote({
+    title: "Creche (CMEI): cadastro para vaga",
+    carta: [["creche"], ["cadastramento", "escolar"]],
+    // The voucher is another guide (since 0.42.0); "Vale-Creche" folds to the words "vale" and "creche". Words, not a
+    // phrase: a creche title with "vale" in another sense (a place name) would also go to vale_creche. Accepted: no
+    // such Carta title is known, and that guide sends the citizen back to this one for the waiting list.
+    notFor: ["vale"],
+  }),
+  emprega_curitiba: remote({
+    title: "Emprega Curitiba: vagas de emprego e programas de qualificação (portal da Prefeitura)",
+    carta: [["emprega", "curitiba"]],
+  }),
   frequencia_escolar: {
     title: "Frequência escolar: como o responsável ou o aluno confere as faltas",
     what:
@@ -2686,9 +2699,8 @@ function guideForTopic(id: Topic156Id): GuideDef {
 const REMOTE_IDS = GUIDE_IDS.filter((id) => (GUIDES[id] as GuideDef).remote);
 
 /**
- * A bundled guide, or the one read at run time (docs/adr/0019). The file is requested on every guide call, so timing
- * does not tell which kind was asked for; only a remote id waits for it. When it is unavailable: the generated guide of
- * the one Carta service the guide routes to, else an error; never part of the hand-written guide, never open_step.
+ * A bundled guide, or the one read at run time (docs/adr/0019); unavailable, the generated guide of the one Carta
+ * service it routes to, else an error: never part of the hand-written guide, never open_step.
  */
 export async function cityServiceGuideResult(
   id: GuideId,
@@ -2702,8 +2714,7 @@ export async function cityServiceGuideResult(
   const stub: GuideDef = GUIDES[id];
   if (!stub.remote) return guideResult(id, stub, openStep, catalog, ctx, notePrefix, requested);
   const guides = await loading;
-  // Title and routing always come from the package stub; the file gives the rest.
-  const { title, carta, notFor, needs } = stub;
+  const { title, carta, notFor, needs } = stub; // title and routing come from the package stub, never the file
   const loaded = guides !== null && Object.hasOwn(guides, id) ? { ...guides[id]!, title, carta, notFor, needs } : null;
   if (loaded !== null) return guideResult(id, loaded, openStep, catalog, ctx, notePrefix, requested);
   const unavailable = `Hand-written guide "${id}" unavailable (guides/guides.json: remote reading off, or not read or not valid). `;

@@ -44,9 +44,6 @@ export default {
     title: "Creche (CMEI): cadastro para vaga",
     what: "Cadastro para vaga em creche e cadastro escolar da rede municipal.",
     carta: [["creche"], ["cadastramento", "escolar"]],
-    // The voucher is another guide (since 0.42.0); "Vale-Creche" folds to the words "vale" and "creche". Words, not a
-    // phrase: a creche title with "vale" in another sense (a place name) would also go to vale_creche. Accepted: no
-    // such Carta title is known, and that guide sends the citizen back to this one for the waiting list.
     notFor: ["vale"],
     steps: [
       FIRST_STEP,
