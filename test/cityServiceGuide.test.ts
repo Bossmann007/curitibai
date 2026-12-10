@@ -1940,11 +1940,10 @@ describe("Assistência Social guides, second batch (written 2026-12-10)", () => 
 describe("Saúde risk guides, bundled (written 2026-12-10)", () => {
   const ids = ["urgencia", "saude_mental", "dentista", "zoonoses"] as const;
   const SMS = "https://saude.curitiba.pr.gov.br/conteudo/";
-  const MS_SUICIDIO = "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao";
 
   it("each guide links exactly the official pages it was written from", async () => {
     expect(await fixedLinks("urgencia")).toEqual(["https://saudeja.curitiba.pr.gov.br/atendimento-urgencia/menu"]);
-    expect(await fixedLinks("saude_mental")).toEqual([`${SMS}saude-mental/1953`, MS_SUICIDIO]);
+    expect(await fixedLinks("saude_mental")).toEqual([`${SMS}saude-mental/1953`]);
     expect(await fixedLinks("dentista")).toEqual([`${SMS}saude-bucal/1563`]);
     expect(await fixedLinks("zoonoses")).toEqual([`${SMS}zoonoses-e-vetores/1603`, "https://156.curitiba.pr.gov.br/"]);
   });

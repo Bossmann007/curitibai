@@ -360,7 +360,6 @@ const SAUDE_MENTAL_URL = `${SMS_PAGE}saude-mental/1953`;
 const SAUDE_BUCAL_URL = `${SMS_PAGE}saude-bucal/1563`;
 const ZOONOSES_URL = `${SMS_PAGE}zoonoses-e-vetores/1603`;
 const SAUDE_JA_URGENCIA_URL = "https://saudeja.curitiba.pr.gov.br/atendimento-urgencia/menu";
-const MS_SUICIDIO_URL = "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao";
 const saude = (pages: string) => ({
   checkedAt: GUIDES_SAUDE_CHECKED_AT,
   licenseNote:
@@ -454,20 +453,20 @@ export const GUIDES = {
     title: "Urgência e emergência: SAMU 192, SIATE 193 e UPAs 24 horas",
     what:
       `Emergência: ${SAMU_SIGNS}; UPA 24 horas para outra urgência; SIATE 193 para acidente de trânsito com vítima; CVV ` +
-      "188 em risco de suicídio. UPA: pessoalmente, sem agendamento.",
+      "188 em risco de suicídio.",
     carta: [["samu"], ["urgencia", "emergencia"]],
     fromDocument: saude("Saúde Já pages and the Ministério da Saúde suicide prevention page"),
     steps: [
       riskFirstStep(`${SAMU_UPA} Acidente de trânsito com vítima: SIATE 193. ${CVV_188}`, NO_HEALTH_DATA),
-      openFixed("Abrir a urgência do Saúde Já (endereços das UPAs).", SAUDE_JA_URGENCIA_URL),
+      openFixed(`Abrir a urgência do Saúde Já (endereços das UPAs). ${NO_MESSAGE}`, SAUDE_JA_URGENCIA_URL),
       CARTA_PAGE,
     ],
   },
   saude_mental: {
     title: "Saúde mental no SUS Curitiba: CAPS e crise",
     what:
-      "Emergência: SAMU 192 ou UPA 24 horas nos casos graves com risco à vida; CVV 188 em risco de suicídio. Porta de " +
-      "entrada: a Unidade de Saúde; casos graves e persistentes: o CAPS do distrito.",
+      "Emergência: SAMU 192 ou UPA 24 horas nos casos graves com risco à vida; CVV 188 em risco de suicídio. Depois, " +
+      "Unidade de Saúde ou CAPS.",
     carta: [["saude", "mental"], ["caps"]],
     fromDocument: saude("the SMS Saúde Mental page and the Ministério da Saúde suicide prevention page"),
     steps: [
@@ -478,33 +477,37 @@ export const GUIDES = {
       {
         action:
           "Pela página Saúde Mental: a Unidade de Saúde orienta e encaminha; casos graves e persistentes, o CAPS do " +
-          "distrito; leito psiquiátrico só pelos serviços de saúde.",
+          `distrito; leito psiquiátrico só pelos serviços de saúde. ${NO_MESSAGE}`,
       },
       openFixed("Abrir a página Saúde Mental da SMS.", SAUDE_MENTAL_URL),
-      openFixed("Abrir a página do Ministério da Saúde sobre prevenção do suicídio.", MS_SUICIDIO_URL),
       CARTA_PAGE,
     ],
   },
   dentista: {
     title: "Dentista no SUS Curitiba e urgência odontológica",
-    what: `Emergência: ${SAMU_SIGNS}. Dentista: na Unidade de Saúde; fechada, urgência em quatro UPAs.`,
+    what: `Emergência: ${SAMU_SIGNS}. Dente: Unidade de Saúde ou quatro UPAs.`,
     carta: [["dentista"]],
     fromDocument: saude("the SMS Saúde Bucal page and Saúde Já pages"),
     steps: [
-      riskFirstStep(SAMU_UPA, NO_HEALTH_DATA),
+      riskFirstStep(
+        `Primeiro, diga ao cidadão: ligar já para o ${SAMU_SIGNS}; outra urgência médica: ir pessoalmente a uma UPA 24 ` +
+          "horas. Urgência no dente: só onde e quando diz a etapa seguinte.",
+        NO_HEALTH_DATA,
+      ),
       {
         action:
-          "Pela página Saúde Bucal: urgência na Unidade de Saúde no horário dela; fechada, nas UPAs Boa Vista, Cajuru, " +
-          "Fazendinha e Sítio Cercado (horários na página). Consulta: Saúde Já (guia saude_ja) ou recepção da unidade.",
+          "Pela página Saúde Bucal: urgência no dente na Unidade de Saúde, no horário dela; fechada, só nestas UPAs: Boa " +
+          "Vista (seg. a sex. 19h–23h; sáb. e dom. 9h–18h), Cajuru e Fazendinha (seg. a sex. 19h–7h; sáb. e dom. 24h), " +
+          "Sítio Cercado (todo dia 19h–7h).",
       },
       openFixed("Abrir a página Saúde Bucal da SMS.", SAUDE_BUCAL_URL),
       CARTA_PAGE,
     ],
   },
   zoonoses: {
-    title: "Zoonoses: vacina antirrábica e pedidos à Central 156",
+    title: "Zoonoses: vacina antirrábica e pedidos ao 156",
     what:
-      `Emergência: ${SAMU_SIGNS}; outra urgência, UPA 24 horas. Vacina antirrábica na UVZ; pedidos pela Central 156.`,
+      `Emergência: ${SAMU_SIGNS}; outra urgência, UPA 24 horas. Vacina antirrábica na UVZ; pedidos pelo 156.`,
     carta: [["controle", "zoonoses"]],
     fromDocument: saude("the SMS Zoonoses e Vetores page and Saúde Já pages"),
     steps: [
@@ -512,8 +515,8 @@ export const GUIDES = {
       {
         action:
           "Pela página Zoonoses e Vetores: vacina antirrábica do cão ou gato na UVZ, Rua Lodovico Kaminski, 1381, CIC, " +
-          "segunda a sexta, 8h–12h e 13h–17h. Ligar 156: morcego caído, cão ou gato agressor sem tutor, macaco morto (não " +
-          "tocar), animal peçonhento, esporotricose. Não prometa prazo nem visita.",
+          "seg. a sex. 8h–12h e 13h–17h. Ligar 156: morcego caído, cão ou gato agressor sem tutor, macaco morto (não " +
+          "tocar), identificar animal peçonhento, orientação sobre esporotricose. Não prometa prazo nem visita.",
       },
       openFixed("Abrir a página Zoonoses e Vetores da SMS.", ZOONOSES_URL),
       OPEN_156,

@@ -22,8 +22,7 @@ by official pages instead of the fixed generic steps.
 ## Changes
 
 `src/tools/cityServiceGuide.ts`, the tool contract snapshot (four `service` values), `scripts/coverage-report.mjs`
-(Carta words), `test/cityServiceGuide.test.ts`, citizen questions q243 and q244, and docs. Packed size 247,999 bytes
-(4,001 spare).
+(Carta words), `test/cityServiceGuide.test.ts`, citizen questions q243 and q244, and docs.
 
 ## Out of scope
 

@@ -2834,7 +2834,8 @@ checked against a local Carta copy (base and head routing: only those eight chan
   UPA in person).
 - `https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/suicidio-prevencao` (Ministério da Saúde; `robots.txt` has
   no rule for `/saude`): CVV 188, free call from any phone, 24 hours, in `urgencia` and `saude_mental`. `cvv.org.br`
-  (read the same day) says the same; it is not linked (not on the link allowlist).
+  (read the same day) says the same. Neither page is linked by the guides (the Ministério link step was left out to keep
+  4,000 packed bytes spare; `cvv.org.br` is not on the link allowlist).
 - `156.curitiba.pr.gov.br` home (`robots.txt` disallows only `/APP/`): "Estamos on-line 24 horas"; `zoonoses` does not
   repeat the older "24 horas, todos os dias, inclusive feriados" wording, which this read did not show.
 
