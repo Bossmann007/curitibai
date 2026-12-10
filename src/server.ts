@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { randomUUID } from "node:crypto";
-import { readFileSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { tools } from "./tools/index.js";
 import { REMOTE_DATA_INVALID, remoteDataSetting } from "./sources/publishedData.js";
 import { READ_ONLY, type ElicitUrlAnswer, type ToolContext } from "./tools/common.js";
+import { VERSION } from "./version.js";
 import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
 import type { ServerNotification, ServerRequest } from "@modelcontextprotocol/sdk/types.js";
 
@@ -33,9 +34,6 @@ function toolContext(server: McpServer, extra: RequestHandlerExtra<ServerRequest
     },
   };
 }
-
-/** The one place the version is written: package.json (next to src/ and dist/). */
-export const VERSION: string = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
 
 export function createServer(): McpServer {
   const server = new McpServer(

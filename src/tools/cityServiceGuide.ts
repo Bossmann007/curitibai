@@ -80,7 +80,7 @@ interface StepDef {
   link?: LinkRef;
 }
 
-interface GuideDef {
+export interface GuideDef {
   title: string;
   what: string;
   /** Alternative title queries for the Carta copy; every word of one query must be in the service title. */
@@ -105,7 +105,7 @@ interface GuideDef {
   fromDocument?: { checkedAt: string; licenseNote: string };
 }
 
-const FIRST_STEP: StepDef = {
+export const FIRST_STEP: StepDef = {
   action:
     "Pergunte ao cidadão o que ele quer fazer e se quer seguir este guia. Não peça nesta conversa CPF, senha, cartão, " +
     "endereço nem outro dado pessoal: esses dados ele digita só no site oficial.",
@@ -2539,7 +2539,7 @@ const CARTA_HOW_TO =
   `browser and save the listing yourself as ${CATALOG_FILE} in the folder set by CURITIBAI_DATA_DIR (shape and steps: ` +
   "docs/local-data.md, \"Finding a city service\"). The server never downloads it.";
 
-type GuideRule = Pick<GuideDef, "carta" | "notFor" | "needs">;
+export type GuideRule = Pick<GuideDef, "carta" | "notFor" | "needs">;
 
 /** Words a bare title may have around it: "Alertas da Defesa Civil de Curitiba", "EstaR - ... (URBS)". */
 export const BARE_FILLER = ["de", "da", "do", "curitiba", "urbs"];
