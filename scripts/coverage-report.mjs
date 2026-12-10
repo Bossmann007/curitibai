@@ -69,6 +69,13 @@ export const GUIDE_TERMS = {
   capc_intervencao: [["capc", "restauro"]],
   capc_publicidade: [["publicidade", "patrimonio", "cultural"]],
   parecer_smu: [["solicita", "parecer", "smu"]],
+  arvore_rua: [["arvore", "denuncia", "corte"], ["plantio", "arvores", "vias", "publicas"]],
+  animais_156: [["protecao", "animal"]],
+  fauna_silvestre: [["animal", "silvestre"], ["animais", "silvestres"]],
+  adote_praca: [["adote", "praca"]],
+  ressarcimento_arvore: [["ressarcimento", "danos"]],
+  notificacao_ambiental: [["notificacao", "ambiental"], ["embargo", "ambiental"]],
+  infracao_animais: [["mapcf"]],
 };
 
 /** city_service_guide's notFor words (GUIDES[id].notFor; a test keeps them equal): such a title skips that guide. */
@@ -97,6 +104,7 @@ export const GUIDE_NEEDS = {
     words: ["cadastro", "sms", "receber", "recebimento"],
     bare: [["alerta", "defesa", "civil"], ["alertas", "defesa", "civil"]],
   },
+  animais_156: { words: [], bare: [["protecao", "animal"]] },
 };
 
 /** Words a bare title may have around it (BARE_FILLER in src/tools/cityServiceGuide.ts; a test keeps them equal). */

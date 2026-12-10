@@ -361,6 +361,51 @@ const assistenciaLicense = (pages: string): string =>
   "words; the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your local " +
   "copy of the Prefeitura's Carta de Serviços. ";
 
+export const GUIDES_MEIO_AMBIENTE_CHECKED_AT = "2026-12-10";
+export const FAUNA_ABOUT_URL =
+  "https://faunasilvestre.curitiba.pr.gov.br/conteudo/o-que-e-o-portal-fauna-silvestre-de-curitiba/1001";
+export const FAUNA_RISK_URL = "https://portal-faunasilvestre.curitiba.pr.gov.br/animal-em-risco";
+export const ADOTE_PRACA_URL = "https://adoteumapraca.curitiba.pr.gov.br/";
+const meioAmbienteLicense = (pages: string): string =>
+  `Guide written by this project on ${GUIDES_MEIO_AMBIENTE_CHECKED_AT} from ${pages}, read that day, in this project's ` +
+  "own words; the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your " +
+  "local copy of the Prefeitura's Carta de Serviços. ";
+
+const CHANNEL_156 =
+  "na Central 156, pelo site ou pelo telefone 156 (24 horas, todos os dias, inclusive feriados, segundo o site da Central 156)";
+
+const typeLine = (t: RequestType156) =>
+  `"${t.name}": ${t.covers}` + (t.inform ? ` O que informar: ${t.inform}.` : "") + (t.limit ? ` Limite: ${t.limit}.` : "");
+
+const central156Steps = (topic: "arvore" | "animais", names: string[]): StepDef[] => {
+  const t = TOPICS_156[topic];
+  const types = t.types.filter((x) => names.includes(x.name)).map(typeLine);
+  return [
+    {
+      action:
+        `Explicar ao cidadão, sem prometer prazo nem resultado, os tipos de pedido da página "${t.name}" da Central 156: ` +
+        `${types.join(" ")} A página não traz prazo de atendimento.`,
+    },
+    {
+      action: `Abrir a página da categoria "${t.name}" no site da Central 156.`,
+      consent: `Abrir a página da categoria "${t.name}" em 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.`,
+      link: { fixed: t.url },
+    },
+    LOGIN_ECIDADAO,
+    {
+      action: "Escolher na página da categoria o tipo de pedido do caso e usar o botão \"Abrir Pedido\" desse tipo.",
+      consent: "O cidadão escolhe o tipo de pedido na página oficial da categoria. Nada é enviado nesta etapa.",
+      types: ["tipo do pedido, na página oficial da categoria"],
+    },
+    {
+      action: "O cidadão escreve o pedido direto no formulário oficial. Não peça para ver nem revisar o texto nesta conversa.",
+      consent: "O cidadão escreve no formulário oficial a descrição e, se o site pedir, o endereço do local. O assistente não pede esse texto.",
+      types: ["descrição do pedido", "endereço do local, se o site pedir"],
+    },
+    SEND_156_REQUEST,
+  ];
+};
+
 export const GUIDES = {
   "156": {
     title: "Central 156: pedido, informação, denúncia ou elogio",
@@ -1956,6 +2001,197 @@ export const GUIDES = {
       "imóvel; outros documentos podem ser pedidos na análise.",
     contact: ["protsmu@curitiba.pr.gov.br", false],
   }),
+  arvore_rua: {
+    title: "Árvore na rua: denúncia de corte irregular, plantio de muda, poda e galho caído (Central 156)",
+    what:
+      `Pedidos sobre árvores são feitos ${CHANNEL_156}, categoria "Árvore". A denúncia de corte irregular ou agressão a ` +
+      "árvore, na rua ou em terreno particular, é o tipo \"Corte irregular - Desmate\"; o plantio de muda em via pública, " +
+      "o tipo \"Mudas em vias públicas\". Para o resto da poda, a página manda usar a categoria Coleta, tipo Vegetais.",
+    carta: [["arvore", "denuncia", "corte"], ["plantio", "arvores", "vias", "publicas"]],
+    fromDocument: {
+      checkedAt: GUIDES_MEIO_AMBIENTE_CHECKED_AT,
+      licenseNote: meioAmbienteLicense("the Central 156 category page \"Árvore\" and the Central 156 home page"),
+    },
+    note:
+      "Guide note (arvore_rua): written from the Central 156 page \"Árvore\" (step 3), read 2026-12-10. Not verified: " +
+      "the form fields and deadlines (the page gives none). For the pruning waste, service 156 with topic \"coleta\". ",
+    steps: [
+      riskFirstStep(`Primeiro, o canal oficial: corte irregular ou agressão a árvore é denunciado ${CHANNEL_156}.`, ", nome de quem cortou"),
+      ...central156Steps("arvore", [
+        "Corte irregular - Desmate",
+        "Mudas em vias públicas",
+        "Poda de manutenção em árvores",
+        "Árvore ou galho caído – com bloqueio de passagem",
+        "Árvore ou galho caído – sem bloqueio de passagem",
+      ]),
+      CARTA_PAGE,
+    ],
+  },
+  animais_156: {
+    title: "Animais: denúncia de maus-tratos a animal doméstico e cão bravo na rua (Central 156)",
+    what:
+      `Maus-tratos a animal doméstico e cão bravo solto na rua, avançando nas pessoas, são denunciados ${CHANNEL_156}, ` +
+      "categoria \"Animais\". Castração, adoção e os outros serviços da Rede de Proteção Animal não estão neste guia.",
+    carta: [["protecao", "animal"]],
+    needs: { words: [], bare: [["protecao", "animal"]] },
+    fromDocument: {
+      checkedAt: GUIDES_MEIO_AMBIENTE_CHECKED_AT,
+      licenseNote: meioAmbienteLicense("the Central 156 category page \"Animais\" and the Central 156 home page"),
+    },
+    note:
+      "Guide note (animais_156): written from the Central 156 page \"Animais\" (step 3), read 2026-12-10. The Rede de " +
+      "Proteção Animal site (protecaoanimal.curitiba.pr.gov.br) refused this project's requests (403), so nothing from it " +
+      "is said here. Not verified: the form fields and deadlines (the page gives none). ",
+    steps: [
+      riskFirstStep(
+        `Primeiro, o canal oficial: maus-tratos a animal doméstico e cão bravo na rua são denunciados ${CHANNEL_156}.`,
+        ", nome do dono do animal",
+      ),
+      ...central156Steps("animais", ["Maus-Tratos - Animais Domésticos", "Cães bravos ou avançando em via pública - Fiscalização"]),
+      CARTA_PAGE,
+    ],
+  },
+  fauna_silvestre: {
+    title: "Animal silvestre encontrado ou em risco: Portal Fauna Silvestre e CAFS",
+    what:
+      "Quem encontra um animal silvestre, por acaso ou em risco (atropelado ou com risco de acidente, por exemplo), " +
+      "registra o encontro no Portal Fauna Silvestre da Secretaria Municipal do Meio Ambiente e recebe orientação, " +
+      "inclusive se o animal precisa ir ao Centro de Apoio à Fauna Silvestre (CAFS). O CAFS acolhe e trata animais " +
+      "silvestres feridos: Rua Prof. Nivaldo Braga, 1395, Capão da Imbuia; todos os dias, inclusive fins de semana e " +
+      "feriados, das 9h às 11h30 e das 13h às 15h.",
+    carta: [["animal", "silvestre"], ["animais", "silvestres"]],
+    fromDocument: {
+      checkedAt: GUIDES_MEIO_AMBIENTE_CHECKED_AT,
+      licenseNote: meioAmbienteLicense("the Portal Fauna Silvestre pages \"O que é o portal\" and \"Animal em risco\""),
+    },
+    note:
+      "Guide note (fauna_silvestre): written from the two portal pages (steps 3 and 4), read 2026-12-10. The screens " +
+      "after the e-Cidadão login were not seen: what the form asks and when the orientation comes were not verified. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, pela página do portal: pelo registro (fotos, vídeos ou áudios e a localização do animal) " +
+          "ele recebe orientação sobre o que fazer, inclusive se o animal deve ir ao CAFS, ao Centro de Controle de " +
+          "Zoonoses e Vetores ou à Rede de Proteção Animal. A página diz que parte significativa dos animais levados ao " +
+          "CAFS não precisava de atendimento e que a orientação prévia poderia ter evitado isso.",
+      },
+      openFixed("Abrir a página \"O que é o portal Fauna Silvestre de Curitiba?\" (CAFS: endereço e horário).", FAUNA_ABOUT_URL),
+      openFixed("Abrir a página \"Animal em risco\" do portal: o registro exige login no e-Cidadão.", FAUNA_RISK_URL),
+      LOGIN_ECIDADAO,
+      {
+        action: "Preencher o registro do animal no portal.",
+        consent: "O cidadão preenche o registro no site oficial. Nada é enviado nesta etapa.",
+        types: ["fotos, vídeos ou áudios do animal", "localização do animal"],
+      },
+      {
+        action: "Enviar o registro e seguir a orientação que o portal der.",
+        consent: "Enviar o registro à Prefeitura pelo portal. Só se o cidadão confirmar.",
+      },
+      CARTA_PAGE,
+    ],
+  },
+  adote_praca: {
+    title: "Adote uma Praça: adoção de praça, jardinete ou outro espaço público",
+    what:
+      "Pelo Programa de Adoção de Logradouros Públicos (Lei Municipal 11.642), cidadão, empresa, condomínio ou " +
+      "associação de moradores adota praça, jardinete, núcleo ambiental, largo ou outro espaço público, em parceria com a " +
+      "Prefeitura, por um processo 100% digital, segundo o site. Modalidades: Manutenção (cuidados regulares, como " +
+      "varrição e roçada mensais) ou Revitalização + Manutenção (obras aprovadas pela Secretaria do Meio Ambiente; obra " +
+      "civil exige projeto com ART ou RRT; manutenção por 1 ano após a obra, prorrogável até 5 anos no total).",
+    carta: [["adote", "praca"]],
+    fromDocument: {
+      checkedAt: GUIDES_MEIO_AMBIENTE_CHECKED_AT,
+      licenseNote: meioAmbienteLicense("the Adote uma Praça site (adoteumapraca.curitiba.pr.gov.br, home page)"),
+    },
+    note:
+      "Guide note (adote_praca): written from the Adote uma Praça site (step 3), read 2026-12-10. The Serviços Digitais " +
+      "screens after the login were not seen; the fill-in and send steps are generic. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão os documentos que o site pede. Cidadão: documento de identificação (CNH, passaporte ou RG) e " +
+          "comprovante de residência. Empresa, condomínio ou associação: CNPJ, documento de identificação do " +
+          "representante legal e comprovante de endereço da pessoa jurídica. A placa do adotante leva só nome e " +
+          "logomarca (sem QR Code, telefone, endereço, site ou redes sociais); quantas placas depende do tamanho da área.",
+      },
+      openFixed("Abrir o site Adote uma Praça e ler as modalidades.", ADOTE_PRACA_URL),
+      {
+        action: "No mapa do site, filtrar por regional e bairro, escolher uma praça disponível e usar o botão \"Adotar\".",
+        consent: "O cidadão escolhe a praça no mapa do site oficial; o botão leva ao site Serviços Digitais. Nada é enviado.",
+        types: ["regional, bairro e praça, no mapa do site"],
+      },
+      LOGIN_ECIDADAO,
+      {
+        action: "Ler as instruções iniciais e preencher o cadastro do pedido de adoção no Serviços Digitais.",
+        consent: "O cidadão preenche o cadastro no site oficial. Nada é enviado nesta etapa.",
+        types: ["dados e documentos que o site pedir"],
+      },
+      {
+        action: "Enviar o pedido e anotar o número de protocolo.",
+        consent: "Enviar o pedido de adoção à Prefeitura. Só se o cidadão confirmar; ele anota o protocolo que o site mostrar.",
+      },
+      {
+        action:
+          "Acompanhar o protocolo no Serviços Digitais (servicosdigitais.curitiba.pr.gov.br) com o e-Cidadão; o site diz " +
+          "que manda e-mail a cada atualização. Não prometa prazo nem resultado.",
+      },
+      CARTA_PAGE,
+    ],
+  },
+  ressarcimento_arvore: procecGuide({
+    id: "ressarcimento_arvore",
+    title: "Ressarcimento de danos por queda de árvore ou galho (PROCEC)",
+    what:
+      "Pedido de ressarcimento de danos causados por queda de árvore ou galho em bens materiais, como veículos, telhados " +
+      "e muros, feito no PROCEC (Secretaria do Meio Ambiente). O CuritibAI não diz se o pedido será aceito.",
+    carta: [["ressarcimento", "danos"]],
+    subjects: [[7679, "Ressarcimento de danos - queda de árvores ou galhos", undefined, "byName"]],
+    documents:
+      "obrigatórios: RG/CPF, duas fotos e três orçamentos; como \"obrigatório, mas dispensável\", a página lista mais " +
+      "duas fotos, habilitação, documento do veículo, IPTU e protocolos da Central 156 já abertos.",
+    byName: "Ressarcimento de Danos has no Carta online link; 7679 is the one subject of the PROCEC theme of that name",
+  }, GUIDES_MEIO_AMBIENTE_CHECKED_AT),
+  notificacao_ambiental: procecGuide({
+    id: "notificacao_ambiental",
+    title: "Notificação ambiental (prazo) e levantamento de embargo ambiental (PROCEC)",
+    what:
+      "Quem recebeu Notificação Ambiental (assunto MALF da Secretaria do Meio Ambiente) entrega no PROCEC os documentos " +
+      "pedidos nela; o levantamento do embargo decorrente de infração ambiental também é pedido ali (Lei Municipal " +
+      "15.852/2021, art. 143, segundo a página do assunto).",
+    carta: [["notificacao", "ambiental"], ["embargo", "ambiental"]],
+    subjects: [
+      [7089, "Atendimento de prazo de notificação ambiental - MALF", "Notificação"],
+      [7502, "Levantamento de embargo - MALF", "Embargo", "byName"],
+    ],
+    documents:
+      "notificação: cópia digitalizada da Notificação Ambiental e documento de identificação com foto, frente e verso, " +
+      "do notificado (empresa: CNPJ e contrato social atualizado, mais o documento do representante legal; por " +
+      "terceiros: procuração e documento do procurador). Embargo: ofício ao Diretor do Departamento de Licenciamento e " +
+      "Fiscalização, os mesmos documentos de identificação, a prova de que o fato que causou o embargo foi regularizado " +
+      "e a quitação das multas (total ou parcial, conforme a opção de pagamento).",
+    byName: "the Carta links of the services without MALF in the title open the PROCEC protocols page",
+  }, GUIDES_MEIO_AMBIENTE_CHECKED_AT),
+  infracao_animais: procecGuide({
+    id: "infracao_animais",
+    title: "Multa por maus-tratos ou comércio ilegal de animais, ou animal apreendido: recurso (PROCEC)",
+    what:
+      "Quem recebeu multa (auto de infração ambiental) por maus-tratos ou comércio ilegal de animais pode recorrer em " +
+      "até 20 dias úteis: o 1º recurso é julgado pela Secretaria Municipal do Meio Ambiente; o 2º, pelo Conselho " +
+      "Municipal de Proteção aos Animais. Quem teve o animal apreendido pode recorrer em até 20 dias úteis pedindo a " +
+      "devolução; a Rede de Proteção Animal decide. Segundo as páginas dos assuntos no PROCEC.",
+    carta: [["mapcf"]],
+    subjects: [
+      [7470, "Recurso em 1ª instância a auto de infração ambiental - MAPCF", "Multa, 1º recurso"],
+      [7471, "Recurso em 2ª instância a auto de infração ambiental - MAPCF", "Multa, 2º recurso"],
+      [7472, "Recurso a auto de apreensão - MAPCF", "Animal apreendido"],
+    ],
+    documents:
+      "documento oficial (RG, CNH ou cartão do CNPJ), CPF ou CNPJ, comprovante de endereço em nome do interessado, fotos " +
+      "e comprovantes; quem representa o interessado, procuração com documento oficial e CPF do procurador; no recurso " +
+      "da apreensão, também comprovante de posse do animal.",
+  }, GUIDES_MEIO_AMBIENTE_CHECKED_AT),
 } as const satisfies Record<string, GuideDef>;
 
 export type GuideId = keyof typeof GUIDES;
@@ -2256,9 +2492,6 @@ const hostPath = (url: string) => {
   const u = new URL(url);
   return u.host + (u.pathname === "/" ? "" : u.pathname);
 };
-
-const typeLine = (t: RequestType156) =>
-  `"${t.name}": ${t.covers}` + (t.inform ? ` O que informar: ${t.inform}.` : "") + (t.limit ? ` Limite: ${t.limit}.` : "");
 
 /** The 156 guide narrowed to one category of its service list (since 0.92.0); every step but the middle ones is the 156 guide's. */
 function guideForTopic(id: Topic156Id): GuideDef {
