@@ -243,12 +243,15 @@ export function usefulPhonesResult(
   };
 }
 
+/** First in every answer without numbers, so a citizen in danger never meets only a missing-file message. */
+const EMERGENCY_LEAD = "Emergency: SAMU 192, Bombeiros 193, Polícia Militar 190, CVV 188, Defesa Civil 199.";
+
 const NOT_AVAILABLE =
-  `No phones file. Run scripts/fetch-events.mjs between 02:00 and 05:50 UTC with CURITIBAI_DATA_DIR set; it writes ` +
+  `${EMERGENCY_LEAD} No phones file. Run scripts/fetch-events.mjs between 02:00 and 05:50 UTC with CURITIBAI_DATA_DIR set; it writes ` +
   `${PHONES_FILE} there. Or leave ${REMOTE_DATA_ENV} unset to read the published copy (see docs/local-data.md).`;
 
 const NOT_PUBLISHED =
-  `No local ${PHONES_FILE} and no published copy yet: ${NEXT_NIGHTLY_RUN}; try again after that. ` +
+  `${EMERGENCY_LEAD} No local ${PHONES_FILE} and no published copy yet: ${NEXT_NIGHTLY_RUN}; try again after that. ` +
   "To run the collector yourself, see docs/local-data.md.";
 
 export const usefulPhones: ToolDef<typeof usefulPhonesInput, typeof usefulPhonesOutput> = {
@@ -279,7 +282,7 @@ export const usefulPhones: ToolDef<typeof usefulPhonesInput, typeof usefulPhones
       if (err instanceof InvalidPhonesError) return fail("invalid_data", err.message);
       if (err instanceof NotPublishedError) return fail("data_not_available", NOT_PUBLISHED);
       if (err instanceof InvalidPublishedError) return fail("invalid_data", `The published ${PHONES_FILE} is not valid JSON.`);
-      if (err instanceof SourceUnavailableError || err instanceof UrlNotAllowedError) return failFrom(err);
+      if (err instanceof SourceUnavailableError || err instanceof UrlNotAllowedError) return failFrom(err, EMERGENCY_LEAD);
       return fail("invalid_data", `${PHONES_FILE} could not be read.`);
     }
     const now = new Date();
