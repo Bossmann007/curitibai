@@ -2506,6 +2506,34 @@ Used:
   say whether that page needs a login and describes its author's own socket.io server; no refresh figure is taken from
   it. Not used in the guide's text.
 
+Emprega Curitiba and Frequência escolar guides (`emprega_curitiba` and `frequencia_escolar`, written
+2026-12-09; issue 128, backlog items 7 and 8). The server never contacts these hosts. Read on 2026-12-09 with a plain
+HTTP client:
+
+- `https://emprega.curitiba.pr.gov.br/` (200): page title "Emprega Curitiba - Prefeitura Municipal de Prefeitura" and
+  description "Confira as vagas de emprego abertas ... Candidate-se online"; the page runs in the browser (a vendor
+  portal on the Prefeitura's domain), so only its script text was read: the intro ("Curitiba conecta você ao emprego",
+  Secretaria Municipal de Desenvolvimento Econômico e Inovação), a "Candidatar-se" button and cards of in-person
+  programs. The card of the Sine Municipal says it offers job and vocational-course listings, referral to interviews and
+  to partner training centres and unemployment-insurance support; the Liceu de Ofícios card says "cursos gratuitos".
+  Those are the Sine's and the Liceu's, not the vacancy search's, and the guide says so. The cards link
+  `servicos.curitiba.pr.gov.br` pages (200, but an empty shell to a plain client), which are not linked. The portal is
+  linked in the guide (step 2). The sign-up steps (account and résumé, filter by bairro or regional, apply, follow the selection) and
+  "keep phone and e-mail up to date" come from the Prefeitura's news pages as listed by web search
+  (`.../noticias/encontre-no-site-emprega-curitiba-a-oportunidade-que-esta-procurando/83447` and others); those pages and
+  `aprendere.curitiba.pr.gov.br` answer 403 to non-browser clients and were not read. Not verified: the data the portal
+  asks for, deadlines. The Carta word is `emprega` + `curitiba` only (the Sine and the
+  Liceu de Ofícios are other services); the guide points to `city_facilities_search` (types `sine` and `liceu de oficios`) for those units.
+- `https://educacao.curitiba.pr.gov.br/` (200) and its "Crianças e estudantes" area
+  (`/unidade/alunos/18501`, 200): no attendance page. Linked in the Frequência escolar guide (step 3) as the nearest
+  official page. No official Prefeitura page on how a parent checks attendance was found; `www.curitiba.pr.gov.br` news
+  pages answer 403 to non-browser clients. From web search results, not read: the Curitiba App launch coverage says the
+  app shows school-network information including attendance (screen and login not known), and the Governo do Paraná's
+  online report card (Dia a Dia Educação / PIÁ, `www.parana.pr.gov.br`, not on the link allowlist, so not linked) is
+  said to show absences, to accept municipal-network students and to restrict access to the student and the guardian.
+  The guide states these as unverified and sends the citizen to the school. The allowlist is not extended
+  ([ADR 0010](adr/0010-service-guides-consent-at-every-step.md)).
+
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
 
