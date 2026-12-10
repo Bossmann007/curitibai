@@ -213,5 +213,9 @@
   {"id":"q255","question":"A Prefeitura varre e roça a calçada da minha rua ou é obrigação minha?","tool":"city_service_guide","args":{"carta_id":9071},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q256","question":"Como consigo muda de árvore do Meio Milhão de Árvores para plantar no meu terreno?","tool":"city_service_guide","args":{"carta_id":9072},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q261","question":"Abre a página do lixo tóxico, com o calendário das coletas","tool":"city_service_guide","args":{"carta_id":9070,"open_step":6},"expect":{"status":"guide","fields":["data.open_step.url","data.title"]}},
-  {"id":"q262","question":"Posso visitar o Horto do Guabirotuba?","tool":"city_service_guide","args":{"carta_id":9073},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}}
+  {"id":"q262","question":"Posso visitar o Horto do Guabirotuba?","tool":"city_service_guide","args":{"carta_id":9073},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q257","question":"Minha casa tem bloqueio 119 hidrossanitário. Como tiro?","tool":"city_service_guide","args":{"carta_id":9050},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q258","question":"Recebi notificação hidrossanitária da Prefeitura e o prazo não dá. Posso pedir mais tempo?","tool":"city_service_guide","args":{"carta_id":9051},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q259","question":"Levei multa hidrossanitária e quero recorrer. Como faço?","tool":"city_service_guide","args":{"carta_id":9052},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q260","question":"Recebi um auto de infração ambiental de limpeza pública (MALP). Como apresento a defesa?","tool":"city_service_guide","args":{"carta_id":9053},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}}
 ]

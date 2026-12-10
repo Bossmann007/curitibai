@@ -121,15 +121,16 @@ const procec = (p) => ({
     `Guide note (${p.id}): written from PROCEC subject ${p.subjects.map((s) => s[0]).join(" and ")} as read on ${PROCEC_AT}. ` +
     "The screens after the e-Cidadão login were not seen here, so the fill-in, send and follow-up steps are generic; " +
     "documents and rules may change: follow what the PROCEC page says. " +
-    (p.byName ? "Matched by name, not by a code in its Carta link. " : "") +
+    (p.byName || p.subjects.some((s) => s[3]) ? "Matched by name, not by a code in its Carta link. " : "") +
     "If a link fails, open procec.curitiba.pr.gov.br and pick the subject, or use the Central 156 (phone 156). ",
   steps: [
     FIRST_STEP,
     CARTA_PAGE,
-    ...p.subjects.map(([code, subject, when]) => ({
+    ...p.subjects.map(([code, subject, when, byName]) => ({
       action:
         `${when ? `${when}: ` : ""}Abrir no PROCEC (Processo Eletrônico de Curitiba) o assunto "${subject}" ` +
-        `${p.byName ? "(assunto achado pelo nome do serviço na Carta; confira se é o seu caso) " : ""}e ler ali ${p.noDocuments ? "o que a página explica" : "os documentos pedidos"}.`,
+        `${p.byName || byName ? "(assunto achado pelo nome do serviço na Carta; confira se é o seu caso) " : ""}` +
+        `e ler ali ${p.noDocuments ? "o que a página explica" : "os documentos pedidos"}.`,
       consent: "Abrir procec.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
       link: { fixed: `https://procec.curitiba.pr.gov.br/Home/Index/${code}` },
     })),
@@ -1427,4 +1428,83 @@ export default {
       CARTA_PAGE,
     ],
   },
+  bloqueio_hidrossanitario: procec({
+    id: "bloqueio_hidrossanitario",
+    title: "Bloqueio 119 ou alerta 345 hidrossanitário no imóvel: retirada e sistema alternativo de esgoto (PROCEC)",
+    what:
+      "O bloqueio 119 e o alerta 345 hidrossanitários marcam lotes com irregularidade, ou sem informação, nas " +
+      "instalações hidrossanitárias, para o proprietário corrigir. Segundo os assuntos do PROCEC: com rede pública " +
+      "coletora de esgoto, a retirada exige o certificado ou laudo de regularidade da ligação, da SANEPAR (pedido pelo " +
+      "0800 200 0115); lote vago, em demolição ou em construção, que não gera esgoto, prova isso com fotos; sem rede, a " +
+      "retirada depende de comprovar um sistema alternativo de tratamento de esgoto. Um pedido por matrícula de água.",
+    carta: [["bloqueio", "hidrossanitario"], ["sistema", "alternativo", "esgoto"]],
+    subjects: [
+      [6998, "Alerta / bloqueio hidrossanitário - com rede", "Com rede de esgoto"],
+      [7027, "Alerta / bloqueio hidrossanitário - sem gerador esgoto", "Lote que não gera esgoto"],
+      [6999, "Cadastro de sistema alternativo de esgoto", "Sem rede de esgoto"],
+    ],
+    documents:
+      "documento de identificação com foto, frente e verso, do proprietário e do interessado (empresa: inscrição CNPJ) e a " +
+      "capa do talão do IPTU; com rede e sem rede, certificado ou laudo da SANEPAR de até dois anos; lote que não gera " +
+      "esgoto, ao menos 3 fotos datadas cobrindo o terreno, uma da fachada; sem rede, também fatura de água de até 3 " +
+      "meses, carta de viabilidade da SANEPAR, projeto do sistema, croqui, fotos datadas e memorial descritivo com ART e " +
+      "o comprovante de recolhimento; sem alguma informação técnica, justificar no campo \"Outros documentos " +
+      "complementares\" da aba \"Anexe os Documentos\".",
+    contact: ["desbloqueio.marhs@curitiba.pr.gov.br", true],
+  }),
+  notificacao_hidrossanitaria: procec({
+    id: "notificacao_hidrossanitaria",
+    title: "Notificação hidrossanitária da Prefeitura: atender no prazo ou pedir prorrogação (PROCEC)",
+    what:
+      "Quem recebeu Notificação Hidrossanitária da Prefeitura (não a da SANEPAR) entrega no PROCEC, dentro do prazo, a " +
+      "prova da regularização; se o prazo não basta, pede prorrogação com justificativa plausível. Segundo os assuntos do " +
+      "PROCEC, novos pedidos de prorrogação são analisados com mais rigor e podem ser negados sem fato novo, e a " +
+      "irregularidade pode levar a advertência, multa, embargo e outras sanções.",
+    carta: [["notificacao", "hidrossanitaria"]],
+    subjects: [
+      [7530, "Atendimento de prazo de notificação hidrossanitária - MARHS", "Atender a notificação"],
+      [7078, "Prorrogação de prazo. Notificação hidrossanitária", "Pedir mais prazo"],
+    ],
+    documents:
+      "com rede de esgoto, o Certificado de Regularidade das Instalações Hidrossanitárias, emitido pela SANEPAR após " +
+      "vistoria técnica (agendada pelo 0800-200-0115); sem rede, os documentos que a notificação pede sobre o sistema " +
+      "alternativo de tratamento de esgoto. Na prorrogação, a justificativa; os documentos estão na aba \"Anexe os " +
+      "Documentos\".",
+  }),
+  recurso_hidrossanitario: procec({
+    id: "recurso_hidrossanitario",
+    title: "Multa (auto de infração) hidrossanitária: recurso em 1ª e 2ª instância (PROCEC)",
+    what:
+      "Quem considera infundado ou desmedido o Auto de Infração Ambiental hidrossanitário recebido recorre no PROCEC em " +
+      "1ª instância; quem discorda da decisão e tem fatos novos, em 2ª instância. O prazo é o que está em destaque no " +
+      "auto; fora dele, o recurso é intempestivo. Segundo os assuntos, o Certificado de Regularidade das Instalações " +
+      "Hidrossanitárias é peça fundamental da defesa e pode reduzir bastante a multa. O CuritibAI não diz se o recurso " +
+      "será aceito.",
+    carta: [["infracao", "hidrossanitario"]],
+    subjects: [
+      [7080, "Recurso 1ª instância. Auto de infração ambiental hidrossanitário", "1º recurso"],
+      [7546, "Recurso 2ª instância - auto de infração ambiental hidrossanitário", "2º recurso"],
+    ],
+    documents: "ela manda ver a aba \"Anexe os Documentos\" do PROCEC.",
+    noDocuments: true,
+  }),
+  recurso_malp: procec({
+    id: "recurso_malp",
+    title: "Auto de infração ambiental de limpeza pública (MALP): defesa prévia e recurso (PROCEC)",
+    what:
+      "Quem discorda de Auto de Infração Ambiental do assunto MALP (tema \"Limpeza Pública\" no PROCEC) apresenta a " +
+      "defesa prévia (recurso em 1ª instância) no prazo indicado no auto; quem discorda do parecer da defesa prévia e " +
+      "tem fato novo apresenta o recurso em 2ª instância (assunto \"CMMA (MALP)\"), no prazo contado da ciência do " +
+      "parecer. O CuritibAI não diz se o recurso será aceito.",
+    carta: [["malp"]],
+    subjects: [
+      [7209, "Recurso 1ª instância de auto de infração ambiental - MALP", "Defesa prévia"],
+      [7210, "Recurso 2ª instância - auto de infração ambiental - CMMA (MALP)", "2º recurso", "byName"],
+    ],
+    documents:
+      "a defesa ou o recurso com a justificativa e o fato novo, se houver; cópia digitalizada do auto; documento de " +
+      "identificação com foto, frente e verso, do autuado (empresa: inscrição CNPJ, contrato social atualizado e " +
+      "documento do representante legal); por terceiros, procuração e documento do procurador; no 2º recurso, o número " +
+      "do protocolo do 1º.",
+  }),
 };
