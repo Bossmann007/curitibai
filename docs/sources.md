@@ -2741,6 +2741,28 @@ own words. The Carta pages (`servicos.curitiba.pr.gov.br`, robots Disallow) were
   and banco de ração keep the generated guide; `sima.curitiba.pr.gov.br` (robots.txt `Disallow: /`; its home page was
   requested once before the robots.txt was read, and nothing else).
 
+<a id="saude-guides"></a>
+
+Saúde guides (`urgencia`, `saude_mental`, `dentista`, `especialidades`, `dengue`, `zoonoses`, `medicamentos`; written
+2026-12-10). Each page was requested by hand with curl on 2026-12-10; the server never contacts these hosts. Facts and
+links only, in this project's own words; public service navigation, never medical advice (first-aid text on the pages
+is left out). The Carta pages (`servicos.curitiba.pr.gov.br`) and `www.curitiba.pr.gov.br` were not read.
+
+- `saude.curitiba.pr.gov.br/conteudo/` (robots.txt answers 302): `saude-mental/1953` (`saude_mental`: Unidade de
+  Saúde first, CAPS for severe and persistent cases, 10 adult and 3 child CAPS, SAMU 192 and UPA for risk to life,
+  regulated psychiatric beds), `saude-bucal/1563` (`dentista`: 109 dental clinics, the four UPAs' dental hours),
+  `dengue/1434` (`dengue`: Central 156 for standing water), `zoonoses-e-vetores/1603` (`zoonoses`: UVZ address and
+  hours for rabies vaccination, the 156 requests) and `farmacia-curitibana/1051` (`medicamentos`: the list).
+- `https://mid.curitiba.pr.gov.br/2026/00464587.pdf` (POP.DAPS.CAF.001, issued 2026-03-18, an SMS procedure for
+  staff): `medicamentos` (prescription, CPF of who picks up a controlled medicine, cadastro definitivo, which
+  prescriptions are served).
+- `saudeja.curitiba.pr.gov.br` (robots.txt answers a 404 page): `atendimento-urgencia` (SIATE 193),
+  `atendimento-urgencia/menu` (192 for someone not breathing, bleeding heavily or not responding), `.../clinica` (the 9
+  UPAs), `.../odontologica` (dental hours, same as the SMS page) and `duvidas-frequentes` (`especialidades`: the app
+  books only the first visit; confirm, the guide in the app, two cancellations; urgency at the UPA in person).
+- Not used: CVV 188 (no official page read states it); `imunizaja.curitiba.pr.gov.br` (its home page is dated
+  2023-08-22).
+
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):
 

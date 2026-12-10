@@ -391,6 +391,42 @@ const assistencia2 = (pages: string) => ({
 });
 const NO_MESSAGE = "O CuritibAI não liga, não agenda e não manda mensagem: o cidadão usa os canais oficiais por conta própria.";
 
+export const GUIDES_SAUDE_CHECKED_AT = "2026-12-10";
+const SMS_PAGE = "https://saude.curitiba.pr.gov.br/conteudo/";
+export const SAUDE_MENTAL_URL = `${SMS_PAGE}saude-mental/1953`;
+export const SAUDE_BUCAL_URL = `${SMS_PAGE}saude-bucal/1563`;
+export const DENGUE_URL = `${SMS_PAGE}dengue/1434`;
+export const ZOONOSES_URL = `${SMS_PAGE}zoonoses-e-vetores/1603`;
+export const FARMACIA_URL = `${SMS_PAGE}farmacia-curitibana/1051`;
+export const MEDICAMENTOS_POP_URL = "https://mid.curitiba.pr.gov.br/2026/00464587.pdf";
+export const SAUDE_JA_URL = "https://saudeja.curitiba.pr.gov.br/";
+export const SAUDE_JA_URGENCIA_URL = `${SAUDE_JA_URL}atendimento-urgencia/menu`;
+export const SAUDE_JA_FAQ_URL = `${SAUDE_JA_URL}duvidas-frequentes`;
+const saude = (pages: string) => ({
+  checkedAt: GUIDES_SAUDE_CHECKED_AT,
+  licenseNote:
+    `Guide written by this project on ${GUIDES_SAUDE_CHECKED_AT} from ${pages}, read that day, in this project's own ` +
+    "words: public service navigation, not medical advice. The Carta page of each service (servicos.curitiba.pr.gov.br) " +
+    "was not read. Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
+});
+const NO_HEALTH_DATA = ", sintomas, diagnóstico, nome de remédio, número do Cartão SUS";
+const SAMU_UPA =
+  "Primeiro, diga ao cidadão: alguém que não respira, com sangramento intenso ou que não responde: ligar já para o " +
+  "SAMU 192; outra urgência: ir pessoalmente a uma UPA 24 horas (segundo o Saúde Já).";
+const OPEN_SAUDE_JA: StepDef = {
+  action: "Abrir o site oficial do Saúde Já.",
+  consent: "Abrir saudeja.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+  link: { fixed: SAUDE_JA_URL },
+};
+const SAUDE_JA_FIRST =
+  "O primeiro atendimento na Unidade de Saúde é marcado pelo Saúde Já (guia saude_ja) ou na recepção da unidade.";
+
+const WRITE_156_OWN: StepDef = {
+  action: "O cidadão escreve o pedido direto no formulário oficial. Não peça para ver nem revisar o texto nesta conversa.",
+  consent: "O cidadão escreve no formulário oficial a descrição e, se o site pedir, o endereço do local. O assistente não pede esse texto.",
+  types: ["descrição do pedido", "endereço do local, se o site pedir"],
+};
+
 const CHANNEL_156 =
   "na Central 156, pelo site ou pelo telefone 156 (24 horas, todos os dias, inclusive feriados, segundo o site da Central 156)";
 
@@ -417,11 +453,7 @@ const central156Steps = (topic: "arvore" | "animais", names: string[]): StepDef[
       consent: "O cidadão escolhe o tipo de pedido na página oficial da categoria. Nada é enviado nesta etapa.",
       types: ["tipo do pedido, na página oficial da categoria"],
     },
-    {
-      action: "O cidadão escreve o pedido direto no formulário oficial. Não peça para ver nem revisar o texto nesta conversa.",
-      consent: "O cidadão escreve no formulário oficial a descrição e, se o site pedir, o endereço do local. O assistente não pede esse texto.",
-      types: ["descrição do pedido", "endereço do local, se o site pedir"],
-    },
+    WRITE_156_OWN,
     SEND_156_REQUEST,
   ];
 };
@@ -463,6 +495,176 @@ export const GUIDES = {
         action: "Confirmar o agendamento e anotar o comprovante.",
         consent: "Confirmar o agendamento no site oficial. Só se o cidadão confirmar.",
       },
+    ],
+  },
+  urgencia: {
+    title: "Urgência e emergência: SAMU 192, SIATE 193 e UPAs 24 horas",
+    what:
+      "Emergência: SAMU 192 para alguém que não respira, com sangramento intenso ou que não responde; SIATE 193 para " +
+      "acidente de trânsito com vítima. Outra urgência: uma das 9 UPAs 24 horas, procurada pessoalmente (o Saúde Já não " +
+      "agenda UPA), segundo as páginas de urgência e as dúvidas frequentes do Saúde Já.",
+    carta: [["samu"], ["urgencia", "emergencia"]],
+    fromDocument: saude("the Saúde Já urgency pages and FAQ"),
+    steps: [
+      riskFirstStep(`${SAMU_UPA} Acidente de trânsito com vítima: SIATE 193.`, NO_HEALTH_DATA),
+      {
+        action:
+          "Dizer ao cidadão, pelo Saúde Já: a página de urgência lista as 9 UPAs com endereço e as urgências odontológicas; " +
+          `o Saúde Já marca só o primeiro atendimento na Unidade de Saúde, não UPA. ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página de urgência do Saúde Já (SAMU 192 e endereços das UPAs).", SAUDE_JA_URGENCIA_URL),
+      CARTA_PAGE,
+    ],
+  },
+  saude_mental: {
+    title: "Saúde mental no SUS Curitiba: Unidade de Saúde, CAPS e crise",
+    what:
+      "Emergência: SAMU 192 ou UPA 24 horas nos casos graves com risco à vida. A Unidade de Saúde é a porta de entrada e " +
+      "encaminha ao serviço especializado; casos graves e persistentes podem buscar o CAPS do distrito sanitário (10 CAPS " +
+      "adultos e 3 infantojuvenis), segundo a página Saúde Mental da Secretaria Municipal da Saúde.",
+    carta: [["saude", "mental"], ["caps"]],
+    fromDocument: saude("the Saúde Mental page of the Secretaria Municipal da Saúde and the Saúde Já urgency page and FAQ"),
+    steps: [
+      riskFirstStep(SAMU_UPA, NO_HEALTH_DATA),
+      {
+        action:
+          "Dizer ao cidadão, pela página Saúde Mental: a Unidade de Saúde de referência orienta e encaminha para psicologia, " +
+          "psiquiatria ou outro serviço; casos graves e persistentes podem buscar o CAPS do seu distrito sanitário; a " +
+          "Unidade de Estabilização Psiquiátrica e os leitos psiquiátricos são pedidos pelos serviços de saúde (Central de " +
+          `Leitos Psiquiátricos), não pelo cidadão. ${SAUDE_JA_FIRST} ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página Saúde Mental da Secretaria Municipal da Saúde.", SAUDE_MENTAL_URL),
+      CARTA_PAGE,
+    ],
+  },
+  dentista: {
+    title: "Dentista no SUS Curitiba: Unidade de Saúde e urgência odontológica nas UPAs",
+    what:
+      "Emergência: SAMU 192 se houver risco à vida. O atendimento odontológico começa na Unidade de Saúde (109 clínicas " +
+      "odontológicas nas unidades), com as urgências no horário da unidade; com a unidade fechada, quatro UPAs atendem " +
+      "urgência odontológica, segundo a página Saúde Bucal da SMS e o Saúde Já.",
+    carta: [["dentista"]],
+    fromDocument: saude("the Saúde Bucal page of the Secretaria Municipal da Saúde and the Saúde Já urgency pages and FAQ"),
+    steps: [
+      riskFirstStep(SAMU_UPA, NO_HEALTH_DATA),
+      {
+        action:
+          "Dizer ao cidadão, pela página Saúde Bucal: a clínica odontológica da Unidade de Saúde faz prevenção e tratamento " +
+          "de cárie, limpeza e raspagem, orientação, atendimento a acamados e urgências no horário da unidade. O primeiro " +
+          "atendimento com a equipe de odontologia é marcado pelo Saúde Já (guia saude_ja) ou na recepção da unidade.",
+      },
+      {
+        action:
+          "Urgência odontológica com a Unidade de Saúde fechada, segundo a SMS e o Saúde Já: UPA Boa Vista (segunda a sexta " +
+          "19h–23h; sábado e domingo 9h–18h), UPA Cajuru e UPA Fazendinha (segunda a sexta 19h–7h; sábado e domingo 24 " +
+          "horas), UPA Sítio Cercado (todos os dias 19h–7h). Horários podem mudar: confira na página.",
+      },
+      openFixed("Abrir a página Saúde Bucal da Secretaria Municipal da Saúde.", SAUDE_BUCAL_URL),
+      CARTA_PAGE,
+    ],
+  },
+  especialidades: {
+    title: "Exames e consultas especializadas no SUS Curitiba: encaminhamento e confirmação no Saúde Já",
+    what:
+      "Consulta com especialista e exame não são marcados pelo cidadão: a Unidade de Saúde encaminha a partir do primeiro " +
+      "atendimento. Quando a vaga sai, o cidadão recebe uma mensagem e confirma no Saúde Já, segundo as dúvidas " +
+      "frequentes do Saúde Já. Não há promessa de data.",
+    carta: [["consultas", "especializadas"], ["especialidades", "regulacao"]],
+    fromDocument: saude("the Saúde Já FAQ"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelas dúvidas frequentes do Saúde Já: o Saúde Já não marca especialista nem exame. " +
+          `${SAUDE_JA_FIRST} Dali a equipe encaminha para consulta, exame ou especialista conforme a necessidade.`,
+      },
+      {
+        action:
+          "Com a mensagem de consulta ou exame marcado, o cidadão confirma no Saúde Já; a guia com o código fica salva no " +
+          "aplicativo e não precisa ser impressa. Pode cancelar até 2 vezes; no terceiro cancelamento sai da fila. Não " +
+          "prometa data nem vaga.",
+      },
+      openFixed("Abrir as dúvidas frequentes do Saúde Já.", SAUDE_JA_FAQ_URL),
+      OPEN_SAUDE_JA,
+      LOGIN_ECIDADAO,
+      {
+        action: "Confirmar ou cancelar a consulta ou o exame reservado e guardar a guia no aplicativo.",
+        consent: "O cidadão confirma ou cancela no Saúde Já. Só se o cidadão confirmar.",
+      },
+      CARTA_PAGE,
+    ],
+  },
+  dengue: {
+    title: "Dengue: avisar um possível criadouro do mosquito pela Central 156",
+    what:
+      "A Central 156 recebe avisos de locais com grandes depósitos de água parada que podem ser criadouro do Aedes " +
+      "aegypti (caixa d'água aberta, prédio abandonado, piscina sem tratamento, banheira ou tanque sem uso), segundo a " +
+      "página Dengue da Secretaria Municipal da Saúde.",
+    carta: [["denunciar", "dengue"], ["combate", "dengue"]],
+    fromDocument: saude("the Dengue page of the Secretaria Municipal da Saúde"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          `Dizer ao cidadão: o aviso é feito ${CHANNEL_156}. Agentes de Combate às Endemias visitam imóveis, terrenos e ` +
+          "locais públicos, procuram focos e orientam. Não prometa prazo nem visita.",
+      },
+      openFixed("Abrir a página Dengue da Secretaria Municipal da Saúde.", DENGUE_URL),
+      OPEN_156,
+      LOGIN_ECIDADAO,
+      WRITE_156_OWN,
+      SEND_156_REQUEST,
+      CARTA_PAGE,
+    ],
+  },
+  zoonoses: {
+    title: "Zoonoses: vacina antirrábica, morcego caído, animal agressor sem tutor, macaco morto",
+    what:
+      "Emergência: SAMU 192 ou UPA 24 horas se alguém se feriu com risco à vida. A Unidade de Vigilância de Zoonoses " +
+      "(UVZ) vacina cães e gatos contra a raiva; a Central 156 recebe os pedidos sobre morcego, animal agressor sem " +
+      "tutor, macaco morto e animais peçonhentos, segundo a página Zoonoses e Vetores da SMS.",
+    carta: [["controle", "zoonoses"]],
+    fromDocument: saude("the Zoonoses e Vetores page of the Secretaria Municipal da Saúde and the Saúde Já urgency page"),
+    steps: [
+      riskFirstStep(SAMU_UPA, NO_HEALTH_DATA),
+      {
+        action:
+          "Dizer ao cidadão, pela página Zoonoses e Vetores: vacina antirrábica de cães e gatos levando o animal à UVZ, Rua " +
+          "Lodovico Kaminski, 1381, CIC, de segunda a sexta, 8h–12h e 13h–17h. Pedidos pela Central 156 (telefone 156 ou " +
+          "site): morcego caído ou ao alcance de pessoas ou animais; cão ou gato agressor sem tutor (observação por 10 " +
+          "dias); macaco (sagui, bugio) morto, sem tocar nele; identificação de animal peçonhento; orientação sobre " +
+          "esporotricose.",
+      },
+      openFixed("Abrir a página Zoonoses e Vetores da Secretaria Municipal da Saúde.", ZOONOSES_URL),
+      OPEN_156,
+      LOGIN_ECIDADAO,
+      WRITE_156_OWN,
+      SEND_156_REQUEST,
+      CARTA_PAGE,
+    ],
+  },
+  medicamentos: {
+    title: "Medicamentos do SUS Curitiba (Farmácia Curitibana): lista e retirada na Unidade de Saúde",
+    what:
+      "A farmácia da Unidade de Saúde fornece os medicamentos da lista da Farmácia Curitibana com receita de um serviço do " +
+      "SUS Curitiba, segundo o procedimento da SMS para o fornecimento de medicamentos (2026). Não é orientação médica: " +
+      "dose e uso, com quem receitou ou com o farmacêutico.",
+    carta: [["medicamentos"]],
+    notFor: ["controlados"],
+    fromDocument: saude("the Farmácia Curitibana page and the SMS procedure POP.DAPS.CAF.001 (issued 2026-03-18)"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelo procedimento da SMS: levar a receita (remédio controlado: também o CPF de quem retira, " +
+          "mostrado só na farmácia); ter cadastro definitivo na Unidade de Saúde, ou fazê-lo ali; a receita vem de Unidade " +
+          "de Saúde, UPA, Saúde Já (não precisa imprimir) ou clínica e hospital conveniados ao SUS. Receita de outro " +
+          "município ou de fora do SUS: passar por consulta na Unidade de Saúde. O estoque não é conhecido. Não pergunte " +
+          "nesta conversa qual é o remédio nem a doença.",
+      },
+      openFixed("Abrir a página da Farmácia Curitibana: o cidadão procura ali o medicamento.", FARMACIA_URL),
+      openFixed("Abrir o procedimento da SMS sobre o fornecimento de medicamentos (PDF).", MEDICAMENTOS_POP_URL),
+      CARTA_PAGE,
     ],
   },
   iptu: {

@@ -970,6 +970,72 @@ describe("open_step (URL-mode elicitation)", () => {
   });
 });
 
+describe("Saúde guides (written 2026-12-10)", () => {
+  const ids = ["urgencia", "saude_mental", "dentista", "especialidades", "dengue", "zoonoses", "medicamentos"] as const;
+  const SMS = "https://saude.curitiba.pr.gov.br/conteudo/";
+  const SJ = "https://saudeja.curitiba.pr.gov.br/";
+  const C156 = "https://156.curitiba.pr.gov.br/";
+
+  it("each guide links exactly the official pages it was written from", async () => {
+    expect(await fixedLinks("urgencia")).toEqual([`${SJ}atendimento-urgencia/menu`]);
+    expect(await fixedLinks("saude_mental")).toEqual([`${SMS}saude-mental/1953`]);
+    expect(await fixedLinks("dentista")).toEqual([`${SMS}saude-bucal/1563`]);
+    expect(await fixedLinks("especialidades")).toEqual([`${SJ}duvidas-frequentes`, SJ]);
+    expect(await fixedLinks("dengue")).toEqual([`${SMS}dengue/1434`, C156]);
+    expect(await fixedLinks("zoonoses")).toEqual([`${SMS}zoonoses-e-vetores/1603`, C156]);
+    expect(await fixedLinks("medicamentos")).toEqual([
+      `${SMS}farmacia-curitibana/1051`,
+      "https://mid.curitiba.pr.gov.br/2026/00464587.pdf",
+    ]);
+  });
+
+  it("guides where the citizen may be in an emergency start with SAMU 192, and step 1 asks for no health data", async () => {
+    await expectEmergencyFirst("urgencia", ["192", "193"]);
+    for (const id of ["saude_mental", "dentista", "zoonoses"] as const) await expectEmergencyFirst(id, ["192"]);
+    for (const id of ["urgencia", "saude_mental", "dentista", "zoonoses"] as const) {
+      expect(allSteps(await assistencia(id))[0]!.action, id).toMatch(/sintomas, diagnóstico, nome de remédio, número do Cartão SUS/);
+    }
+  });
+
+  it("no medicine or disease asked in the chat; no date or vacancy promised for specialists", async () => {
+    const med = allSteps(await assistencia("medicamentos")).map((s) => s.action).join(" ");
+    expect(med).toMatch(/Não pergunte nesta conversa qual é o remédio nem a doença/);
+    const esp = allSteps(await assistencia("especialidades")).map((s) => s.action).join(" ");
+    expect(esp).toMatch(/Não prometa data nem vaga/);
+  });
+
+  it("written 2026-12-10, not medical advice, at most 10 steps, no Carta page as a fixed link", async () => {
+    for (const id of ids) {
+      const o = await assistencia(id);
+      expect(o.checked_at, id).toBe("2026-12-10");
+      expect(o.license_note, id).toMatch(/public service navigation, not medical advice/);
+      expect(allSteps(o).length, id).toBeLessThanOrEqual(10);
+      expect((await fixedLinks(id)).filter((u) => u?.includes("servicos.curitiba.pr.gov.br")), id).toEqual([]);
+    }
+  });
+
+  it("Carta words: each guide's services route to it; Saúde Já, controlled-medicine and vaccination titles do not", () => {
+    const routes: [string, string | undefined][] = [
+      ["Urgências sintéticas - Chame SAMU ou SIATE", "urgencia"],
+      ["Urgência e Emergência sintética", "urgencia"],
+      ["Caps sintético - Centro de Atenção Psicossocial", "saude_mental"],
+      ["Saúde Mental sintética", "saude_mental"],
+      ["Dentista sintético: Atendimento Urgências e Emergências", "dentista"],
+      ["Exames e Consultas Especializadas sintéticas", "especialidades"],
+      ["Especialidades sintéticas e Regulação", "especialidades"],
+      ["Denunciar Foco sintético de Dengue", "dengue"],
+      ["Combate sintético à Dengue", "dengue"],
+      ["Fiscalização sintética Dengue", undefined],
+      ["Controle sintético de Zoonoses", "zoonoses"],
+      ["Consultar medicamentos sintéticos fornecidos", "medicamentos"],
+      ["Balancetes sintéticos de Medicamentos Controlados", undefined],
+      ["Central Saúde Já sintética", "saude_ja"],
+      ["Vacinação sintética", undefined],
+    ];
+    for (const [title, id] of routes) expect(handWrittenFor(title), title).toBe(id);
+  });
+});
+
 describe("ItiBus guide (since 0.120.0, ADR 0015)", () => {
   const ITIBUS_URL = "https://www.urbs.curitiba.pr.gov.br/itibus";
   async function itibus(openStep?: number) {

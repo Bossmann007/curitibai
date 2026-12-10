@@ -25,6 +25,13 @@ export function titleWords(text) {
 export const GUIDE_TERMS = {
   156: [["156"]],
   saude_ja: [["saude", "ja"]],
+  urgencia: [["samu"], ["urgencia", "emergencia"]],
+  saude_mental: [["saude", "mental"], ["caps"]],
+  dentista: [["dentista"]],
+  especialidades: [["consultas", "especializadas"], ["especialidades", "regulacao"]],
+  dengue: [["denunciar", "dengue"], ["combate", "dengue"]],
+  zoonoses: [["controle", "zoonoses"]],
+  medicamentos: [["medicamentos"]],
   iptu: [["iptu"]],
   iss: [["iss", "dam"]],
   cartao_transporte: [["cartao", "transporte"]],
@@ -90,6 +97,7 @@ export const GUIDE_TERMS = {
 export const GUIDE_NOT_FOR = {
   156: ["ouvidoria"],
   creche: ["vale"],
+  medicamentos: ["controlados"],
   mulher_violencia: ["cic"],
   estar: [
     "aviso", "avisos", "irregularidade", "irregularidades", "recurso", "recursos", "notificacao", "notificacoes",
