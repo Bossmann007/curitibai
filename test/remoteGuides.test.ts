@@ -29,7 +29,7 @@ describe("guides/guides.json as committed", () => {
     expect(committed).toBe(await buildGuidesFile());
     expect(sha256(committed)).toBe(remote.GUIDES_SHA256);
     expect(committed.split("\n").slice(0, 10).join("\n")).toMatch(/DO NOT EDIT/);
-    expect(remote.parseGuidesFile(committed, ids, GUIDE_IDS, FIRST_STEP, allowedUrl)).not.toBeNull();
+    expect(remote.parseGuidesFile(committed, ids, [...GUIDE_IDS, "carta"], FIRST_STEP, allowedUrl)).not.toBeNull();
     const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
     expect(remote.GUIDES_URL).toBe(`https://raw.githubusercontent.com/Bossmann007/curitibai/refs/tags/v${version}/guides/guides.json`);
     expect(ALLOWED_HOSTS).toContain(new URL(remote.GUIDES_URL).hostname);
@@ -76,7 +76,7 @@ describe("parseGuidesFile refuses the whole file", () => {
     expect(parse({ remote_demo: demo() }, ["remote_demo", "other"])).toBeNull();
     expect(Object.keys(parse({ remote_demo: demo(), other: demo() }, ["remote_demo"], ["remote_demo", "iptu"]) ?? {})).toEqual(["other", "remote_demo"]);
     expect(parse({ remote_demo: demo(), iptu: demo() }, ["remote_demo"], ["remote_demo", "iptu"])).toBeNull();
-    expect(parse({ remote_demo: demo(), carta: demo() }, ["remote_demo"], ["remote_demo"])).toBeNull();
+    expect(parse({ remote_demo: demo(), carta: demo() }, ["remote_demo"], ["remote_demo", "carta"])).toBeNull();
     expect(parse({ remote_demo: { ...demo(), extra: 1 } })).toBeNull();
     expect(parse(JSON.parse(`{"__proto__": ${JSON.stringify(demo())}}`) as Record<string, unknown>, [])).toBeNull();
     expect(parse({ remote_demo: { ...demo(), what: "a\u202eb" } })).toBeNull();
@@ -85,7 +85,7 @@ describe("parseGuidesFile refuses the whole file", () => {
 
 describe("loadRemoteGuides (the network is a stub serving the committed file)", () => {
   const ids = Object.keys(GUIDES).filter((id) => (GUIDES as Record<string, GuideDef>)[id]!.remote);
-  const load = () => remote.loadRemoteGuides(ids, GUIDE_IDS, FIRST_STEP, allowedUrl);
+  const load = () => remote.loadRemoteGuides(ids, [...GUIDE_IDS, "carta"], FIRST_STEP, allowedUrl);
 
   it("reads the committed file from the one fixed URL", async () => {
     const calls = stubFetch({ [`GET ${remote.GUIDES_URL}`]: { body: committed } });

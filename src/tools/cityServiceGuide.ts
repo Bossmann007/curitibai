@@ -2306,7 +2306,14 @@ function guideForTopic(id: Topic156Id): GuideDef {
 }
 
 const REMOTE_IDS = GUIDE_IDS.filter((id) => (GUIDES[id] as GuideDef).remote);
-const loadGuides = () => loadRemoteGuides(REMOTE_IDS, GUIDE_IDS, FIRST_STEP, allowedUrl);
+const loadGuides = () => loadRemoteGuides(REMOTE_IDS, [...GUIDE_IDS, "carta"], FIRST_STEP, allowedUrl);
+
+/** The first file-only guide (no package stub, ids sorted) whose file routing matches the title; none when the file is unavailable. */
+async function fileOnlyGuideFor(title: string): Promise<{ id: string; guide: GuideDef } | undefined> {
+  const guides = await loadGuides();
+  const id = guides === null ? undefined : Object.keys(guides).sort().find((k) => !Object.hasOwn(GUIDES, k) && titleRoutesTo(title, guides[k]!));
+  return id === undefined ? undefined : { id, guide: guides![id]! };
+}
 
 /**
  * A bundled guide, or the one read at run time (docs/adr/0019); unavailable, the generated guide of the one Carta
@@ -2544,11 +2551,9 @@ export async function cartaGuideResult(
     "service's Carta links. That guide covers the topic, not necessarily this exact service: check its official page. ";
   const hand = unavailable === "" ? handWrittenFor(s.title) : undefined;
   if (hand !== undefined) return cityServiceGuideResult(hand, openStep, catalog, ctx, prefix(hand), s);
-  // Package routing first, so a bundled guide never waits on the network; then the file-only guides (unavailable: the
-  // generated guide below, as if there were none).
-  const guides = unavailable === "" ? await loadGuides() : null;
-  const fileOnly = guides === null ? undefined : Object.keys(guides).sort().find((id) => !Object.hasOwn(GUIDES, id) && titleRoutesTo(s.title, guides[id]!));
-  if (fileOnly !== undefined) return guideResult(fileOnly, guides![fileOnly]!, openStep, catalog, ctx, prefix(fileOnly), s);
+  // After the package routing, so a bundled guide never waits on the network.
+  const file = unavailable === "" ? await fileOnlyGuideFor(s.title) : undefined;
+  if (file !== undefined) return guideResult(file.id, file.guide, openStep, catalog, ctx, prefix(file.id), s);
   const page = allowedUrl(s.official_url);
   if (page === null) return notGenerated("no_match", "This service's official link is not on the official-host allowlist; no guide is generated.");
   const guide = generatedGuide(s, catalog.capturedText);

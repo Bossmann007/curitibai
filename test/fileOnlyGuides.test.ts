@@ -41,6 +41,14 @@ describe("city_service_guide carta_id and a file-only guide", () => {
     expect(r.ok && r.payload.data.steps?.length).toBe(fileOnly.steps.length);
   });
 
+  it("with open_step asks consent naming that guide and the step's host", async () => {
+    loader.load = async () => file();
+    const asked: string[] = [];
+    const r = await cartaGuideResult(9401, 6, CATALOG, { elicitUrl: async (message) => (asked.push(message), "accept") });
+    expect(r.ok && [r.payload.data.service, r.payload.data.open_step?.result, r.payload.data.open_step?.url_host]).toEqual(["so_arquivo", "accepted", "www.gov.br"]);
+    expect(asked).toEqual([expect.stringContaining(`guia "${fileOnly.title}", passo 6: abrir www.gov.br`)]);
+  });
+
   it("gives the generated guide, with no notice, when the file is unavailable", async () => {
     const r = await cartaGuideResult(9401, undefined, CATALOG, undefined);
     expect(r.ok && [r.payload.data.service, r.payload.data.generated?.carta_id, /unavailable/.test(r.payload.note)]).toEqual(["carta", 9401, false]);

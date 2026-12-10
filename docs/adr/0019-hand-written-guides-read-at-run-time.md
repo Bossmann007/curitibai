@@ -51,8 +51,13 @@ finish them.
   and `service: <id>` with the file unavailable needs the package routing to find the generated guide.
 - Load check, whole file or nothing: every stub id present; any other id must not be a package id or `carta`. The
   emergency-channel test reads every guide of the file, title and routing words included.
-- Residual: with `open_step` the guide is read again; if the file became unavailable between the two calls, the
-  generated guide's step of that number is offered. The consent prompt names the host and the step's own consent text.
+- Residual, accepted: with `open_step` the guide is chosen again; if the file became unavailable (or available) between
+  the two calls, the step of that number of the other complete guide for the same service is offered. Not refused: a
+  refusal would also stop every generated guide's `open_step` while the file is missing (a build between releases).
+  The consent prompt names the guide (`guia "<title>"` or the generated guide), the host and that step's consent
+  text, and the answer's `data.service` says which guide; nothing opens without that approval.
+- Contract: `data.service` accepts an id pattern beside the enum, a widening of the published output schema
+  (`test/fixtures/tool-contracts.json`).
 - The file cap stays 1 MB (`GUIDES_MAX_BYTES`): at about 3 KB per guide (the 10 moved guides average 3.3 KB) it holds
   about 320 guides. Finishing all 769 needs shorter guides or a decision on that cap; it is not raised here.
 

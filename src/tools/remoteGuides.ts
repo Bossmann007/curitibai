@@ -39,8 +39,7 @@ const deepFreeze = <T>(o: T): T =>
 
 /**
  * The guides, or null: the whole file is refused when its sha256 is not `sha`, it fails the schema, an id of `ids` (the
- * package's stubs) is missing, any other id is in `reserved` (the package's guide ids) or is "carta" (a file guide never
- * takes a package name), a first step is not `firstStep` (a risk guide starts with its emergency step, so it is never served
+ * package's stubs) is missing, any other id is in `reserved` (names the package uses: a file guide never takes one), a first step is not `firstStep` (a risk guide starts with its emergency step, so it is never served
  * from here), a step with a link has no consent text, or a fixed link is not `allowed(url) === url`. Ids not in `ids`
  * are file-only guides (title and routing from the file), reached only through carta_id.
  */
@@ -64,7 +63,7 @@ export function parseGuidesFile(
   if (!parsed.success) return null;
   const keys = Object.keys((json as { guides: object }).guides);
   if (keys.length !== Object.keys(parsed.data.guides).length || !ids.every((id) => keys.includes(id))) return null;
-  if (keys.some((id) => !ids.includes(id) && (reserved.includes(id) || id === "carta"))) return null;
+  if (keys.some((id) => !ids.includes(id) && reserved.includes(id))) return null;
   const valid = Object.values(parsed.data.guides).every(
     (g) =>
       JSON.stringify(g.steps[0]) === JSON.stringify(firstStep) &&
