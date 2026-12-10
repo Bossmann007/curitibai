@@ -62,6 +62,45 @@ const alimentacao = (pages) => ({
     "links come from your local copy of the Prefeitura's Carta de Serviços. ",
 });
 
+const LOGIN_ECIDADAO = {
+  action: "Entrar no site com a conta e-Cidadão, se o site pedir.",
+  consent:
+    "O cidadão entra com a conta e-Cidadão: ele mesmo digita CPF e senha no site oficial. O assistente não digita a senha.",
+  types: ["CPF", "senha do e-Cidadão"],
+};
+
+const WRITE_156_OWN = {
+  action: "O cidadão escreve o pedido direto no formulário oficial. Não peça para ver nem revisar o texto nesta conversa.",
+  consent: "O cidadão escreve no formulário oficial a descrição e, se o site pedir, o endereço do local. O assistente não pede esse texto.",
+  types: ["descrição do pedido", "endereço do local, se o site pedir"],
+};
+
+const SEND_156_REQUEST = {
+  action: "Enviar o pedido e anotar o protocolo.",
+  consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+};
+
+const SAUDE_AT = "2026-12-10";
+const saude = (pages) => ({
+  checkedAt: SAUDE_AT,
+  licenseNote:
+    `Guide written by this project on ${SAUDE_AT} from ${pages}, read that day, in this project's own words: public ` +
+    "service navigation, not medical advice. The Carta page of each service (servicos.curitiba.pr.gov.br) was not read. " +
+    "Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
+});
+const SAUDE_JA = "https://saudeja.curitiba.pr.gov.br/";
+const SMS_PAGE = "https://saude.curitiba.pr.gov.br/conteudo/";
+const MEIO_AMBIENTE_AT = "2026-12-10";
+const SMMA = "https://meioambiente.curitiba.pr.gov.br/conteudo/";
+const COLETA_LIXO = "https://coletalixo.curitiba.pr.gov.br/";
+const meioAmbiente = (pages) => ({
+  checkedAt: MEIO_AMBIENTE_AT,
+  licenseNote:
+    `Guide written by this project on ${MEIO_AMBIENTE_AT} from ${pages}, read that day, in this project's own words; ` +
+    "the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your local copy " +
+    "of the Prefeitura's Carta de Serviços. ",
+});
+
 const GUIDES_0_42_CHECKED_AT = "2026-11-25";
 const GUIDES_0_43_CHECKED_AT = "2026-11-25";
 const CGM_EMAIL = "falecomacgm@curitiba.pr.gov.br";
@@ -82,15 +121,16 @@ const procec = (p) => ({
     `Guide note (${p.id}): written from PROCEC subject ${p.subjects.map((s) => s[0]).join(" and ")} as read on ${PROCEC_AT}. ` +
     "The screens after the e-Cidadão login were not seen here, so the fill-in, send and follow-up steps are generic; " +
     "documents and rules may change: follow what the PROCEC page says. " +
-    (p.byName ? "Matched by name, not by a code in its Carta link. " : "") +
+    (p.byName || p.subjects.some((s) => s[3]) ? "Matched by name, not by a code in its Carta link. " : "") +
     "If a link fails, open procec.curitiba.pr.gov.br and pick the subject, or use the Central 156 (phone 156). ",
   steps: [
     FIRST_STEP,
     CARTA_PAGE,
-    ...p.subjects.map(([code, subject, when]) => ({
+    ...p.subjects.map(([code, subject, when, byName]) => ({
       action:
         `${when ? `${when}: ` : ""}Abrir no PROCEC (Processo Eletrônico de Curitiba) o assunto "${subject}" ` +
-        `${p.byName ? "(assunto achado pelo nome do serviço na Carta; confira se é o seu caso) " : ""}e ler ali os documentos pedidos.`,
+        `${p.byName || byName ? "(assunto achado pelo nome do serviço na Carta; confira se é o seu caso) " : ""}` +
+        `e ler ali ${p.noDocuments ? "o que a página explica" : "os documentos pedidos"}.`,
       consent: "Abrir procec.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
       link: { fixed: `https://procec.curitiba.pr.gov.br/Home/Index/${code}` },
     })),
@@ -99,11 +139,17 @@ const procec = (p) => ({
       consent: "O cidadão entra no PROCEC e digita ali o login. O assistente não digita a senha.",
       types: ["CPF e senha do e-Cidadão, ou o login ISS-Curitiba"],
     },
-    {
-      action: `Preencher o pedido no PROCEC e anexar os documentos do assunto. Segundo a página do assunto: ${p.documents}`,
-      consent: "O cidadão preenche o pedido e anexa os documentos no site oficial. Nada é enviado nesta etapa.",
-      types: ["dados do pedido que o PROCEC pedir", "documentos anexados, só no PROCEC"],
-    },
+    p.noDocuments
+      ? {
+          action: `Preencher o pedido no PROCEC. A página do assunto não lista documentos: ${p.documents}`,
+          consent: "O cidadão preenche o pedido no site oficial. Nada é enviado nesta etapa.",
+          types: ["dados do pedido que o PROCEC pedir"],
+        }
+      : {
+          action: `Preencher o pedido no PROCEC e anexar os documentos do assunto. Segundo a página do assunto: ${p.documents}`,
+          consent: "O cidadão preenche o pedido e anexa os documentos no site oficial. Nada é enviado nesta etapa.",
+          types: ["dados do pedido que o PROCEC pedir", "documentos anexados, só no PROCEC"],
+        },
     {
       action: "Enviar o pedido e anotar o número do protocolo.",
       consent: "Enviar o pedido à Prefeitura pelo PROCEC. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
@@ -303,6 +349,48 @@ export default {
       "certidão simplificada da Junta Comercial (empresa) ou certidão de breve relato do ano (associação); o projeto de " +
       "implantação, no modelo da página.",
     contact: ["calcadas@curitiba.pr.gov.br", true],
+    byName: true,
+  }),
+  iss_autonomos_volta_centro: procec({
+    id: "iss_autonomos_volta_centro",
+    title: "De Volta ao Centro: isenção para prestador autônomo de serviços, pedido no PROCEC (tema ISS)",
+    what:
+      "Isenção para prestadores autônomos de serviços com alvará de funcionamento ativo e vigente dentro do polígono " +
+      "definido pelo art. 4º da Lei Complementar 150/2025, excluindo-se os domicílios tributários, segundo a página do " +
+      "PROCEC. Quem decide é a Prefeitura; o CuritibAI não diz quem tem direito.",
+    carta: [["isencao", "autonomos", "volta", "centro"]],
+    subjects: [[7765, "Isenção de autônomos - De Volta ao Centro"]],
+    noDocuments: true,
+    documents: "ela só diz quem pode pedir; o que o PROCEC pede depois do login não foi visto aqui.",
+  }),
+  capc_cpv: procec({
+    id: "capc_cpv",
+    title: "Recurso à CAPC sobre Consulta Prévia de Viabilidade (CPV) negada ou condicionada: pedido no PROCEC",
+    what:
+      "Pedir à Câmara Técnica do Patrimônio Cultural Edificado e Paisagem Urbana (CAPC), pelo PROCEC, a análise de recurso " +
+      "de uma Consulta Prévia de Viabilidade (CPV). O CuritibAI não consulta a CPV.",
+    carta: [["capc", "cpv"]],
+    subjects: [[7534, "CAPC - Consulta Prévia de Viabilidade - CPV"]],
+    documents:
+      "nome ou razão social, CPF ou CNPJ, telefone, endereço completo, e-mail e indicação fiscal; a consulta CPV negada ou " +
+      "condicionada; o alvará de funcionamento anterior, no caso de renovação; fotos do imóvel. Outros documentos podem " +
+      "ser pedidos na análise.",
+    contact: ["capc@curitiba.pr.gov.br", false],
+  }),
+  capc_potencial: procec({
+    id: "capc_potencial",
+    title: "Imóvel do patrimônio cultural: cálculo e concessão de potencial construtivo pela CAPC no PROCEC",
+    what:
+      "Avaliação da CAPC, pelo PROCEC, para calcular e conceder potencial construtivo a imóvel do patrimônio cultural do " +
+      "Município de Curitiba. Segundo a página do PROCEC, a concessão pede o alvará de restauro ou de reforma " +
+      "simplificada, conforme a avaliação da CAPC, que pode dispensá-lo se o levantamento e o diagnóstico completo " +
+      "mostrarem o bem em bom estado de conservação.",
+    carta: [["capc", "calculo", "potencial"]],
+    subjects: [[7576, "CAPC - CIL cálculo e concessão de potencial para imóvel do patrimônio cultural"]],
+    documents:
+      "nome ou razão social, CPF ou CNPJ, telefone, endereço completo, e-mail e indicação fiscal; matrícula ou transcrição " +
+      "do imóvel atualizada em 90 dias; conforme o caso, levantamento arquitetônico e projeto de restauro aprovado. " +
+      "Outros documentos podem ser pedidos na análise.",
     byName: true,
   }),
   emprega_curitiba: {
@@ -1148,4 +1236,275 @@ export default {
       CARTA_PAGE,
     ],
   },
+  especialidades: {
+    title: "Exames e consultas especializadas no SUS Curitiba: encaminhamento e confirmação no Saúde Já",
+    what:
+      "Consulta com especialista e exame não são marcados pelo cidadão: a Unidade de Saúde encaminha a partir do primeiro " +
+      "atendimento. Quando a vaga sai, o cidadão recebe uma mensagem e confirma no Saúde Já, segundo as dúvidas " +
+      "frequentes do Saúde Já. Não há promessa de data.",
+    carta: [["consultas", "especializadas"], ["especialidades", "regulacao"]],
+    fromDocument: saude("the Saúde Já FAQ"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelas dúvidas frequentes do Saúde Já: o Saúde Já não marca especialista nem exame; marca o " +
+          "primeiro atendimento na Unidade de Saúde (também na recepção da unidade), e dali a equipe encaminha para " +
+          "consulta, exame ou especialista conforme a necessidade.",
+      },
+      {
+        action:
+          "Com a mensagem de consulta ou exame marcado, o cidadão confirma no aplicativo Saúde Já; a guia com o código fica " +
+          "salva no aplicativo e não precisa ser impressa. Pode cancelar até 2 vezes; no terceiro cancelamento sai da " +
+          "fila. Não prometa data nem vaga, e não pergunte nesta conversa qual é o exame, a especialidade nem a doença.",
+      },
+      openFixed("Abrir as dúvidas frequentes do Saúde Já.", `${SAUDE_JA}duvidas-frequentes`),
+      openFixed("Abrir o site oficial do Saúde Já.", SAUDE_JA),
+      LOGIN_ECIDADAO,
+      {
+        action: "Confirmar ou cancelar a consulta ou o exame reservado e guardar a guia no aplicativo.",
+        consent: "O cidadão confirma ou cancela no Saúde Já. Só se o cidadão confirmar.",
+      },
+      CARTA_PAGE,
+    ],
+  },
+  dengue: {
+    title: "Dengue: avisar um possível criadouro do mosquito pela Central 156",
+    what:
+      "A Central 156 recebe avisos de locais com grandes depósitos de água parada que podem ser criadouro do Aedes " +
+      "aegypti (caixa d'água aberta, prédio abandonado, piscina sem tratamento, banheira ou tanque sem uso), segundo a " +
+      "página Dengue da Secretaria Municipal da Saúde.",
+    carta: [["denunciar", "dengue"], ["combate", "dengue"]],
+    fromDocument: saude("the Dengue page of the Secretaria Municipal da Saúde"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página Dengue: o aviso é feito pela Central 156. Agentes de Combate às Endemias visitam " +
+          "imóveis, terrenos e locais públicos, procuram focos e orientam. Não prometa prazo nem visita.",
+      },
+      openFixed("Abrir a página Dengue da Secretaria Municipal da Saúde.", `${SMS_PAGE}dengue/1434`),
+      OPEN_156,
+      LOGIN_ECIDADAO,
+      WRITE_156_OWN,
+      SEND_156_REQUEST,
+      CARTA_PAGE,
+    ],
+  },
+  medicamentos: {
+    title: "Medicamentos do SUS Curitiba (Farmácia Curitibana): lista e retirada na Unidade de Saúde",
+    what:
+      "A farmácia da Unidade de Saúde fornece os medicamentos da lista da Farmácia Curitibana com receita de um serviço de " +
+      "saúde do SUS Curitiba, segundo o procedimento da SMS para o fornecimento de medicamentos (2026). Não é orientação " +
+      "médica.",
+    carta: [["medicamentos"]],
+    notFor: ["controlados"],
+    fromDocument: saude("the Farmácia Curitibana page and the SMS procedure POP.DAPS.CAF.001 (issued 2026-03-18)"),
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pelo procedimento da SMS: levar a receita (remédio controlado: também o CPF de quem retira, " +
+          "mostrado só na farmácia); ter cadastro definitivo na Unidade de Saúde (sem ele, a farmácia orienta a fazer); a " +
+          "receita vem de um serviço de saúde do SUS Curitiba (a do aplicativo Saúde Já não precisa ser impressa) ou de " +
+          "clínica ou hospital conveniado ao SUS. Receita de outro município ou de fora do SUS: passar por consulta na " +
+          "Unidade de Saúde. O estoque não é conhecido. Não pergunte nesta conversa qual é o remédio nem a doença.",
+      },
+      openFixed("Abrir a página da Farmácia Curitibana: o cidadão procura ali o medicamento.", `${SMS_PAGE}farmacia-curitibana/1051`),
+      openFixed("Abrir o procedimento da SMS sobre o fornecimento de medicamentos (PDF).", "https://mid.curitiba.pr.gov.br/2026/00464587.pdf"),
+      CARTA_PAGE,
+    ],
+  },
+  descarte_lixo: {
+    title: "Lixo: coleta comum e reciclável, lixo tóxico, eletroeletrônico, Câmbio Verde e Ecopontos",
+    what:
+      "Segundo a página \"Sobre a Limpeza Pública\" da Secretaria Municipal do Meio Ambiente, a Prefeitura oferece a " +
+      "coleta de lixo comum, a de recicláveis (programa Lixo Que Não É Lixo), o Câmbio Verde, a limpeza de rios e os " +
+      "Ecopontos, que recebem recicláveis, lixo eletrônico, entulho de pequenas reformas (até 10 carrinhos de mão ou " +
+      "1 m³), podas e móveis inservíveis. Pela Central 156, categoria \"Coleta\", pede-se a retirada de entulho (até 5 " +
+      "carrinhos de mão) ou de resto de grama e poda (até 10), com o material do lado de fora do imóvel (guia " +
+      "city_service_guide com service \"156\" e topic \"coleta\").",
+    carta: [["limpeza", "publica"]],
+    needs: { words: [], bare: [["limpeza", "publica"]] },
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente pages \"Sobre a Limpeza Pública\" and \"Câmbio Verde\", the Coleta de " +
+        "Lixo site (home, \"Lixo tóxico\" and \"Lixo Eletroeletrônico\") and the Central 156 category page \"Coleta\"",
+    ),
+    note:
+      "Guide note (descarte_lixo): the Coleta de Lixo pages are not dated and show 2018 figures; the lixo tóxico and " +
+      "lixo eletroeletrônico pages also embed a table titled \"Calendário 2020\", so no date or place from it is given. " +
+      "The calendars they link (lixo tóxico, Câmbio Verde) and the Ecopontos' addresses were not read: never give a " +
+      "date, a terminal or a swap point. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Explicar ao cidadão, pelo site Coleta de Lixo: o lixo tóxico de casa (pilhas, baterias, toner, embalagens de " +
+          "inseticida, tintas, cola, solventes, remédios vencidos até 10 kg, lâmpadas fluorescentes até 10 unidades, " +
+          "equipamentos eletrônicos portáteis, óleos de origem animal e vegetal em garrafa PET de 2 litros) não vai na " +
+          "coleta porta a porta: vai ao caminhão do lixo tóxico, que faz rodízio entre os terminais de Curitiba, das " +
+          "7h30 às 15h, e só recebe pequenas quantidades de domicílios. O eletroeletrônico estragado ou fora de uso vai " +
+          "ao caminhão da coleta seletiva, a um Ecoponto, aos pontos das " +
+          "Administrações Regionais do Boqueirão (Rua da Cidadania do Carmo) e do Tatuquara ou aos mutirões " +
+          "quadrimestrais.",
+      },
+      {
+        action:
+          "Explicar o Câmbio Verde, pela página da Secretaria: toda a população de Curitiba pode participar, levando a um " +
+          "ponto de troca, de dia e hora marcados no calendário anual da Secretaria (a troca é quinzenal), 4 kg de " +
+          "materiais recicláveis (papel, papelão, vidro, sucata ferrosa e não ferrosa) ou óleo de cozinha usado em " +
+          "garrafas PET de 2 litros; 4 litros de óleo usado valem 1 kg de hortifrúti. Outras informações: Central 156, telefone 156.",
+      },
+      openFixed("Abrir o site Coleta de Lixo da Prefeitura: o que vai em cada coleta.", COLETA_LIXO),
+      {
+        action: "No site Coleta de Lixo, consultar a frequência e o turno da coleta na rua.",
+        consent: "O cidadão escolhe o tipo de lixo e o endereço no site oficial, não nesta conversa. Nada é enviado.",
+        types: ["tipo de lixo", "endereço, só no site oficial"],
+      },
+      openFixed(
+        "Abrir a página \"Lixo tóxico\" e o link \"Calendário das coletas\" (a página também mostra uma tabela intitulada \"Calendário 2020\").",
+        `${COLETA_LIXO}lixo-toxico`,
+      ),
+      openFixed("Abrir a página \"Lixo Eletroeletrônico\".", `${COLETA_LIXO}lixo-eletroeletronico`),
+      openFixed("Abrir a página do Câmbio Verde e o link do calendário anual.", `${SMMA}cambio-verde/277`),
+      openFixed("Abrir a página \"Sobre a Limpeza Pública\" (serviços e Ecopontos).", `${SMMA}sobre-a-limpeza-publica/276`),
+      CARTA_PAGE,
+    ],
+  },
+  varricao_rocada: {
+    title: "Varrição e roçada de ruas: o que a Prefeitura faz e o que cabe ao dono do imóvel",
+    what:
+      "A Prefeitura faz a varrição manual e mecanizada e a roçada nas ruas e avenidas do Plano de Varrição e Limpeza " +
+      "Especial do Município. Nos demais logradouros, pelo art. 90 da Lei Municipal 11.095/2004, que a página da " +
+      "Secretaria Municipal do Meio Ambiente cita, o proprietário do imóvel mantém o passeio limpo, roçado e capinado, " +
+      "sem mandar os resíduos para sarjeta, leito de rua, boca de lobo ou terreno baldio.",
+    carta: [["limpeza", "publica", "varricao"], ["limpeza", "publica", "rocada"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Limpeza Pública - outros Serviços\" and the Central 156 category page \"Coleta\"",
+    ),
+    note:
+      "Guide note (varricao_rocada): the page lists neither the streets of the Plano nor a request type for varrição or " +
+      "roçada; never say whether a street is in the Plano. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão que a página não lista as ruas do Plano; para outras informações, ela indica a Central 156 " +
+          "(telefone 156). Resto de grama e de poda do lado de fora do imóvel, até 10 carrinhos de mão, é pedido à " +
+          "Central 156, categoria \"Coleta\", tipo \"Vegetais\" (guia city_service_guide com service \"156\" e topic \"coleta\").",
+      },
+      openFixed("Abrir a página \"Outros Serviços\" da Limpeza Pública (varrição, roçada, calçadões, feiras, rios).", `${SMMA}limpeza-publica-outros-servicos/280`),
+      OPEN_156,
+      CARTA_PAGE,
+    ],
+  },
+  hortos_mudas: {
+    title: "Mudas de árvores, plantio comunitário (Meio Milhão de Árvores) e visitas aos Hortos Municipais",
+    what:
+      "O Horto Municipal da Barreirinha produz as mudas plantadas em áreas públicas e no plantio comunitário, que a " +
+      "população faz dentro das próprias propriedades no projeto Meio Milhão de Árvores para Curitiba (500 mil mudas " +
+      "até 2028). Segundo a página dos Hortos Municipais, os hortos não vendem mudas ao público em geral; o da " +
+      "Barreirinha doa árvores aos participantes do programa pelas Administrações Regionais, que têm calendário mensal " +
+      "e regular das doações. O Horto do Guabirotuba produz flores só para os espaços municipais. Visitas técnicas e escolares aos dois " +
+      "hortos são agendadas mediante contato prévio.",
+    carta: [["plantios", "comunitarios"], ["meio", "milhao", "arvores"], ["horto", "guabirotuba"]],
+    fromDocument: meioAmbiente("the Secretaria Municipal do Meio Ambiente page \"Hortos Municipais de Curitiba\""),
+    note:
+      "Guide note (hortos_mudas): the page gives no sign-up step and not the Regionais' calendar; the seedling " +
+      "parameters PDF it links was not read. The Carta title \"Horto Municipal do Guabirotuba - Educação Ambiental\" " +
+      "names a school programme; the page gives only the booking of technical and school visits. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          "Dizer ao cidadão, pela página: pedidos de plantio vão à Central 156 (árvore na rua: guia city_service_guide " +
+          "com service \"arvore_rua\"); a doação aos participantes do programa é pelas Administrações Regionais, cujo " +
+          "calendário a página não traz. Os hortos não abrem para visita livre; visitas técnicas e escolares são " +
+          "agendadas mediante contato prévio. Horto da Barreirinha: Rua Anita Garibaldi, 5550, (41) 3585-3171, " +
+          "hortobarreirinha@curitiba.pr.gov.br. Horto do Guabirotuba: Av. Salgado Filho, 1050, (41) 3221-2016, " +
+          `atendimentohorto@curitiba.pr.gov.br. ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página dos Hortos Municipais de Curitiba.", `${SMMA}hortos-municipais-de-curitiba/1246`),
+      CARTA_PAGE,
+    ],
+  },
+  bloqueio_hidrossanitario: procec({
+    id: "bloqueio_hidrossanitario",
+    title: "Bloqueio 119 ou alerta 345 hidrossanitário no imóvel: retirada e sistema alternativo de esgoto (PROCEC)",
+    what:
+      "O bloqueio 119 e o alerta 345 hidrossanitários marcam lotes com irregularidade, ou sem informação, nas " +
+      "instalações hidrossanitárias, para o proprietário corrigir. Segundo os assuntos do PROCEC: com rede pública " +
+      "coletora de esgoto, a retirada exige o certificado ou laudo de regularidade da ligação, da SANEPAR (pedido pelo " +
+      "0800 200 0115); lote vago, em demolição ou em construção, que não gera esgoto, prova isso com fotos; sem rede, a " +
+      "retirada depende de comprovar um sistema alternativo de tratamento de esgoto. Um pedido por matrícula de água.",
+    carta: [["bloqueio", "hidrossanitario"], ["sistema", "alternativo", "esgoto"]],
+    subjects: [
+      [6998, "Alerta / bloqueio hidrossanitário - com rede", "Com rede de esgoto"],
+      [7027, "Alerta / bloqueio hidrossanitário - sem gerador esgoto", "Lote que não gera esgoto"],
+      [6999, "Cadastro de sistema alternativo de esgoto", "Sem rede de esgoto"],
+    ],
+    documents:
+      "documento de identificação com foto, frente e verso, do proprietário e do interessado (empresa: inscrição CNPJ) e a " +
+      "capa do talão do IPTU; com rede e sem rede, certificado ou laudo da SANEPAR de até dois anos; lote que não gera " +
+      "esgoto, ao menos 3 fotos datadas cobrindo o terreno, uma da fachada; sem rede, também fatura de água de até 3 " +
+      "meses, carta de viabilidade da SANEPAR, projeto do sistema, croqui, fotos datadas e memorial descritivo com ART e " +
+      "o comprovante de recolhimento; sem alguma informação técnica, justificar no campo \"Outros documentos " +
+      "complementares\" da aba \"Anexe os Documentos\".",
+    contact: ["desbloqueio.marhs@curitiba.pr.gov.br", true],
+  }),
+  notificacao_hidrossanitaria: procec({
+    id: "notificacao_hidrossanitaria",
+    title: "Notificação hidrossanitária da Prefeitura: atender no prazo ou pedir prorrogação (PROCEC)",
+    what:
+      "Quem recebeu Notificação Hidrossanitária da Prefeitura (não a da SANEPAR) entrega no PROCEC, dentro do prazo, a " +
+      "prova da regularização; se o prazo não basta, pede prorrogação com justificativa plausível. Segundo os assuntos do " +
+      "PROCEC, novos pedidos de prorrogação são analisados com mais rigor e podem ser negados sem fato novo, e a " +
+      "irregularidade pode levar a advertência, multa, embargo e outras sanções.",
+    carta: [["notificacao", "hidrossanitaria"]],
+    subjects: [
+      [7530, "Atendimento de prazo de notificação hidrossanitária - MARHS", "Atender a notificação"],
+      [7078, "Prorrogação de prazo. Notificação hidrossanitária", "Pedir mais prazo"],
+    ],
+    documents:
+      "com rede de esgoto, o Certificado de Regularidade das Instalações Hidrossanitárias, emitido pela SANEPAR após " +
+      "vistoria técnica (agendada pelo 0800-200-0115); sem rede, os documentos que a notificação pede sobre o sistema " +
+      "alternativo de tratamento de esgoto. Na prorrogação, a justificativa; os documentos estão na aba \"Anexe os " +
+      "Documentos\".",
+  }),
+  recurso_hidrossanitario: procec({
+    id: "recurso_hidrossanitario",
+    title: "Multa (auto de infração) hidrossanitária: recurso em 1ª e 2ª instância (PROCEC)",
+    what:
+      "Quem considera infundado ou desmedido o Auto de Infração Ambiental hidrossanitário recebido recorre no PROCEC em " +
+      "1ª instância; quem discorda da decisão e tem fatos novos, em 2ª instância. O prazo é o que está em destaque no " +
+      "auto; fora dele, o recurso é intempestivo. Segundo os assuntos, o Certificado de Regularidade das Instalações " +
+      "Hidrossanitárias é peça fundamental da defesa e pode reduzir bastante a multa. O CuritibAI não diz se o recurso " +
+      "será aceito.",
+    carta: [["infracao", "hidrossanitario"]],
+    subjects: [
+      [7080, "Recurso 1ª instância. Auto de infração ambiental hidrossanitário", "1º recurso"],
+      [7546, "Recurso 2ª instância - auto de infração ambiental hidrossanitário", "2º recurso"],
+    ],
+    documents: "ela manda ver a aba \"Anexe os Documentos\" do PROCEC.",
+    noDocuments: true,
+  }),
+  recurso_malp: procec({
+    id: "recurso_malp",
+    title: "Auto de infração ambiental de limpeza pública (MALP): defesa prévia e recurso (PROCEC)",
+    what:
+      "Quem discorda de Auto de Infração Ambiental do assunto MALP (tema \"Limpeza Pública\" no PROCEC) apresenta a " +
+      "defesa prévia (recurso em 1ª instância) no prazo indicado no auto; quem discorda do parecer da defesa prévia e " +
+      "tem fato novo apresenta o recurso em 2ª instância (assunto \"CMMA (MALP)\"), no prazo contado da ciência do " +
+      "parecer. O CuritibAI não diz se o recurso será aceito.",
+    carta: [["malp"]],
+    subjects: [
+      [7209, "Recurso 1ª instância de auto de infração ambiental - MALP", "Defesa prévia"],
+      [7210, "Recurso 2ª instância - auto de infração ambiental - CMMA (MALP)", "2º recurso", "byName"],
+    ],
+    documents:
+      "a defesa ou o recurso com a justificativa e o fato novo, se houver; cópia digitalizada do auto; documento de " +
+      "identificação com foto, frente e verso, do autuado (empresa: inscrição CNPJ, contrato social atualizado e " +
+      "documento do representante legal); por terceiros, procuração e documento do procurador; no 2º recurso, o número " +
+      "do protocolo do 1º.",
+  }),
 };

@@ -3,7 +3,11 @@
 Status: Accepted (2026-12-09, approved by Enzo: the proposal, then this text). Amends
 [0006](0006-spec-holds-the-current-version.md). Amended 2026-12-10 (owner chose option A, guard 2, in chat; this text not reviewed
 by Enzo): a release PR that `scripts/pr-size.mjs` verifies byte for byte against `scripts/release.mjs` output is exempt
-from the 400-line limit.
+from the 400-line limit. Amended again 2026-12-10 (this text not reviewed by Enzo): a release's approval is the review of
+its release PR, not a line in `SPEC.md`. `scripts/release.mjs` copies each fragment's `## Check` into `SPEC.md`, so an
+`Approved:` line appears there only when a fragment carried one; it writes none of its own, because a script cannot
+truthfully record an approval that comes after it runs. A `SPEC.md` without an `Approved:` line is expected, and ADR
+0006's "the `Approved:` line" reads as "any `Approved:` line its fragments carry".
 
 ## Context
 

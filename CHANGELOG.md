@@ -2,6 +2,89 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.130.0 - 2026-12-10
+
+Release of 7 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### Weekly source watch opens one issue when a live source fails
+
+A new weekly workflow, `.github/workflows/source-watch.yml` (Wednesday 14:29 UTC and by hand), starts the built server
+with no data folder and makes one call per tool backed by a live source (`scripts/watch-sources.mjs`). Each call goes
+through the tool's own parser and output schema, `ALLOWED_HOSTS` and the per-host gate. An error, an output-schema
+rejection, a stale published copy or an empty answer opens one issue titled "Source watch: a live source failed its
+weekly check", naming the tool, host and error, or comments on it while it is open. When all pass it does nothing.
+`school_ideb` is skipped (its first call starts a 190 MB INEP download), as are tools that read only local or bundled
+data. The npm package does not change.
+
+### Three Assistência Social guides, file-only: Gás do Povo, Tarifa Social de Energia, IR donations to the municipal funds
+
+`city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for the Carta services titled Gás do Povo, Tarifa Social de Energia Elétrica and Doação IR
+Devido (two titles), as listed by the closed pull request 175 and not checked again against a Carta copy: they replace the
+generated guide there while the pinned file is readable. Written from official pages read again on 2026-12-10. Publishes
+nothing.
+
+- `gas_do_povo`: the MDS page on gov.br; never says a family qualifies, sends to the `cadunico` guide first.
+- `tarifa_social`: the ANEEL page on gov.br; the discount is automatic, the guide gives no discount amount.
+- `doacao_fundos` (both "Doação IR Devido" services): the SMDH donations page; links the page, not the donation forms.
+
+### Six Alvarás e Licenças guides, file-only: Distrito de Mídia, publicity, laudos, partners, front setback, sidewalk protector
+
+`city_service_guide` gets six hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for the Carta services of Alvarás e Licenças that the closed pull request 176 listed (not
+checked again against a Carta copy): they replace the generated guide there while the pinned file is readable. Written
+from official pages read again on 2026-12-10. Publishes nothing.
+
+- `distrito_midia`, `laudos_alvara`, `quadro_socios`, `recuo_frontal`, `protetor_passeio`: the public detail of their PROCEC subjects, through the same steps as the first batch; `recuo_frontal` and `protetor_passeio` are matched by name and say so.
+- `alvara_publicidade`: the home page of the SMU's Portal do Requerente, with the letreiro exemption it states (Portaria 01/2026) and its exceptions.
+- Not ported: the temporary events guide (`eventos`), whose Carta mapping pull request 176 left to the operator and could not be checked here.
+
+### Seven Alimentação guides, file-only: Restaurante Popular, Armazém and Sacolão da Família, Mesa Solidária, Banco de Alimentos, markets, Fazenda Urbana
+
+`city_service_guide` gets seven hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for the 16 Carta services of Alimentação listed by the closed pull request 177 (not checked
+again against a Carta copy): they replace the generated guide there while the pinned file is readable. Written from
+official pages read again on 2026-12-10. Publishes nothing.
+
+- `restaurante_popular`, `sacolao_familia`, `mercado_municipal`, `fazenda_urbana`: Locais portal pages (addresses,
+  hours, contacts); no meal or per-kilo price, which no page read gives.
+- `armazem_familia`: Locais pages, the SMSAN price table and the 156 category; no income rule or document list.
+- `mesa_solidaria`, `banco_alimentos`: the Banco de Alimentos site and FAQ; no unit address is written.
+
+### Three Saúde guides, file-only: specialist visits and exams, dengue notices, SUS medicines
+
+`city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for six Saúde services of the Carta that had only the generated guide, ported from the
+closed pull request 178 and written again from official pages read on 2026-12-10. Public service navigation, never
+medical advice; nothing is sent to the Prefeitura.
+
+- `especialidades`: the Saúde Já FAQ (the unit refers; confirm or cancel in the app; no date promised).
+- `dengue`: the SMS Dengue page and the Central 156 flow, where the citizen writes the request and the assistant never
+  sees the text.
+- `medicamentos` (not for "controlados"): the Farmácia Curitibana list and the SMS procedure for supplying medicines;
+  the assistant never asks which medicine or disease.
+
+### A plain npx install never answers a bare "no data"
+
+The eight tools that need a file a plain `npx` install does not have now start their missing-data error with the
+official place to get the answer: the five bus tools (`bus_lines_search`, `bus_line_stops`, `bus_departures`,
+`next_buses_near`, `bus_route_between`; also `bus_stops_near` with `line_code`) with `city_service_guide` `itibus` and
+the URBS site or the 156; `city_services_search` and `city_points_search` with the Carta de Serviços page and the
+Central 156 (site and phone 156), and for a health category or none, `city_points_search` also ends with 192 (SAMU) and 193 (Bombeiros); `grocery_prices` with the Clique Economia dataset page. `grocery_prices` with no
+`CURITIBAI_DATA_DIR` now explains itself instead of a bare `data_dir_not_set`. Error codes are unchanged.
+
+The 1.0 scoreboard counts a row as data (✓) only when its tools work on a plain `npx` install with no extra data file
+(the owner's rule of 2026-12-10): the Consultas, Transport information and Education information rows become `partial`, and the count goes
+from 17 of 17 gated rows covered to 14 of 17 ([docs/roadmap-1.0.md](docs/roadmap-1.0.md)).
+
+### Offline answers keep the official channel and the emergency numbers
+
+With the guides file unavailable and no local Carta copy, `city_service_guide` for a guide kept in
+`guides/guides.json` (such as `agenda_online`) now answers `source_unavailable` with the Central 156 (phone 156 and
+its site) and the Prefeitura's service list, instead of `invalid_argument` pointing to `city_services_search`, which
+needs the same copy. `useful_phones` now starts every error of a missing, refused, limited or invalid phones copy with SAMU
+192, Bombeiros 193, Polícia Militar 190, CVV 188 and Defesa Civil 199.
+
 ## 0.129.0 - 2026-12-10
 
 Release of 4 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).

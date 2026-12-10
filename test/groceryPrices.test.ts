@@ -102,11 +102,11 @@ describe("grocery_prices", () => {
       vi.stubEnv(DATA_DIR_ENV, join(root, sub));
       const e = errorOf(await call({ query: "arroz" })) as { error: string; message: string };
       expect(e.error, sub).toBe("file_not_found");
-      expect(e.message, sub).toMatch(/245ef1b9-f82a-42ed-a711-1dec4ccd4be1.*docs\/local-data\.md/);
+      expect(e.message, sub).toMatch(/^Official source: .*Clique Economia.*245ef1b9-f82a-42ed-a711-1dec4ccd4be1.*docs\/local-data\.md/);
     }
     vi.stubEnv(DATA_DIR_ENV, join(root, "wrong"));
     expect(errorOf(await call({ query: "arroz" }))).toMatchObject({ error: "invalid_data", message: expect.stringMatching(/preco_regular/) });
     vi.stubEnv(DATA_DIR_ENV, "");
-    expect(errorOf(await call({ query: "arroz" }))).toMatchObject({ error: "data_dir_not_set" });
+    expect(errorOf(await call({ query: "arroz" }))).toMatchObject({ error: "data_dir_not_set", message: expect.stringMatching(/^Official source: /) });
   });
 });

@@ -115,6 +115,23 @@ describe("file selection", () => {
     expect(err.message).toContain("xz -d");
   });
 
+  it("on a plain install (no CURITIBAI_DATA_DIR) the 5 bus tools start with the ItiBus guide and URBS", async () => {
+    const at = { lat: -25.4284, lon: -49.2733 };
+    const cases: [string, Record<string, unknown>][] = [
+      ["bus_lines_search", {}],
+      ["bus_line_stops", { line_code: "901" }],
+      ["bus_departures", { line_code: "901" }],
+      ["next_buses_near", { near: at }],
+      ["bus_route_between", { from: at, to: { lat: -25.44, lon: -49.28 } }],
+    ];
+    for (const [name, args] of cases) {
+      const err = errorOf(await call(name, args, "")) as { error: string; message: string };
+      expect(err.error, name).toBe("data_not_available");
+      expect(err.message, name).toMatch(/^Official source: city_service_guide with service "itibus" .*https:\/\/www\.urbs\.curitiba\.pr\.gov\.br\//);
+      expect(err.message, name).toContain("docs/local-data.md");
+    }
+  });
+
   it("a tool needs only its own file", async () => {
     dataDir("2026_11_20", ["tabelaLinha"]);
     expect((await departures({ line_code: "901" })).data.total).toBeGreaterThan(0);

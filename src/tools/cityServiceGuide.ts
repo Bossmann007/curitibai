@@ -11,6 +11,7 @@ import {
   InvalidCatalogError,
   loadCatalog,
   OBITUARY_HOST,
+  OPEN_156_URL,
   queryWords,
   type Catalog,
 } from "./cityServicesSearch.js";
@@ -177,7 +178,6 @@ export const GUIDES_EMPREGA_FREQUENCIA_CHECKED_AT = "2026-12-09";
 export const EMPREGA_CURITIBA_URL = "https://emprega.curitiba.pr.gov.br/";
 export const EDUCACAO_URL = "https://educacao.curitiba.pr.gov.br/";
 
-const OPEN_156_URL = "https://156.curitiba.pr.gov.br/";
 const OPEN_156: StepDef = {
   action: "Abrir o site oficial da Central 156.",
   consent: "Abrir 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",

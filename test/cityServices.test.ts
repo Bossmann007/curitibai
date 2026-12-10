@@ -220,6 +220,31 @@ describe("city_services_search over MCP", () => {
     });
   });
 
+  it("on a plain install city_services_search and city_points_search start with the Carta page and the 156", async () => {
+    for (const name of ["city_services_search", "city_points_search"]) {
+      vi.stubEnv(DATA_DIR_ENV, "");
+      const err = errorOf(await (await connectClient()).callTool({ name, arguments: {} })) as { error: string; message: string };
+      expect(err.error, name).toBe("data_not_available");
+      expect(err.message, name).toMatch(
+        /^Official source: the Carta de Serviços, https:\/\/www\.curitiba\.pr\.gov\.br\/servicos\/, or the Central 156, https:\/\/156\.curitiba\.pr\.gov\.br\/ or phone 156\./,
+      );
+    }
+  });
+
+  it("bad input and a refused file get no official-source lead", async () => {
+    const bad = errorOf(await call({ query: "!!" }, "")) as { error: string; message: string };
+    expect(bad).toMatchObject({ error: "invalid_argument" });
+    expect(bad.message).not.toContain("Official source");
+    const outside = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-out-")));
+    try {
+      writeFileSync(join(outside, CATALOG_FILE), JSON.stringify(RAW));
+      symlinkSync(join(outside, CATALOG_FILE), join(tmp, CATALOG_FILE));
+      expect(errorOf(await call({}, tmp))).toEqual({ error: "file_not_allowed" });
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
   it("file_not_allowed when the file is a symlink to outside the folder", async () => {
     const outside = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-out-")));
     try {

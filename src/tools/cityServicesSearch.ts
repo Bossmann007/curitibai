@@ -3,13 +3,15 @@ import { closeFile, FileTooLargeError, LocalFileError, openDataFile, readAllCapp
 import { dateInCuritiba } from "../sources/detran.js";
 import { MASK, maskObject } from "../mask.js";
 import { fold } from "../text.js";
-import { fail, Int, IsoDate, ok, type ToolDef } from "./common.js";
+import { fail, Int, IsoDate, officialFirst, ok, type ToolDef } from "./common.js";
 
 /** The catalog file the user keeps in CURITIBAI_DATA_DIR. This project does not ship or fetch it. */
 export const CATALOG_FILE = "carta-servicos.json";
 /** A full catalog is about 0.3 MB; anything over this is refused rather than parsed. */
 export const CATALOG_MAX_BYTES = 4 * 1024 * 1024;
 export const CITY_SERVICES_SOURCE_URL = "https://www.curitiba.pr.gov.br/servicos/";
+export const OPEN_156_URL = "https://156.curitiba.pr.gov.br/";
+export const CARTA_156_OFFICIAL = `the Carta de Serviços, ${CITY_SERVICES_SOURCE_URL}, or the Central 156, ${OPEN_156_URL} or phone 156`;
 /** Past this many days since the file's capture date (Curitiba time) the note says the catalog may be outdated. */
 export const CITY_SERVICES_MAX_AGE_DAYS = 180;
 /** Host of the city's obituary system (lists of deceased people): its links are never returned. */
@@ -285,9 +287,11 @@ export function cityServicesSearchResult(catalog: Catalog, args: CityServicesSea
   };
 }
 
-const NOT_AVAILABLE =
+const NOT_AVAILABLE = officialFirst(
+  CARTA_156_OFFICIAL,
   `The catalog is not shipped with this server. Put ${CATALOG_FILE} in the folder set by CURITIBAI_DATA_DIR ` +
-  "(see docs/local-data.md).";
+    "(see docs/local-data.md).",
+);
 
 export const cityServicesSearch: ToolDef<typeof cityServicesSearchInput, typeof cityServicesSearchOutput> = {
   name: "city_services_search",
