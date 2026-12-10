@@ -26,6 +26,7 @@ export const GUIDE_TERMS = {
   156: [["156"]],
   saude_ja: [["saude", "ja"]],
   iptu: [["iptu"]],
+  iss: [["iss", "dam"]],
   cartao_transporte: [["cartao", "transporte"]],
   agenda_online: [["agendamento"]],
   creche: [["creche"], ["cadastramento", "escolar"]],
