@@ -13,8 +13,8 @@ citizen acts and pays (ADR 0010); no network call is added. 31 tools. Publishes 
   DAM, with the rule to pay only one issued there, never one received by message; its own pay step, which says the citizen
   pays at the bank or in the bank app and by PIX only if the DAM brings it (the shared `PAY` step is not used, because it
   names PIX as a channel). Carta words `["iss", "dam"]`, narrow so the other ISS titles do not route here. Tool description
-  unchanged; `test/fixtures/tool-contracts.json` regenerated (the `service` enum). tools/list: 39,270 of 50,000 bytes (name,
-  description, inputSchema) and 129,833 of 160,000 (whole list), from the smoke test.
+  unchanged; `test/fixtures/tool-contracts.json` regenerated (the `service` enum). tools/list: 39,310 of 50,000 bytes (name,
+  description, inputSchema) and 129,953 of 160,000 (whole list), from the smoke test.
 - **PIX is not confirmed by any official page read.** The Prefeitura's PDFs and the ISS Curitiba page have no mention of
   PIX; the only one found is the Curitiba App's store release note of 2024 (not linked, not checked in the app). The guide
   says the citizen pays by PIX if the DAM or the app offers it, else at the bank, and its `note` says so. The service pages on
@@ -22,7 +22,7 @@ citizen acts and pays (ADR 0010); no network call is added. 31 tools. Publishes 
   (`docs/sources.md`).
 - `scripts/coverage-report.mjs`: only `GUIDE_TERMS` changed (`iss`); 17 gated rows, 17 covered, as before. `docs/tools.md`
   and README rows; `docs/sources.md` lists what was read and what was not.
-- Citizen eval: q180 and q181 answer with the guide; the bank answers 161 of 163 questions, the 2 gaps are other cities.
+- Citizen eval: q180 and q181 answer with the guide; the bank answers 167 of 169 questions, the 2 gaps are other cities.
 - Tests (written first, 11 failing before the code): the two links and their consent, the provider's own login and DAM
   fields typed only on the site, the own pay step with PIX only if the DAM brings it, no PIX promise and no dates or
   percentages, the "pay only a DAM issued there" rule, `open_step` accept and decline, a bad-input case (a step with no
@@ -54,7 +54,7 @@ emission (national portal), a PIX code or a link to the Curitiba App store page,
 
 ## Check
 
-- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke: 39,270 of 50,000 and 129,833 of 160,000).
+- `scripts/verify` exit 0, with the tools/list byte ceilings still passing (smoke: 39,310 of 50,000 and 129,953 of 160,000).
 - `node scripts/release.mjs --check` accepts this fragment.
 - The new tests were run before the code and 11 of them failed; all pass after it.
 - `node scripts/coverage-report.mjs --tools docs/tools.md` still prints 17 gated rows, 17 covered.
