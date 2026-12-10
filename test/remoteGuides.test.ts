@@ -6,7 +6,8 @@ import { clearPublishedState, REMOTE_DATA_ENV } from "../src/sources/publishedDa
 import { buildCatalog } from "../src/tools/cityServicesSearch.js";
 import { allowedUrl, cartaGuideResult, cityServiceGuideResult, FIRST_STEP, GUIDE_IDS, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
 import * as remote from "../src/tools/remoteGuides.js";
-import { stubFetch } from "./helpers.js";
+import { DATA_DIR_ENV } from "../src/localfs.js";
+import { connectClient, errorOf, stubFetch } from "./helpers.js";
 
 const clone = (g: object): GuideDef => JSON.parse(JSON.stringify(g)) as GuideDef;
 const demo = (): GuideDef => ({ ...clone(GUIDES.cadunico), title: "Guia remoto sintético", carta: [["remoto", "sintetico"]] });
@@ -141,5 +142,23 @@ describe(`city_service_guide with ${REMOTE_DATA_ENV} off`, () => {
     }
     const risk = await cityServiceGuideResult("mulher_violencia", undefined, null, undefined);
     expect(risk.ok && risk.payload.data.steps?.length).toBe(GUIDES.mulher_violencia.steps.length);
+  });
+});
+
+describe(`city_service_guide tool with ${REMOTE_DATA_ENV} off and no data folder`, () => {
+  beforeEach(() => void (vi.stubEnv(REMOTE_DATA_ENV, "0"), vi.stubEnv(DATA_DIR_ENV, undefined)));
+  const call = async (args: Record<string, unknown>) =>
+    errorOf(await (await connectClient()).callTool({ name: "city_service_guide", arguments: args })) as { error: string; message: string };
+
+  it("a guide only in the file gives source_unavailable with the 156 phone and official links, never a dead end", async () => {
+    for (const args of [{ service: "agenda_online" }, { service: "agenda_online", open_step: 2 }]) {
+      const err = await call(args);
+      expect(err.error).toBe("source_unavailable");
+      expect(err.message).toMatch(/telefone 156 \(24 horas/);
+      expect(err.message).not.toMatch(/city_services_search/);
+      const urls = err.message.match(/https:\/\/\S+?(?=[\s,;)]|\.?$|\. )/g) ?? [];
+      expect(urls.length).toBeGreaterThan(0);
+      for (const u of urls) expect(allowedUrl(u)).toBe(u);
+    }
   });
 });

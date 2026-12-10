@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePhonesPage } from "../scripts/fetch-events.mjs";
 import { DATA_DIR_ENV } from "../src/localfs.js";
-import { REMOTE_DATA_ENV } from "../src/sources/publishedData.js";
+import { clearPublishedState, REMOTE_DATA_ENV } from "../src/sources/publishedData.js";
 import { buildPhones, PHONES_SOURCE_URL, usefulPhonesOutput, usefulPhonesResult } from "../src/tools/usefulPhones.js";
 import { connectClient, errorOf, fixture } from "./helpers.js";
 
@@ -143,5 +143,25 @@ describe("useful_phones tool", () => {
     }
     expect(errorOf(await call({ query: "--" }))).toMatchObject({ error: "invalid_argument" });
     expect((await call({ query: "x".repeat(100), limit: 50 })).isError).toBeFalsy();
+  });
+});
+
+describe("useful_phones with no phones file and no published copy", () => {
+  const LEAD = /^Emergency: SAMU 192, Bombeiros 193, Polícia Militar 190, CVV 188, Defesa Civil 199\./;
+  beforeEach(() => void (clearPublishedState(), vi.stubEnv(DATA_DIR_ENV, undefined)));
+  afterEach(() => void (vi.unstubAllEnvs(), vi.unstubAllGlobals()));
+  const samu = async () => errorOf(await (await connectClient()).callTool({ name: "useful_phones", arguments: { query: "samu" } })) as { error: string; message: string };
+
+  it("remote reading off: the emergency numbers come first", async () => {
+    vi.stubEnv(REMOTE_DATA_ENV, "0");
+    expect(await samu()).toMatchObject({ error: "data_not_available", message: expect.stringMatching(LEAD) });
+  });
+
+  it("not published yet (HTTP 404) or GitHub down: the emergency numbers come first", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 404 })));
+    expect(await samu()).toMatchObject({ error: "data_not_available", message: expect.stringMatching(LEAD) });
+    clearPublishedState();
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("fetch failed"))));
+    expect(await samu()).toMatchObject({ error: "source_unavailable", message: expect.stringMatching(LEAD) });
   });
 });
