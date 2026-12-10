@@ -1,0 +1,33 @@
+# 0017. Clique Economia prices: a tool that returns rows from a known local file
+
+Status: Accepted (Enzo approved the Clique Economia SPEC on 2026-12-08). Issue #128, backlog item 3.
+
+## Context
+
+Issue #128 ranks Clique Economia (SMSAN grocery prices, CC BY 4.0, a daily CSV of about 750 items in medium and large
+markets) third. Its files are on `mid-dadosabertos.curitiba.pr.gov.br`, which robots.txt disallows
+([ADR 0004](0004-user-downloads-for-blocked-hosts.md)). `local_csv_summary` cannot answer "where is it cheapest": it
+never returns rows, refuses address columns by name and refuses a filter with `group_by`, by design for files that may
+hold personal data ([ADR 0008](0008-local-csv-summary-small-counts.md)); a row-returning mode would break that contract.
+
+## Decision
+
+A new tool, `grocery_prices`, reads the daily files the user saves, names unchanged, in
+`CURITIBAI_DATA_DIR/clique_economia/`: the newest file's date and the files of the `days` before it (default 7, at most
+14 files, 8 MB each), keeping the newest survey per chain, store address and product. It returns offers with chain,
+store address and survey date, ranked by the lowest published price (regular, promotion or loyalty; wholesale only when
+it is the only one). A price of 0 or empty is "not offered". It takes no location: `address` is a word filter, there is
+no distance ranking, and it makes no request.
+
+Returning store addresses is allowed here because the dataset is known (its 12 columns are required by name) and the
+column is a business address; the name-based refusal in `local_csv_summary` stays for unknown CSVs. Free text still
+passes the contact-data mask. This is a new tool under [ADR 0005](0005-extend-a-tool-before-adding-one.md) because
+source, guards and answer shape differ.
+
+Where it is written: `src/sources/cliqueEconomia.ts`, `src/tools/groceryPrices.ts`, `scripts/check-no-catalog`.
+
+## Consequences
+
+- Prices are as fresh as the user's last download; the answer gives each offer's survey date and says so.
+- Not verified with the publisher: `0.00` as "not offered", the real separator and encoding, one `id_produto` per product.
+- Distance ranking (a geocoder) and automated download (including the portal's RSYNC route) are separate decisions.
