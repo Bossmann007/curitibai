@@ -484,11 +484,7 @@ export const GUIDES = {
     carta: [["saude", "ja"]],
     steps: [
       FIRST_STEP,
-      {
-        action: "Abrir o site oficial do Saúde Já.",
-        consent: "Abrir saudeja.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
-        link: { fixed: "https://saudeja.curitiba.pr.gov.br/" },
-      },
+      OPEN_SAUDE_JA,
       LOGIN_ECIDADAO,
       CHOOSE_TIME,
       {
