@@ -9,6 +9,8 @@ export const CACHE_TTL_MS = 10 * 60 * 1000;
 export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
 export const MAX_REDIRECTS = 3;
 /**
+ * The weather_forecast MCP Apps card (src/tools/weatherForecastCard.ts) is a third output channel with no network;
+ * any future `_meta.ui.csp` domain must be an exact member of this list (no wildcard, no CDN), with an ADR.
  * The only hosts the server contacts (exact match, redirects included). The first five robots.txt return 404 (no
  * restriction); imunizaja.curitiba.pr.gov.br's robots.txt does not disallow /locaisvacinacao/; geocuritiba.ippuc.org.br's robots.txt
  * returns 404 (checked 2026-11-21); telemetriaws1.ana.gov.br's robots.txt returns 404 (checked 2026-11-22);
