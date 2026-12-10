@@ -66,7 +66,7 @@ const LOGIN_ECIDADAO = {
   action: "Entrar no site com a conta e-Cidadão, se o site pedir.",
   consent:
     "O cidadão entra com a conta e-Cidadão: ele mesmo digita CPF e senha no site oficial. O assistente não digita a senha.",
-  types: ["CPF (ou cartão SUS no Saúde Já)", "senha do e-Cidadão"],
+  types: ["CPF", "senha do e-Cidadão"],
 };
 
 const WRITE_156_OWN = {
@@ -1236,7 +1236,7 @@ export default {
     what:
       "A farmácia da Unidade de Saúde fornece os medicamentos da lista da Farmácia Curitibana com receita de um serviço de " +
       "saúde do SUS Curitiba, segundo o procedimento da SMS para o fornecimento de medicamentos (2026). Não é orientação " +
-      "médica: dose e uso, com quem receitou ou com o farmacêutico.",
+      "médica.",
     carta: [["medicamentos"]],
     notFor: ["controlados"],
     fromDocument: saude("the Farmácia Curitibana page and the SMS procedure POP.DAPS.CAF.001 (issued 2026-03-18)"),
