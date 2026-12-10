@@ -1,11 +1,11 @@
-# Hand-written guides read at run time: the tool reads the pinned file; first four guides moved (step 2, part 1)
+# Hand-written guides read at run time: the tool reads the pinned file; first three guides moved (step 2, part 1)
 
 ## Changelog
 
 `city_service_guide` now reads `guides/guides.json` from this version's release tag
-([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)): `agenda_online`, `creche`, `emprega_curitiba`
-and `frequencia_escolar` move there, with the same answers. With remote reading off or the file unavailable, these
-four answer with the generated guide of their one Carta service (or an error); the other guides, risk guides included,
+([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)): `agenda_online`, `creche` and `emprega_curitiba`
+move there, with the same answers. With remote reading off or the file unavailable, these
+three answer with the generated guide of their one Carta service (or an error); the other guides, risk guides included,
 stay in the package and work offline. The file is requested on every guide call (optional on the shared host gate).
 
 ## Goal

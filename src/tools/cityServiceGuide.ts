@@ -625,7 +625,59 @@ export const GUIDES = {
   agenda_online: remote("Agenda Online: agendar atendimento na Prefeitura", { carta: [["agendamento"]] }),
   creche: remote("Creche (CMEI): cadastro para vaga", { carta: [["creche"], ["cadastramento", "escolar"]], notFor: ["vale"] }),
   emprega_curitiba: remote("Emprega Curitiba: vagas de emprego e programas de qualificação (portal da Prefeitura)", { carta: [["emprega", "curitiba"]] }),
-  frequencia_escolar: remote("Frequência escolar: como o responsável ou o aluno confere as faltas", { carta: [["frequencia", "escolar"]] }),
+  frequencia_escolar: {
+    title: "Frequência escolar: como o responsável ou o aluno confere as faltas",
+    what:
+      "Como o responsável ou o aluno da rede municipal confere a frequência (as faltas) do estudante. O CuritibAI não " +
+      "tem dados de frequência nem de alunos e não acessa nenhum sistema escolar: se a consulta pedir o login do aluno " +
+      "ou do responsável (não conferido aqui), só o cidadão o digita no site ou no aplicativo oficial. Não foi achada uma página oficial da " +
+      "Prefeitura que descreva esse passo a passo: este guia leva ao portal da Educação, e a escola é o canal que " +
+      "confirma.",
+    carta: [["frequencia", "escolar"]],
+    fromWebSearchAt: GUIDES_EMPREGA_FREQUENCIA_CHECKED_AT,
+    note:
+      "Guide note (frequencia_escolar): no official Prefeitura page that explains how a parent checks attendance was " +
+      "found. The Educação portal (step 3, read 2026-12-09) has no attendance page; its student area (\"Crianças e " +
+      "estudantes\") lists none either. The rest comes from web search results, whose pages were not read: the Curitiba " +
+      "App launch coverage says the app shows school-network information including attendance (the screen, and whether " +
+      "it needs a login, are not known), and the Paraná government's online report card (Dia a Dia Educação / PIÁ, on " +
+      "www.parana.pr.gov.br, not on the link allowlist and not linked) is said to show absences and to accept " +
+      "municipal-network students, with access for the student and the legal guardian only. Not verified: that either " +
+      "channel shows the attendance of a Curitiba municipal-school student today, and what login each asks for. The " +
+      "school office is the channel that can confirm. The Prefeitura's news pages answer 403 to non-browser clients. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      {
+        action:
+          "Abrir o portal oficial da Educação. Ele não tem página de frequência: use-o para achar a escola ou o Núcleo " +
+          "Regional de Educação e os canais oficiais atuais.",
+        consent: "Abrir educacao.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
+        link: { fixed: EDUCACAO_URL },
+      },
+      {
+        action:
+          "Dizer ao cidadão onde a frequência pode aparecer, sem garantir, e que nada disto foi conferido aqui: no " +
+          "Curitiba App (notícias sobre o app, vistas só em resultado de busca, dizem que ele traz informações da rede " +
+          "municipal de ensino, entre elas a frequência) e no boletim online do Governo do Paraná (Dia a Dia Educação), " +
+          "que, segundo o portal do Estado visto só em resultado de busca, aceita alunos de redes municipais. Qual deles " +
+          "vale para a escola do aluno, a escola confirma.",
+      },
+      {
+        action:
+          "Conferir as faltas no app ou no site oficial. O CuritibAI não vê esses dados e não tem como confirmar o número.",
+        consent:
+          "O cidadão digita no app ou no site oficial o login do aluno ou do responsável e vê as faltas ali, só no " +
+          "aparelho dele. O assistente não digita login, matrícula nem CPF.",
+        types: ["login do aluno ou do responsável que o app ou o site pedir"],
+      },
+      {
+        action:
+          "Se não achar a frequência, ou se ela parecer errada: falar com a secretaria da escola do aluno (ou com o Núcleo " +
+          "Regional de Educação). Pedidos de correção são feitos com a escola; o assistente não os faz.",
+      },
+    ],
+  },
   detran: {
     title: "Detran-PR: serviços online e agendamento",
     what: "Serviços do Detran-PR. Calendário de licenciamento e unidades: detran_pr_info.",
