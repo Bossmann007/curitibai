@@ -1092,6 +1092,92 @@ describe("PROCEC guides for Alvarás e Licenças (written 2026-12-09)", () => {
   });
 });
 
+describe("Cartão Transporte guide: balance, blocking, QR", () => {
+  const URBS_PAGE = "https://www.urbs.curitiba.pr.gov.br/portal/cartao-transporte/";
+  const SBE = "https://sbe.curitiba.pr.gov.br/sbe-web/";
+  const APP_NEWS =
+    "https://www.curitiba.pr.gov.br/noticias/curitiba-app-traz-inovacoes-na-area-do-transporte-e-facilita-vida-dos-passageiros/82605";
+  function cartao(openStep?: number, elicitUrl: () => Promise<"accept" | "decline" | "cancel" | "error"> = async () => "accept") {
+    return cityServiceGuideResult("cartao_transporte", openStep, null, { elicitUrl });
+  }
+  async function guide() {
+    const res = await cartao();
+    if (!res.ok) throw new Error(res.message);
+    return cityServiceGuideOutput.parse(res.payload);
+  }
+
+  it("has a step for balance (SBE), blocking (URBS page) and QR (app news), each link on the official allowlist", async () => {
+    const o = await guide();
+    const links = allSteps(o).filter((s) => s.url !== null && s.url !== "https://www.curitiba.pr.gov.br/servicos/");
+    expect(links.map((s) => s.url)).toEqual([URBS_PAGE, SBE, APP_NEWS]);
+    for (const s of links) {
+      expect(s).toMatchObject({ needs_consent: true, link_source: "official_allowlist", citizen_types_on_site: [] });
+      expect(isAllowedUrl(s.url!)).toBe(true);
+    }
+    const text = (re: RegExp) => allSteps(o).find((s) => re.test(s.action));
+    expect(text(/^Saldo/)!.url).toBe(SBE);
+    expect(text(/^Bloqueio/)).toMatchObject({ needs_consent: true, url: null });
+    expect(text(/^QR code/)!.url).toBe(APP_NEWS);
+    expect(allSteps(o).length).toBeLessThanOrEqual(10);
+  });
+
+  it("the citizen acts: the assistant never types card data, a password, a CPF or PIX", async () => {
+    const o = await guide();
+    const block = allSteps(o).find((s) => /^Bloqueio/.test(s.action))!;
+    expect(block.consent).toMatch(/assistente não liga, não digita e não envia documento/);
+    expect(allSteps(o).find((s) => /Entrar no site oficial/.test(s.action))!.consent).toMatch(/assistente não digita a senha/);
+    expect(allSteps(o).find((s) => /^Pagar/.test(s.action))!.consent).toMatch(/nunca digita dados de cartão, senha de banco ou código PIX/);
+    expect(allSteps(o)[0]!.action).toMatch(/Não peça nesta conversa CPF, senha, cartão/);
+  });
+
+  it("promises no fee, deadline or refund and never says a QR code or digital ticket exists", async () => {
+    const o = await guide();
+    const block = allSteps(o).find((s) => /^Bloqueio/.test(s.action))!;
+    expect(block.action).toMatch(/Não prometer prazo, reembolso nem valor/);
+    expect(block.action).toMatch(/^Bloqueio de cartão perdido ou roubado \(não verificado:/);
+    expect(allSteps(o).find((s) => /^Saldo/.test(s.action))!.action).toMatch(/^Saldo \(não verificado:/);
+    const qr = allSteps(o).find((s) => /^QR code/.test(s.action))!;
+    expect(qr.action).toMatch(/Nenhuma página oficial lida confirma QR code ou bilhete digital[^.]*; não afirmar que existe/);
+    expect(o.note).toMatch(/never say the feature exists/);
+    expect(JSON.stringify(o)).not.toMatch(/48 horas|cinco tarifas|5 \(cinco\)/);
+  });
+
+  it("is honest about sources: URBS pages not read, only the SBE login page read, dated 2026-12-09 from web search", async () => {
+    const o = await guide();
+    expect(o.note).toMatch(/answer 403 to non-browser clients and were not read/);
+    expect(o.note).toMatch(/Only the SBE login page was read/);
+    expect(o.note).toMatch(/balance screen is behind that login and was not seen/);
+    expect(o.checked_at).toBe("2026-12-09");
+    expect(o.license_note).toMatch(/web search results/);
+    expect(o.license_note).toMatch(/Unofficial; not affiliated/);
+  });
+
+  it("open_step 4 (SBE) returns the link once the user accepts", async () => {
+    const res = await cartao(4);
+    if (!res.ok) throw new Error(res.message);
+    expect(cityServiceGuideOutput.parse(res.payload).data.open_step).toMatchObject({ step: 4, result: "accepted", url: SBE });
+  });
+
+  it("bad input: open_step on the blocking step (no link) or past the last step is invalid_argument and asks nothing", async () => {
+    const asked = vi.fn(async () => "accept" as const);
+    const o = await guide();
+    const blockStep = allSteps(o).findIndex((s) => /^Bloqueio/.test(s.action)) + 1;
+    expect(blockStep).toBeGreaterThan(0);
+    for (const step of [blockStep, 1, allSteps(o).length + 1, 10]) {
+      const res = await cartao(step, asked);
+      expect(res.ok).toBe(false);
+      if (!res.ok) expect(res.message).toMatch(/open_step/);
+    }
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("bad input: a topic is refused for this guide (only the 156 has topics)", async () => {
+    const client = await connectClient();
+    const res = await client.callTool({ name: "city_service_guide", arguments: { service: "cartao_transporte", topic: "coleta" } });
+    expect(errorOf(res)).toMatchObject({ error: "invalid_argument" });
+  });
+});
+
 describe("Emprega Curitiba and Frequência escolar guides", () => {
   const EMPREGA_URL = "https://emprega.curitiba.pr.gov.br/";
   const EDUCACAO_URL = "https://educacao.curitiba.pr.gov.br/";
