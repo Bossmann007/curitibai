@@ -7,11 +7,11 @@
 // cannot go unwatched. Writes a Markdown report to the file named by the first argument and exits 1 when any call failed.
 // Never reads GH_TOKEN; the workflow's next step opens or updates the issue.
 import { writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
 
 export const ISSUE_TITLE = "Source watch: a live source failed its weekly check";
 export const MESSAGE_MAX = 200;
-const CALL_TIMEOUT_MS = 90_000;
+/** 17 calls at most 40 s each stay inside the workflow's 15-minute timeout. */
+const CALL_TIMEOUT_MS = 40_000;
 
 /** One call per live tool, with arguments that always have data; `need` names a data field that must not be null. */
 export const CHECKS = Object.freeze([
@@ -143,7 +143,7 @@ async function main(out) {
   return failures.length ? 1 : 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (import.meta.main) {
   if (!process.argv[2]) {
     console.error("usage: watch-sources.mjs REPORT_FILE");
     process.exit(2);
