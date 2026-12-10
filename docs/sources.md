@@ -2721,7 +2721,6 @@ no staff names or personal phone lines are copied (only service lines and instit
   `https://www.gov.br/mulheres/pt-br/ligue180` (re-read): Disque 100 (pessoas com deficiência, pessoas idosas,
   discriminação étnica ou racial, migrants) and Ligue 180.
 
-
 <a id="meio-ambiente-guides"></a>
 
 Meio Ambiente guides (`arvore_rua`, `animais_156`, `fauna_silvestre`, `adote_praca`, `ressarcimento_arvore`,
