@@ -103,7 +103,7 @@ not even inside the visit hours they list. The browser User-Agent is never imita
 | `dadosabertos.ana.gov.br` (ANA open-data portal) | `Crawl-delay: 60` (owner's researcher, 2026-11-21) | Another host; **never contacted** |
 | `mid.curitiba.pr.gov.br` (Prefeitura file host: the CGM's "Ouvidoria da CGM – Guia de uso" PDF, since 0.43.0) | 404, IIS HTML "404 - File or directory not found." (checked 2026-11-25 21:55:04 UTC with curl, User-Agent `curitibai-mcp/0.43 (+https://github.com/Bossmann007/curitibai)`; the owner's research desk also read 404 the same day) | No robots.txt, so no restriction (RFC 9309, 2.3.1.3). **Never contacted by the server.** One PDF downloaded by hand once, 2026-11-25 21:55:08 UTC; `city_service_guide` (`ouvidoria`) links it ([how](#city_service_guide-guides-and-official-links-for-services-that-need-a-login-bundled-since-0280)). Read again on 2026-12-09: robots.txt 404 at 02:59:54 UTC, no restriction; a second PDF downloaded by hand once, 02:59:58 UTC, for `sus_medicines` ([how](#sus_medicines-farmácia-curitibana-medicine-list-bundled-since-0970)); still never contacted by the server |
 | `156.curitiba.pr.gov.br` (Central 156 site: the category pages, since 0.92.0) | 200, `text/plain`, read 2026-12-09 UTC with curl, User-Agent `curitibai-research`, and again in the same session before the second batch of pages: `User-agent: *` / `Disallow: /APP/` and nothing else | Only `/APP/` is disallowed; nothing below it was requested. 16 pages were read by hand once, 2 s apart, all 200 with no redirect (the services index, the 14 category pages and the "Abrir Pedido" page: [how](#central-156-category-pages-since-0920)). **Never contacted by the server**: the guide text is hand-written |
-| `www.curitiba.pr.gov.br` | 200 (robots.txt read on 2026-11-19): `User-agent: *`; disallows `/App`, `/bin`, `/Cache`, `/Imagem`, `/Include` and some extensions (`*.pdf`, `*.asp`, `*.jpg`, ...); `/dadosabertos/` and `/servicos/` are **not disallowed** | **The server never contacts this host**: on 2026-11-19 it was observed answering HTTP 403 to non-browser clients. `city_services_search` (v0.6) reads only a local copy of the `/servicos/` listing pages that you save yourself; no copy is in this repository |
+| `www.curitiba.pr.gov.br` | 200 (robots.txt read on 2026-11-19): `User-agent: *`; disallows `/App`, `/bin`, `/Cache`, `/Imagem`, `/Include` and some extensions (`*.pdf`, `*.asp`, `*.jpg`, ...); `/dadosabertos/` and `/servicos/` are **not disallowed** | **The server never contacts this host**: on 2026-11-19 it was observed answering HTTP 403 to non-browser clients. `city_services_search` (v0.6) reads only a local copy of the `/servicos/` listing pages that you, or an agent you run, save in an ordinary browser session ([ADR 0018](adr/0018-carta-copy-by-owner-agent.md)); no copy is in this repository |
 | `servicos.curitiba.pr.gov.br` (Carta de Serviços detail pages) | Checked 2026-11-19: `Disallow: /`; re-read 2026-11-25 21:28:40 UTC, same | **Disallowed. Never contacted by the server**; the local copy holds no detail-page content. One request by hand broke this rule by mistake on 2026-11-25 (`/vale-creche/994`, deleted unread, [details](#city_service_guide-guides-and-official-links-for-services-that-need-a-login-bundled-since-0280)). `city_services_search` returns these URLs (from the local file) only as links for people to open |
 | `www.urbs.curitiba.pr.gov.br` | 404 | Out of scope, same reason. Not contacted |
 | `www.detran.pr.gov.br` (Detran-PR) | 200 (checked 2026-11-19 with curl, User-Agent `curitibai-dev-check`): `User-agent: *`; disallows, among others, `/core/`, `/profiles/`, `/admin/`, `/search/`, four `/user/...` paths (register, password, login, logout), `/print/`, `/external-print/`, `/noticias/aen/`, `/usuario/`, `/celepar-captcha-audio/`, `/webservices/`, `/virada.html`. `/`, `/unidades`, `/Noticia/`, `/Pagina/` and `/servicos/` are **not disallowed** (no explicit Allow either) | Read by hand once for `detran_pr_info` (v0.4): the home page, `/unidades` and three `/Noticia/` pages. **The server never contacts it**: the data is bundled |
@@ -530,18 +530,21 @@ with a 4 MB cap. The file is validated with zod: `captured` must start with a da
 or file is `data_not_available`; anything malformed is `invalid_data`, with a message that names the problem, never
 the file's text.
 
-The server never contacts `www.curitiba.pr.gov.br`. `city_services_search` reads only a copy that you save yourself, by hand, in an ordinary browser session, into `CURITIBAI_DATA_DIR/carta-servicos.json`. An earlier local copy (2026-11-19/20) was deleted and is not used.
+The server never contacts `www.curitiba.pr.gov.br`. `city_services_search` reads only a copy that you save yourself, or that an agent you run saves for you, in an ordinary browser session reading only the public listing pages ([ADR 0018](adr/0018-carta-copy-by-owner-agent.md)), into `CURITIBAI_DATA_DIR/carta-servicos.json`. An earlier local copy (2026-11-19/20) was deleted and is not used.
 The copy is of the listing pages of <https://www.curitiba.pr.gov.br/servicos/>. The service pages' host
 (`servicos.curitiba.pr.gov.br`) has robots.txt `Disallow: /`. The server contacts neither host.
 
-**Rule for whoever provides `carta-servicos.json` (since v0.13.2):** the local copy must be saved by a person in an
-ordinary browser session, reading the public listing pages as any visitor does. No script, scheduler or automated
-capture of `www.curitiba.pr.gov.br` or `servicos.curitiba.pr.gov.br` is part of this project or documented here, and
+**Rule for whoever provides `carta-servicos.json` (since v0.13.2, amended on 2026-12-09 by
+[ADR 0018](adr/0018-carta-copy-by-owner-agent.md)):** the local copy must be saved by the user, or by an agent the user
+runs in an ordinary browser session, reading only the public listing pages of `www.curitiba.pr.gov.br/servicos/` as any
+visitor does, at a polite pace (about 2 s between pages). The detail pages on `servicos.curitiba.pr.gov.br` (robots.txt
+`Disallow: /`) are never opened. No script, scheduler or capture code is part of this project or documented here, and
 none may be added. `scripts/check-no-catalog` keeps any copy out of the repository.
 
 | Field | Value |
 |---|---|
 | Item shape | `{cat, title, what, url, online}`: the theme (category), the title, the listing's own "O que é?" teaser as published (the site truncates it; some are empty, and those services are found by title only), the detail-page URL and, for some, an online-service link |
+| Completeness of the 2026-12-09 copy (saved by the owner's agent, [ADR 0018](adr/0018-carta-copy-by-owner-agent.md); outside this repository) | 769 unique services in 18 categories, captured 2026-12-09 from `categoria=1` (155 listing pages, 5 per page). The site's pager implies 771 rows; the listing's paging is not deterministic, so several passes were merged, and a capture-recapture estimate gives about 770, so **1 or 2 services may be missing**. `node scripts/coverage-report.mjs --carta` on it: reachable 100%, data 44, guide 725 (716 generated), reachable without generated guides 6.9% |
 | Completeness of the earlier 2026-11-19/20 copy (deleted) | 756 unique services in 18 categories, 96 of them with an empty teaser. The site suggested about 770, so **a few services may be missing** |
 | `checked_at` | The first date in the file's `captured` (`YYYY-MM-DD`; when `captured` holds more than one date, the first), so the 180-day staleness warning, counted in America/Sao_Paulo, starts early rather than late. `license_note` repeats the date part of `captured` and never the rest of that text |
 | Terms / licence | None found. Treated under the strictest reading: values returned unchanged (except masked text, below), attributed to "Prefeitura Municipal de Curitiba — Carta de Serviços" with the link and capture date in `license_note` |
@@ -2484,6 +2487,37 @@ read and falls back to the Carta step and the Central 156. Used:
   `https://appgoblin.info/apps/br.org.curitiba.ici.appcuritiba` names the same publisher for package
   `br.org.curitiba.ici.appcuritiba`. The Lê Digital guide (step 4) asks the citizen to check the seller in the store;
   no store link is given.
+
+<a id="procec-guides-alvaras-e-licencas"></a>
+
+PROCEC guides of Alvarás e Licenças (9 guides for 12 Carta services, written 2026-12-09), asked by the
+owner for services of that category reached only by the generated guide. Source: the Prefeitura's PROCEC
+(`https://procec.curitiba.pr.gov.br/`, robots.txt 404), requested by hand on 2026-12-09 with curl, about one request a
+second, with a browser User-Agent; one GET and one POST repeated with curl's default User-Agent got the same answers.
+`/Home/Index/<code>` selects a subject; its public detail, shown before login, comes from the page's own requests
+`/Home/AssuntoPorCodigo` and `POST /Home/InformacaoAssunto`; subject lists from `POST /Home/Temas` and `/Home/Assuntos`.
+The server never contacts PROCEC. Screens after the e-Cidadão login were not seen. Each guide summarizes, in this
+project's own words, the documents and rules its subject's detail lists; fee amounts are not given.
+
+| Guide | PROCEC codes | Carta mapping |
+|---|---|---|
+| `alvara_pj`, `alvara_autonomo` | 6968, 6970 | Carta link carries the code |
+| `taxas_alvara` | 6828 (cancelamento), 6829 (restituição) | Two Carta services; links carry the codes |
+| `calcada` | 6598 (calçada), 6599 (guia rebaixada) | By name (Carta link: PROCEC home) |
+| `mesas_cadeiras` | 6664, 6674 (renovação) | By name; the Plano Massa service (7565, no detail) keeps the generated guide |
+| `remanso` | 6662 | By name |
+| `bloqueio_parcial` | 6996 | By name (no Carta online link) |
+| `guarita` | 7627, 7628 (renovação) | Renewal: link carries 7628; first licence: by name |
+| `comercio_ambulante` | 6745 | Authorization: link carries 6745; the licence service: by name |
+
+Read but deferred by the 400-line pull request limit (CONTRIBUTING.md): quadro de sócios 6888, laudos 7059,
+protetor de passeio 6666, valet 6667, tapume 6665, recuo frontal 6668, arte urbana 7497, Distrito de Mídia 7646 and 7645
+(three Carta services), and the seven street vendor changes. Not written: services on `servicodigital.curitiba.pr.gov.br`
+(robots.txt `Disallow: /`), `cadastrosincronizado` or `cnd-cidadao` (403 to non-browser clients, not worked around) and
+`alvarafuncionamento` (a script page, steps not readable); ETR legal representation and fuel station prior consultation
+(no documents in their detail); the temporary events alvará (its Carta link points to 7794, "Chamamento público - feiras
+e eventos especiais"); food truck (6600) and Plano Massa (7565), no detail returned; Alvará de Publicidade, URBS
+opinions, Certidão IAT and Equipamentos Comerciais (not read); services and section pages with no online link.
 
 Cartão Transporte guide: balance, blocking, QR code (`cartao_transporte`, written 2026-12-09; backlog item
 4 of issue 128). Every URL below was requested once with `curl` (browser User-Agent) on 2026-12-09, or found by web

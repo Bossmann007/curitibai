@@ -1013,6 +1013,85 @@ describe("ItiBus guide (since 0.120.0, ADR 0015)", () => {
   });
 });
 
+describe("PROCEC guides for Alvarás e Licenças (written 2026-12-09)", () => {
+  const CASES = [
+    ["alvara_pj", ["Pedido sintético de alvará para pessoas jurídicas"], [6968], true],
+    ["alvara_autonomo", ["Alvará Comercial sintético - Pessoa Física"], [6970], true],
+    ["taxas_alvara", ["Cancelamento sintético de taxas de expediente e localização", "Restituição sintética de taxas de expediente e localização"], [6828, 6829], false],
+    ["calcada", ["Licença sintética para calçada e meio-fio"], [6598, 6599], false],
+    ["mesas_cadeiras", ["Licença sintética para mesas e cadeiras"], [6664, 6674], false],
+    ["remanso", ["Remanso sintético de calçada"], [6662], false],
+    ["bloqueio_parcial", ["Bloqueio parcial sintético em via pública"], [6996], true],
+    ["guarita", ["Instalação sintética de guarita", "Renovação sintética de guaritas de segurança"], [7627, 7628], false],
+    ["comercio_ambulante", ["Licença sintética para comércio ambulante", "Autorização sintética para vendedor ambulante"], [6745], false],
+  ] as const;
+
+  async function guide(id: (typeof CASES)[number][0]) {
+    const res = await cityServiceGuideResult(id, undefined, null, undefined);
+    if (!res.ok) throw new Error(res.message);
+    return cityServiceGuideOutput.parse(res.payload);
+  }
+  const stepMatching = (o: Output, re: RegExp) => allSteps(o).find((s) => re.test(s.action))!;
+
+  it.each(CASES)("%s: its titles route to it, and it links its PROCEC subjects as consent steps", async (id, titles, codes) => {
+    expect(GUIDE_IDS).toContain(id);
+    for (const t of titles) expect(handWrittenFor(t), t).toBe(id);
+    const o = await guide(id);
+    const procec = allSteps(o).filter((s) => s.url_host === "procec.curitiba.pr.gov.br");
+    expect(procec.map((s) => s.url)).toEqual(codes.map((c) => `https://procec.curitiba.pr.gov.br/Home/Index/${c}`));
+    for (const s of procec) expect(s).toMatchObject({ needs_consent: true, link_source: "official_allowlist", citizen_types_on_site: [] });
+    expect(allSteps(o).length).toBeLessThanOrEqual(10);
+  });
+
+  it.each(CASES)("%s: login, filling in and sending are separate consent steps in that order; send only on confirmation", async (id) => {
+    const o = await guide(id);
+    const [login, fill, send] = [/^Entrar no PROCEC/, /^Preencher o pedido no PROCEC/, /^Enviar o pedido/].map((re) => stepMatching(o, re));
+    expect(login!.consent).toMatch(/não digita a senha/);
+    expect(fill!.consent).toMatch(/Nada é enviado nesta etapa/);
+    expect(send!.consent).toMatch(/Só se o cidadão confirmar/);
+    expect(login!.step < fill!.step && fill!.step < send!.step).toBe(true);
+  });
+
+  it.each(CASES)("%s: a payment step only where the PROCEC page names a fee, with no amount", async (id, _t, _c, fee) => {
+    const o = await guide(id);
+    const pay = allSteps(o).filter((s) => /^Pagar/.test(s.action));
+    expect(pay).toHaveLength(fee ? 1 : 0);
+    for (const s of pay) {
+      expect(s.consent).toMatch(/nunca digita dados de cartão/);
+      expect(s.consent).toMatch(/por PIX só se a guia trouxer/);
+      expect(s.consent).not.toMatch(/ou por PIX/);
+    }
+    expect([o.data.what, ...allSteps(o).map((s) => s.action)].join(" ")).not.toMatch(/R\$|\breais\b/);
+  });
+
+  it.each(CASES)("%s: written from the PROCEC page on 2026-12-09; the note says the screens after login were not seen", async (id) => {
+    const o = await guide(id);
+    expect(o.checked_at).toBe("2026-12-09");
+    expect(o.license_note).toMatch(/public detail of the PROCEC subject/);
+    expect(o.note).toMatch(new RegExp(`Guide note \\(${id}\\)`));
+    expect(o.note).toMatch(/after the e-Cidadão login were not seen here/);
+    expect(o.note).toMatch(/Central 156/);
+  });
+
+  it("says when a Carta service was matched by name", async () => {
+    expect((await guide("calcada")).note).toMatch(/Matched by name/);
+    expect((await guide("alvara_pj")).note).not.toMatch(/Matched by name/);
+    const byName = (o: Output) => allSteps(o).filter((s) => /achado pelo nome do serviço na Carta; confira se é o seu caso/.test(s.action)).map((s) => s.url);
+    expect(byName(await guide("guarita"))).toEqual(["https://procec.curitiba.pr.gov.br/Home/Index/7627"]);
+    expect(byName(await guide("comercio_ambulante"))).toHaveLength(1);
+    expect(byName(await guide("alvara_pj"))).toEqual([]);
+  });
+
+  it("titles of other services keep the generated guide", () => {
+    for (const t of [
+      "Mesas e cadeiras sintéticas - galerias do Plano Massa",
+      "Transferência sintética de autorização vendedor ambulante",
+      "Alvará Comercial sintético - DAM das Taxas",
+      "Fiscalização sintética - Comércio Ambulante",
+    ]) expect(handWrittenFor(t), t).toBeUndefined();
+  });
+});
+
 describe("ISS guide: the service provider's DAM and payment", () => {
   const SITE = "https://isscuritiba.curitiba.pr.gov.br/iss/default.aspx";
   const QUICK_GUIDE = "https://mid.curitiba.pr.gov.br/2025/00461106.pdf";
