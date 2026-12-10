@@ -36,6 +36,8 @@ export const GUIDE_TERMS = {
   vale_creche: [["vale", "creche"]],
   ouvidoria: [["ouvidoria", "cgm"], ["ouvidoria", "controladoria"], ["ouvidoria", "geral", "municipio"], ["curitiba", "ouve"]],
   itibus: [["itibus"]],
+  emprega_curitiba: [["emprega", "curitiba"]],
+  frequencia_escolar: [["frequencia", "escolar"]],
   cadunico: [["cadunico"], ["cadastro", "unico"]],
   bpc: [["bpc"], ["beneficio", "prestacao", "continuada"]],
   cras: [["cras"], ["paif"], ["scfv"], ["protecao", "social", "basica"], ["fas", "para", "elas"]],

@@ -54,6 +54,9 @@
   redistributed weekly on the public `data` branch (owner decision, 2026-12-09, option (B)); no ANP file or real subset
   is on `main` or in the npm pack (`test/fixtures/anp/` is synthetic). Unofficial; not affiliated with ANP. See
   [sources.md](sources.md#fuel_prices-anp-fuel-price-survey-weekly-copy-since-01060).
+- **SMSAN Clique Economia** (`grocery_prices`, 0.128.0): CC BY 4.0 (Portal de Dados Abertos de Curitiba). The user
+  downloads the files; no copy is in this repository (tests use synthetic files); every answer credits SMSAN and the
+  portal with its notice. See [sources.md](sources.md#clique-economia-smsan-grocery-prices-local-files).
 - **SMS Curitiba medicine list** (`sus_medicines`, 0.97.0): no licence found (checked 2026-12-09; the host's robots.txt
   is 404); facts only (names, strengths, forms and the conditions printed next to them), with the Secretaria Municipal da
   Saúde cited and the PDF URL in every result (ADR 0001). The PDF's front matter, which names municipal staff, is not
