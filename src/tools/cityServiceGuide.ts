@@ -185,11 +185,8 @@ export const GUIDES_0_120_CHECKED_AT = "2026-12-08";
 /** URBS's ItiBus, the official page with the buses' live positions and no login; never opened by this project. */
 export const ITIBUS_URL = "https://www.urbs.curitiba.pr.gov.br/itibus";
 
-/** Date the Emprega Curitiba and Frequência escolar guides were written (since 0.123.0, issue 128 backlog items 7 and 8). */
-export const GUIDES_0_123_CHECKED_AT = "2026-12-09";
-/** The Prefeitura's job portal; read on 2026-12-09: page title and description, and the portal's own script text. */
+export const GUIDES_EMPREGA_FREQUENCIA_CHECKED_AT = "2026-12-09";
 export const EMPREGA_CURITIBA_URL = "https://emprega.curitiba.pr.gov.br/";
-/** The Secretaria Municipal da Educação portal, read on 2026-12-09; no page of it was found for attendance. */
 export const EDUCACAO_URL = "https://educacao.curitiba.pr.gov.br/";
 
 const OPEN_156: StepDef = {
@@ -363,9 +360,8 @@ export const GUIDES = {
       "procura emprego às empresas com vaga; o portal também lista programas presenciais, como o Sine Municipal (vagas, " +
       "cursos profissionalizantes e seguro-desemprego) e o Liceu de Ofícios (cursos gratuitos, segundo o portal). O " +
       "CuritibAI não lista vagas nem cursos, não faz o cadastro nem a candidatura: o cidadão faz tudo no portal.",
-    // Narrow on purpose: "Sine" and "Liceu de Ofícios" are other Carta services, and a bare "emprego" would pull them here.
     carta: [["emprega", "curitiba"]],
-    fromWebSearchAt: GUIDES_0_123_CHECKED_AT,
+    fromWebSearchAt: GUIDES_EMPREGA_FREQUENCIA_CHECKED_AT,
     note:
       "Guide note (emprega_curitiba): the portal (step 2) is a page that runs in the browser; on 2026-12-09 only its " +
       "title, its description (\"Confira as vagas de emprego abertas ... Candidate-se online\") and the text inside its " +
@@ -382,7 +378,9 @@ export const GUIDES = {
     steps: [
       FIRST_STEP,
       {
-        action: "Abrir o Emprega Curitiba, o portal oficial da Prefeitura com vagas de emprego e cursos profissionalizantes.",
+        action:
+          "Abrir o Emprega Curitiba, o portal oficial da Prefeitura para procurar vagas de emprego e se candidatar. Os " +
+          "cursos que o portal cita são dos programas presenciais Sine Municipal e Liceu de Ofícios (último passo).",
         consent: "Abrir emprega.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
         link: { fixed: EMPREGA_CURITIBA_URL },
       },
@@ -425,9 +423,8 @@ export const GUIDES = {
       "ou do responsável (não conferido aqui), só o cidadão o digita no site ou no aplicativo oficial. Não foi achada uma página oficial da " +
       "Prefeitura que descreva esse passo a passo: este guia leva ao portal da Educação, e a escola é o canal que " +
       "confirma.",
-    // Both words: "frequencia" alone is in titles of unrelated services, and "escolar" alone is the registration.
     carta: [["frequencia", "escolar"]],
-    fromWebSearchAt: GUIDES_0_123_CHECKED_AT,
+    fromWebSearchAt: GUIDES_EMPREGA_FREQUENCIA_CHECKED_AT,
     note:
       "Guide note (frequencia_escolar): no official Prefeitura page that explains how a parent checks attendance was " +
       "found. The Educação portal (step 3, read 2026-12-09) has no attendance page; its student area (\"Crianças e " +

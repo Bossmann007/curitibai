@@ -2482,7 +2482,7 @@ Used:
 - `https://www.tabnews.com.br/nigro/fiz-um-mapa-com-localizacoes-dos-onibus-de-curitiba-durante-uma-tarde` (2024-10-02):
   a third-party post that measured about 60 s between updates on the page. Not used in the guide's text.
 
-Emprega Curitiba and Frequência escolar guides (`emprega_curitiba` and `frequencia_escolar`, since 0.123.0, written
+Emprega Curitiba and Frequência escolar guides (`emprega_curitiba` and `frequencia_escolar`, written
 2026-12-09; issue 128, backlog items 7 and 8). The server never contacts these hosts. Read on 2026-12-09 with a plain
 HTTP client:
 

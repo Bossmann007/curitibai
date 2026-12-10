@@ -1013,7 +1013,7 @@ describe("ItiBus guide (since 0.120.0, ADR 0015)", () => {
 });
 
 
-describe("Emprega Curitiba and Frequência escolar guides (since 0.123.0)", () => {
+describe("Emprega Curitiba and Frequência escolar guides", () => {
   const EMPREGA_URL = "https://emprega.curitiba.pr.gov.br/";
   const EDUCACAO_URL = "https://educacao.curitiba.pr.gov.br/";
   async function guide(service: "emprega_curitiba" | "frequencia_escolar", catalog: typeof CATALOG | null = null) {
@@ -1027,6 +1027,8 @@ describe("Emprega Curitiba and Frequência escolar guides (since 0.123.0)", () =
     const o = await guide("emprega_curitiba");
     expect(fixedLinks(o).map((s) => s.url)).toEqual([EMPREGA_URL]);
     expect(fixedLinks(o)[0]).toMatchObject({ needs_consent: true, url_host: "emprega.curitiba.pr.gov.br", citizen_types_on_site: [] });
+    expect(fixedLinks(o)[0]!.action).toMatch(/cursos que o portal cita são dos programas presenciais Sine Municipal e Liceu de Ofícios/);
+    expect(fixedLinks(o)[0]!.action).not.toMatch(/vagas de emprego e cursos/);
   });
 
   it("Emprega: the citizen creates the account and applies; the assistant does neither and no step takes the data here", async () => {

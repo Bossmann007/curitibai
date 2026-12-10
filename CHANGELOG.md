@@ -2,38 +2,12 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
-## 0.123.0 - 2026-12-09
+## 0.126.0 - 2026-12-09
 
-`city_service_guide` gets two services, backlog items 7 and 8 of issue 128 (accepted by the owner):
-`emprega_curitiba` (how a resident looks for jobs through the Prefeitura's portal, and the in-person course programs it lists) and
-`frequencia_escolar` (how a parent or student checks school attendance; the citizen types the student's login).
-Class guide ([ADR 0010](docs/adr/0010-service-guides-consent-at-every-step.md)): the citizen acts and the assistant
-never types a login, password or personal data; extends the tool per ADR 0005. 31 tools. Publishes nothing. (0.121.0 is the Receita own
-rate, merged; 0.122.0 is another thread's; this is numbered 0.123.0 on the owner's instruction. Merged with main at `1a08b97`.)
-
-- `src/tools/cityServiceGuide.ts`: both entries sit right after `creche` in `GUIDES`; two links only.
-  `emprega_curitiba` (7 steps): the usual first step, `https://emprega.curitiba.pr.gov.br/` (read 2026-12-09, HTTP 200; the
-  page runs in the browser, so its title, description and script text were read, not the citizen's screens), the Carta
-  page, account and résumé (citizen types, assistant does not), search for vacancies, apply (only on the citizen's yes),
-  and a pointer to `city_facilities_search` for the Sine and the Liceu de Ofícios, whose cards on the portal are the source
-  of the course and unemployment-insurance statements (they are not about the vacancy search, and the note says so). `frequencia_escolar` (6 steps): the first
-  step, the Carta page, the Educação portal `https://educacao.curitiba.pr.gov.br/` (HTTP 200, no attendance page),
-  where attendance usually appears (stated as unverified), the student or guardian login typed only on the official
-  site, and the school as the channel for a wrong count. Both are written from web search results (`fromWebSearchAt`
-  2026-12-09) and say in `note` what was not read.
-- Source gaps, reported: no official Prefeitura page on how a parent checks attendance was found. The Governo do Paraná's
-  online report card (`www.parana.pr.gov.br`) is not on the link allowlist and is not linked; the allowlist is not
-  extended. `www.curitiba.pr.gov.br` news pages and `aprendere.curitiba.pr.gov.br` answer 403 to non-browser clients and
-  were not read; `servicos.curitiba.pr.gov.br` pages return an empty shell. Details in `docs/sources.md`.
-- `scripts/coverage-report.mjs`: `GUIDE_TERMS` gets `emprega_curitiba` (`emprega` + `curitiba`) and `frequencia_escolar`
-  (`frequencia` + `escolar`), narrow so the Sine, the Liceu de Ofícios and the school registration keep their routes.
-  `test/fixtures/tool-contracts.json` regenerated (the `service` enum). `docs/tools.md` and `README.md` name the new services.
-  tools/list: 38,220 of 50,000 bytes (name, description, inputSchema) and 126,558 of 160,000 (whole list), from the smoke
-  test; the tool description is unchanged.
-- Citizen eval: q160 to q165 answer with the guides.
-- Tests: links, consent and login text, no promise of a vacancy or of attendance data, the notes' not-read statements, the
-  Carta words, `open_step`, and a bad-input case (unknown service id, a `topic` on these services, steps with no link or
-  out of range, `carta_id` with `service`), each as `invalid_argument` or a schema error.
+Feature PRs stop changing the version: each adds `changes/<branch>.md` (CHANGELOG entry and spec); a release PR made by
+`scripts/release.mjs` writes the version, the CHANGELOG heading and `SPEC.md`
+([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md), accepted by Enzo 2026-12-09; ADR 0006 amended). `--check` is a
+new `scripts/verify` step; `scripts/pr-size.mjs` skips lines deleted under `changes/`. Same tools. Publishes nothing.
 
 ## 0.121.0 - 2026-12-09
 
