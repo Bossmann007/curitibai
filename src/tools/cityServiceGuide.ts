@@ -2025,7 +2025,7 @@ export const GUIDES = {
     id: "ligacao_pluvial",
     title: "Ligação das águas da chuva do terreno na galeria de águas pluviais: pedido no PROCEC",
     what:
-      "Pedir à Secretaria de Obras, pelo PROCEC, para direcionar as águas da chuva do terreno para a galeria de águas " +
+      "Pedir, pelo PROCEC (tema Obras), para direcionar as águas da chuva do terreno para a galeria de águas " +
       "pluviais. A cópia de projeto de drenagem arquivado é o guia copia_drenagem.",
     carta: [["ligacao", "galeria", "pluviais"]],
     subjects: [[7041, "Ligação de águas pluviais"]],

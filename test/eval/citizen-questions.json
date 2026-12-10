@@ -176,5 +176,9 @@
   {"id":"q195","question":"Abre o primeiro passo do guia do Ipardes","tool":"city_service_guide","args":{"service":"ipardes","open_step":1},"expect":{"status":"error","error":"invalid_argument"}},
   {"id":"q200","question":"Onde o arroz 5 kg está mais barato? Baixei os arquivos do Clique Economia.","tool":"grocery_prices","args":{"query":"arroz 5 kg"},"expect":{"status":"ok","fields":["data.offers.0.lowest","data.offers.0.chain","data.offers.0.address","data.offers.0.survey_date","license_note"]}},
   {"id":"q201","question":"Tem promoção de arroz no Bairro Modelo?","tool":"grocery_prices","args":{"query":"arroz","address":"bairro modelo"},"expect":{"status":"ok","fields":["data.offers.0.lowest_kind","data.products"]},"tags":["ambiguous"]},
-  {"id":"q202","question":"Quanto custa o chocolate X na Rede Beta?","tool":"grocery_prices","args":{"query":"chocolate","chain":"beta"},"expect":{"status":"not_found","fields":["data.newest_date","note"]}}
+  {"id":"q202","question":"Quanto custa o chocolate X na Rede Beta?","tool":"grocery_prices","args":{"query":"chocolate","chain":"beta"},"expect":{"status":"not_found","fields":["data.newest_date","note"]}},
+  {"id":"q263","question":"Como ligo a água da chuva do meu terreno na galeria pluvial?","tool":"city_service_guide","args":{"service":"ligacao_pluvial"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q264","question":"Sou autônomo no centro, como peço a isenção do De Volta ao Centro?","tool":"city_service_guide","args":{"service":"iss_autonomos_volta_centro"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q265","question":"Minha CPV num imóvel protegido foi negada, como recorro à CAPC?","tool":"city_service_guide","args":{"service":"capc_cpv"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q266","question":"Como peço o cálculo de potencial construtivo de um imóvel do patrimônio cultural?","tool":"city_service_guide","args":{"service":"capc_potencial"},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
 ]

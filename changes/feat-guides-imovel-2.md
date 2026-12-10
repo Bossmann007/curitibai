@@ -11,7 +11,7 @@ is sent to the Prefeitura.
   say so and ask for none.
 - `capc_cpv` (7534) and `capc_potencial` (7576, found by the service's name): CAPC review of a CPV and of the
   constructive potential of a heritage building, with the documents their subjects list.
-- `scripts/coverage-report.mjs` mirrors the new words; `test/fixtures/tool-contracts.json` regenerated.
+- `scripts/coverage-report.mjs` mirrors the new words; `test/fixtures/tool-contracts.json` regenerated; eval questions q263 to q266.
 - `docs/tools.md`, `docs/sources.md`, README.
 
 ## Goal

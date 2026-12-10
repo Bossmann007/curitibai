@@ -2551,14 +2551,15 @@ Prancha Autenticada (`geocuritiba.ippuc.org.br`, not an allowed host); SIMA, pot
 plantão (not read); drainage project analysis (its detail,
 7202, only points to a `www.curitiba.pr.gov.br` page, which answers 403; its Carta link points to 7309, substituição);
 "Dúvidas Frequentes sobre Incentivos para Imóveis Protegidos" (its link points to 7576, potential calculation);
-"Cancelamento de Projeto Aprovado" (Carta link: the PROCEC home; not looked up further); "ISS - Informações para
+"Cancelamento de Projeto Aprovado" and "Vistorias para CVCO" (a name search found no matching subject); "ISS - Informações para
 Regularização do ISS de Obras" (its link points to 7763, ISS reduction of De Volta ao Centro) and "Cosedi - Fiscalização"
 (its link points to 7790, recurso): title and code disagree; usucapião 7010 (restricted to the registry offices);
 impugnação Reurb 7478 (no answer); compromisso de arruamento 7779 and recolhimento 10% 7640 (developers); events 7340
 and 7343 (the detail asks for the promoter company's documents), 7539 (it cites 2023 editais) and 7677 (companies);
 subvenção 7775, 7776 (tied to an edital whose dates were not confirmed); section pages with no online link. The two "IPTU - De Volta ao Centro" services (7762, 7761)
 already route to the `iptu` guide, which is about paying the IPTU, not this exemption; left as is and reported.
-The second batch (read 2026-12-10, same method; one GET and one POST repeated with curl's default User-Agent got the
+The second batch (read 2026-12-10, same method, plus `POST /Home/AssuntosParteNome` (the page's name search) and the
+page scripts `etapas.js` and `search.js` to see those requests; one GET and one POST repeated with curl's default User-Agent got the
 same answers) adds 7041, 7765, 7534 and 7576. The details of 7041 and 7765 list no documents, so those guides say so
 and ask for none.
 
