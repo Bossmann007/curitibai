@@ -2811,6 +2811,28 @@ hosts. Facts and links only, in this project's own words.
 - Not given, because no page read states it: dates, terminals, Ecopontos, the Plano's streets, the Regionais' seedling
   calendar. The services the closed pull request skipped stay skipped.
 
+<a id="meio-ambiente-guides-procec-batch"></a>
+
+Meio Ambiente PROCEC guides (`bloqueio_hidrossanitario`, `notificacao_hidrossanitaria`, `recurso_hidrossanitario`,
+`recurso_malp`; written 2026-12-10). Ported from the closed pull request 180 into `guides/guides.json` (file-only
+guides, [ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), with the pages of the
+[waste, sweeping and seedlings guides](#meio-ambiente-guides-second-batch) as the Meio Ambiente context. Read again by
+hand on 2026-12-10, browser User-Agent, about one request a second; `procec.curitiba.pr.gov.br/robots.txt` answers 404.
+The server never contacts PROCEC. Subjects 6998, 7027, 6999 (`bloqueio_hidrossanitario`), 7530, 7078
+(`notificacao_hidrossanitaria`), 7080, 7546 (`recurso_hidrossanitario`), 7209 and 7210 (`recurso_malp`).
+
+- Lookups made, nothing else: `GET /Home/Index/6998` and `GET /Scripts/js/etapas.js` (to see which requests the page
+  makes); `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>` for each of the nine subjects (one probe with a wrong
+  parameter name returned an empty 200); and nine read-only `POST /Home/InformacaoAssunto`, one per subject, whose whole
+  body is the numeric `idAssuntoTema` the GET returned, to read the public detail text shown before login. No login, no
+  personal data, no form submitted, no protocol created. Read-only PROCEC POST lookups of this kind are allowed (Enzo,
+  2026-12-10); any submission and any request to `servicos.curitiba.pr.gov.br` stay forbidden.
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): the login link of 6999, 7530, 7078,
+  7080, 7546 and 7209 carries `<idTema>||<code>` (for example `15||7080`), 6998 and 7027 link PROCEC directly, and 7210
+  has no Carta title of its own, so its step says it was found by name.
+- Not given, because no page read states it: a day count for the notices and appeals (7078, 7080 and 7546 give none).
+  Left out: the PROCEC mask requirement of the hidrossanitário pages (it looks stale).
+
 <a id="meio-ambiente-guides"></a>
 
 Meio Ambiente guides (`arvore_rua`, `animais_156`, `fauna_silvestre`, `adote_praca`, `ressarcimento_arvore`,
