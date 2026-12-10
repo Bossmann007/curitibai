@@ -413,6 +413,7 @@ const NO_HEALTH_DATA = ", sintomas, diagnóstico, nome de remédio, número do C
 const SAMU_UPA =
   "Primeiro, diga ao cidadão: alguém que não respira, com sangramento intenso ou que não responde: ligar já para o " +
   "SAMU 192; outra urgência: ir pessoalmente a uma UPA 24 horas (segundo o Saúde Já).";
+const SAMU_SIGNS = "SAMU 192 para alguém que não respira, com sangramento intenso ou que não responde";
 const OPEN_SAUDE_JA: StepDef = {
   action: "Abrir o site oficial do Saúde Já.",
   consent: "Abrir saudeja.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.",
@@ -496,7 +497,7 @@ export const GUIDES = {
   urgencia: {
     title: "Urgência e emergência: SAMU 192, SIATE 193 e UPAs 24 horas",
     what:
-      "Emergência: SAMU 192 para alguém que não respira, com sangramento intenso ou que não responde; SIATE 193 para " +
+      `Emergência: ${SAMU_SIGNS}; SIATE 193 para ` +
       "acidente de trânsito com vítima. Outra urgência: uma das 9 UPAs 24 horas, procurada pessoalmente (o Saúde Já não " +
       "agenda UPA), segundo as páginas de urgência e as dúvidas frequentes do Saúde Já.",
     carta: [["samu"], ["urgencia", "emergencia"]],
@@ -505,7 +506,8 @@ export const GUIDES = {
       riskFirstStep(`${SAMU_UPA} Acidente de trânsito com vítima: SIATE 193.`, NO_HEALTH_DATA),
       {
         action:
-          "Dizer ao cidadão, pelo Saúde Já: a página de urgência lista as 9 UPAs com endereço e as urgências odontológicas; " +
+          "Dizer ao cidadão, pelo Saúde Já: na página de urgência, \"Urgência Clínica\" lista as 9 UPAs com endereço e " +
+          "\"Urgência Odontológica\" os horários de dentista nas UPAs; " +
           `o Saúde Já marca só o primeiro atendimento na Unidade de Saúde, não UPA. ${NO_MESSAGE}`,
       },
       openFixed("Abrir a página de urgência do Saúde Já (SAMU 192 e endereços das UPAs).", SAUDE_JA_URGENCIA_URL),
@@ -521,7 +523,11 @@ export const GUIDES = {
     carta: [["saude", "mental"], ["caps"]],
     fromDocument: saude("the Saúde Mental page of the Secretaria Municipal da Saúde and the Saúde Já urgency page and FAQ"),
     steps: [
-      riskFirstStep(SAMU_UPA, NO_HEALTH_DATA),
+      riskFirstStep(
+        "Primeiro, diga ao cidadão: caso grave, em crise, com risco à vida: ligar para o SAMU 192 ou ir a uma UPA 24 " +
+          "horas (segundo a página Saúde Mental).",
+        NO_HEALTH_DATA,
+      ),
       {
         action:
           "Dizer ao cidadão, pela página Saúde Mental: a Unidade de Saúde de referência orienta e encaminha para psicologia, " +
@@ -536,7 +542,7 @@ export const GUIDES = {
   dentista: {
     title: "Dentista no SUS Curitiba: Unidade de Saúde e urgência odontológica nas UPAs",
     what:
-      "Emergência: SAMU 192 se houver risco à vida. O atendimento odontológico começa na Unidade de Saúde (109 clínicas " +
+      `Emergência: ${SAMU_SIGNS}. O atendimento odontológico começa na Unidade de Saúde (109 clínicas ` +
       "odontológicas nas unidades), com as urgências no horário da unidade; com a unidade fechada, quatro UPAs atendem " +
       "urgência odontológica, segundo a página Saúde Bucal da SMS e o Saúde Já.",
     carta: [["dentista"]],
@@ -578,7 +584,7 @@ export const GUIDES = {
         action:
           "Com a mensagem de consulta ou exame marcado, o cidadão confirma no Saúde Já; a guia com o código fica salva no " +
           "aplicativo e não precisa ser impressa. Pode cancelar até 2 vezes; no terceiro cancelamento sai da fila. Não " +
-          "prometa data nem vaga.",
+          "prometa data nem vaga, e não pergunte nesta conversa qual é o exame, a especialidade nem a doença.",
       },
       openFixed("Abrir as dúvidas frequentes do Saúde Já.", SAUDE_JA_FAQ_URL),
       OPEN_SAUDE_JA,
@@ -616,7 +622,7 @@ export const GUIDES = {
   zoonoses: {
     title: "Zoonoses: vacina antirrábica, morcego caído, animal agressor sem tutor, macaco morto",
     what:
-      "Emergência: SAMU 192 ou UPA 24 horas se alguém se feriu com risco à vida. A Unidade de Vigilância de Zoonoses " +
+      `Emergência: ${SAMU_SIGNS}; outra urgência, UPA 24 horas. A Unidade de Vigilância de Zoonoses ` +
       "(UVZ) vacina cães e gatos contra a raiva; a Central 156 recebe os pedidos sobre morcego, animal agressor sem " +
       "tutor, macaco morto e animais peçonhentos, segundo a página Zoonoses e Vetores da SMS.",
     carta: [["controle", "zoonoses"]],
@@ -653,7 +659,7 @@ export const GUIDES = {
       {
         action:
           "Dizer ao cidadão, pelo procedimento da SMS: levar a receita (remédio controlado: também o CPF de quem retira, " +
-          "mostrado só na farmácia); ter cadastro definitivo na Unidade de Saúde, ou fazê-lo ali; a receita vem de Unidade " +
+          "mostrado só na farmácia); ter cadastro definitivo na Unidade de Saúde (sem ele, a farmácia orienta a fazer o cadastro); a receita vem de Unidade " +
           "de Saúde, UPA, Saúde Já (não precisa imprimir) ou clínica e hospital conveniados ao SUS. Receita de outro " +
           "município ou de fora do SUS: passar por consulta na Unidade de Saúde. O estoque não é conhecido. Não pergunte " +
           "nesta conversa qual é o remédio nem a doença.",

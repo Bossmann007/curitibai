@@ -2748,7 +2748,7 @@ Saúde guides (`urgencia`, `saude_mental`, `dentista`, `especialidades`, `dengue
 links only, in this project's own words; public service navigation, never medical advice (first-aid text on the pages
 is left out). The Carta pages (`servicos.curitiba.pr.gov.br`) and `www.curitiba.pr.gov.br` were not read.
 
-- `saude.curitiba.pr.gov.br/conteudo/` (robots.txt answers 302): `saude-mental/1953` (`saude_mental`: Unidade de
+- `saude.curitiba.pr.gov.br/conteudo/` (no robots.txt: 302 to `/Erro/404`): `saude-mental/1953` (`saude_mental`: Unidade de
   Saúde first, CAPS for severe and persistent cases, 10 adult and 3 child CAPS, SAMU 192 and UPA for risk to life,
   regulated psychiatric beds), `saude-bucal/1563` (`dentista`: 109 dental clinics, the four UPAs' dental hours),
   `dengue/1434` (`dengue`: Central 156 for standing water), `zoonoses-e-vetores/1603` (`zoonoses`: UVZ address and

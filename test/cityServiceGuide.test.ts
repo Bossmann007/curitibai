@@ -1001,7 +1001,7 @@ describe("Saúde guides (written 2026-12-10)", () => {
     const med = allSteps(await assistencia("medicamentos")).map((s) => s.action).join(" ");
     expect(med).toMatch(/Não pergunte nesta conversa qual é o remédio nem a doença/);
     const esp = allSteps(await assistencia("especialidades")).map((s) => s.action).join(" ");
-    expect(esp).toMatch(/Não prometa data nem vaga/);
+    expect(esp).toMatch(/Não prometa data nem vaga, e não pergunte nesta conversa qual é o exame, a especialidade nem a doença/);
   });
 
   it("written 2026-12-10, not medical advice, at most 10 steps, no Carta page as a fixed link", async () => {
