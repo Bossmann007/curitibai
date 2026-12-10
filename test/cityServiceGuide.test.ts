@@ -1143,7 +1143,7 @@ describe("PROCEC guides for Imóvel e Construção (written 2026-12-10)", () => 
 
   it("titles whose Carta link names another subject, or already routed, keep their guide", () => {
     for (const t of ["Cosedi sintético - Fiscalização Segurança de Edificações", "Análise sintética de Projetos de Drenagem",
-      "ISS sintético - Regularização do ISS de Obras", "CAPC sintético - Cálculo de Potencial Construtivo"]) expect(handWrittenFor(t), t).toBeUndefined();
+      "ISS sintético - Regularização do ISS de Obras"]) expect(handWrittenFor(t), t).toBeUndefined();
     expect(handWrittenFor("Remissão sintética de IPTU - De Volta ao Centro")).toBe("iptu");
   });
 
@@ -1151,6 +1151,38 @@ describe("PROCEC guides for Imóvel e Construção (written 2026-12-10)", () => 
     const text = allSteps(await guide(id)).map((s) => `${s.action} ${s.consent ?? ""}`).join(" ");
     expect(text).toMatch(/A página do assunto não lista documentos/);
     expect(text).not.toMatch(/documentos pedidos|anexa(r)? os documentos/);
+  });
+});
+
+describe("PROCEC guides for Imóvel e Construção, second batch (written 2026-12-10)", () => {
+  const CASES = [
+    ["ligacao_pluvial", ["Ligação sintética na Galeria de Águas Pluviais"], 7041, false, true],
+    ["iss_autonomos_volta_centro", ["Atendimento sintético sobre Isenção de Autônomos - De Volta ao Centro"], 7765, false, true],
+    ["capc_cpv", ["CAPC sintético - Consulta Prévia para Uso Comercial CPV"], 7534, false, false],
+    ["capc_potencial", ["CAPC sintético - Cálculo de Potencial Construtivo"], 7576, true, false],
+  ] as const;
+
+  it.each(CASES)("%s: titles route to it; one PROCEC subject, send on confirmation, no payment", async (id, titles, code, byName, noDocs) => {
+    for (const t of titles) expect(handWrittenFor(t), t).toBe(id);
+    const res = await cityServiceGuideResult(id, undefined, null, undefined);
+    if (!res.ok) throw new Error(res.message);
+    const o = cityServiceGuideOutput.parse(res.payload);
+    const steps = allSteps(o);
+    expect(steps.filter((s) => s.url_host === "procec.curitiba.pr.gov.br").map((s) => s.url)).toEqual([`https://procec.curitiba.pr.gov.br/Home/Index/${code}`]);
+    const send = steps.find((s) => /^Enviar o pedido/.test(s.action));
+    expect(send?.consent).toMatch(/Só se o cidadão confirmar/);
+    expect(steps.filter((s) => /^Pagar/.test(s.action))).toHaveLength(0);
+    expect(steps.length).toBeLessThanOrEqual(10);
+    expect(o.checked_at).toBe("2026-12-10");
+    const text = steps.map((s) => s.action).join(" ");
+    expect(/achado pelo nome do serviço na Carta/.test(text)).toBe(byName);
+    expect(/A página do assunto não lista documentos/.test(text)).toBe(noDocs);
+  });
+
+  it("other titles keep their guide", () => {
+    expect(handWrittenFor("Dúvidas Frequentes sintéticas sobre Incentivos para Imóveis Protegidos")).toBeUndefined();
+    expect(handWrittenFor("Evento esportivo sintético em área pública")).toBeUndefined();
+    expect(handWrittenFor("Remissão sintética de IPTU - De Volta ao Centro")).toBe("iptu");
   });
 });
 

@@ -2541,21 +2541,26 @@ for none.
 | `canalizacao` | 7040 | Link carries 7040; "Licença para Canalização de Valas e Córregos" (Obras e Urbanismo): by name |
 | `cosedi_autuacao` | 7789 (defesa prévia), 7790 (recurso) | Defesa prévia: link carries 7789 |
 | `capc_publicidade` | 7533 | "CAPC - CIL Publicidade": link carries 7533; "Análise de Publicidade": by name |
+| `ligacao_pluvial`, `iss_autonomos_volta_centro`, `capc_cpv` (second batch) | 7041, 7765, 7534 | Carta link carries the code |
+| `capc_potencial` (second batch) | 7576 | By name (Carta link: the PROCEC home) |
 
 Not written: alvará de obra and demolição, CVCO, Certidão de Demolição or Aprovação de Projeto, pranchas, lote,
 loteamento, CIC properties, potencial construtivo and Prancha Certa (`servicodigital.curitiba.pr.gov.br`, robots.txt
 `Disallow: /`); Consulta Informativa de Lote (`guiaamarela.curitiba.pr.gov.br` answered 403, not worked around);
 Prancha Autenticada (`geocuritiba.ippuc.org.br`, not an allowed host); SIMA, potencial construtivo DAM and Agenda Online
-plantão (not read); ligação de águas pluviais 7041 (a one-sentence detail) and drainage project analysis (its detail,
+plantão (not read); drainage project analysis (its detail,
 7202, only points to a `www.curitiba.pr.gov.br` page, which answers 403; its Carta link points to 7309, substituição);
 "Dúvidas Frequentes sobre Incentivos para Imóveis Protegidos" (its link points to 7576, potential calculation);
 "Cancelamento de Projeto Aprovado" (Carta link: the PROCEC home; not looked up further); "ISS - Informações para
 Regularização do ISS de Obras" (its link points to 7763, ISS reduction of De Volta ao Centro) and "Cosedi - Fiscalização"
 (its link points to 7790, recurso): title and code disagree; usucapião 7010 (restricted to the registry offices);
-impugnação Reurb 7478 (no answer); CAPC CPV 7534 and potencial 7576, compromisso de arruamento 7779, recolhimento 10%
-7640, autônomos 7765, events 7340, 7343, 7539, 7677 and subvenção 7775, 7776 (developer, business or event services,
-left for a later pull request); section pages with no online link. The two "IPTU - De Volta ao Centro" services (7762, 7761)
+impugnação Reurb 7478 (no answer); compromisso de arruamento 7779 and recolhimento 10% 7640 (developers); events 7340
+and 7343 (the detail asks for the promoter company's documents), 7539 (it cites 2023 editais) and 7677 (companies);
+subvenção 7775, 7776 (tied to an edital whose dates were not confirmed); section pages with no online link. The two "IPTU - De Volta ao Centro" services (7762, 7761)
 already route to the `iptu` guide, which is about paying the IPTU, not this exemption; left as is and reported.
+The second batch (read 2026-12-10, same method; one GET and one POST repeated with curl's default User-Agent got the
+same answers) adds 7041, 7765, 7534 and 7576. The details of 7041 and 7765 list no documents, so those guides say so
+and ask for none.
 
 Cartão Transporte guide: balance, blocking, QR code (`cartao_transporte`, written 2026-12-09; backlog item
 4 of issue 128). Every URL below was requested once with `curl` (browser User-Agent) on 2026-12-09, or found by web

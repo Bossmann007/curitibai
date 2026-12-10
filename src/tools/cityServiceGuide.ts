@@ -2021,6 +2021,58 @@ export const GUIDES = {
       "imóvel; outros documentos podem ser pedidos na análise.",
     contact: ["protsmu@curitiba.pr.gov.br", false],
   }),
+  ligacao_pluvial: imovelGuide({
+    id: "ligacao_pluvial",
+    title: "Ligação das águas da chuva do terreno na galeria de águas pluviais: pedido no PROCEC",
+    what:
+      "Pedir à Secretaria de Obras, pelo PROCEC, para direcionar as águas da chuva do terreno para a galeria de águas " +
+      "pluviais. A cópia de projeto de drenagem arquivado é o guia copia_drenagem.",
+    carta: [["ligacao", "galeria", "pluviais"]],
+    subjects: [[7041, "Ligação de águas pluviais"]],
+    noDocuments: true,
+    documents: "ela só diz para que serve o serviço; o que o PROCEC pede depois do login não foi visto aqui.",
+  }),
+  iss_autonomos_volta_centro: imovelGuide({
+    id: "iss_autonomos_volta_centro",
+    title: "Curitiba de Volta ao Centro: isenção de ISS para profissional autônomo, pedido no PROCEC",
+    what:
+      "Isenção do programa De Volta ao Centro (Lei Complementar 150/2025), no tema ISS do PROCEC, para prestador autônomo " +
+      "de serviços com alvará de funcionamento ativo e vigente dentro da área do art. 4º da lei. Segundo a página do " +
+      "PROCEC, ficam de fora \"os domicílios tributários\". Quem decide é a Prefeitura; o CuritibAI não diz quem tem direito.",
+    carta: [["isencao", "autonomos", "volta", "centro"]],
+    subjects: [[7765, "Isenção de autônomos - De Volta ao Centro"]],
+    noDocuments: true,
+    documents: "ela só diz quem pode pedir; o que o PROCEC pede depois do login não foi visto aqui.",
+  }),
+  capc_cpv: imovelGuide({
+    id: "capc_cpv",
+    title: "Imóvel do patrimônio cultural: recurso à CAPC sobre Consulta Prévia de Viabilidade (CPV) negada ou condicionada",
+    what:
+      "Pedir à Câmara Técnica do Patrimônio Cultural Edificado e Paisagem Urbana (CAPC), pelo PROCEC, a análise de recurso " +
+      "de uma CPV de imóvel do patrimônio cultural. O CuritibAI não consulta a CPV.",
+    carta: [["capc", "cpv"]],
+    subjects: [[7534, "CAPC - Consulta Prévia de Viabilidade - CPV"]],
+    documents:
+      "nome ou razão social, CPF ou CNPJ, telefone, endereço completo, e-mail e indicação fiscal; a CPV negada ou " +
+      "condicionada; o alvará de funcionamento anterior, na renovação; fotos do imóvel. Outros documentos podem ser " +
+      "pedidos na análise.",
+    contact: ["capc@curitiba.pr.gov.br", false],
+  }),
+  capc_potencial: imovelGuide({
+    id: "capc_potencial",
+    title: "Imóvel do patrimônio cultural: cálculo e concessão de potencial construtivo pela CAPC no PROCEC",
+    what:
+      "Avaliação da CAPC, pelo PROCEC, para calcular e conceder potencial construtivo a imóvel do patrimônio cultural de " +
+      "Curitiba. Segundo a página do PROCEC, a concessão pede o alvará de restauro ou de reforma simplificada, conforme a " +
+      "avaliação da CAPC, que pode dispensá-lo se o levantamento e o diagnóstico mostrarem o bem em bom estado.",
+    carta: [["capc", "calculo", "potencial"]],
+    subjects: [[7576, "CAPC - CIL cálculo e concessão de potencial para imóvel do patrimônio cultural", undefined, "byName"]],
+    documents:
+      "nome ou razão social, CPF ou CNPJ, telefone, endereço completo, e-mail e indicação fiscal; matrícula ou transcrição " +
+      "do imóvel atualizada em 90 dias; conforme o caso, levantamento arquitetônico e projeto de restauro aprovado. " +
+      "Outros documentos podem ser pedidos na análise.",
+    byName: "the Carta service links the PROCEC home",
+  }),
   arvore_rua: {
     title: "Árvore na rua: denúncia de corte irregular, plantio de muda, poda e galho caído (Central 156)",
     what:
