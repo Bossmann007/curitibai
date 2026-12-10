@@ -25,7 +25,7 @@ export const MAX_REDIRECTS = 3;
  * The file hosts mid-dadosabertos.curitiba.pr.gov.br and dadosabertos.c3sl.ufpr.br are excluded on purpose:
  * their robots.txt says `Disallow: /`. www.urbs.curitiba.pr.gov.br is out of scope. overpass-api.de is excluded too:
  * its robots.txt disallows /api/.
- * The weather_forecast MCP Apps card (src/tools/weatherForecastCard.ts) is a third output channel with no network;
+ * The MCP Apps card (src/tools/card.ts, ui://curitibai/card) is a third output channel with no network;
  * any future `_meta.ui.csp` domain must be an exact member of this list (no wildcard, no CDN), with an ADR.
  */
 export const ALLOWED_HOSTS = [

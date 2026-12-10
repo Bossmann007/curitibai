@@ -4,8 +4,8 @@
  * Incoming messages are accepted only from window.parent.
  */
 
-export const WEATHER_CARD_URI = "ui://curitibai/weather-forecast";
-export const WEATHER_CARD_MIME = "text/html;profile=mcp-app";
+export const CARD_URI = "ui://curitibai/card";
+export const CARD_MIME = "text/html;profile=mcp-app";
 
 const SCRIPT = String.raw`(function(){
 var P=window.parent,D=document,ready=0;
@@ -63,7 +63,7 @@ const STYLE =
   ".mt{grid-column:2/-1;color:var(--mu);font-size:12.5px}bdi{unicode-bidi:isolate;overflow-wrap:anywhere;white-space:pre-wrap}" +
   ".e{color:var(--mu)}footer{color:var(--mu);font-size:12px;padding:2px 2px 0}footer p{margin:0 0 4px}";
 
-export const WEATHER_CARD_HTML =
+export const CARD_HTML =
   `<!doctype html><html lang="pt-BR"><head><meta http-equiv="Content-Security-Policy" content="${CSP}">` +
   '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
   `<title>Previsão do tempo, Curitiba</title><style>${STYLE}</style></head><body><div id="w"><div id="d">` +

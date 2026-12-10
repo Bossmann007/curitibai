@@ -23,7 +23,7 @@ Por exemplo:
   pessoal no `local_csv_summary`, contato de um lugar do OpenStreetMap);
 - o servidor contornando um 403, um CAPTCHA, um login ou o robots.txt de uma fonte;
 - texto de uma fonte que faz o servidor executar algo, gravar um arquivo ou mudar de comportamento.
-- o cartão do `weather_forecast` (MCP Apps, `ui://curitibai/weather-forecast`, em `src/tools/weatherForecastCard.ts`)
+- o cartão MCP Apps (`ui://curitibai/card`, em `src/tools/card.ts`; hoje só o `weather_forecast` o usa)
   acessando a rede, abrindo um link, chamando uma ferramenta, mandando outra mensagem além de `ui/initialize`,
   `ui/notifications/initialized` e `ui/notifications/size-changed`, ou exibindo texto da fonte como HTML. O cartão é
   um terceiro canal de saída (depois de `content` e `structuredContent`): todo domínio futuro em `_meta.ui.csp` precisa
