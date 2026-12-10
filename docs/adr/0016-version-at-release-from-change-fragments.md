@@ -1,7 +1,9 @@
 # 0016. The version moves only in a release PR; feature PRs add a change fragment
 
 Status: Accepted (2026-12-09, approved by Enzo: the proposal, then this text). Amends
-[0006](0006-spec-holds-the-current-version.md).
+[0006](0006-spec-holds-the-current-version.md). Amended 2026-12-10 (owner chose option A, guard 2, in chat; this text not reviewed
+by Enzo): a release PR that `scripts/pr-size.mjs` verifies byte for byte against `scripts/release.mjs` output is exempt
+from the 400-line limit.
 
 ## Context
 

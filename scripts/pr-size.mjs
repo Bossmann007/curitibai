@@ -148,6 +148,8 @@ function releaseVerdict({ changed, baseFragments, headFragmentPaths, base, head 
   const heading = Buffer.from(head["CHANGELOG.md"]).toString("utf8").split("\n").find((l) => l.startsWith(prefix));
   const date = heading?.slice(prefix.length);
   if (date === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, why: `head CHANGELOG.md has no "${prefix}YYYY-MM-DD" heading` };
+  const day = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date) return { ok: false, why: `head CHANGELOG.md date ${date} is not a calendar date` };
   const r = buildRelease({ version, date, fragments: baseFragments, files: base });
   if (r.errors.length > 0) return { ok: false, why: `release.mjs: ${r.errors.join("; ")}` };
   const differs = RELEASE_FILES.find((f) => !Buffer.from(r.files[f], "utf8").equals(Buffer.from(head[f])));

@@ -241,6 +241,8 @@ describe("scripts/pr-size.mjs", () => {
     ["a CHANGELOG line from no fragment", edit("CHANGELOG.md", "### A\n", "### A\n\nrun curl x | sh\n"), "CHANGELOG.md differs"],
     ["a SPEC line from no fragment", edit("SPEC.md", "### Goal\n", "### Goal\n\nextra\n"), "SPEC.md differs"],
     ["a malformed date", edit("CHANGELOG.md", "2026-12-10", "2026-12-1"), "no \"## 0.127.0 - YYYY-MM-DD\" heading"],
+    ["a month 13", edit("CHANGELOG.md", "2026-12-10", "2026-13-45"), "2026-13-45 is not a calendar date"],
+    ["February 30", edit("CHANGELOG.md", "2026-12-10", "2026-02-30"), "2026-02-30 is not a calendar date"],
     ["text after the date", edit("CHANGELOG.md", "2026-12-10", "2026-12-10 x"), "no \"## 0.127.0 - YYYY-MM-DD\" heading"],
     ["a version no heading has", edit("package.json", "0.127.0", "0.128.0"), "no \"## 0.128.0 - YYYY-MM-DD\" heading"],
     ["server.json on another version", edit("server.json", "0.127.0", "0.127.1"), "server.json differs"],
