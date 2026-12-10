@@ -1480,7 +1480,7 @@ export const GUIDES = {
   }),
   alvara_publicidade: {
     title: "Alvará de publicidade (letreiro, anúncio): quando é dispensado e como pedir",
-    what: "Alvará para publicidade visível da rua, pedido no Portal do Requerente da SMU. Distrito de Mídia: guia distrito_midia.",
+    what: "Alvará de publicidade, pedido no Portal do Requerente da SMU. Distrito de Mídia: guia distrito_midia.",
     carta: [["alvara", "publicidade"]],
     notFor: ["distrito", "midia"],
     fromDocument: {
@@ -1491,8 +1491,10 @@ export const GUIDES = {
         "from your local copy of the Prefeitura's Carta de Serviços. ",
     },
     note:
-      `Guide note (alvara_publicidade): read on ${GUIDES_ALVARAS_2_CHECKED_AT}. Portaria 01/2026 and Decreto 976/2024 ` +
-      "were not read, only what the portal says of them; the screens after login were not seen. ",
+      `Guide note (alvara_publicidade): written from the portal's home page as read on ${GUIDES_ALVARAS_2_CHECKED_AT}. ` +
+      "Portaria 01/2026 and Decreto 976/2024 were not read here, only what the portal says of them; the screens after " +
+      "the e-Cidadão login were not seen, so the fill-in and send steps are generic. If the link fails, write to " +
+      "publicidade@curitiba.pr.gov.br or use the Central 156 (phone 156). ",
     steps: [
       FIRST_STEP,
       {
@@ -1551,8 +1553,9 @@ export const GUIDES = {
     title: "Evento de pequeno porte (show, apresentação, exposição): licença no PROCEC",
     what:
       "Licença para evento de pequeno porte em área pública (praça, parque) ou particular. Segundo a página do PROCEC: " +
-      "pedir com pelo menos 30 dias de antecedência; mais de 3.999 pessoas em local aberto ou 999 em local fechado é " +
-      "evento de grande porte, outro assunto do PROCEC; em área particular, antes, a CPV com finalidade de evento.",
+      "pedir com pelo menos 30 dias de antecedência (em área particular, de preferência no máximo 60); mais de 3.999 " +
+      "pessoas em local aberto ou 999 em local fechado é evento de grande porte, outro assunto do PROCEC; em área " +
+      "particular, antes, a CPV com finalidade de evento.",
     carta: [["alvara", "temporario", "eventos"]],
     subjects: [
       [7338, "Eventos de pequeno porte em área pública", "Em área pública", "byName"],

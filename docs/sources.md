@@ -2512,14 +2512,12 @@ project's own words, the documents and rules its subject's detail lists; fee amo
 | `guarita` | 7627, 7628 (renovação) | Renewal: link carries 7628; first licence: by name |
 | `comercio_ambulante` | 6745 | Authorization: link carries 6745; the licence service: by name |
 
-Read but deferred by the 400-line pull request limit (CONTRIBUTING.md): quadro de sócios 6888, laudos 7059,
-protetor de passeio 6666, valet 6667, tapume 6665, recuo frontal 6668, arte urbana 7497, Distrito de Mídia 7646 and 7645
-(three Carta services), and the seven street vendor changes. Not written: services on `servicodigital.curitiba.pr.gov.br`
+Read but deferred by the 400-line pull request limit (CONTRIBUTING.md): valet 6667, tapume 6665, arte urbana 7497 and
+the seven street vendor changes (the others it listed are in the second batch below). Not written: services on `servicodigital.curitiba.pr.gov.br`
 (robots.txt `Disallow: /`), `cadastrosincronizado` or `cnd-cidadao` (403 to non-browser clients, not worked around) and
 `alvarafuncionamento` (a script page, steps not readable); ETR legal representation and fuel station prior consultation
-(no documents in their detail); the temporary events alvará (its Carta link points to 7794, "Chamamento público - feiras
-e eventos especiais"); food truck (6600) and Plano Massa (7565), no detail returned; Alvará de Publicidade, URBS
-opinions, Certidão IAT and Equipamentos Comerciais (not read); services and section pages with no online link.
+(no documents in their detail); food truck (6600) and Plano Massa (7565), no detail returned; URBS opinions, Certidão
+IAT and Equipamentos Comerciais (not read); services and section pages with no online link.
 
 Second batch (written 2026-12-10): `distrito_midia` (PROCEC 7646 anúncio, 7645 letreiro; the anúncio and letreiro
 Carta links carry the codes, "Alvará de Publicidade - Distrito de Mídia" links the PROCEC home and is matched by name)
