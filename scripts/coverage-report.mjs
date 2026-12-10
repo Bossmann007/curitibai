@@ -38,6 +38,8 @@ export const GUIDE_TERMS = {
   itibus: [["itibus"]],
   legisladoc: [["legisladoc"]],
   ipardes: [["ipardes"]],
+  emprega_curitiba: [["emprega", "curitiba"]],
+  frequencia_escolar: [["frequencia", "escolar"]],
 };
 
 /** city_service_guide's notFor words (GUIDES[id].notFor; a test keeps them equal): such a title skips that guide. */
