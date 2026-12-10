@@ -1965,7 +1965,7 @@ describe("Saúde risk guides, bundled (written 2026-12-10)", () => {
     for (const id of ids) {
       const o = await assistencia(id);
       expect(o.checked_at, id).toBe("2026-12-10");
-      expect(o.license_note, id).toMatch(/not medical advice\. The Carta page of each service \(servicos\.curitiba\.pr\.gov\.br\) was not read/);
+      expect(o.license_note, id).toMatch(/Carta page of each service \(servicos\.curitiba\.pr\.gov\.br\) was not read.*not medical advice/);
       expect(allSteps(o).length, id).toBeLessThanOrEqual(10);
       expect(allSteps(o).map((s) => s.action).join(" "), id).not.toMatch(/\bprazo de \d|em até \d/);
     }
