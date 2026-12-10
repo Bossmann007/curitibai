@@ -16,59 +16,66 @@ function str(v){return v===null||cap(v,2000)}
 function num(v){return v===null||(typeof v==="number"&&isFinite(v))}
 function all(l,f,n){if(!Array.isArray(l)||l.length>n)return false;for(var i=0;i<l.length;i++)if(!f(l[i]))return false;return true}
 function obj(v){return v!==null&&typeof v==="object"&&!Array.isArray(v)}
-var PER={morning:["Manh\u00e3","pl m"],afternoon:["Tarde","pl a"],night:["Noite","pl n"],whole_day:["Dia todo","pl w"]};
+var PER={morning:"MANH\u00c3",afternoon:"TARDE",night:"NOITE",whole_day:"DIA TODO"};
 function okP(p){return obj(p)&&cap(p.period,40)&&str(p.summary)&&num(p.temp_min_c)&&num(p.temp_max_c)&&num(p.humidity_min_pct)&&num(p.humidity_max_pct)&&str(p.wind_direction)&&str(p.wind_intensity)&&str(p.sunrise)&&str(p.sunset)}
 function okD(d){return obj(d)&&cap(d.date,40)&&str(d.weekday)&&all(d.periods,okP,4)}
 function size(){var w=D.getElementById("w");send("ui/notifications/size-changed",{width:w.offsetWidth,height:w.offsetHeight})}
 function txt(e,v){if(v!==null)e.appendChild(el("bdi","",v));return e}
-function deg(v){return v===null?"\u2013":v+"\u00b0"}
-function part(row,label,a,sep,b,unit){if(a===null&&b===null)return;var s=el("span","");if(row.childNodes.length)row.appendChild(D.createTextNode(" \u00b7 "));s.appendChild(D.createTextNode(label));txt(s,a===null?null:String(a));if(b!==null){if(a!==null)s.appendChild(D.createTextNode(sep));txt(s,String(b))}if(unit)s.appendChild(D.createTextNode(unit));row.appendChild(s)}
-function period(p){var r=el("div","p"),k=Object.prototype.hasOwnProperty.call(PER,p.period)?PER[p.period]:null;
-r.appendChild(k?el("span",k[1],k[0]):txt(el("span","pl"),p.period));
-r.appendChild(txt(el("div","sm"),p.summary));
-var t=el("div","tp");t.appendChild(el("b","",deg(p.temp_max_c)));t.appendChild(el("i","",deg(p.temp_min_c)));r.appendChild(t);
-var m=el("div","mt");part(m,"Umidade ",p.humidity_min_pct,"\u2013",p.humidity_max_pct,"%");part(m,"Vento ",p.wind_direction,", ",p.wind_intensity,"");part(m,"Sol ",p.sunrise,"\u2013",p.sunset,"");
-if(m.childNodes.length)r.appendChild(m);return r}
-function day(d){var c=el("section","day"),h=el("h2",""),q=d.date.split("-");txt(h,d.weekday);h.appendChild(el("span","dt",q.length===3?q[2]+"/"+q[1]:d.date));c.appendChild(h);
-for(var i=0;i<d.periods.length;i++)c.appendChild(period(d.periods[i]));return c}
+function has(t,w){for(var i=0;i<w.length;i++)if(t.indexOf(w[i])>=0)return true;return false}
+function icon(v){var t=v===null?"":v.toLowerCase(),sun=has(t,["sol","claro","abert","limpo"]);
+if(has(t,["trovoad","tempestade"]))return "\u26c8\ufe0f";if(has(t,["chuva","pancada","garoa","chuvisco"]))return sun?"\ud83c\udf26\ufe0f":"\ud83c\udf27\ufe0f";
+if(has(t,["nublado","nuvens","encoberto"]))return sun?"\ud83c\udf25\ufe0f":"\u2601\ufe0f";return sun?"\u2600\ufe0f":"\u2601\ufe0f"}
+function first(d){return d.periods.length?d.periods[0].summary:null}
+function dm(d){var q=d.date.split("-");return q.length===3?q[2]+"/"+q[1]:d.date}
+function range(d){var lo=null,hi=null;for(var i=0;i<d.periods.length;i++){var p=d.periods[i];if(p.temp_min_c!==null&&(lo===null||p.temp_min_c<lo))lo=p.temp_min_c;if(p.temp_max_c!==null&&(hi===null||p.temp_max_c>hi))hi=p.temp_max_c}
+return (lo===null?"\u2013":lo+"\u00b0")+" a "+(hi===null?"\u2013":hi+"\u00b0")+"C"}
+function now(f){var t=Date.parse(f);if(!isFinite(t))return null;var c=new Date(t-108e5),h=c.getUTCHours();return [c.toISOString().slice(0,10),h<12?"morning":h<18?"afternoon":"night"]}
+function tile(p,on){var k=Object.prototype.hasOwnProperty.call(PER,p.period)?PER[p.period]:null,t=el("div",on?"t on":"t");
+t.appendChild(k?el("span","pn",k):txt(el("span","pn"),p.period));t.appendChild(el("span","ic",icon(p.summary)));txt(t,p.summary);return t}
+function render(ds,f){var d=ds[0],out=[],h=el("div","h"),l=el("div",""),s=el("p","s"),n=now(f),cur=n&&n[0]===d.date?n[1]:null,r=el("div","r");
+l.appendChild(el("p","k","CURITIBAI \u00b7 PREVIS\u00c3O"));l.appendChild(el("h2","","Curitiba"));txt(s,d.weekday);s.appendChild(D.createTextNode((d.weekday===null?"":" \u00b7 ")+dm(d)));l.appendChild(s);
+h.appendChild(l);h.appendChild(el("span","i",icon(first(d))));out.push(h);
+if(first(d)!==null)out.push(txt(el("p","hl"),first(d)));
+for(var i=0;i<d.periods.length;i++){var p=d.periods[i];r.appendChild(tile(p,p.period===cur||(p.period==="whole_day"&&cur!==null)))}out.push(r);
+for(i=1;i<ds.length;i++){var e=ds[i],w=el("div","dr"),a=el("span","dn");txt(a,e.weekday);a.appendChild(D.createTextNode(" "+dm(e)));w.appendChild(a);w.appendChild(el("span","ic",icon(first(e))));w.appendChild(txt(el("span","sm"),first(e)));w.appendChild(el("span","tp",range(e)));out.push(w)}
+var b=el("div","b");b.appendChild(el("span","","\ud83c\udf21\ufe0f "+range(d)));b.appendChild(el("span","","Fonte: INMET \u00b7 n\u00e3o oficial"));out.push(b);return out}
 function show(nodes){var b=D.getElementById("d");b.textContent="";for(var i=0;i<nodes.length;i++)b.appendChild(nodes[i]);size()}
 addEventListener("message",function(ev){
 if(ev.source!==P)return;var m=ev.data;if(!obj(m)||m.jsonrpc!=="2.0")return;
 if(!ready){if(m.id===1&&!("method" in m)&&obj(m.result)){ready=1;var h=m.result.hostContext;if(obj(h)&&h.theme==="dark")D.documentElement.className="dk";send("ui/notifications/initialized",{});size()}return}
 if(m.method!=="ui/notifications/tool-result"||"id" in m||!obj(m.params))return;
 var p=m.params;if(p.isError===true)return show([el("p","e","Previs\u00e3o indispon\u00edvel agora. Tente de novo mais tarde.")]);
-var s=p.structuredContent;if(!obj(s)||!obj(s.data)||!cap(s.fetched_at,40)||!cap(s.source_url,200))return;
+var s=p.structuredContent;if(!obj(s)||!obj(s.data)||!cap(s.fetched_at,40)||!cap(s.source_url,200)||!cap(s.license_note,800))return;
 var ds=s.data.days;if(!all(ds,okD,5)||!ds.length)return;
-var out=[];for(var i=0;i<ds.length;i++)out.push(day(ds[i]));
-D.getElementById("f").textContent=s.fetched_at;D.getElementById("u").textContent=s.source_url;show(out)});
+var out=render(ds,s.fetched_at);
+D.getElementById("f").textContent=s.fetched_at;D.getElementById("u").textContent=s.license_note;show(out)});
 send("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"curitibai-weather-card",version:"1.0.0"},appCapabilities:{}},1)})()`;
 
-const SCRIPT_SHA256 = "42Nf/aLwKcJhcdV+NB7YG5/XK64W+u82U9fCVezl/Kk=";
+const SCRIPT_SHA256 = "Z/ecdyx7V5uoDRm449C2h90Te80CkNSWRz3/iXVxbzQ=";
 
 const CSP =
   `default-src 'none'; script-src 'sha256-${SCRIPT_SHA256}'; style-src 'unsafe-inline'; img-src 'none'; ` +
   "connect-src 'none'; form-action 'none'; base-uri 'none'";
 
 const STYLE =
-  ":root{color-scheme:light;--bg:#fff;--fg:#1d2228;--mu:#5d6873;--ln:#e2e6ea;--cd:#f6f8fa;--m:#fdebc0;--mf:#734600;--a:#ffdcc8;--af:#8a2f00;" +
-  "--n:#dfdff8;--nf:#33338a;--w:#d5ecf5;--wf:#0b5470;--x:#e7e9ec;--xf:#3a424a}" +
-  ":root.dk{color-scheme:dark;--bg:#16181b;--fg:#e8eaed;--mu:#9ba5af;--ln:#2d3136;--cd:#1f2226;--m:#4a3912;--mf:#ffd98a;--a:#4f2918;--af:#ffc0a0;" +
-  "--n:#2b2b57;--nf:#c8c8ff;--w:#143948;--wf:#a2dbf0;--x:#2d3136;--xf:#c9cfd5}" +
-  "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}" +
-  "#w{max-width:600px;padding:12px}.day{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:0 0 10px}" +
-  "h2{margin:0 0 2px;font-size:15px;display:flex;gap:8px;align-items:baseline}.dt{color:var(--mu);font-weight:400;font-size:13px}" +
-  ".p{display:grid;grid-template-columns:5.6em 1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--ln)}h2+.p{border-top:0}" +
-  ".pl{justify-self:start;align-self:start;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--x);color:var(--xf)}" +
-  ".m{background:var(--m);color:var(--mf)}.a{background:var(--a);color:var(--af)}.n{background:var(--n);color:var(--nf)}.w{background:var(--w);color:var(--wf)}" +
-  ".sm,.mt,.pl,h2,footer p{max-height:9em;overflow:auto}.tp{white-space:nowrap;text-align:right}.tp b{font-size:16px}.tp i{font-style:normal;color:var(--mu);margin-left:6px}" +
-  ".mt{grid-column:2/-1;color:var(--mu);font-size:12.5px}bdi{unicode-bidi:isolate;overflow-wrap:anywhere;white-space:pre-wrap}" +
-  ".e{color:var(--mu)}footer{color:var(--mu);font-size:12px;padding:2px 2px 0}footer p{margin:0 0 4px}";
+  ":root{color-scheme:light}.dk{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:transparent;font:15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}" +
+  "#w{max-width:588px;padding:14px}.c{color:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(15,40,80,.25);overflow:hidden;" +
+  "background:linear-gradient(160deg,#0f2747 0%,#1d4e89 55%,#3a7bd5 100%)}#d{padding:20px 20px 0}.h{display:flex;justify-content:space-between;gap:12px}" +
+  ".k,.pn{font-size:11px;letter-spacing:.12em;opacity:.8}.k,.s{margin:0}h2{margin:2px 0;font-size:28px}.i{font-size:46px;line-height:1}" +
+  ".hl{margin:14px 0;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.14);font-size:17px;font-weight:600}" +
+  ".r{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.t{flex:1 1 0;min-width:96px;padding:10px;border-radius:14px;text-align:center;" +
+  "background:rgba(255,255,255,.1);border:1px solid transparent}.on{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.35)}" +
+  ".ic{font-size:22px}.t .ic{display:block;font-size:30px;margin:4px 0}.dr{display:flex;align-items:center;gap:10px;padding:8px 0;" +
+  "border-top:1px solid rgba(255,255,255,.15);font-size:14px}.dr .sm{flex:1}.tp,.dn{white-space:nowrap}" +
+  ".b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin:4px -20px 0;padding:10px 20px;background:rgba(0,0,0,.22);font-size:13px}" +
+  ".n{padding:8px 20px 14px;font-size:11px;opacity:.75}.n p{margin:0 0 4px}.e{margin:0;padding-bottom:20px}" +
+  "bdi{unicode-bidi:isolate;overflow-wrap:anywhere;white-space:pre-wrap}.sm,.hl,.s,.n p,.pn{max-height:9em;overflow:auto}";
 
 export const CARD_HTML =
   `<!doctype html><html lang="pt-BR"><head><meta http-equiv="Content-Security-Policy" content="${CSP}">` +
   '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-  `<title>Previsão do tempo, Curitiba</title><style>${STYLE}</style></head><body><div id="w"><div id="d">` +
-  '<p class="e">Aguardando a previsão…</p></div><footer>' +
+  `<title>Previsão do tempo, Curitiba</title><style>${STYLE}</style></head><body><div id="w"><div class="c"><div id="d">` +
+  '<p class="e">Aguardando a previsão…</p></div><div class="n">' +
   '<p>CuritibAI, não oficial. Texto do INMET, sem alteração. Buscado em <bdi id="f">–</bdi>. Confirme no canal oficial.</p>' +
-  '<p>Fonte: Instituto Nacional de Meteorologia (INMET), <bdi id="u"></bdi></p></footer></div>' +
+  '<p>Fonte: Instituto Nacional de Meteorologia (INMET). <bdi id="u"></bdi></p></div></div></div>' +
   `<script>${SCRIPT}</script></body></html>`;
