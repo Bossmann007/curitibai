@@ -22,4 +22,5 @@ The guides built by the `procecGuide` factory, from `alvara_pj` on: moving them 
 
 ## Check
 
-`scripts/guide-parity.mjs` against `main` on the operator's Carta copy: 0 differ.
+`scripts/guide-parity.mjs` against `main` 0de754f on the operator's Carta copy: 1454 calls, 0 differ. Pack: 247,578 to
+245,570 (-2,008).
