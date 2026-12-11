@@ -2889,6 +2889,71 @@ personal data). Nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.pr.gov
 - Carta side, from the local Carta copy of 2026-12-09 (no request): only 280, 1588, 1589 and 1627 change route (all 769
   titles, before and after, with the routing rule of `scripts/coverage-report.mjs`).
 
+<a id="funerarios-guides-first-batch"></a>
+
+Serviços Funerários guides, first batch (`mase_inteiro_teor`, `mase_restituicao`, `mase_sugestao`, `mase_recurso_2a`,
+`mase_alteracao_contrato`; written 2026-12-11). File-only guides in `guides/guides.json`
+([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value. Each is
+written from the public detail of the PROCEC subject whose code is in its Carta link (`param=65||<code>`), read by hand with
+curl on 2026-12-11 between 18:35 and 18:40 UTC, a browser User-Agent, about one request a second, no `-L` (redirects off); the
+server never contacts these hosts. GET only, except the read-only `POST /Home/InformacaoAssunto` (no login, form, protocol or
+personal data). Nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.pr.gov.br`, `autenticacao-ecidadao`,
+`servicodigital`, `obituarios.curitiba.pr.gov.br`, `mse.curitiba.pr.gov.br` or `legisladocexterno` was fetched beyond the
+`robots.txt` answers below (`www.curitiba.pr.gov.br` not even that). No guide names an emergency, health or sanitary channel, and none gives a fee, a phone, an e-mail,
+an address or opening hours.
+
+- `robots.txt`, read before the first request to each host: `procec.curitiba.pr.gov.br` 404 (no rule);
+  `mse.curitiba.pr.gov.br` 200 with `Disallow: /` (host not used); `obituarios.curitiba.pr.gov.br` 200 with its own error page
+  (no rule; only that file was requested, and the project never returns links to the host, see the privacy rule above); `meioambiente.curitiba.pr.gov.br` 302 to
+  `/Erro/404` on the same host, a 200 "Página não encontrada" page (no rule). Then only PROCEC was read, plus the home page of
+  `meioambiente.curitiba.pr.gov.br` (200), looked at for a cemetery or burial page: it links none, only `www.curitiba.pr.gov.br`
+  pages, which were not requested.
+- Method per code: `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>`, `GET /Home/Index/<code>` (the link each guide gives)
+  and `POST /Home/InformacaoAssunto` with `idAssuntoTema=<id from the lookup>`, the cookie of the index page and
+  `X-Requested-With: XMLHttpRequest`. Codes 7507, 7558, 7559, 7560, 7373, 7371 and 7315: every request 200, one `DOCUMENTO`
+  entry each, all with theme "Serviço Funerário" except 7371 ("Ren. Licença Cemitério").
+- `mase_inteiro_teor` (Carta 1574): subject 7558, whose text the Carta excerpt opens. Facts: the Leis 12.527/2011 and 13.709/2018
+  and Decretos 1135/2012 and 1111/2004; the requerimento naming the document or the process, ofício, auto de infração or
+  notificação; the identification, pessoa jurídica and procurador branches; the preferential service under Lei 10741/2003;
+  the complementary documents. The page says a fee may apply under a specific decree with yearly adjustment and points to the
+  municipal taxes page on `www.curitiba.pr.gov.br` (that host's `robots.txt` answered 403 in earlier batches and was not requested here; the page is not read or linked); the guide says so and gives
+  no value.
+- `mase_restituicao` (Carta 2551): subject 7507, whose text the Carta excerpt opens. Facts: the two cases (duplicate payment,
+  tax not matching the service), the six items, the bank account of the same holder, third-party accounts only with a specific
+  procuração, the empenho in the name on the procuração. The title of Carta 431 links this subject too but describes traffic
+  fines: it has a skip reason, and the guide says so.
+- `mase_sugestao` (Carta 1654): subject 7373, whose text the Carta excerpt opens. Facts: the four kinds of manifestação, the
+  third-party services, what a reclamação must refer to, the written description of the facts, the identification, the
+  preferential service, the anonymous denúncia ("informar somente os dados da denúncia, contidas no item 1"; the guide
+  says it does not explain how that works in the PROCEC login).
+- `mase_recurso_2a` (Carta 1717): subject 7560, whose text the Carta excerpt opens. Facts: who may appeal, no lawyer needed, the
+  four items (the receipt of the multa pecuniária under art. 15 of Lei 10595/2002 only when that penalty applied), the
+  procurador identification marked "(obrigatório)", the laws. Deadline: the page says to check the deadlines and that
+  "atualmente" Lei 10595/2002 sets 5 (cinco) dias úteis from the notice that the 1ª instância impugnação was rejected; the guide
+  quotes it with that word and the reading date. The page also says the service has no cost; that sentence has no date, so the
+  guide does not repeat it and tells the reader to check in the PROCEC.
+- `mase_alteracao_contrato` (Carta 1744): subject 7315, whose text the Carta excerpt opens. Facts: art. 19 of Decreto 699/2009
+  (prior anuência, cassação do instrumento de outorga), the seven items, art. 17 and item 3 of concorrência pública 018/2008
+  (named, not read), the declaration of the incoming sócio. Usefulness 3 in the scoreboard but aimed at concessionárias.
+- Skip reasons added (`guides/skip-reasons.json`): 431 and 1335 (`source_conflict`: the Carta text is about traffic fines
+  and the title about an environmental infraction, while the links open 7507 and 7559, both Serviço Funerário subjects of
+  MASE); 537 and 1517 (`no_primary_source`: the only link is on the obituary system, whose links the project never returns); 1746 (the only link is on
+  `mse.curitiba.pr.gov.br`, `Disallow: /`); 1521 (no link, and no burial page found); 1416, 1470, 1513, 1573, 1612, 1653,
+  1715 and 1743 (sections with no link and no text).
+- Read and not used: subject 7559 (1ª instância defence; it is the link of 1335, the conflict above) and 7371 (renewal of the licence to work in
+  cemeteries, Carta 1745): its documents include a vaccination card from the Saúde Já portal and two certificate hosts that were
+  not read, so it is left for the batch that reviews health-adjacent steps.
+- Left generated, not examined in this batch: 535 (translado de restos mortais; exhumation, so for the batch with the
+  sanitary review; its link is on `servicodigital`, which was not read) and 1035 (frequently asked questions; death
+  certificate and free-funeral steps, so for the batch with the social-assistance and medical review).
+- Carta side, from the local Carta copy of 2026-12-09 (no request): only 1574, 1654, 1717, 1744 and 2551 change route (all 769
+  titles, before and after, with the routing rule of `scripts/coverage-report.mjs`). Routing words are `certidao inteiro
+  teor mase`, `restituicao valores mase`, `sugestao usuarios`, `recurso instancia infracao mase` and `alteracao contrato social
+  concessionaria`; "mase" keeps the funeral and the other MA* titles apart, and no other title of the copy has all the words of
+  `sugestao usuarios`. The Meio Ambiente ninth batch left the MASE 2ª instância title (1717) on the generated guide for this
+  batch; it now has `mase_recurso_2a`, and the two pins that said otherwise (synthetic 9233 in
+  `test/guidesMeioAmbienteNinthFile.test.ts` and `q429`) are updated.
+
 <a id="saude-file-guides"></a>
 
 Saúde guides, file-only (`especialidades`, `dengue`, `medicamentos`; written 2026-12-10, ported from the closed pull
@@ -3336,6 +3401,71 @@ no login, form, protocol or personal data. `robots.txt` was requested first on e
   titles with the coverage script's matcher, before and after, main's `guides.json` against this one). The Carta text is truncated to a line in that
   copy, so none of it is quoted. The synthetic ids 9200 to 9202 of `test/eval/world.ts` and 9200 to 9204 of the new test are in catalogs of their own; `test/cityServiceGuide.test.ts` also uses 9201 and 9202 in another catalog, never merged with them.
 
+<a id="meio-ambiente-guides-ninth-batch"></a>
+
+Meio Ambiente guides, ninth batch (`recurso_2a_instancia_ambiental`, `legislacao_ambiental_municipal`; written 2026-12-11) and nine skip
+entries. File-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`,
+never a `service` value. Read by hand with curl (GET, and the read-only `POST`s of the earlier PROCEC batches) from 15:08 to 15:28 (-03, from the file times of the saved responses),
+about one request a second, User-Agent `research-client/1.0` on every request, redirects off (no `-L`): the only redirects followed were
+by hand, on the same host, after reading their `Location` (the `robots.txt` 302 of `meioambiente` to its `/Erro/404`, and three 301s of
+`meioambiente` to its own renamed paths). The server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`,
+`www.curitiba.pr.gov.br`, `legisladocexterno.curitiba.pr.gov.br` or `aguarde.curitiba.pr.gov.br` was fetched, and nothing from `sima` beyond
+its `robots.txt`; no login, form, protocol or personal data. `robots.txt` was requested first on each host: `meioambiente.curitiba.pr.gov.br`
+503 once (15:08:38), then 302 to `/Erro/404`, followed to see its answer: 200 HTML (4,171 bytes) with no rule, as in the earlier batches;
+`mid.curitiba.pr.gov.br` 404 (nothing else was requested from it); `procec.curitiba.pr.gov.br` 404; `sima.curitiba.pr.gov.br` 200 with
+`Disallow: /` (nothing else requested); `protecaoanimal.curitiba.pr.gov.br` 403 (nothing else requested).
+
+- Lookups, all 200 unless said. `meioambiente.curitiba.pr.gov.br`: the home page; `conteudo/` pages `legislacao-municipal-sobre-meio-ambiente/260`,
+  `leis/2624`, `decretos/2625`, `portarias/2626` and `resolucao/2677` (used), `protocolo-de-licenciamento-ambiental/2043`,
+  `licencimento-e-fiscalizacao-ambiental/2044`, `locais/1258` and `rede-de-protecao-animal/757` (used for the skip notes), `contatos/380`,
+  `educacao-ambiental-material-grafico/1993`, `aguas-de-curitiba/762`, `curitiba-verde/756`, `eiarima/1244`, `laudos-tecnicos/3049`,
+  `limpeza-publica/1255`, `museu-botanico-municipal-de-curitiba/283`, `colecoes-botanicas/1254`, `reservas-particulares-do-patrimonio-natural-municipal/254`,
+  and, after a same-host 301 each, `reserva-particular-rppnm/1259`, `sobre-pesquisa-flora-e-fauna/282` and `mudancas-climaticas/758` (read, not used);
+  `planos-municipais/1248` (requested and saved, not read); `sitemap.xml` and a `/busca` query answered 503 and were not retried. PROCEC: `POST /Home/Temas`
+  (`idSecretaria=4`); `POST /Home/Assuntos` for themes 15, 18, 19, 23, 41, 42, 50, 51, 65 and 86; `POST /Home/InformacaoAssunto` for `idAssuntoTema` 121 (7087),
+  142 (7210), 215 (7471) and 266 (7546), used, and 282 (7560, MASE, read, not described); the four `GET /Home/Index/<code>` pages the guide links (7087, 7210,
+  7471 and 7546, 200, 10,237 bytes each, 15:27:38 to 15:27:41: the same page shell, the subject text comes from the `POST`s above); and `GET /Home/Protocolos` (the Carta link of 1336),
+  which answered 302 to `/`, not followed.
+- `recurso_2a_instancia_ambiental` (Carta 1336). Its Carta link is the PROCEC protocols page (not requested), so no code ties it to one subject; the
+  third Meio Ambiente batch left it generated, and the eighth confirmed it, because PROCEC has one 2ª instância subject per kind of auto. This
+  batch answers that by listing all four, each as its own step, with its own deadline and document list and a `when` that names the kind
+  (Fiscalização Ambiental, MALP, MAPCF, hidrossanitário); the guide says it cannot tell which kind the auto is and sends the citizen to the auto and the
+  decision of the 1ª instância. Deadlines are only what each subject says: 7087, the Lei Municipal 15.852/2021, no number of days; 7210, "no prazo
+  indicado" counted from the ciência of the parecer; 7471, up to 20 dias úteis; 7546, the one in the auto. 7087 and 7210 share a document list; 7471
+  has its own; 7546 lists none and points to the "Anexe os Documentos" tab. The twin 1ª instância title (Carta 1335) is filed under Serviços
+  Funerários and links MASE subject 7559; theme 65 has a MASE 2ª instância subject (7560, deadline "5 dias úteis" in that subject): neither is
+  described, the guide says MASE has its own subject, and both titles keep the generated guide. This reverses the earlier decision to leave
+  1336 generated; the owner may revert it by removing the guide.
+- `legislacao_ambiental_municipal` (Carta 576, no online link). The Secretaria page 260 names the same acts the Carta line says the citizen
+  can consult ("alguns dos atos normativos", in four lists); the guide opens the page and the four lists and gives the content of no act, fee or
+  penalty. The list items link to `legisladocexterno` (not opened) or to `mid.curitiba.pr.gov.br` PDFs (not opened), in different proportions in each list.
+- Skip entries (`no_primary_source`), each checked in this batch: 2001 and 2109 (Carta sections with no link and no text, from the local copy);
+  674 (`protecaoanimal` `robots.txt` 403; page 757 only mentions periodic adoption
+  events); 1086, 1269, 1270, 1276, 1277 (Carta link on `sima`, `Disallow: /`; the protocol page 2043 lists each with no document of its own; for 1086
+  and 1270 the portaria on AAE is on `legisladocexterno`); 1329 (Carta link on `servicodigital`, `Disallow: /` read in earlier batches, not requested here;
+  same page 2043).
+- Left generated, with the reason. Usefulness 3: 2002, 395 and 469 (page 380 lists the Departamento de Educação Ambiental with a phone and an
+  e-mail, but no page read says these services are requested there; page 282 says visits are booked in advance without a channel; the Jardim
+  Botânico page is on `www.curitiba.pr.gov.br`, not read); 850 (page 762 describes the project and its materials and offers nothing to request); 1331
+  (page 2043 lists it with no document of its own, and the only document of the group that names AEO was read in the seventh batch);
+  577, 817 and 857 (the reasons of the fourth batch stand, nothing read now ties them); 963 (Hospital Veterinário, health, skipped by rule).
+  Usefulness 2: 986 and 987 (page 1259 lists the RPPNM services as links to the Carta, page 254 lists decrees on `legisladocexterno`: no procedure text);
+  471 (page 283 sends the identification request to the Carta page on `www.curitiba.pr.gov.br`, not read, and its e-mail is for scheduling research visits);
+  2004 (PROCEC 7116 was not read again); 718, 719, 720 and 575 (one-line Carta text, no link, page 2044 is three links); 561, 1083, 1084, 1085, 1273,
+  2134, 2142 and the licence, AFU, DLA and ARA titles on `sima` (not re-examined; their reasons in the earlier batches stand); 892, 2329, 373,
+  560 and 851 (no source read names them); 358 (page 1258 is nine links with no text of the service, but four of them are same-host pages not
+  read for it, such as the list of praças, so "no source" is not confirmed). Health or emergency, for the separate batch: 963 and 885; the
+  castração, microchipagem and Rede de Proteção Animal titles (673, 2326, 540) are veterinary programmes, not examined; 894 (banco de ração) is
+  not examined either and is not filed as health. Not examined: the rest.
+- Reversals, for the owner to confirm. 1336 (above) and 576: the eighth batch left 576 generated because the page it found led to the
+  legislation system; here the four lists are pages of the Secretaria's own host, the guide opens only those and gives the content of no act. Pins
+  changed with them: the 2ª instância title is now served by the new guide in `test/guidesMeioAmbienteThirdFile.test.ts`,
+  `test/guidesMeioAmbienteProcecFile.test.ts` and `test/guidesMeioAmbienteEighthFile.test.ts`, and eval question q395 now expects
+  `recurso_2a_instancia_ambiental` (its text changed too: it no longer asks about the Fiscalização guide).
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only titles 576 and 1336 change route (all 769 titles run
+  through `titleRoutesTo` with main's `guides.json` and this one). The Carta text is truncated to a line in that copy, so none of it is quoted.
+  The synthetic ids 9230 to 9234 of `test/eval/world.ts` and 9230 to 9236 of the new test are in catalogs of their own.
+
 <a id="imovel-guides-third-batch"></a>
 
 Imóvel e Construção guides, third batch (`cvco_demolicao`, `alvara_obra_projeto`, `evento_grande_porte`,
@@ -3491,6 +3621,49 @@ these hosts; nothing from `servicos.curitiba.pr.gov.br` was fetched; no login, f
 - Carta side, from the local Carta copy of 2026-12-09 (no request): only the four titles above change route (checked against all 769
   titles, before and after, with the routing rule of `scripts/coverage-report.mjs`); `notFor` keeps cancelamento, retificação and
   CIL alertas titles on the generated guide.
+
+<a id="cohab-guides-first-batch"></a>
+
+Cohab guides, first batch (`cohab_alvara_simplificado`, `cohab_segunda_via_boleto`, `cohab_transferir_financiamento`, `cohab_escritura`;
+written 2026-12-11). File-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached
+through `carta_id`, never a `service` value. Written from pages of the Cohab site (`cohab.curitiba.pr.gov.br`), read by hand with curl
+on 2026-12-11 (User-Agent `curitibai-mcp/0.135 (+https://github.com/Bossmann007/curitibai)`; the robots checks and the first pages were requested back to back, the later pages about two seconds apart); the
+server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br` or `www.curitiba.pr.gov.br` was fetched; no login, form,
+protocol or personal data.
+
+- `robots.txt` per host, asked on 2026-12-11 before the host's first page: `cohab.curitiba.pr.gov.br` 302 to `/Erro/404` (followed
+  once to see the answer: 200 HTML error page, no rule, as `urbanismo` in the [fifth Imóvel batch](#imovel-guides-fifth-batch)): read.
+  `mid.curitiba.pr.gov.br` 404 and `procec.curitiba.pr.gov.br` 404: asked, no page requested here. Not asked, no page requested:
+  `www3.cohabct.com.br` and `www2.cohabct.com.br` (the Carta links of services 73, 87, 1094 and 2107; not on the link allowlist, so
+  the guides never link them), `agendaonline.curitiba.pr.gov.br` (named only as the Agenda Online guide). Redirects: only the page
+  `/conteudo/imoveis-cohab/1933` answered 301 to `/conteudo/empreendimentos-cohab/1933` on the same host, requested by hand; no
+  redirect was followed on any other page and no `aguarde` host was reached.
+- Pages read on `cohab` (all 200), each saved by the author for the PR: home (its `/conteudo/` links were listed to find
+  the pages below), address and Contatos pages (`/conteudo/enderecos-de-atendimento/1868`, `/conteudo/contatos/411`), Dúvidas
+  Frequentes (`/conteudo/duvidas-frequentes/1869`), Transferência (`/conteudo/transferencia/1862`), Quitação (`/conteudo/quitacao/1861`)
+  and Projetos gratuitos para construção e ampliação (`/conteudo/projetos-gratuitos-para-construcao-e-ampliacao/1860`). Pages 1860
+  and 1862 are not in the home menu; 1862 is linked from the Dúvidas page, 1860 from none of the pages read (a web
+  search restricted to the Prefeitura hosts gave its address; nothing from the search summary is used) and it shows no date, which
+  the guide note says. Read, not used: Fila de Inscritos (`/1907`), Como conquistar seu imóvel (`/1842`), Tabela de Tarifas (`/1867`,
+  the table ties no item to a service), Empreendimentos (`/1933`) and Convocados (`/1889`; it lists classified applicants by month, by title
+  only: no list was opened), Sobre (`/1793`, fetched, not read).
+- `cohab_alvara_simplificado` (Carta 89, 642): the page 1860 for the conditions, the two documents it lists, the contact lines, the
+  45-day average and the CVCO; the Alô Cohab line from the Contatos and Dúvidas pages (the cellphone number from Quitação). `cohab_segunda_via_boleto` (Carta 87): the Dúvidas page
+  (Prestações: the three channels, the CNR and where to find it, double payment) and the address page. `cohab_transferir_financiamento`
+  (Carta 173): the Transferência page (documents, conditions, Agenda Online) and the Dúvidas page (Compra de terceiros).
+  `cohab_escritura` (Carta 102, 2347): the Dúvidas page and the Quitação page (Carta de Encaminhamento, which that page ties to the FCVS discount of contracts before 31 December 1987 and to negotiated debts). Not given: any fee, any
+  deadline other than the 45-day average, opening hours of the Setor de Aprovação de Projetos, the full document lists, what the
+  `www2` system shows today.
+- Left generated, with the reason. Not written, source gives too little: 100 (renegociar; the Dúvidas page has one sentence and a
+  phone, no page of its own), 103, 104, 105 and 168 (no process page; the Dúvidas page only mentions the seguro and the tariff table
+  lists items without a service). Not written, the Cohab pages disagree or the guide would state who qualifies: the fila group, 73, 82,
+  74, 1094, 2107, 81 and 2104 (the Fila page says families above R$ 2.000 are called, age 18, CADMUT and in-person scheduling through Alô Cohab; "Como conquistar
+  seu imóvel" says R$ 2.850, WhatsApp and Agenda Online; the Dúvidas page names Minha Casa Minha Vida and age 16 if emancipated), 999, 1912, 2187 and
+  2188 (program and faixa 1 criteria "being regulated"). Not examined: 71, 1914, 1889, 842, 2344, 2346, 2358 and 2359, the credenciamento
+  services (usefulness 1) and every other generated-only service. No skip entry added: each is a choice of this batch, not a missing
+  source. Nothing here involves health or emergencies or a social-assistance decision.
+- Carta side, from the local Carta copy of 2026-12-09 (no request): only six titles change route (checked against all 769 titles,
+  before and after, with the routing rule of `scripts/coverage-report.mjs`): Carta 87, 89, 102, 173, 642 and 2347.
 
 <a id="imovel-guides-sixth-batch"></a>
 

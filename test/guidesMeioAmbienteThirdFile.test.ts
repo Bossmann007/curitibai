@@ -33,7 +33,7 @@ const TITLES: [number, string, string | undefined][] = [
   [9101, "Solicitação sintética de Segunda Via de Parecer Técnico ou de Licença Ambiental", "licenciamento_administrativo"],
   [9102, "Solicitação sintética de Declaração de Nada Consta", "licenciamento_administrativo"],
   [9103, "Solicitação sintética de Ressarcimento de Taxa Ambiental", "licenciamento_administrativo"],
-  [9104, "Solicitação sintética de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental", undefined],
+  [9104, "Solicitação sintética de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental", "recurso_2a_instancia_ambiental"],
   [9105, "Solicitar sintético Consulta ao Material Zoológico - MHNCI", "mhnci_colecoes"],
   [9106, "Solicitar Carta de Aceite sintética para Depósito de Material Biológico - MHNCI", "mhnci_colecoes"],
   [9107, "Solicitar Depósito sintético de Material Científico - MHNCI", "mhnci_colecoes"],
@@ -48,7 +48,7 @@ const CATALOG = buildCatalog({
   count: TITLES.length,
   items: TITLES.map(([id, title]) => ({ cat: "Teste", title, what: "Texto.", url: `https://servicos.curitiba.pr.gov.br/x/${id}`, online: null })),
 });
-const FILE_ONLY: string[] = [...IDS, "recurso_fiscalizacao_ambiental"];
+const FILE_ONLY: string[] = [...IDS, "recurso_fiscalizacao_ambiental", "recurso_2a_instancia_ambiental"];
 const guides = () => committed()!;
 const steps = (id: Id) => guides()[id]!.steps;
 const text = (id: Id) => [guides()[id]!.what, guides()[id]!.note ?? "", ...steps(id).flatMap((s) => [s.action, s.consent ?? ""])].join(" ");
@@ -63,7 +63,7 @@ describe("Meio Ambiente guides (corte de árvores, serviços administrativos, MH
     for (const [, title] of TITLES.filter((t) => FILE_ONLY.includes(t[2] as string))) expect(handWrittenFor(title), title).toBeUndefined();
   });
 
-  it("each Carta title is served by its guide; the 1ª and 2ª instância and equipamentos titles keep the generated guide, the Fiscalização appeals title the guide of the eighth batch, the embargo title its package guide", async () => {
+  it("each Carta title is served by its guide; the 1ª instância and equipamentos titles keep the generated guide, the 2ª instância title the guide of the ninth batch, the Fiscalização appeals title the guide of the eighth batch, the embargo title its package guide", async () => {
     loader.load = async () => committed();
     for (const [id, title, guide] of TITLES) {
       const r = await cartaGuideResult(id, undefined, CATALOG, undefined);

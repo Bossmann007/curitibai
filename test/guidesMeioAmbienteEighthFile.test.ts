@@ -19,7 +19,7 @@ const stubs = GUIDE_IDS.filter((id) => (GUIDES as Record<string, GuideDef>)[id]!
 const committed = () => parseGuidesFile(readFileSync(GUIDES_PATH, "utf8"), stubs, GUIDE_IDS, FIRST_STEP, allowedUrl);
 const TITLES: [number, string, string][] = [
   [9200, "Fiscalização Ambiental sintética - Recursos Administrativos", ID],
-  [9201, "Solicitação sintética de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental", "carta"],
+  [9201, "Solicitação sintética de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental", "recurso_2a_instancia_ambiental"],
   [9202, "Fiscalização Ambiental sintética - Recursos Administrativos de Auto de Infração Hidrossanitário", "recurso_hidrossanitario"],
   [9203, "Fiscalização Ambiental sintética - Recursos Administrativos - MALP", "recurso_malp"],
   [9204, "Fiscalização Ambiental sintética", "carta"],
@@ -42,7 +42,7 @@ describe("Meio Ambiente guide (eighth batch) that lives only in the file: Fiscal
     for (const [, title] of TITLES) expect(handWrittenFor(title), title).toBeUndefined();
   });
 
-  it("only the exact title is served by the guide: the generic 2nd-instance title and a bare title keep the generated guide, a MALP or hidrossanitário title its own guide", async () => {
+  it("only the exact title is served by the guide: the generic 2nd-instance title is served by the guide of the ninth batch and a bare title keeps the generated guide, a MALP or hidrossanitário title its own guide", async () => {
     loader.load = async () => committed();
     for (const [id, title, service] of TITLES) {
       const r = await cartaGuideResult(id, undefined, CATALOG, undefined);
