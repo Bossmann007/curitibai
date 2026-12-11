@@ -302,7 +302,7 @@ by CuritibAI ([docs/licences.md](docs/licences.md)).
 
 ## Not done yet
 
-CuritibAI is not at 1.0 ([Roadmap to 1.0](docs/roadmap-1.0.md)). Open as of 2026-12-11:
+CuritibAI is not at 1.0 ([Roadmap to 1.0](docs/roadmap-1.0.md#not-done-yet)). Open as of 2026-12-11:
 
 - **Guides gap: 489 Carta de Serviços services have no hand-reviewed guide.** On the owner's Carta copy of 2026-12-09
   (769 services), `node scripts/coverage-report.mjs --carta <copy>` counts 44 answered by a data tool, 236 by a

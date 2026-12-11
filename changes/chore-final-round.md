@@ -17,7 +17,7 @@ The README says exactly which tools need the local folder, and a reader sees wha
 ## Changes
 
 `README.md` (summary, Contents, Optional settings, How data stays updated, Not done yet), `docs/roadmap-1.0.md`
-(Where it stands, 2026-12-11).
+(new Not done yet section, 2026-12-11).
 
 ## Out of scope
 
