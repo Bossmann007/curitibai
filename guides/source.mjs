@@ -227,6 +227,16 @@ const procec = (p, at = PROCEC_AT) => ({
 
 const IMOVEL_3_AT = "2026-12-11";
 const IMOVEL_4_AT = "2026-12-11";
+const IMOVEL_5_AT = "2026-12-11";
+const UCT = "https://urbanismo.curitiba.pr.gov.br/";
+const uctSources = (what) => ({
+  checkedAt: IMOVEL_5_AT,
+  licenseNote:
+    `Guide written by this project on ${IMOVEL_5_AT} from pages of the Secretaria Municipal do Urbanismo ` +
+    `(urbanismo.curitiba.pr.gov.br)${what} read that day, in this project's own words; the 2022 manual carries an ` +
+    "all-rights-reserved notice, so nothing is copied from it. The Carta page of each service (servicos.curitiba.pr.gov.br) " +
+    "was not read. Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
+});
 const SMU_MANUAIS = "https://urbanismo.curitiba.pr.gov.br/Conteudo/manuais-e-modelos-uce/353";
 const smuManual = (manual) => ({
   checkedAt: IMOVEL_3_AT,
@@ -2972,4 +2982,190 @@ export default {
       "início e de fim; para incluir ou mudar estrutura comercial ou ramo de produto, fotos ajudam; no uso do espaço " +
       "público, a página só explica o Decreto 729/2024 e não lista documentos.",
   }, ALVARAS_3_AT),
+  lote_cadastramento_regularizacao: {
+    title: "Lote: cadastramento ou regularização no Cadastro Técnico da SMU (o que conferir antes de pedir)",
+    what:
+      "Pedido ao Departamento de Cadastro Técnico (UCT) da Secretaria Municipal do Urbanismo para cadastrar um lote ou " +
+      "gleba que não consta de planta de loteamento aprovada (cadastramento) ou para reconhecer o lote como está no " +
+      "Registro de Imóveis quando ele difere da planta aprovada (regularização). Segundo o manual de 2025 do UCT, quem " +
+      "solicita é o responsável técnico pelo projeto, no portal da Prefeitura, com login e-Cidadão. O CuritibAI não " +
+      "preenche nem envia nada.",
+    carta: [["lote", "cadastramento"], ["lote", "regularizacao"]],
+    notFor: ["cancelamento", "retificacao"],
+    fromDocument: uctSources(
+      ", the Manual do Usuário of the Parcelamento do Solo (April 2025, 29 pages, mid.curitiba.pr.gov.br/2025/00460700.pdf, no rights notice seen)",
+    ),
+    note:
+      "Guide note (lote_cadastramento_regularizacao): the Carta link is the Serviço Digital portal (servicodigital.curitiba.pr.gov.br, " +
+      'robots.txt "Disallow: /"), which was not read; the form fields come from the 2025 manual\'s screens and may have changed: ' +
+      "the conditions the portal shows now are the ones that count. The Guia de Serviço pages (document list of each modality) " +
+      'were not read. No fee amount, no deadline for the analysis. Matched by the words of two titles. ',
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Regulamentação da documentação - Lote Resolvido\" da SMU e conferir qual caminho serve. Antes de " +
+          "pedir, comparar a matrícula, a planta de loteamento ou o projeto de parcelamento aprovado, a Consulta Informativa " +
+          "de Lote (CIL) ou a Declaração Unificada de Cadastro de Imóvel (DUCI) e o levantamento topográfico: os dados devem " +
+          "coincidir entre si e com o que existe no local. Cadastramento: lote ou gleba que não integra planta de loteamento " +
+          "aprovada, conforme o título do Registro de Imóveis, com acesso por sistema viário existente e com a destinação de " +
+          "áreas públicas ao Município. Regularização: a matrícula (área ou dimensões) bate com o levantamento, mas diverge da " +
+          "planta aprovada e da CIL; só mudam a planta e os dados cadastrados na Prefeitura. Se o erro está na matrícula, a " +
+          "regularização não serve: a retificação administrativa é pedida no Registro de Imóveis e, com a nova matrícula, o " +
+          "proprietário protocola processo na Prefeitura para atualizar o cadastro.",
+        `${UCT}Conteudo/regulamentacao-da-documentacao-lote-resolvido/350`,
+      ),
+      openFixed(
+        "Abrir a página \"Orientações para Prova de Domínio do Imóvel\" da SMU. Ela diz que a prova de domínio é a matrícula ou " +
+          "a transcrição e que pendências podem atrasar ou impedir a aprovação; cada caso é avaliado pelo responsável técnico. " +
+          "Exemplos da página (os outros casos dependem do imóvel, leia a página): nome do cônjuge ou regime de bens, certidão " +
+          "de casamento; divórcio, certidão de divórcio; proprietário falecido com inventário em andamento, certidão de óbito e " +
+          "a decisão ou escritura que nomeou o inventariante. Só se o projeto abre novas matrículas (unificação, subdivisão), a " +
+          "página lista ainda locação, usufruto, penhora, hipoteca e alienação fiduciária, cada uma com a sua exigência.",
+        `${UCT}Conteudo/orientacoes-para-prova-de-dominio-do-imovel/351`,
+      ),
+      openFixed(
+        "Abrir a página \"Manuais e Modelos UCT\" da SMU. Ela pede não salvar os arquivos e usar sempre os links da página, que " +
+          "têm a versão atual: o manual do usuário do Parcelamento do Solo (lista a versão de maio de 2025) e os modelos do projeto, " +
+          "do levantamento topográfico, do carimbo e do termo de responsabilidade do proprietário. Pelo manual de abril de 2025 (telas " +
+          "do exemplo de unificação, páginas 13 a 17; as dos outros tipos podem diferir): " +
+          "o tipo da solicitação é Unificação, Subdivisão, Regularização ou Cadastramento (mais de um ao mesmo tempo é possível); " +
+          "o formulário pede a indicação fiscal e a matrícula ou transcrição atualizada (data de até 90 dias retroativos), os dados " +
+          "do proprietário com o termo de responsabilidade assinado, os dados do responsável técnico e, no projeto, respostas " +
+          "(APA ou APP, órgão externo, alinhamento, áreas públicas) que abrem ou fecham outros campos, mais o projeto assinado " +
+          "digitalmente pelo responsável técnico e a ART, RRT ou TRT. Os anexos variam conforme as respostas; o formulário e os " +
+          "guias de serviço dizem quais.",
+        `${UCT}Conteudo/manuais-e-modelos-uct/349`,
+      ),
+      OPEN_CARTA_ONLINE,
+      {
+        action:
+          "Preencher o formulário do serviço (o responsável técnico entra com o e-Cidadão e escolhe o tipo de solicitação). " +
+          "Não peça para ver nem revisar esses dados nesta conversa.",
+        consent: "O responsável técnico preenche o formulário e anexa os documentos no site oficial. O assistente não pede esses dados.",
+        types: ["indicação fiscal, dados do proprietário e do responsável técnico", "matrícula, projeto, ART e termo de responsabilidade, só no site oficial"],
+      },
+      {
+        action:
+          "Concluir o formulário. O manual diz que o responsável técnico declara antes que o projeto representa as intenções do " +
+          "proprietário e que as dimensões e a área batem nos documentos e no local; só se declarar.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o responsável técnico confirmar; ele anota o número de protocolo.",
+      },
+      {
+        action:
+          "Explicar o que vem depois, pelo manual: a guia de recolhimento fica no \"Meu Painel\" (o valor não consta no manual; a " +
+          "isenção é só para órgãos públicos); a análise só começa depois do pagamento e da compensação bancária, que pode levar " +
+          "até 3 dias úteis; a guia vencida cancela o processo. Pendências chegam como parecer, que se responde no \"Meu Painel\" " +
+          "em \"Atender\". Sem transferência de área ao Município, o projeto aprovado sai como prancha assinada para baixar; com " +
+          "transferência, segue a escritura de doação e a matrícula em nome do Município, depois ativa a indicação fiscal e sai a " +
+          "nova CIL. Não prometa prazo nem resultado.",
+        consent: "O responsável técnico ou o proprietário paga a guia por conta própria. O assistente nunca digita dados de cartão, senha de banco ou código PIX.",
+        types: ["dados de pagamento, só no banco ou no meio que a guia indicar"],
+      },
+      {
+        action:
+          "Dúvidas sobre cadastramento e regularização: e-mail cadastrotecnico@curitiba.pr.gov.br; atendimento do Cadastro " +
+          "Técnico só com dia e hora marcados na Agenda Online (guia agenda_online), segundo a página \"Plantão Técnico\" da SMU.",
+      },
+    ],
+  },
+  prancha_autenticada_lote: {
+    title: "Planta aprovada do lote (prancha autenticada): consulta e download no Mapa Cadastral",
+    what:
+      "Cópia da planta de loteamento ou do projeto de parcelamento aprovado de um lote. Segundo a página \"Lote Resolvido\" da " +
+      "SMU, a cópia autenticada da planta aprovada do lote sai direto no Mapa Cadastral online, sem protocolo nem processo " +
+      "administrativo. O manual do Cadastro Técnico (2ª edição, fevereiro de 2022) mostra a busca do lote e onde ficam as " +
+      "plantas e os projetos. O CuritibAI não consulta o mapa por você.",
+    carta: [["prancha", "autenticada", "loteamento", "projeto", "croqui"]],
+    fromDocument: uctSources(
+      ", the Manual do Usuário \"Consulta de Plantas de Loteamento e Projetos de Parcelamento Aprovados\" (2nd edition, February 2022, 12 pages, mid.curitiba.pr.gov.br/2022/00336019.pdf)",
+    ),
+    note:
+      "Guide note (prancha_autenticada_lote): the Carta link is the Mapa Cadastral of GeoCuritiba (geocuritiba.ippuc.org.br/mapacadastral), " +
+      "which is not on this tool's link allowlist and was not opened: the screens are described from the 2022 manual and may have " +
+      "changed. The page says the authenticated copy is obtained there; the manual calls the file \"doc original\" and does not " +
+      "say whether it is the authenticated one, so ask the Cadastro Técnico if a stamped copy is required. No fee is mentioned. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Regulamentação da documentação - Lote Resolvido\" da SMU e ler a parte \"Prancha Autenticada do Lote\".",
+        `${UCT}Conteudo/regulamentacao-da-documentacao-lote-resolvido/350`,
+      ),
+      {
+        action:
+          "Abrir o Mapa Cadastral online do GeoCuritiba (geocuritiba.ippuc.org.br/mapacadastral, o serviço que o link da Carta " +
+          "indica). Este site não está na lista de links desta ferramenta: o cidadão digita o endereço no navegador.",
+        consent: "O cidadão digita o endereço do site no navegador. Nenhum dado pessoal é digitado nesta etapa.",
+      },
+      {
+        action:
+          "Explicar a busca, pelo manual de 2022: no menu \"Localizar\", aba \"Lote\", informar a indicação fiscal (que consta no " +
+          "carnê do IPTU) ou o endereço da testada, com o nome oficial da rua e a numeração oficial do lote; em lote de esquina " +
+          "sem resultado, tentar a outra testada. Não peça esses dados nesta conversa.",
+        consent: "O cidadão digita a indicação fiscal ou o endereço no site oficial. O assistente não pede esses dados.",
+        types: ["indicação fiscal ou endereço do lote, só no site oficial"],
+      },
+      {
+        action:
+          "Explicar o resultado, pelo manual: a aba \"Planta\" lista as plantas de loteamento aprovadas que incidem no lote e a aba " +
+          "\"Projeto\" os projetos de unificação, subdivisão, regularização e cadastramento, além do projeto de rua (pode faltar " +
+          "em alguns lotes; dúvidas: projetoderua@curitiba.pr.gov.br). Escolhida a planta, o arquivo é baixado em \"Download do doc " +
+          "original\". Se o lote não tem projeto aprovado, o mapa avisa, e o caso é de cadastramento (guia do serviço \"Lote - " +
+          "Cadastramento\"). O croqui foreiro ainda estava sendo disponibilizado: se não achar, pedir por cadastrotecnico@curitiba.pr.gov.br.",
+      },
+    ],
+  },
+  consulta_informativa_lote: {
+    title: "Consulta Informativa de Lote (CIL, antiga guia amarela): o que ela mostra e o que conferir nela",
+    what:
+      "A CIL (antiga guia amarela) traz os dados oficiais do lote na Prefeitura. Segundo a SMU, quem vai construir, " +
+      "subdividir, unificar ou regularizar um lote confere a CIL contra a matrícula, a planta ou o projeto aprovado e o " +
+      "levantamento topográfico, e nela vê a situação dos alvarás de construção do lote. O CuritibAI não emite a CIL.",
+    carta: [["consulta", "informativa", "lote", "cil"]],
+    notFor: ["alerta", "alertas", "bloqueios"],
+    fromDocument: uctSources(
+      ", the Manual do Usuário \"Consulta de Plantas de Loteamento e Projetos de Parcelamento Aprovados\" (2nd edition, February 2022, mid.curitiba.pr.gov.br/2022/00336019.pdf) and the Parcelamento do Solo manual (April 2025, mid.curitiba.pr.gov.br/2025/00460700.pdf)",
+    ),
+    note:
+      "Guide note (consulta_informativa_lote): the Carta link is guiaamarela.curitiba.pr.gov.br, whose robots.txt answered 403, so the " +
+      "host was not read: how the CIL is requested there, its fee and its layout are not described. The 2022 manual says the CIL " +
+      "can also be issued from the lot's data in the Mapa Cadastral (geocuritiba.ippuc.org.br, not on this tool's link allowlist); " +
+      "that manual may be out of date. Matched by the title words with \"CIL\". ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      {
+        action: "Abrir o serviço online que a Carta indica (guiaamarela.curitiba.pr.gov.br). O que esse site pede e mostra não foi visto aqui.",
+        consent: "Abrir o serviço online oficial no navegador do cidadão. Nada é digitado.",
+        link: "carta_online",
+      },
+      {
+        action:
+          "Outro caminho, em outro site, pelo manual de 2022 do Cadastro Técnico: no Mapa Cadastral do GeoCuritiba, a busca pede a " +
+          "indicação fiscal (no carnê do IPTU) ou o endereço da testada, com o nome oficial da rua e a numeração oficial do lote; a " +
+          "barra lateral mostra os dados oficiais do lote e permite emitir a CIL. Não peça esses dados nesta conversa.",
+        consent: "O cidadão digita a indicação fiscal ou o endereço no site oficial. O assistente não pede esses dados.",
+        types: ["indicação fiscal ou endereço do lote, só no site oficial"],
+      },
+      openFixed(
+        "Abrir a página \"Lote Resolvido\" da SMU e conferir a CIL: matrícula, planta de loteamento ou projeto aprovado e CIL (ou " +
+          "DUCI) devem trazer as mesmas informações, iguais ao que existe no local; o levantamento topográfico ajuda. Se não " +
+          "baterem, a página indica os caminhos: regularização de lote, retificação administrativa no Registro de Imóveis ou a " +
+          "prancha autenticada do lote.",
+        `${UCT}Conteudo/regulamentacao-da-documentacao-lote-resolvido/350`,
+      ),
+      openFixed(
+        "Abrir a página \"Alvarás de Construção Cadastrados no Lote\" da SMU: para unificar ou subdividir, a CIL mostra a " +
+          "situação de cada alvará do lote (substituído ou cancelado, em andamento ou obra concluída) e a SMU diz o que pedir em " +
+          "cada uma antes do projeto (cancelamento, alteração do alvará, alvará de demolição ou de reforma).",
+        `${UCT}Conteudo/alvaras-de-construcao-cadastrados-no-lote/452`,
+      ),
+      {
+        action:
+          "Dúvidas sobre dados do lote e processos em andamento: e-mail cadastrotecnico@curitiba.pr.gov.br; atendimento " +
+          "do Cadastro Técnico só com dia e hora marcados na Agenda Online (guia agenda_online), segundo a página \"Plantão Técnico\" da SMU.",
+      },
+    ],
+  },
 };
