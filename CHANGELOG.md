@@ -2,6 +2,99 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.132.0 - 2026-12-11
+
+Release of 8 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### The citizen eval is renamed the contract evaluation and pins fixture values on 21 questions
+
+The bank of citizen questions checks that each tool exists, takes the arguments a question implies and answers in the
+expected shape. It never checked that an answer is correct, so it is now called the contract evaluation: the summary
+line of `scripts/verify` and `scripts/eval-summary.mjs` reads "contract evaluation: N / M questions mapped to a tool,
+K pin a fixture value", and the roadmap section says its counts are not an accuracy or quality score.
+
+- New optional `values` in a question's `expect`: a path and the exact value the fixture holds there (a stop
+  name, a departure time, an address, a phone number). 21 questions over 19 tools pin one or two values, so a tool that
+  returns another value fails the question.
+- No tool code, question id, synthetic id, file path or tool contract changes; every question that passed still passes.
+
+### Coverage report: written skip reasons for generated-only Carta services
+
+`scripts/coverage-report.mjs` counts how many Carta services only the generated guide reaches are still unreviewed: no
+hand-written guide and no written reason. A reason lives in the new `guides/skip-reasons.json` (Carta id, a reason code
+from a two-value list, a short English note), seeded with the two Trânsito services pull request 212 left generated on
+purpose. The JSON summary gains `generated_only_skipped`, `generated_only_unreviewed` and `skip_stale` (numbers only); the
+terminal prints one line and the stale entries. A skip whose id is not in the copy, or whose service now has a
+hand-written guide or a tool, is stale: it is counted apart and never lowers the unreviewed count. Dev tooling and one
+data file: no tool output, contract or package content changes.
+
+### Three Meio Ambiente guides, file-only: tree cuts consultation, licensing paperwork, MHNCI collections
+
+`city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for seven Carta services of Meio Ambiente (checked against a local Carta copy of 2026-12-09):
+they replace the generated guide there while the pinned file is readable. Written from two Secretaria Municipal do Meio
+Ambiente pages and the public detail of six PROCEC subjects, read on 2026-12-10. Publishes nothing.
+
+- `consulta_corte_arvore` ("Árvore - Consulta a Poda e Corte Autorizados"): how to check, by year and month, whether a
+  cut or pruning was authorized, and how to verify a document.
+- `licenciamento_administrativo` (2ª via de parecer ou licença, declaração de nada consta, ressarcimento de taxa ambiental):
+  the PROCEC subjects and the documents each lists.
+- `mhnci_colecoes` (consulta ao material zoológico, carta de aceite, depósito de material científico): the three PROCEC
+  subjects of the Museu de História Natural do Capão da Imbuia and their conditions.
+
+### Three Trânsito guides, file-only: Alerta de Autuação for companies, extrato de débitos and CNH points
+
+`city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for three Carta services of Trânsito (checked against a local Carta copy of 2026-12-09): they
+replace the generated guide there while the pinned file is readable. Written from the Detran-PR pages the Carta entries
+link, read with `GET` on 2026-12-10. Publishes nothing. First batch of Trânsito: most other Trânsito entries link a
+login-only or script-only page, a host the link allowlist does not hold, or no page, so nothing citable was found.
+
+- `alerta_autuacao_pj` ("Multa - Alerta de Autuação para Pessoa Jurídica"): who may ask, the documents, the Central de
+  Segurança login, the 30-day analysis, free, the Detran-PR central.
+- `extrato_debitos_veiculo` ("Extrato de débitos de multa do veículo"): the Detran-PR "Consulta Consolidada do Veículo"
+  form needs the Renavam and the text of an image; its Carta link is http, so the generated guide had no link to it.
+- `pontuacao_cnh` ("Multa - Consulta Pontuação na Carteira Nacional de Motorista"): the link opens the Central de
+  Segurança login of the Estado do Paraná, not the e-Cidadão; the Carta link is http, so the generated guide had none.
+
+### Seven Trânsito PROCEC guides, file-only: Guia Amarela alerts, via local, arruamento, PGT term and signage analysis
+
+`city_service_guide` gets seven hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for nine Carta services of Trânsito (checked against a local Carta copy of 2026-12-09): they
+replace the generated guide there while the pinned file is readable. Written from the public detail of eight PROCEC
+subjects read on 2026-12-10. Publishes nothing. Second batch of Trânsito, after the Detran-PR guides.
+
+- `alerta_guia_amarela` (7599): the alerts on the lot's Guia Amarela and the four documents the subject lists.
+- `via_local_projeto` (7579) and `arruamento_projeto` (7583): the Projeto Geométrico and the paisagismo/calçamento
+  project, the decree the pages cite (and the law, on 7579 only), trees and the complementary projects; the subjects list no documents.
+- `termo_referencia_pgt` (7644): the traffic-study term of reference and its two documents.
+- `sinalizacao_projeto_geometria` (7777, 7778), `sinalizacao_guia_rebaixada` (7412), `sinalizacao_vaga_condominio`
+  (7413): the signage project analysis and the documents each subject lists.
+- Not ported: "Aprovação - Projeto Viário" (its Carta text and its link point at different subjects) and "Diretriz de
+  Arruamento - Informações" (no PROCEC subject for it); both keep the generated guide.
+
+### Guide follow-ups: login identifier wording and the hosts the guides link to
+
+`city_service_guide`: the shared e-Cidadão login step no longer says "CPF (ou cartão SUS no Saúde Já)" and lists "CPF"
+and "senha do e-Cidadão", the wording of the guides file. The step is shared by the 156, fauna, praça and Saúde Já
+guides, and the only record of a cartão SUS option is one read of the Saúde Já home page that the Saúde guides merged in
+pull requests 202 and 203 do not repeat, so the shorter wording claims less. The privacy and licence notes now name the
+hosts the hand-written Saúde, Meio Ambiente and PROCEC guides link, and say the server only links to them and never
+contacts them. No behaviour change beyond that one text.
+
+### The service guides file becomes the guide data module; the tool entry moves out (part 1)
+
+Internal only, no change to any `city_service_guide` answer. `src/tools/cityServiceGuide.ts` is renamed
+`src/tools/guideData.ts`, to hold only the guide data, and the tool entry moves verbatim to `src/tools/guideTool.ts`.
+
+### The guide answer and its envelope move from the guide data module to the tool module (part 2)
+
+Internal only, no change to any `city_service_guide` answer. The answer builder (`guideResult`, `answer`, the consent
+prompt text, the licence notes, the Autorização Digital note and the Carta copy reader) moves verbatim from
+`src/tools/guideData.ts` to `src/tools/guideTool.ts`. `scripts/guide-parity.mjs` now takes the dist module of each
+checkout, so it compares a checkout from before the split too; it also compares the consent prompt and link sent to the
+client under every client reply, and runs without a Carta copy.
+
 ## 0.131.0 - 2026-12-11
 
 Release of 4 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
