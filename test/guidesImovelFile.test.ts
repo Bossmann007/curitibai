@@ -27,7 +27,7 @@ const TITLES: [number, string, string | undefined][] = [
   [9042, "Patrimônio Cultural CAPC sintético - Cálculo de Potencial Construtivo", "capc_potencial"],
   [9043, "Ligação sintética na Galeria de Águas Pluviais", undefined],
   [9044, "Dúvidas Frequentes sintéticas sobre Incentivos para Imóveis Protegidos", undefined],
-  [9045, "Evento esportivo sintético em área pública", undefined],
+  [9045, "Evento cultural sintético em área pública", undefined],
   [9046, "Remissão sintética de IPTU - De Volta ao Centro", "iptu"],
 ];
 const CATALOG = buildCatalog({
