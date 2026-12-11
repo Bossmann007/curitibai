@@ -2539,6 +2539,64 @@ Publicidade" (not for "distrito" or "midia"); `laudos_alvara` 7059; `quadro_soci
 Not ported: `eventos` (PROCEC 7338, 7341): pull request 176 said the Carta link of "Alvará Comercial - Temporário
 (Eventos)" points to 7794, another service, and left its mapping to the operator; with no Carta copy, it has no source here.
 
+<a id="alvaras-guides-third-batch"></a>
+
+Alvarás e Licenças guides, third batch (`certidao_iat`, `ambulante_ponto`, `ambulante_pessoas`, `valet_tapume`,
+`smsan_equipamentos`; written 2026-12-11). File-only guides in `guides/guides.json`
+([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value.
+Source: the public detail of 16 PROCEC subjects, read by hand with curl between 03:26 and 03:34 (-03), about one request
+a second, User-Agent `curitibai-research`: `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>`, then `POST
+/Home/InformacaoAssunto` with the `idAssuntoTema` it returns (no login, no form, no protocol, no personal data), and
+`GET /Home/Index/<code>` for each linked code (all 200). PROCEC `robots.txt` answered 404. The server never contacts
+PROCEC. Nothing from `servicos.curitiba.pr.gov.br`, `autenticacao-ecidadao`, `servicodigital` or
+`www.curitiba.pr.gov.br` was read (its `robots.txt` and one page answered 403 Access Denied). Each guide says what its
+subject says, in this project's own words; no fee amount is given, only the decree each page cites. No page of a
+channel of Saúde is linked.
+
+| Guide | PROCEC codes | Carta mapping |
+|---|---|---|
+| `certidao_iat` | 6663 | By name. The Carta link is `Home/Protocolos#collapse_31`; 31 is the `idAssuntoTema` of 6663, which is noted here, not relied on |
+| `ambulante_ponto` | 6751 (desistência), 6752 (afastamento), 6748 (transferência de local), 6750 (troca de ponto) | The Carta e-Cidadão links carry `param=52\|\|<code>` |
+| `ambulante_pessoas` | 6747 (preposto), 7468 (autorizado provisório), 6749 (transferência da autorização) | Same |
+| `valet_tapume` | 6667, 6665 | By name (Carta link: the PROCEC protocols page) |
+| `smsan_equipamentos` | 7545 (permissão de uso), 7808 (espaço público) | Links carry `param=59\|\|<code>` |
+
+Also read and not used: 7796, 7795 and 7793 (defesa prévia, recurso and revogação, Equipamentos Comerciais) and 7497
+(arte urbana). The tema and subject lists came from `POST /Home/Secretarias` (a first try with no body answered 411, then
+an empty body answered 200), `POST /Home/Temas` (`idSecretaria=2`) and `POST /Home/Assuntos` for themes 8, 9, 10, 17,
+24, 27, 29, 30, 34, 35, 36, 48, 52, 53, 78, 79, 115 and 31 (a probe: it is "Projeto Contratado", not the IAT
+subject). `AssuntoPorCodigo` for 6600 (food truck) and 7565 (Plano Massa) returned an empty body.
+
+Facts and limits: the ambulante subjects ask the request to be made with the interested person's own login and give the
+CPCA, the 60-year and 12-month rule of the autorizado provisório, the death-only rule of the transferência (Lei Municipal
+6407/1983, art. 3º, § 5º) and the referral to the Instituto Municipal de Turismo (3250-7741) for artesanato and to the
+SMSAN (3350-3800) for feiras livres. The model of the declaration of 6750 (a PDF), the Escola Virtual course of 6747 and
+7468, the Portaria 11/2020 declaration of 6665 and the Decreto 729/2024 of 7808 are not linked: none was read. The two
+subjects that mention the food-handling course name only the certificate as a document and no Saúde channel. Valet: the
+page cites Decreto 2116/2021 for the fee and says an occasional request goes in at least 30 days ahead; the IAT
+certificate cites Tabela X of Decreto 1725/2020. `smsan_equipamentos` has `notFor: ["evento", "eventos"]`, so "Eventos e Uso
+do Espaço Público" (2089) keeps the generated guide.
+
+Routing, from the local Carta copy of 2026-12-09 (no request), all 769 titles before (main 80753f2) and after: 12
+titles change, all from the generated guide: 960 (`certidao_iat`); 1948, 1950, 1956, 1957 (`ambulante_ponto`); 1951,
+1953, 1955 (`ambulante_pessoas`); 340, 357 (`valet_tapume`); 2059, 2061 (`smsan_equipamentos`).
+
+Left generated, with the reason:
+
+- 2056, 2057, 2060 (defesa prévia, recurso, revogação; 7796, 7795, 7793): each detail is one sentence that repeats the
+  title and lists no document, the reason the second PROCEC batch gave for `ligacao_pluvial` (7041).
+- 921 (Licença - Arte Urbana, 7497): source conflict. The Carta text says "imóvel público ou privado"; the subject is for
+  "imóvel privado".
+- 199 (Consulta Prévia de Viabilidade) and 754 (Débitos de Profissionais Autônomos - Consulta): their online hosts
+  (`cadastrosincronizado`, `cnd-cidadao`) and `www.curitiba.pr.gov.br` answer 403 to this client, `robots.txt`
+  included; not worked around. A web search showed an official page for the CPV on `www.curitiba.pr.gov.br` only.
+- 382 (food truck): a sanitary service, left to a Saúde batch; 6600 returned no detail. 2202 (Plano Massa): 7565
+  returned no detail.
+- 2055, 1947, 193, 1012, 139, 216, 2167, 2200, 2330, 2544: section or enforcement pages with no online link; not read.
+- 171, 212, 706, 707, 2083: Serviço Digital (`robots.txt` `Disallow: /`), not read. 213, 361, 126 and the Alvará Comercial
+  family (1628, 363, 344, 282, 353, 695, 945): not examined in this batch (400-line limit); the second PROCEC batch
+  already noted that 361's link points to 7794 and that 213's detail lists no documents (not read again).
+
 <a id="procec-guides-imovel-e-construcao"></a>
 
 PROCEC guides of Imóvel e Construção (12 guides for 15 Carta services, 14 of that category, written 2026-12-10), asked

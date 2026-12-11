@@ -102,6 +102,7 @@ const OPEN_CARTA_ONLINE = {
 const COLETA_LIXO = "https://coletalixo.curitiba.pr.gov.br/";
 const MEIO_AMBIENTE_4_AT = "2026-12-11";
 const MEIO_AMBIENTE_5_AT = "2026-12-11";
+const ALVARAS_3_AT = "2026-12-11";
 const MEIO_AMBIENTE_6_AT = "2026-12-11";
 const PROTOCOLO_AMBIENTAL = `${SMMA}protocolo-de-licenciamento-ambiental/2043`;
 const meioAmbiente = (pages, at = MEIO_AMBIENTE_AT) => ({
@@ -2599,4 +2600,131 @@ export default {
       "ICP-Brasil ou assinatura manual digitalizada, e a análise pode pedir documentos complementares.",
     contact: ["eventosmu@curitiba.pr.gov.br"],
   }, IMOVEL_3_AT),
+  certidao_iat: procec({
+    id: "certidao_iat",
+    title: "Certidão direcionada ao IAT: renovar laudo ambiental com a certidão do alvará de funcionamento (PROCEC)",
+    what:
+      "Segundo o assunto do PROCEC da Secretaria Municipal do Urbanismo, a Certidão Direcionada ao IAT serve para renovar " +
+      "laudos ambientais no Instituto Água e Terra (IAT, antigo IAP) e atesta que a empresa tem alvará de funcionamento " +
+      "vigente e de acordo com as atividades.",
+    carta: [["certidao", "direcionada", "iat"]],
+    byName: true,
+    subjects: [[6663, "Certidão direcionada ao IAT"]],
+    documents: "o CNPJ, a inscrição municipal (IMU), o endereço (rua, CEP e bairro) e a indicação fiscal do imóvel.",
+    fee: "Pagar a taxa da certidão; segundo a página, o valor está na Tabela X do Decreto 1725/2020, com reajuste anual (a página não diz em que etapa a guia sai).",
+    contact: ["protocolouus@curitiba.pr.gov.br", false],
+  }, ALVARAS_3_AT),
+  ambulante_ponto: procec({
+    id: "ambulante_ponto",
+    title: "Comércio ambulante, o ponto: desistência, afastamento, transferência de local e troca de ponto (PROCEC)",
+    what:
+      "Segundo os assuntos do PROCEC da Secretaria Municipal do Urbanismo, o vendedor ambulante cadastrado desiste do " +
+      "ponto, pede afastamento dele (por motivo de saúde ou outro), pede para transferi-lo a outro local ou o troca com " +
+      "outro vendedor; cada caso tem o seu assunto e o pedido usa o login do próprio interessado. Dúvidas: " +
+      "comercioambulante@curitiba.pr.gov.br. A autorização de vendedor tem guia própria e a troca de preposto ou " +
+      "autorizado, outro assunto.",
+    carta: [
+      ["desistencia", "ponto", "comercio", "ambulante"],
+      ["afastamento", "ponto", "vendedor", "ambulante"],
+      ["transferencia", "local", "ambulante"],
+      ["troca", "ponto", "vendedor", "ambulante"],
+    ],
+    subjects: [
+      [6751, "Desistência ponto de comércio ambulante", "Desistência"],
+      [6752, "Afastamento do ponto vendedor ambulante", "Afastamento"],
+      [6748, "Transferência de local ambulante", "Transferência de local"],
+      [6750, "Troca de ponto vendedor ambulante", "Troca de ponto"],
+    ],
+    documents:
+      "em todos, documento com foto (RG ou CNH), telefone, e-mail, endereço completo e cópia do crachá vigente; no " +
+      "afastamento, a justificativa (atestado médico, viagem, férias ou outra); na transferência de local, a cópia do CPF, o " +
+      "endereço do novo local (rua, número e entre quais ruas), a ciência por escrito e assinada de quem é dono ou " +
+      "comerciante do imóvel em frente ao qual o vendedor vai se instalar e, se o ponto ficar perto de colégio, hospital, " +
+      "igreja, delegacia, panificadora, restaurante, lanchonete ou outros, a ciência dos titulares; na troca de ponto, um " +
+      "dos dois vendedores faz o pedido com os documentos de ambos (CPF e endereço dos pontos também) e a declaração de " +
+      "comum acordo, e a Comissão Permanente do Comércio Ambulante (CPCA) analisa a compatibilidade de produto e dos " +
+      "pontos da área central e entre bairros; a análise pode pedir documentos complementares.",
+  }, ALVARAS_3_AT),
+  ambulante_pessoas: procec({
+    id: "ambulante_pessoas",
+    title: "Comércio ambulante, as pessoas: preposto, autorizado provisório e transferência da autorização (PROCEC)",
+    what:
+      "Segundo os assuntos do PROCEC da Secretaria Municipal do Urbanismo: o vendedor ambulante com mais de um ano na " +
+      "atividade pede a inclusão ou troca de preposto (pai, mãe, filho ou cônjuge); o de 60 anos ou mais, com 12 meses no " +
+      "ponto, pede a de autorizado provisório (ajudante sem parentesco), que a CPCA analisa; a autorização só passa a outra " +
+      "pessoa com a morte do titular, ao cônjuge ou ao filho maior que prove desemprego ou dependência econômica da " +
+      "atividade (Lei Municipal 6407/1983, art. 3º, § 5º). O pedido usa o login do próprio interessado.",
+    carta: [
+      ["inclusao", "troca", "preposto"],
+      ["inclusao", "troca", "autorizado", "provisorio"],
+      ["transferencia", "autorizacao", "vendedor", "ambulante"],
+    ],
+    subjects: [
+      [6747, "Inclusão/troca de preposto", "Preposto"],
+      [7468, "Inclusão / troca de autorizado provisório (ambulante)", "Autorizado provisório"],
+      [6749, "Transferência de autorização vendedor ambulante", "Transferência da autorização"],
+    ],
+    documents:
+      "no preposto e no autorizado, documento com foto (RG ou CNH) do vendedor e do preposto ou autorizado, cópia do crachá " +
+      "vigente do vendedor, telefone, e-mail e endereço completo de ambos, foto 3x4 do preposto (crachá) ou do autorizado " +
+      "(Autorização Provisória), no preposto a prova do parentesco e, para vender alimentos, o certificado vigente do curso " +
+      "de Manipulação de Alimentos em nome de quem entra; na transferência, nome, documento com foto e CPF de quem pede, " +
+      "telefone, e-mail, endereço, cópia do crachá e da certidão de óbito do titular, a certidão de casamento ou de união " +
+      "estável (se for o cônjuge) e a declaração de desemprego, dependência socioeconômica ou outra; a página manda " +
+      "consultar o Instituto Municipal de Turismo (fone 3250-7741) para artesanato e a Secretaria Municipal de Segurança " +
+      "Alimentar e Nutricional (fone 3350-3800) para feiras livres, e lembra que é proibida a venda de bebidas alcoólicas " +
+      "em área pública; a análise pode pedir documentos complementares.",
+    contact: ["comercioambulante@curitiba.pr.gov.br", false],
+  }, ALVARAS_3_AT),
+  valet_tapume: procec({
+    id: "valet_tapume",
+    title: "Licença de serviço de valet e licença de tapume, apoio à obra e estande de vendas (PROCEC)",
+    what:
+      "Segundo os assuntos do PROCEC da Secretaria Municipal do Urbanismo: a empresa de valet precisa de licença da " +
+      "Prefeitura, uma para cada endereço do serviço, e o pedido eventual vai com pelo menos 30 dias de antecedência; a " +
+      "licença de tapume, instalações de apoio à obra e estande de vendas cobre a instalação provisória, e a Portaria nº " +
+      "11/2020 lista as condições em que o licenciamento específico é dispensado, com alvará de construção, reforma, " +
+      "restauro, ampliação, reforma simplificada ou demolição vigente.",
+    carta: [["licenca", "servico", "valet"], ["tapume", "estande", "vendas"]],
+    byName: true,
+    subjects: [
+      [6667, "Licença para serviço de valet", "Valet"],
+      [6665, "Licença para tapume, instalações de apoio à obra, estande de vendas", "Tapume"],
+    ],
+    documents:
+      "valet: cópia dos alvarás do estabelecimento contratante, da empresa de valet (que deve ser de Curitiba) e dos " +
+      "estacionamentos usados; apólice de seguro (incêndio, furto, roubo e colisão) com declaração de que atende ao Decreto " +
+      "1279/2015; declarações sobre os condutores (nomes, com cópia da CNH), o horário do serviço e do estabelecimento e a " +
+      "ciência de que eles se uniformizam e se identificam; anuência do estabelecimento contratante e contrato com o " +
+      "estacionamento, ambos com firma reconhecida e os documentos de quem representa; croquis dos trajetos e croqui cotado " +
+      "da testada, dos acessos, do totem e guarda-sol no passeio e dos cones ou sinalizadores na via, com as vagas de " +
+      "embarque e desembarque (a instalação deles segue o projeto aprovado pela SETRAN e autorizado pela SMU); tapume: endereço, indicação fiscal, alvará de construção da obra, croqui de implantação e a " +
+      "declaração sobre a Portaria nº 11/2020.",
+    fee:
+      "Pagar a taxa do valet; segundo a página, o valor consta em decreto específico, com reajuste anual, e ela cita o " +
+      "Decreto 2116/2021. O assunto do tapume não cita taxa. Pague só pelos meios que a Prefeitura indicar.",
+    contact: ["calcadas@curitiba.pr.gov.br", true],
+  }, ALVARAS_3_AT),
+  smsan_equipamentos: procec({
+    id: "smsan_equipamentos",
+    title: "Equipamentos da Segurança Alimentar: alterar permissão de uso de mercado, sacolão ou feira livre e usar espaço público (PROCEC)",
+    what:
+      "Segundo os assuntos do PROCEC da Secretaria Municipal de Segurança Alimentar e Nutricional (SMSAN, tema Equipamentos " +
+      "Comerciais): quem tem permissão de uso de mercado, sacolão ou feira livre pede alterações nela; o uso dos " +
+      "espaços públicos que a SMSAN administra segue o Decreto Municipal nº 729/2024, que prevê uso gratuito e também " +
+      "casos em que a autorização está sujeita a preço público. Defesa prévia, recurso e revogação da permissão têm " +
+      "assuntos próprios, não cobertos aqui.",
+    carta: [["permissao", "uso", "mercado", "sacolao", "feiras", "livres"], ["solicitar", "uso", "espaco", "publico"]],
+    notFor: ["evento", "eventos"],
+    noDocuments: true,
+    subjects: [
+      [7545, "Permissão de uso - mercado/sacolão/feiras livres", "Permissão de uso"],
+      [7808, "Uso do espaço público - SMSAN", "Espaço público"],
+    ],
+    documents:
+      "na permissão de uso, preencher todos os dados da permissão e detalhar o pedido (fotos e documentos podem ser " +
+      "anexados); para aumentar a metragem, informar a metragem pretendida e em quais unidades; para afastamento, a data de " +
+      "início e de fim; para incluir ou mudar estrutura comercial ou ramo de produto, fotos ajudam; no uso do espaço " +
+      "público, a página só explica o Decreto 729/2024 e não lista documentos.",
+  }, ALVARAS_3_AT),
 };
