@@ -4,7 +4,7 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 
 ## 0.132.0 - 2026-12-11
 
-Release of 6 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+Release of 8 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
 
 ### The citizen eval is renamed the contract evaluation and pins fixture values on 21 questions
 
@@ -27,6 +27,20 @@ purpose. The JSON summary gains `generated_only_skipped`, `generated_only_unrevi
 terminal prints one line and the stale entries. A skip whose id is not in the copy, or whose service now has a
 hand-written guide or a tool, is stale: it is counted apart and never lowers the unreviewed count. Dev tooling and one
 data file: no tool output, contract or package content changes.
+
+### Three Meio Ambiente guides, file-only: tree cuts consultation, licensing paperwork, MHNCI collections
+
+`city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for seven Carta services of Meio Ambiente (checked against a local Carta copy of 2026-12-09):
+they replace the generated guide there while the pinned file is readable. Written from two Secretaria Municipal do Meio
+Ambiente pages and the public detail of six PROCEC subjects, read on 2026-12-10. Publishes nothing.
+
+- `consulta_corte_arvore` ("Árvore - Consulta a Poda e Corte Autorizados"): how to check, by year and month, whether a
+  cut or pruning was authorized, and how to verify a document.
+- `licenciamento_administrativo` (2ª via de parecer ou licença, declaração de nada consta, ressarcimento de taxa ambiental):
+  the PROCEC subjects and the documents each lists.
+- `mhnci_colecoes` (consulta ao material zoológico, carta de aceite, depósito de material científico): the three PROCEC
+  subjects of the Museu de História Natural do Capão da Imbuia and their conditions.
 
 ### Three Trânsito guides, file-only: Alerta de Autuação for companies, extrato de débitos and CNH points
 
@@ -72,6 +86,14 @@ contacts them. No behaviour change beyond that one text.
 
 Internal only, no change to any `city_service_guide` answer. `src/tools/cityServiceGuide.ts` is renamed
 `src/tools/guideData.ts`, to hold only the guide data, and the tool entry moves verbatim to `src/tools/guideTool.ts`.
+
+### The guide answer and its envelope move from the guide data module to the tool module (part 2)
+
+Internal only, no change to any `city_service_guide` answer. The answer builder (`guideResult`, `answer`, the consent
+prompt text, the licence notes, the Autorização Digital note and the Carta copy reader) moves verbatim from
+`src/tools/guideData.ts` to `src/tools/guideTool.ts`. `scripts/guide-parity.mjs` now takes the dist module of each
+checkout, so it compares a checkout from before the split too; it also compares the consent prompt and link sent to the
+client under every client reply, and runs without a Carta copy.
 
 ## 0.131.0 - 2026-12-11
 

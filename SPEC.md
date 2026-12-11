@@ -1,6 +1,6 @@
 # SPEC: v0.132.0
 
-Release of 6 changes merged since 0.131.0, written by `scripts/release.mjs` from the fragments in `changes/` ([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)). This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
+Release of 8 changes merged since 0.131.0, written by `scripts/release.mjs` from the fragments in `changes/` ([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)). This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
 ## The citizen eval is renamed the contract evaluation and pins fixture values on 21 questions
 
@@ -46,6 +46,28 @@ Which other services get a reason (the owner decides); any hand-written guide; `
 
 `scripts/verify` exit 0; packed size unchanged; `node scripts/coverage-report.mjs --carta <copy>` shows
 unreviewed = generated only minus 2.
+
+## Three Meio Ambiente guides, file-only: tree cuts consultation, licensing paperwork, MHNCI collections
+
+### Goal
+
+A citizen asking about these services gets the right page, login and documents instead of generic steps, at no cost in
+packed bytes or `tools/list` size.
+
+### Changes
+
+`guides/source.mjs` (three guides), `guides/guides.json`, the `GUIDES_SHA256` pin, `test/guidesMeioAmbienteThirdFile.test.ts`,
+nine citizen questions (q293 to q301; q297 asks about a title that keeps the generated guide, on purpose), synthetic Carta titles in `test/eval/world.ts` and docs.
+
+### Out of scope
+
+Any change to the package's guides, `service` values, contracts, `scripts/coverage-report.mjs`, the link allowlist or
+`MAX_PACKED_BYTES`; any network call by the server; submitting anything to the Prefeitura; reading
+`servicos.curitiba.pr.gov.br`; the other Meio Ambiente entries (reasons in the pull request).
+
+### Check
+
+`scripts/verify` exit 0; `test/guidesMeioAmbienteThirdFile.test.ts` serves the committed file and checks `data.service`.
 
 ## Three Trânsito guides, file-only: Alerta de Autuação for companies, extrato de débitos and CNH points
 
@@ -133,3 +155,23 @@ Guide text, `allowedUrl`, `EXACT_HOSTS`, `CITY_ZONE`, `NO_HEALTH_DATA`, emergenc
 ### Check
 
 `scripts/verify` exit 0; every answer, `open_step` and consent prompt byte-identical to `main`.
+
+## The guide answer and its envelope move from the guide data module to the tool module (part 2)
+
+### Goal
+
+Less logic in the guide data module, with no line of guide text touched.
+
+### Changes
+
+`src/tools/guideData.ts`, `src/tools/guideTool.ts`, `scripts/guide-parity.mjs`.
+
+### Out of scope
+
+Guide text, `allowedUrl`, `EXACT_HOSTS`, `CITY_ZONE`, `NO_HEALTH_DATA`, emergency numbers, `guides/guides.json`,
+`GUIDES_SHA256`, `MAX_PACKED_BYTES`.
+
+### Check
+
+`scripts/verify` exit 0; `scripts/guide-parity.mjs` against `main`: 0 differ. Against the last commit before the split
+(older `guides/guides.json`): 0 differ with remote reading off, or without a Carta copy.
