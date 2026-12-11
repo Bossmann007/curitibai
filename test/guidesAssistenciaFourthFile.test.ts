@@ -81,7 +81,7 @@ describe("Assistência Social guides (CMAS, COMTIBA, ILPI in the CMDPI) that liv
   });
 
   it("the guides say what their PROCEC subjects say and what was not read", () => {
-    for (const re of [/só do CMAS/, /Resolução CMAS nº 370\/2021/, /não foram lidos aqui/, /relatório de atividades/, /Ministério Público do Estado do Paraná/, /dependem do caso/]) expect(text("cmas_inscricao"), String(re)).toMatch(re);
+    for (const re of [/só do CMAS/, /Resolução CMAS nº 370\/2021/, /não foram lidos aqui/, /relatório de atividades/, /Ministério Público do Estado do Paraná/, /não lista outros documentos/]) expect(text("cmas_inscricao"), String(re)).toMatch(re);
     for (const re of [/validação de cursos de aprendizagem/, /outros ofícios/, /Declaração CNAP/, /Catálogo CONAP/, /Portaria nº 3\.872\/2023/]) expect(text("comtiba_oficio"), String(re)).toMatch(re);
     for (const re of [/com fins lucrativos/, /RDC 502\/2021/, /plano de trabalho/, /não lista documentos/, /Portal dos Conselhos/, /Primeira inscrição/, /Renovação/]) expect(text("ilpi_cmdpi"), String(re)).toMatch(re);
   });

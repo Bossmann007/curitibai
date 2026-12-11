@@ -2866,7 +2866,7 @@ personal data). Nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.pr.gov
 - `cmas_inscricao` (Carta 280): subject 7766 (CMAS, "Inscrição/Renovação CMAS"). The Carta title is plural and its excerpt
   does not open the subject text, so the code in the link is the only tie; the guide says it covers the CMAS only. Facts: the
   Resolução CMAS nº 370/2021 and annexes (named, not read), the models on the Portal do CMAS or the FAS CMAS page (named as
-  text, not linked or fetched), the logo, the renovação report and the fundação documents, the other items case by case, the
+  text, not linked or fetched), the logo, the renovação report and the fundação documents (the page lists no others), the
   Secretaria Executiva e-mail and the phones `3250-7943 / 3250-7411 / 3250-7661 / 3250-7992 (WhatsApp)`, copied as
   written (no area code given).
 - `comtiba_oficio` (Carta 1627): subject 6529 (SMDH, tema Criança e Adolescente), whose text the Carta excerpt opens. Facts:

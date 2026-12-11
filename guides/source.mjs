@@ -2863,8 +2863,8 @@ export default {
       "(portaldosconselhos.curitiba.pr.gov.br) ou da página do CMAS no site da FAS, com o logo da instituição no cabeçalho. " +
       "Em \"Outros documentos complementares\": na renovação, anexar o relatório de atividades. Se a entidade for fundação, " +
       "anexar também a cópia da escritura registrada no Cartório de Registro Civil de Pessoa Jurídica (ou o ato normativo de " +
-      "criação) e o comprovante de aprovação dos estatutos e das alterações, se houver, pelo Ministério Público do Estado do Paraná. Os " +
-      "demais itens dependem do caso e estão na Resolução CMAS nº 370/2021 e nos anexos, que a página manda ler.",
+      "criação) e o comprovante de aprovação dos estatutos e das alterações, se houver, pelo Ministério Público do Estado do Paraná. A " +
+      "página não lista outros documentos e manda ler a Resolução CMAS nº 370/2021 e os anexos, não lidos aqui.",
     help:
       "a página do PROCEC indica a Secretaria Executiva do CMAS, pelo e-mail cmascuritiba@curitiba.pr.gov.br ou pelos " +
       "telefones 3250-7943 / 3250-7411 / 3250-7661 / 3250-7992 (WhatsApp).",
