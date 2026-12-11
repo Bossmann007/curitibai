@@ -1517,6 +1517,118 @@ export default {
       "documento do representante legal); por terceiros, procuração e documento do procurador; no 2º recurso, o número " +
       "do protocolo do 1º.",
   }),
+  consulta_corte_arvore: {
+    title: "Cortes e podas de árvores autorizados (e negados): conferir por ano e mês no site da Secretaria do Meio Ambiente",
+    what:
+      "Pela Lei Municipal 15.376/2019, a Prefeitura publica todos os cortes de árvores, isoladas ou em bosque, autorizados " +
+      "pela Secretaria Municipal do Meio Ambiente desde janeiro de 2020. Segundo a página \"Resultado das solicitações de " +
+      "cortes de árvores\" da Secretaria, o cidadão confirma ali se um corte ou poda em imóvel particular ou público foi " +
+      "autorizado, pesquisando por ano e mês; a lista traz também os pedidos indeferidos e seus pareceres técnicos. O " +
+      "CuritibAI não vê o resultado.",
+    carta: [["consulta", "poda", "corte", "autorizados"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente pages \"Resultado das solicitações de cortes de árvores\" and \"Veracidade de documentos emitidos\"",
+    ),
+    note:
+      "Guide note (consulta_corte_arvore): the Carta link of this service (www.curitiba.pr.gov.br/conteudo/" +
+      "consulta-as-solicitacoes-de-cortes-de-arvores/3134) answered 403 to this project's requests and was not read; " +
+      "the guide is written from the Secretaria's page of the same subject, so the citizen should confirm it. The " +
+      "\"Pesquisar\" link of that page opens sima.curitiba.pr.gov.br, whose robots.txt disallows automated reads: " +
+      "nothing of it was read, so the search form is not described. Not given: how to ask for a cut or a pruning, and " +
+      "any fee. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed("Abrir a página \"Resultado das solicitações de cortes de árvores\" da Secretaria do Meio Ambiente.", `${SMMA}resultado-das-solicitacoes-de-cortes-de-arvores/271`),
+      {
+        action:
+          "Explicar ao cidadão, pela página: a pesquisa é por ano e mês; o quadro pode ser visto na tela ou baixado; ele " +
+          "mostra as solicitações autorizadas e as indeferidas, com os pareceres técnicos; o QR Code no canto superior " +
+          "direito do documento confirma que ele é autêntico.",
+      },
+      {
+        action: "Abrir o link \"Pesquisar\" da página (sima.curitiba.pr.gov.br) e escolher o ano e o mês.",
+        consent: "O cidadão escolhe o ano e o mês no site oficial. O assistente não faz a pesquisa nem vê o resultado.",
+        types: ["ano e mês da pesquisa, só no site oficial"],
+        link: { fixed: "https://sima.curitiba.pr.gov.br/CorteArvore/Pesquisar" },
+      },
+      openFixed(
+        "Para conferir se uma licença, autorização ou parecer do Departamento de Licenciamento e Fiscalização é autêntico, abrir a página \"Veracidade de documentos emitidos\".",
+        `${SMMA}veracidade-de-documentos-emitidos/272`,
+      ),
+    ],
+  },
+  licenciamento_administrativo: procec({
+    id: "licenciamento_administrativo",
+    title: "Segunda via de parecer ou licença ambiental, declaração de nada consta e ressarcimento de taxa ambiental (PROCEC)",
+    what:
+      "Três serviços administrativos da Secretaria Municipal do Meio Ambiente, pedidos no PROCEC, ligados às solicitações " +
+      "analisadas pelo Departamento de Licenciamento e Fiscalização: a 2ª via de parecer técnico ou de licença ambiental; " +
+      "a Declaração de Nada Consta, que informa que não há licenças pendentes, bloqueios sobre o imóvel nem passivo " +
+      "ambiental; e o ressarcimento de taxa ambiental recolhida em duplicidade ou que não corresponde ao serviço pedido. " +
+      "Segundo os assuntos do PROCEC.",
+    carta: [
+      ["segunda", "via", "parecer", "tecnico", "licenca", "ambiental"],
+      ["declaracao", "nada", "consta"],
+      ["ressarcimento", "taxa", "ambiental"],
+    ],
+    subjects: [
+      [7091, "2ª via de parecer técnico ou de licença ambiental - MALF", "2ª via", "byName"],
+      [7090, "Declaração de nada consta - MALF", "Nada consta", "byName"],
+      [7118, "Ressarcimento de taxa ambiental", "Ressarcimento", "byName"],
+    ],
+    documents:
+      "nos três, uma justificativa que diga o objetivo do pedido e, de pessoa física, documento de identificação com foto, " +
+      "frente e verso (RG, CPF, RNE, CNH ou Carteira de Trabalho); de empresa, inscrição CNPJ e contrato social " +
+      "atualizado, com o documento de identificação do representante legal; por terceiros, procuração e documento do " +
+      "procurador. Mais: na 2ª via, a indicação da solicitação de que se quer a cópia e cópia do Comprovante da " +
+      "Solicitação; no nada consta, cópia da matrícula do imóvel; no ressarcimento, a indicação do número e da " +
+      "solicitação cujo valor se quer de volta, cópia do comprovante do recolhimento correto e cópia do comprovante do " +
+      "recolhimento a ser ressarcido.",
+  }),
+  recurso_infracao_ambiental: procec({
+    id: "recurso_infracao_ambiental",
+    title: "Auto de infração ambiental: recurso em 2ª instância (PROCEC)",
+    what:
+      "Quem não concorda com o resultado do recurso em 1ª instância e tem dados novos apresenta o recurso em 2ª instância " +
+      "no PROCEC (assunto CMMA da Secretaria do Meio Ambiente). Segundo o assunto, o prazo está na Lei Municipal " +
+      "15.852/2021 e, fora dele, o recurso é intempestivo; outros assuntos protocolados ali podem ser indeferidos. O " +
+      "CuritibAI não diz se o recurso será aceito.",
+    carta: [["recurso", "administrativo", "2ª", "instancia", "auto", "infracao", "ambiental"]],
+    subjects: [[7087, "Recurso 2ª instância - auto de infração ambiental - CMMA", "2º recurso", "byName"]],
+    documents:
+      "o recurso com a justificativa plausível da discordância e o fato novo, se houver, que não foi apresentado na defesa " +
+      "prévia; o número do protocolo do recurso em 1ª instância; cópia digitalizada do Auto de Infração Ambiental; " +
+      "documento de identificação com foto, frente e verso (RG, CPF, RNE, CNH ou Carteira de Trabalho) do autuado " +
+      "(empresa: inscrição CNPJ, contrato social atualizado e documento do representante legal); por terceiros, " +
+      "procuração e documento do procurador.",
+  }),
+  mhnci_colecoes: procec({
+    id: "mhnci_colecoes",
+    title: "Museu de História Natural do Capão da Imbuia: consultar o material zoológico, pedir carta de aceite e depositar material científico (PROCEC)",
+    what:
+      "O Museu de História Natural do Capão da Imbuia (MHNCI), da Secretaria Municipal do Meio Ambiente, recebe estudantes " +
+      "e pesquisadores para consultar a coleção zoológica e recebe material biológico de fauna, preferencialmente da " +
+      "Mata Atlântica, para depósito. Segundo os assuntos do PROCEC: a consulta depende de contato, autorização e " +
+      "agendamento com o curador da coleção; o depósito começa pela carta de aceite, emitida pelo Serviço de Curadoria " +
+      "de Coleções, e a entrega do material é presencial, nunca por correio, motoboy ou aplicativo.",
+    carta: [
+      ["mhnci", "consulta", "material", "zoologico"],
+      ["mhnci", "carta", "aceite"],
+      ["mhnci", "deposito", "material", "cientifico"],
+    ],
+    subjects: [
+      [7417, "Solicitação de consulta ao material zoológico - MHNCI", "Consulta ao acervo"],
+      [7415, "Solicitação de carta de aceite - depósito de material biológico - MHNCI", "Carta de aceite"],
+      [7416, "Solicitação de depósito de material científico - MHNCI", "Depósito do material"],
+    ],
+    noDocuments: true,
+    documents:
+      "o que ela traz são condições. A entrega do material é feita por pessoa com vínculo formal com a empresa de " +
+      "consultoria ambiental; a carta de aceite tem validade de dois anos; amostras em desacordo com as diretrizes das " +
+      "coleções podem ser devolvidas, mesmo depois da entrega; o MHNCI pode pedir documentação complementar; e o " +
+      "acesso às coleções deve ser citado nos trabalhos científicos.",
+  }),
   alerta_autuacao_pj: {
     title: "Alerta de Autuação para empresa: pedir ao Detran-PR o aviso por e-mail dos autos de trânsito dos veículos da pessoa jurídica",
     what:
