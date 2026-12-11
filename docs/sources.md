@@ -2578,7 +2578,7 @@ page cites Decreto 2116/2021 for the fee and says an occasional request goes in 
 certificate cites Tabela X of Decreto 1725/2020. `smsan_equipamentos` has `notFor: ["evento", "eventos"]`, so "Eventos e Uso
 do Espaço Público" (2089) keeps the generated guide.
 
-Routing, from the local Carta copy captured 2026-12-09 (`captured` in the file; no request), all 769 titles before (main 80753f2) and after: 12
+Routing, from the local Carta copy captured 2026-12-09 (`captured` in the file; no request), all 769 titles before (main b168bce) and after: 12
 titles change, all from the generated guide: 960 (`certidao_iat`); 1948, 1950, 1956, 1957 (`ambulante_ponto`); 1951,
 1953, 1955 (`ambulante_pessoas`); 340, 357 (`valet_tapume`); 2059, 2061 (`smsan_equipamentos`).
 
