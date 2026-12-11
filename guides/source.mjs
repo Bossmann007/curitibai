@@ -2997,10 +2997,9 @@ export default {
     ),
     note:
       "Guide note (lote_cadastramento_regularizacao): the Carta link is the Serviço Digital portal (servicodigital.curitiba.pr.gov.br, " +
-      'robots.txt "Disallow: /"), which was not read; the form fields come from the 2025 manual\'s screens and may have changed, ' +
-      "and the conditions text the portal shows now is the one that counts. The Guia de Serviço pages with each modality's " +
-      "document list were not read. No fee amount, no deadline for the analysis. Matched by the words of two titles " +
-      '("Lote - Cadastramento", "Lote - Regularização"). ',
+      'robots.txt "Disallow: /"), which was not read; the form fields come from the 2025 manual\'s screens and may have changed: ' +
+      "the conditions the portal shows now are the ones that count. The Guia de Serviço pages (document list of each modality) " +
+      'were not read. No fee amount, no deadline for the analysis. Matched by the words of two titles. ',
     steps: [
       FIRST_STEP,
       CARTA_PAGE,
@@ -3021,20 +3020,21 @@ export default {
           "a transcrição e que pendências podem atrasar ou impedir a aprovação; cada caso é avaliado pelo responsável técnico. " +
           "Exemplos da página (os outros casos dependem do imóvel, leia a página): nome do cônjuge ou regime de bens, certidão " +
           "de casamento; divórcio, certidão de divórcio; proprietário falecido com inventário em andamento, certidão de óbito e " +
-          "a decisão ou escritura que nomeou o inventariante; locação, anuência do locatário; usufruto, termo assinado também " +
-          "pelo usufrutuário; hipoteca, penhora ou alienação fiduciária, anuência do credor ou matrícula com o cancelamento.",
+          "a decisão ou escritura que nomeou o inventariante. Só se o projeto abre novas matrículas (unificação, subdivisão), a " +
+          "página lista ainda locação, usufruto, penhora, hipoteca e alienação fiduciária, cada uma com a sua exigência.",
         `${UCT}Conteudo/orientacoes-para-prova-de-dominio-do-imovel/351`,
       ),
       openFixed(
         "Abrir a página \"Manuais e Modelos UCT\" da SMU. Ela pede não salvar os arquivos e usar sempre os links da página, que " +
           "têm a versão atual: o manual do usuário do Parcelamento do Solo (lista a versão de maio de 2025) e os modelos do projeto, " +
-          "do levantamento topográfico, do carimbo e do termo de responsabilidade do proprietário. Pelo manual de abril de 2025: " +
+          "do levantamento topográfico, do carimbo e do termo de responsabilidade do proprietário. Pelo manual de abril de 2025 (telas " +
+          "do exemplo de unificação, páginas 13 a 17; as dos outros tipos podem diferir): " +
           "o tipo da solicitação é Unificação, Subdivisão, Regularização ou Cadastramento (mais de um ao mesmo tempo é possível); " +
           "o formulário pede a indicação fiscal e a matrícula ou transcrição atualizada (data de até 90 dias retroativos), os dados " +
           "do proprietário com o termo de responsabilidade assinado, os dados do responsável técnico e, no projeto, respostas " +
-          "(retificação, APA ou APP, parecer de órgão externo, alinhamento predial, áreas públicas) que abrem ou fecham outros " +
-          "campos, mais o projeto assinado digitalmente pelo responsável técnico e a ART, RRT ou TRT. Os anexos de cada caso " +
-          "variam conforme as respostas; o formulário e os guias de serviço dizem quais.",
+          "(APA ou APP, órgão externo, alinhamento, áreas públicas) que abrem ou fecham outros campos, mais o projeto assinado " +
+          "digitalmente pelo responsável técnico e a ART, RRT ou TRT. Os anexos variam conforme as respostas; o formulário e os " +
+          "guias de serviço dizem quais.",
         `${UCT}Conteudo/manuais-e-modelos-uct/349`,
       ),
       OPEN_CARTA_ONLINE,
@@ -3095,8 +3095,8 @@ export default {
       {
         action:
           "Abrir o Mapa Cadastral online do GeoCuritiba (geocuritiba.ippuc.org.br/mapacadastral, o serviço que o link da Carta " +
-          "indica). Se o link não aparecer nesta resposta, o cidadão digita esse endereço no navegador.",
-        consent: "Abrir o Mapa Cadastral no navegador do cidadão. Nada é digitado nesta etapa.",
+          "indica). Este site não está na lista de links desta ferramenta: o cidadão digita o endereço no navegador.",
+        consent: "O cidadão digita o endereço do site no navegador. Nenhum dado pessoal é digitado nesta etapa.",
       },
       {
         action:
@@ -3135,12 +3135,16 @@ export default {
     steps: [
       FIRST_STEP,
       CARTA_PAGE,
-      OPEN_CARTA_ONLINE,
+      {
+        action: "Abrir o serviço online que a Carta indica (guiaamarela.curitiba.pr.gov.br). O que esse site pede e mostra não foi visto aqui.",
+        consent: "Abrir o serviço online oficial no navegador do cidadão. Nada é digitado.",
+        link: "carta_online",
+      },
       {
         action:
-          "Explicar como achar o lote, pelo manual de 2022 do Cadastro Técnico: a busca pede a indicação fiscal (no carnê do " +
-          "IPTU) ou o endereço da testada, com o nome oficial da rua e a numeração oficial do lote. Nessa busca, no Mapa " +
-          "Cadastral, a barra lateral mostra os dados oficiais do lote e permite emitir a CIL. Não peça esses dados nesta conversa.",
+          "Outro caminho, em outro site, pelo manual de 2022 do Cadastro Técnico: no Mapa Cadastral do GeoCuritiba, a busca pede a " +
+          "indicação fiscal (no carnê do IPTU) ou o endereço da testada, com o nome oficial da rua e a numeração oficial do lote; a " +
+          "barra lateral mostra os dados oficiais do lote e permite emitir a CIL. Não peça esses dados nesta conversa.",
         consent: "O cidadão digita a indicação fiscal ou o endereço no site oficial. O assistente não pede esses dados.",
         types: ["indicação fiscal ou endereço do lote, só no site oficial"],
       },

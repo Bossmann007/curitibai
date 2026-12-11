@@ -10,7 +10,6 @@ vi.mock("../src/tools/remoteGuides.js", async (orig) => ({
   ...(await orig<typeof import("../src/tools/remoteGuides.js")>()),
   loadRemoteGuides: () => loader.load(),
 }));
-
 const SMU = "https://urbanismo.curitiba.pr.gov.br/Conteudo/";
 const LOTE_RESOLVIDO = `${SMU}regulamentacao-da-documentacao-lote-resolvido/350`;
 const LINKS = {
@@ -20,7 +19,6 @@ const LINKS = {
 } as const;
 type Id = keyof typeof LINKS;
 const IDS = Object.keys(LINKS) as Id[];
-
 const stubs = GUIDE_IDS.filter((id) => (GUIDES as Record<string, GuideDef>)[id]!.remote);
 const committed = () => parseGuidesFile(readFileSync(GUIDES_PATH, "utf8"), stubs, GUIDE_IDS, FIRST_STEP, allowedUrl);
 const TITLES: [number, string, string | undefined][] = [
@@ -41,7 +39,6 @@ const CATALOG = buildCatalog({
 const guides = () => committed()!;
 const steps = (id: Id) => guides()[id]!.steps;
 const text = (id: Id) => [guides()[id]!.what, guides()[id]!.note ?? "", ...steps(id).flatMap((s) => [s.action, s.consent ?? ""])].join(" ");
-
 afterEach(() => void (loader.load = async () => null));
 
 describe("Imóvel e Construção guides (lote, prancha autenticada, CIL) that live only in the file (written 2026-12-11)", () => {
