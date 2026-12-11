@@ -2,6 +2,53 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.134.0 - 2026-12-11
+
+Release of 3 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### Four more Imóvel e Construção guides, file-only: parcelamento do solo, Subvenção Econômica do Centro, Domingo no Centro
+
+`city_service_guide` gets four hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for five Carta services of Imóvel e Construção (checked against a local Carta copy of 2026-12-09):
+they replace the generated guide there while the pinned file is readable. Written from the public detail of five PROCEC
+subjects, read on 2026-12-11, in this project's own words. Publishes nothing.
+
+- `recolhimento_10_area_liquida` ("Recolhimento de valores - 10% área líquida"): the CMU decision it needs and what the
+  protocol produces (only the guia de recolhimento), PROCEC 7640.
+- `termo_execucao_obra_viaria` ("Compromisso de execução de arruamento"): the Termo de Compromisso de Execução de Obra
+  Viária and its garantia, PROCEC 7779, matched by name because the Carta entry has no link.
+- `subvencao_economica_centro` ("Subvenção Econômica - Comércios Ativos" and "- Intervenções Globais"): reimbursement
+  limits and the document list, PROCEC 7776 and 7775 (identical texts); it does not say whether registrations are open.
+- `domingo_centro_patrocinio` ("Solicitar análise de Domingo no Centro - Edital de Chamamento Público"): sponsor
+  conditions and documents, PROCEC 7677; it gives no emergency contact.
+- `notFor` keeps cancelamento, retificação, prorrogação, prestação de contas and recurso titles on the generated guide.
+
+### One more Meio Ambiente guide, file-only: PRA recovery plan
+
+`city_service_guide` gets one hand-written guide in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for one Carta service of Meio Ambiente (checked against a local Carta copy of 2026-12-09): it
+replaces the generated guide there while the pinned file is readable. Written from the Secretaria Municipal do Meio Ambiente
+page "Protocolo de Licenciamento Ambiental" and two documents it lists, read on 2026-12-11. Publishes nothing.
+
+- `pra_plano_recuperacao` ("Autorização Ambiental para Execução de Plano de Recuperação Ambiental – PRA / Áreas Degradadas e
+  Enriquecimento Florestal"): the Secretaria's orientations for the plano de recuperação ambiental (area, damage, repair actions,
+  schedule) and for the plano de enriquecimento florestal (species, seedlings, documents).
+
+### Four Saúde guides, file-only: licença sanitária, taxa de Vigilância Sanitária, RT de farmácia, receituários
+
+`city_service_guide` gets four hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for 16 Carta services of Saúde (checked against a local Carta copy of 2026-12-09): they
+replace the generated guide there while the pinned file is readable. Written from three Secretaria Municipal da Saúde
+pages, three of its PDFs and the public detail of 15 PROCEC subjects, read on 2026-12-11. Publishes nothing; no guide
+names an emergency channel or gives clinical advice.
+
+- `licenca_sanitaria` ("Licenciamento Sanitário"): digital filing and renewal, the optional dispensation, the MEI rule;
+  `notFor: ["equipamento", "isentos"]` keeps the public-body and "Isentos" titles generated.
+- `taxas_visa` (isenção for SUS providers, restituição): PROCEC 7664 and 7088.
+- `rt_farmacia` (ingresso and baixa of the pharmacist in charge, pharmacy and hospital pharmacy): PROCEC 7617, 7618, 7629, 7630.
+- `receituarios` (the nine "Notificação de Receita" titles and "Receituários Controlados"): one protocol per type, the
+  60-day numbering authorization, the documents by who holds the alvará.
+
 ## 0.133.0 - 2026-12-11
 
 Release of 4 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
