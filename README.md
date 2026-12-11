@@ -8,7 +8,7 @@
 <div align="center">
 
 [![License](https://img.shields.io/badge/License-Apache--2.0%20%2B%20ODbL%20%28OSM%20extract%29-blue?style=for-the-badge)](docs/licences.md)
-[![Node](https://img.shields.io/badge/Node-%3E%3D26.13.1-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](.nvmrc)
+[![Node](https://img.shields.io/badge/Node-%3E%3D22.18.0-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](.nvmrc)
 [![MCP](https://img.shields.io/badge/MCP-stdio-7751FF?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io)
 [![verify](https://img.shields.io/github/actions/workflow/status/Bossmann007/curitibai/verify.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=verify)](https://github.com/Bossmann007/curitibai/actions/workflows/verify.yml)
 [![Não oficial](https://img.shields.io/badge/N%C3%A3o%20oficial-no%20link%20with%20the%20Prefeitura-lightgrey?style=for-the-badge)](#curitibai)
@@ -48,7 +48,7 @@ or the 156 (Prefeitura). **Not for emergencies: call 190 (Polícia Militar), 192
 
 ## Quick start
 
-Requires Node.js 26.13.1 or newer (the version CI tests, from `.nvmrc`).
+Requires Node.js 22.18.0 or newer. CI runs `scripts/verify` on 22.18.0, 24 and the version in `.nvmrc` (26.13.1).
 
 ```sh
 git clone https://github.com/Bossmann007/curitibai.git
@@ -82,7 +82,7 @@ Other MCP clients: configure a stdio server with the command `node` and the sing
 ### Install from npm (after the first release)
 
 Not on npm yet: this works once `curitibai-mcp` 0.26.1 or later is published ([release steps](docs/development.md#release)).
-Then no clone or build is needed; `npx` downloads the package and runs its `curitibai-mcp` command (Node.js 26.13.1
+Then no clone or build is needed; `npx` downloads the package and runs its `curitibai-mcp` command (Node.js 22.18.0
 or newer, as above):
 
 ```sh
