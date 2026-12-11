@@ -1,6 +1,28 @@
 # SPEC: v0.134.0
 
-Release of 3 changes merged since 0.133.0, written by `scripts/release.mjs` from the fragments in `changes/` ([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)). This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
+Release of 4 changes merged since 0.133.0, written by `scripts/release.mjs` from the fragments in `changes/` ([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)). This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
+
+## Five Alvarás e Licenças guides, file-only: certidão IAT, comércio ambulante (two), valet e tapume, equipamentos da Segurança Alimentar
+
+### Goal
+
+A street vendor, a valet company or a builder asking about these services gets the right PROCEC subject, the documents
+and the rules the subject states, instead of generic steps, at no cost in packed bytes or `tools/list` size.
+
+### Changes
+
+`guides/source.mjs` (five guides), `guides/guides.json`, the `GUIDES_SHA256` pin, `test/guidesAlvarasThirdFile.test.ts`,
+ten citizen questions (q363 to q372), synthetic Carta titles in `test/eval/world.ts` (9170 to 9179) and docs.
+
+### Out of scope
+
+Any change to the package's guides, `service` values, contracts, `scripts/coverage-report.mjs`, the link allowlist or
+`MAX_PACKED_BYTES`; any network call by the server; submitting anything to the Prefeitura; reading
+`servicos.curitiba.pr.gov.br`; the other Alvarás e Licenças entries (reasons in `docs/sources.md`).
+
+### Check
+
+`scripts/verify` exit 0; `test/guidesAlvarasThirdFile.test.ts` serves the committed file and checks `data.service`.
 
 ## Four more Imóvel e Construção guides, file-only: parcelamento do solo, Subvenção Econômica do Centro, Domingo no Centro
 

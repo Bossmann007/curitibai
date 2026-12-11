@@ -4,7 +4,21 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 
 ## 0.134.0 - 2026-12-11
 
-Release of 3 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+Release of 4 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### Five Alvarás e Licenças guides, file-only: certidão IAT, comércio ambulante (two), valet e tapume, equipamentos da Segurança Alimentar
+
+`city_service_guide` gets five hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for 12 Carta services of Alvarás e Licenças (checked against a local Carta copy captured 2026-12-09):
+they replace the generated guide there while the pinned file is readable. Written from the public detail of 12 PROCEC
+subjects, read on 2026-12-11. Publishes nothing; no fee amount is given.
+
+- `certidao_iat` ("Certidão Direcionada ao IAT"): PROCEC 6663, matched by name.
+- `ambulante_ponto` (desistência, afastamento, transferência de local, troca de ponto): PROCEC 6751, 6752, 6748, 6750.
+- `ambulante_pessoas` (preposto, autorizado provisório, transferência da autorização): PROCEC 6747, 7468, 6749.
+- `valet_tapume` (licença de valet, licença de tapume e estande de vendas): PROCEC 6667, 6665, matched by name.
+- `smsan_equipamentos` (permissão de uso de mercado, sacolão ou feira livre; uso de espaço público da SMSAN): PROCEC 7545, 7808;
+  `notFor: ["evento", "eventos"]` keeps "Eventos e Uso do Espaço Público" generated.
 
 ### Four more Imóvel e Construção guides, file-only: parcelamento do solo, Subvenção Econômica do Centro, Domingo no Centro
 
