@@ -125,7 +125,8 @@ const GUIDES_0_42_CHECKED_AT = "2026-11-25";
 const GUIDES_0_43_CHECKED_AT = "2026-11-25";
 const CGM_EMAIL = "falecomacgm@curitiba.pr.gov.br";
 const FUNERARIO_1_AT = "2026-12-11";
-const MASE_ID_PF = "identificação com foto, frente e verso (RG, CPF, RNE, CNH, Carteira de Trabalho, entre outros) de quem pede";
+const MASE_ID_PF =
+  "Se for pessoa física: identificação com foto, frente e verso (RG, CPF, RNE, CNH, Carteira de Trabalho, entre outros) de quem pede.";
 const MASE_ID_PJ =
   "Se for pessoa jurídica: cópia da última alteração contratual, desde que consolidada e registrada no órgão competente, ou do " +
   "contrato social e das alterações posteriores registradas, junto com a identificação com foto, frente e verso, do representante legal.";
@@ -2879,7 +2880,7 @@ export default {
     subjects: [[7558, "Certidão de inteiro teor - cópia de documento - MASE / e-SUP"]],
     documents:
       "o requerimento, que diga qual é o documento, ou o número do processo, do ofício, do auto de infração ou da notificação " +
-      `de que se quer a cópia; ${MASE_ID_PF}. ${MASE_ID_PJ} ${MASE_ID_PROCURADOR} ${MASE_COMPLEMENTARES}`,
+      `de que se quer a cópia. ${MASE_ID_PF} ${MASE_ID_PJ} ${MASE_ID_PROCURADOR} ${MASE_COMPLEMENTARES}`,
     fee:
       "A página do assunto avisa que pode incidir taxa, conforme decreto específico com reajuste anual, e manda consultar a " +
       "página de taxas municipais da Prefeitura; o valor não foi lido aqui. Se houver guia, confira o valor ali antes de pagar.",
@@ -2895,9 +2896,9 @@ export default {
     carta: [["restituicao", "valores", "mase"]],
     subjects: [[7507, "Pedido de restituição de valores - MASE / e-SUP"]],
     documents:
-      "1) requerimento com os fatos e os motivos do ressarcimento; 2) se for o caso, cópia do comprovante do pagamento correto " +
-      "e da guia de recolhimento; 3) se for o caso, cópia do comprovante do pagamento a ressarcir e da guia de recolhimento; " +
-      `4) ${MASE_ID_PF}. ${MASE_ID_PJ} ${MASE_ID_PROCURADOR} 5) as provas com que se quer demonstrar os fatos alegados; ` +
+      "1) requerimento com os fatos e os motivos do ressarcimento; 2) cópia do comprovante do pagamento correto " +
+      "e da guia de recolhimento (se for o caso); 3) cópia do comprovante do pagamento a ressarcir e da guia de recolhimento " +
+      `(se for o caso); 4) ${MASE_ID_PF} ${MASE_ID_PJ} ${MASE_ID_PROCURADOR} 5) as provas com que se quer demonstrar os fatos alegados; ` +
       "6) cópia do extrato da conta bancária, só a parte que mostra banco, agência e conta corrente. A conta deve ter a mesma " +
       "titularidade de quem pede a devolução; conta de terceiros só é aceita com procuração específica, e havendo procuração o " +
       "empenho sai no nome indicado nela.",
@@ -2916,7 +2917,7 @@ export default {
     subjects: [[7373, "Reclamação e ou sugestão de usuários / e-SUP"]],
     documents:
       "por escrito, em requerimento padrão ou próprio, a descrição dos fatos e os documentos que o cidadão achar necessários " +
-      `para apoiar o que diz; ${MASE_ID_PF}. ${MASE_ID_PJ} ${MASE_ID_PROCURADOR} O atendimento preferencial segue a Lei ` +
+      `para apoiar o que diz. ${MASE_ID_PF} ${MASE_ID_PJ} ${MASE_ID_PROCURADOR} O atendimento preferencial segue a Lei ` +
       `10741/2003 (Estatuto do Idoso). ${MASE_COMPLEMENTARES} A página diz que a denúncia pode ser anônima: nesse caso basta ` +
       "informar os dados da denúncia (a descrição dos fatos e os documentos). Ela não explica como isso funciona dentro do " +
       "PROCEC, que pede login.",
@@ -2936,8 +2937,8 @@ export default {
     subjects: [[7560, "Recurso 2ª instância de auto de infração - MASE / e-SUP"]],
     documents:
       "1) o formulário de defesa, com os motivos de fato e de direito pelos quais o autuado entende que a infração é " +
-      "improcedente; 2) identificação do autuado com foto, frente e verso (RG, CPF, RNE, CNH, Carteira de Trabalho, entre " +
-      "outros); se for pessoa jurídica, cópia da última alteração contratual consolidada e registrada, ou do contrato social e das " +
+      "improcedente; 2) se o autuado for pessoa física, identificação com foto, frente e verso (RG, CPF, RNE, CNH, Carteira de " +
+      "Trabalho, entre outros); se for pessoa jurídica, cópia da última alteração contratual consolidada e registrada, ou do contrato social e das " +
       "alterações posteriores registradas, e a identificação do representante legal; se o recurso for assinado por procurador, " +
       "documentos que comprovem a outorga de poderes e a identificação, com foto, frente e verso, de quem outorga e de quem " +
       "recebe (obrigatório); 3) os documentos que o autuado julgar necessários para apoiar as alegações; 4) se o auto aplicou multa " +

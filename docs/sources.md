@@ -2899,12 +2899,12 @@ curl on 2026-12-11 between 18:35 and 18:40 UTC, a browser User-Agent, about one 
 server never contacts these hosts. GET only, except the read-only `POST /Home/InformacaoAssunto` (no login, form, protocol or
 personal data). Nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.pr.gov.br`, `autenticacao-ecidadao`,
 `servicodigital`, `obituarios.curitiba.pr.gov.br`, `mse.curitiba.pr.gov.br` or `legisladocexterno` was fetched beyond the
-`robots.txt` answers below. No guide names an emergency, health or sanitary channel, and none gives a fee, a phone, an e-mail,
+`robots.txt` answers below (`www.curitiba.pr.gov.br` not even that). No guide names an emergency, health or sanitary channel, and none gives a fee, a phone, an e-mail,
 an address or opening hours.
 
 - `robots.txt`, read before the first request to each host: `procec.curitiba.pr.gov.br` 404 (no rule);
   `mse.curitiba.pr.gov.br` 200 with `Disallow: /` (host not used); `obituarios.curitiba.pr.gov.br` 200 with its own error page
-  (no rule; the host is still never read or linked, see the privacy rule above); `meioambiente.curitiba.pr.gov.br` 302 to
+  (no rule; only that file was requested, and the project never returns links to the host, see the privacy rule above); `meioambiente.curitiba.pr.gov.br` 302 to
   `/Erro/404` on the same host, a 200 "Página não encontrada" page (no rule). Then only PROCEC was read, plus the home page of
   `meioambiente.curitiba.pr.gov.br` (200), looked at for a cemetery or burial page: it links none, only `www.curitiba.pr.gov.br`
   pages, which were not requested.
@@ -2916,7 +2916,7 @@ an address or opening hours.
   and Decretos 1135/2012 and 1111/2004; the requerimento naming the document or the process, ofício, auto de infração or
   notificação; the identification, pessoa jurídica and procurador branches; the preferential service under Lei 10741/2003;
   the complementary documents. The page says a fee may apply under a specific decree with yearly adjustment and points to the
-  municipal taxes page on `www.curitiba.pr.gov.br` (robots 403 there, not requested, not linked); the guide says so and gives
+  municipal taxes page on `www.curitiba.pr.gov.br` (that host's `robots.txt` answered 403 in earlier batches and was not requested here; the page is not read or linked); the guide says so and gives
   no value.
 - `mase_restituicao` (Carta 2551): subject 7507, whose text the Carta excerpt opens. Facts: the two cases (duplicate payment,
   tax not matching the service), the six items, the bank account of the same holder, third-party accounts only with a specific
@@ -2937,10 +2937,10 @@ an address or opening hours.
   (named, not read), the declaration of the incoming sócio. Usefulness 3 in the scoreboard but aimed at concessionárias.
 - Skip reasons added (`guides/skip-reasons.json`): 431 and 1335 (`source_conflict`: the Carta text is about traffic fines
   and the title about an environmental infraction, while the links open 7507 and 7559, both Serviço Funerário subjects of
-  MASE); 537 and 1517 (`no_primary_source`: the only link is on the obituary system); 1746 (the only link is on
+  MASE); 537 and 1517 (`no_primary_source`: the only link is on the obituary system, whose links the project never returns); 1746 (the only link is on
   `mse.curitiba.pr.gov.br`, `Disallow: /`); 1521 (no link, and no burial page found); 1416, 1470, 1513, 1573, 1612, 1653,
   1715 and 1743 (sections with no link and no text).
-- Read and not used: subject 7559 (1ª instância defence, 431/1335 conflict above) and 7371 (renewal of the licence to work in
+- Read and not used: subject 7559 (1ª instância defence; it is the link of 1335, the conflict above) and 7371 (renewal of the licence to work in
   cemeteries, Carta 1745): its documents include a vaccination card from the Saúde Já portal and two certificate hosts that were
   not read, so it is left for the batch that reviews health-adjacent steps.
 - Left generated, not examined in this batch: 535 (translado de restos mortais; exhumation, so for the batch with the
