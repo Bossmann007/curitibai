@@ -73,7 +73,7 @@ describe("Meio Ambiente guides (ninth batch) that live only in the file: 2ª ins
       /até 20 dias úteis/,
       /Conselho Municipal de Proteção aos Animais/,
       /cada assunto tem a sua lista, não misture/,
-      /MALF e MALP, a mesma lista/,
+      /limpeza pública \(MALP\), a mesma lista/,
       /cópia digitalizada do Auto de Infração Ambiental/,
       /RG, CPF, RNE, CNH ou Carteira de Trabalho/,
       /comprovante de endereço/,
