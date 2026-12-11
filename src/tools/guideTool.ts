@@ -2,6 +2,7 @@ import { z } from "zod";
 import { FileTooLargeError, LocalFileError } from "../localfs.js";
 import { fail, ok, type ToolContext, type ToolDef } from "./common.js";
 import {
+  CARTA_DETAIL_FIELDS,
   CATALOG_FILE,
   CITY_SERVICES_SOURCE_URL,
   cityServicesLicenseNote,
@@ -10,11 +11,12 @@ import {
   OPEN_156_URL,
   type Catalog,
 } from "./cityServicesSearch.js";
-import type { Topic156Id } from "./guide156Topics.js";
+import { GUIDES_0_92_CHECKED_AT, TOPICS_156, type Topic156Id } from "./guide156Topics.js";
 import {
-  allowedUrl, buildSteps, CARTA_HOW_TO, cartaFor, cartaText, cityServiceGuideInput, cityServiceGuideOutput, cleanCartaText, CONSENT_RULE,
-  FIRST_STEP, GENERATED_TITLE, generatedGuide, GUIDE_IDS, guideForTopic, GUIDES, GUIDES_CHECKED_AT, handWrittenFor, matchCarta,
-  MAX_MATCH_TITLE, titleRoutesTo, type CartaInfo, type CartaService, type GuideDef, type GuideId, type StepOut,
+  allowedUrl, buildSteps, CARTA_HOW_TO, CARTA_PAGE, cartaFor, CartaText, cityServiceGuideInput, cityServiceGuideOutput, cleanCartaText,
+  CONSENT_RULE, FIRST_STEP, GUIDE_IDS, GUIDES, GUIDES_CHECKED_AT, LOGIN_ECIDADAO, LOGIN_IF_ASKED, matchCarta, MAX_MATCH_TITLE, OPEN_ONLINE,
+  PAY, SEND_156_REQUEST, titleRoutesTo, typeLine, WHAT_LABEL, WRITE_156_REQUEST,
+  type CartaInfo, type GuideDef, type GuideId, type StepDef, type StepOut,
 } from "./guideData.js";
 import { loadRemoteGuides } from "./remoteGuides.js";
 
@@ -110,6 +112,68 @@ async function answer(
   };
 }
 
+/** Host and path with no scheme: text a client does not turn into a link, for a page this project never opened. */
+const hostPath = (url: string) => {
+  const u = new URL(url);
+  return u.host + (u.pathname === "/" ? "" : u.pathname);
+};
+
+/** The 156 guide narrowed to one category of its service list (since 0.92.0); every step but the middle ones is the 156 guide's. */
+function guideForTopic(id: Topic156Id): GuideDef {
+  const t = TOPICS_156[id];
+  const notice = t.notice === undefined ? "" : `${t.notice} `;
+  const chatRule = t.chatRule === undefined ? "" : `${t.chatRule} `;
+  const named =
+    t.extra === undefined
+      ? ""
+      : ` A página da categoria também indica ${t.extra.map((e) => `${e.what} (${hostPath(e.url)})`).join("; ")}; o CuritibAI não abriu essas páginas.`;
+  return {
+    ...GUIDES["156"],
+    title: `Central 156, ${t.name}: tipos de pedido e o que informar`,
+    what:
+      (t.list === "principais"
+        ? `Categoria "${t.name}" dos Principais Serviços da Central 156. `
+        : `Categoria "${t.name}" da lista completa de serviços da Central 156 (não está entre os Principais Serviços do site). `) +
+      `${notice}${t.covers} Também pelo telefone 156.`,
+    fromDocument: {
+      checkedAt: GUIDES_0_92_CHECKED_AT,
+      licenseNote:
+        `Guide written by this project on ${GUIDES_0_92_CHECKED_AT} from the Central 156 page of this category (step 3), ` +
+        "in this project's own words: the page's type names, what each covers, what to inform and limits (docs/adr/0001). Carta links come from your " +
+        "local copy of the Prefeitura's Carta de Serviços. ",
+    },
+    note:
+      `Guide note (156, ${id}): written from the category page read on ${GUIDES_0_92_CHECKED_AT}; this server does not ` +
+      "fetch it, so the types and limits may have changed: follow what the official page says. The site's \"Principais Serviços\" tab " +
+      "lists 10 of the 14 categories (the other 4 are only in its full list); no source ranks the categories. Not verified: the fields the form asks for, and service " +
+      "deadlines (the page gives none). Whether the site asks for the login before or after the type was not verified. Never promise a deadline or an outcome. ",
+    steps: [
+      FIRST_STEP,
+      {
+        action:
+          `Explicar ao cidadão, sem prometer prazo nem resultado, o que a página oficial da categoria "${t.name}" diz. ` +
+          `${notice}${chatRule}Tipos: ${t.types.map(typeLine).join(" ")}${named} Onde a página não diz o que informar, ` +
+          "vale o que o formulário pedir. Estas páginas não trazem prazo de atendimento: não prometa prazo.",
+      },
+      {
+        action: `Abrir a página da categoria "${t.name}" no site da Central 156.`,
+        consent: `Abrir a página da categoria "${t.name}" em 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.`,
+        link: { fixed: t.url },
+      },
+      LOGIN_ECIDADAO,
+      {
+        action: "Escolher na página da categoria o tipo de pedido que corresponde ao caso do cidadão e usar o botão do tipo.",
+        consent:
+          "O cidadão escolhe, na página oficial da categoria, o tipo de pedido que corresponde ao caso e usa o botão " +
+          "\"Abrir Pedido\" desse tipo. Nada é enviado nesta etapa.",
+        types: ["tipo do pedido, na página oficial da categoria"],
+      },
+      WRITE_156_REQUEST,
+      SEND_156_REQUEST,
+    ],
+  };
+}
+
 const REMOTE_IDS = GUIDE_IDS.filter((id) => (GUIDES[id] as GuideDef).remote);
 const loadGuides = () => loadRemoteGuides(REMOTE_IDS, [...GUIDE_IDS, "carta"], FIRST_STEP, allowedUrl);
 
@@ -191,6 +255,60 @@ async function guideResult(
   const note = notePrefix + (guide.note ?? "");
   return answer(base, guide, `guia "${guide.title}"`, buildSteps(guide, links), envelope, openStep, ctx, note);
 }
+
+const GENERATED_DATA: StepDef = {
+  action: "Informar os dados e documentos que a página oficial do serviço pedir, no site oficial ou no atendimento indicado.",
+  consent:
+    "O cidadão digita no site oficial, ou apresenta no atendimento indicado, os dados e documentos que a página " +
+    "oficial pedir. O assistente não digita nem recebe esses dados.",
+  types: ["dados e documentos que a página oficial pedir"],
+};
+
+const GENERATED_SEND: StepDef = {
+  action: "Enviar o pedido e anotar o protocolo ou o comprovante.",
+  consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o protocolo ou o comprovante que receber.",
+};
+
+const GENERATED_TITLE = "Guia gerado da Carta de Serviços";
+
+type CartaService = Catalog["services"][number];
+
+/**
+ * The generated guide: fixed server steps only (Carta text never becomes a step, an action or a consent text). The
+ * conditional steps (login, data, send, pay) are always there, "se pedir", so no Carta text can drop a consent step.
+ */
+export function generatedGuide(s: CartaService, captured: string): GuideDef {
+  const online = s.online_url === null ? null : allowedUrl(s.online_url);
+  return {
+    title: `${GENERATED_TITLE}: ${cleanCartaText(s.title, MAX_MATCH_TITLE)}`,
+    what:
+      `Guia gerado pelo CuritibAI a partir da sua cópia local da Carta de Serviços (capturada em ${captured}), sem ` +
+      "revisão manual. carta_text traz os campos da cópia, limpos e cortados; confira tudo na página oficial do serviço.",
+    carta: [],
+    steps: [FIRST_STEP, CARTA_PAGE, ...(online === null ? [] : [OPEN_ONLINE]), LOGIN_IF_ASKED, GENERATED_DATA, GENERATED_SEND, PAY],
+  };
+}
+
+const orNull = (raw: string | undefined) => {
+  const t = raw === undefined ? "" : cleanCartaText(raw);
+  return t === "" ? null : t;
+};
+
+export function cartaText(s: CartaService): z.infer<typeof CartaText> {
+  return {
+    category: cleanCartaText(s.category, 100),
+    what: orNull(s.text.what.normalize("NFC").replace(WHAT_LABEL, "")),
+    ...(Object.fromEntries(CARTA_DETAIL_FIELDS.map((f) => [f, orNull(s.text[f])])) as Record<(typeof CARTA_DETAIL_FIELDS)[number], string | null>),
+  };
+}
+
+/** The hand-written guide whose Carta query words are all in this title (hand-written guides keep priority). */
+export function handWrittenFor(title: string): GuideId | undefined {
+  return GUIDE_IDS.find((id) => titleRoutesTo(title, GUIDES[id]));
+}
+
+/** Can the generated guide reach this service? Its official page must pass the allowlist (scripts/coverage-report.mjs mirrors this). */
+export const reachesCartaService = (s: Pick<CartaService, "official_url">) => allowedUrl(s.official_url) !== null;
 
 const generatedLicenseNote = (catalog: Catalog) =>
   "Steps written by this project and the same for every generated guide; carta_text and the links come from your local " +
