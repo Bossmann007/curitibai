@@ -1764,7 +1764,7 @@ export default {
     noteExtra:
       "The Carta link of this service is empty in the local copy, so it is matched by title and by the Secretaria page " +
       "\"Protocolo de Fiscalização Ambiental\" (meioambiente.curitiba.pr.gov.br/conteudo/fiscalizacao-ambiental/1791, read " +
-      `${MEIO_AMBIENTE_8_AT}), which opens with the same words as the Carta line and lists the four requests that PROCEC holds ` +
+      `${MEIO_AMBIENTE_8_AT}), whose first sentence, after its first words, is the Carta line's (\"atua no atendimento de denúncias de poluição ambiental das atividades\"), and which lists the four requests that PROCEC holds ` +
       "as the subjects of its theme \"Fiscalização Ambiental\". The Carta page was not read, so that it means these appeals is " +
       "not confirmed. The generic 2ª instância title keeps the generated guide: its Carta link is the PROCEC protocols page " +
       "and PROCEC has one 2ª instância subject per kind of infraction. ",

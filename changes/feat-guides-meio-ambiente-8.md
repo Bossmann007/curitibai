@@ -19,7 +19,8 @@ instead of generic steps, at no cost in packed bytes or `tools/list` size.
 ## Changes
 
 `guides/source.mjs` (one guide; the `procec` helper takes an optional `noteExtra`), `guides/guides.json`, the `GUIDES_SHA256` pin,
-`test/guidesMeioAmbienteEighthFile.test.ts`, four citizen questions (q393 to q396; q395 pins `data.service` to `carta` and q396 to
+`test/guidesMeioAmbienteEighthFile.test.ts`, one edit to `test/guidesMeioAmbienteThirdFile.test.ts` (it pinned the title of this guide as
+generated; it now expects the new guide, and its check that a title has no package guide now covers it), four citizen questions (q393 to q396; q395 pins `data.service` to `carta` and q396 to
 `recurso_hidrossanitario` on purpose), synthetic Carta titles in `test/eval/world.ts` (9200 to 9202) and docs.
 
 ## Out of scope
