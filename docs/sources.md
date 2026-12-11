@@ -3492,6 +3492,49 @@ these hosts; nothing from `servicos.curitiba.pr.gov.br` was fetched; no login, f
   titles, before and after, with the routing rule of `scripts/coverage-report.mjs`); `notFor` keeps cancelamento, retificação and
   CIL alertas titles on the generated guide.
 
+<a id="cohab-guides-first-batch"></a>
+
+Cohab guides, first batch (`cohab_alvara_simplificado`, `cohab_segunda_via_boleto`, `cohab_transferir_financiamento`, `cohab_escritura`;
+written 2026-12-11). File-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached
+through `carta_id`, never a `service` value. Written from pages of the Cohab site (`cohab.curitiba.pr.gov.br`), read by hand with curl
+on 2026-12-11 (User-Agent `curitibai-mcp/0.135 (+https://github.com/Bossmann007/curitibai)`, about one request every two seconds); the
+server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br` or `www.curitiba.pr.gov.br` was fetched; no login, form,
+protocol or personal data.
+
+- `robots.txt` per host, asked on 2026-12-11 before the host's first page: `cohab.curitiba.pr.gov.br` 302 to `/Erro/404` (followed
+  once to see the answer: 200 HTML error page, no rule, as `urbanismo` in the [fifth Imóvel batch](#imovel-guides-fifth-batch)): read.
+  `mid.curitiba.pr.gov.br` 404 and `procec.curitiba.pr.gov.br` 404: asked, no page requested here. Not asked, no page requested:
+  `www3.cohabct.com.br` and `www2.cohabct.com.br` (the Carta links of services 73, 87, 1094 and 2107; not on the link allowlist, so
+  the guides never link them), `agendaonline.curitiba.pr.gov.br` (named only as the Agenda Online guide). Redirects: only the page
+  `/conteudo/imoveis-cohab/1933` answered 301 to `/conteudo/empreendimentos-cohab/1933` on the same host, requested by hand; no
+  redirect was followed on any other page and no `aguarde` host was reached.
+- Pages read on `cohab` (all 200), each saved by the author for the PR: home (its `/conteudo/` links were listed to find
+  the pages below), Alô Cohab and address pages (`/conteudo/enderecos-de-atendimento/1868`, `/conteudo/contatos/411`), Dúvidas
+  Frequentes (`/conteudo/duvidas-frequentes/1869`), Transferência (`/conteudo/transferencia/1862`), Quitação (`/conteudo/quitacao/1861`)
+  and Projetos gratuitos para construção e ampliação (`/conteudo/projetos-gratuitos-para-construcao-e-ampliacao/1860`). Pages 1860
+  and 1862 are not in the home menu; 1862 is linked from the Dúvidas page, 1860 from none of the pages read (a web
+  search restricted to the Prefeitura hosts gave its address; nothing from the search summary is used) and it shows no date, which
+  the guide note says. Read, not used: Fila de Inscritos (`/1907`), Como conquistar seu imóvel (`/1842`), Tabela de Tarifas (`/1867`,
+  the table ties no item to a service), Empreendimentos (`/1933`) and Convocados (`/1889`; its monthly lists hold applicants' names
+  and were not opened), Sobre (`/1793`, fetched, not read).
+- `cohab_alvara_simplificado` (Carta 89, 642): the page 1860 for the conditions, the two documents it lists, the contact lines, the
+  45-day average and the CVCO; the Alô Cohab line from the contact page. `cohab_segunda_via_boleto` (Carta 87): the Dúvidas page
+  (Prestações: the three channels, the CNR and where to find it, double payment) and the address page. `cohab_transferir_financiamento`
+  (Carta 173): the Transferência page (documents, conditions, Agenda Online) and the Dúvidas page (Compra de terceiros).
+  `cohab_escritura` (Carta 102, 2347): the Dúvidas page and the Quitação page (Carta de Encaminhamento). Not given: any fee, any
+  deadline other than the 45-day average, opening hours of the Setor de Aprovação de Projetos, the full document lists, what the
+  `www2` system shows today.
+- Left generated, with the reason. Not written, source gives too little: 100 (renegociar; the Dúvidas page has one sentence and a
+  phone, no page of its own), 103, 104, 105 and 168 (no process page; the Dúvidas page only mentions the seguro and the tariff table
+  lists items without a service). Not written, the Cohab pages disagree or the guide would state who qualifies: the fila group, 73, 82,
+  74, 1094, 2107, 81 and 2104 (the Fila page says families above R$ 2.000 are called, age 18 and CADMUT; "Como conquistar seu imóvel" says
+  R$ 2.850, WhatsApp and Agenda Online; the Dúvidas page says Minha Casa Minha Vida and Alô Cohab for scheduling), 999, 1912, 2187 and
+  2188 (program and faixa 1 criteria "being regulated"). Not examined: 71, 1914, 1889, 842, 2344, 2346, 2358 and 2359, the credenciamento
+  services (usefulness 1) and every other generated-only service. No skip entry added: each is a choice of this batch, not a missing
+  source. Nothing here involves health or emergencies or a social-assistance decision.
+- Carta side, from the local Carta copy of 2026-12-09 (no request): only six titles change route (checked against all 769 titles,
+  before and after, with the routing rule of `scripts/coverage-report.mjs`): Carta 87, 89, 102, 173, 642 and 2347.
+
 <a id="transito-guides-first-batch"></a>
 
 Trânsito guides, first batch (`alerta_autuacao_pj`, `extrato_debitos_veiculo`, `pontuacao_cnh`; written 2026-12-10).
