@@ -81,15 +81,16 @@ const SEND_156_REQUEST = {
 };
 
 const SAUDE_AT = "2026-12-10";
-const saude = (pages) => ({
-  checkedAt: SAUDE_AT,
+const saude = (pages, at = SAUDE_AT) => ({
+  checkedAt: at,
   licenseNote:
-    `Guide written by this project on ${SAUDE_AT} from ${pages}, read that day, in this project's own words: public ` +
+    `Guide written by this project on ${at} from ${pages}, read that day, in this project's own words: public ` +
     "service navigation, not medical advice. The Carta page of each service (servicos.curitiba.pr.gov.br) was not read. " +
     "Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
 });
 const SAUDE_JA = "https://saudeja.curitiba.pr.gov.br/";
 const SMS_PAGE = "https://saude.curitiba.pr.gov.br/conteudo/";
+const SAUDE_3_AT = "2026-12-11";
 const MEIO_AMBIENTE_AT = "2026-12-10";
 const SMMA = "https://meioambiente.curitiba.pr.gov.br/conteudo/";
 const MID = "https://mid.curitiba.pr.gov.br/";
@@ -1368,6 +1369,165 @@ export default {
       openFixed("Abrir a página da Farmácia Curitibana: o cidadão procura ali o medicamento.", `${SMS_PAGE}farmacia-curitibana/1051`),
       openFixed("Abrir o procedimento da SMS sobre o fornecimento de medicamentos (PDF).", "https://mid.curitiba.pr.gov.br/2026/00464587.pdf"),
       CARTA_PAGE,
+    ],
+  },
+  licenca_sanitaria: {
+    title: "Licença sanitária de Curitiba: pedido e renovação digitais, e dispensa para atividade que não é de interesse à saúde",
+    what:
+      "Segundo a página \"Licença Sanitária Digital\" da Secretaria Municipal da Saúde, serviços de saúde e de interesse à " +
+      "saúde com alvará ativo (como clínicas, escolas, creches, indústrias, restaurantes e supermercados) pedem pela internet, " +
+      "com a conta e-Cidadão, a licença sanitária inicial ou a renovação; a atividade que não é de interesse à saúde pode " +
+      "emitir pela internet a Dispensa de Licenciamento Sanitário, documento opcional. O MEI está dispensado de qualquer ato " +
+      "público de liberação (Resolução CGSIM nº 59/2020).",
+    carta: [["licenciamento", "sanitario"]],
+    notFor: ["equipamento", "isentos"],
+    fromDocument: saude(
+      "the Secretaria Municipal da Saúde page \"Licença Sanitária Digital\" and its \"Manual do Cidadão Licença Sanitária " +
+        "Pessoa Jurídica\" (PDF, version 1.1)",
+      SAUDE_3_AT,
+    ),
+    note:
+      "Guide note (licenca_sanitaria): the online service (servicodigital.curitiba.pr.gov.br, robots.txt \"Disallow: /\") was " +
+      "not read; its screens are told only as the manual shows them. The fee amount is not given: the page says the fee is " +
+      "adjusted every year by decree. The public-body dispensation, the \"Isentos\" dispensation (its Carta text describes " +
+      "low-risk health activities, the SMS page activities not of interest to health) and the food truck licence keep their own Carta pages. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed("Abrir a página \"Licença Sanitária Digital\" da Secretaria Municipal da Saúde e ler o caso do estabelecimento.", `${SMS_PAGE}licenca-sanitaria-digital/1496`),
+      {
+        action:
+          "Dizer ao cidadão, pela página: o pedido digital não vale para quem se enquadra no Empresa Fácil ou está em registro " +
+          "nele; a validade depende do grau de risco da atividade (Resolução SMS nº 02/2018) e a renovação deve ser pedida 30 " +
+          "dias antes do fim da validade; o profissional autônomo pede pelo local onde trabalha, nunca por alvará de domicílio " +
+          "tributário; licença de veículo é protocolada presencialmente, de preferência no Distrito Sanitário do endereço do " +
+          "alvará. Não prometa prazo nem resultado.",
+      },
+      openFixed("Para pessoa jurídica, abrir o manual da Prefeitura com as telas do pedido (PDF).", `${MID}2026/00463500.pdf`),
+      OPEN_CARTA_ONLINE,
+      LOGIN_ECIDADAO,
+      {
+        action:
+          "Preencher o requerimento; em algumas atividades o site faz perguntas para classificar o risco sanitário. Não peça " +
+          "para ver nem revisar os dados nesta conversa.",
+        consent: "O cidadão preenche o requerimento no site oficial. Nada é enviado nesta etapa.",
+        types: ["dados do estabelecimento e do responsável técnico que o site pedir", "respostas sobre o risco sanitário"],
+      },
+      {
+        ...PAY,
+        action:
+          "Emitir a taxa pelo próprio pedido e pagá-la. Guia vencida: a 2ª via pode ser pedida uma única vez, até 10 dias depois " +
+          "do vencimento; sem pagamento nem 2ª via, o sistema encerra o pedido.",
+      },
+      {
+        action:
+          "Anotar o protocolo e acompanhar o pedido no site; os avisos chegam pelo e-mail do e-Cidadão. Liberada a licença, " +
+          "imprimi-la e fixá-la em local visível ao público.",
+        consent: "O cidadão acompanha o pedido no site oficial, com o login dele. Só envia algo se confirmar.",
+      },
+    ],
+  },
+  taxas_visa: procec({
+    id: "taxas_visa",
+    title: "Taxa de Vigilância Sanitária: isenção para prestador do SUS e restituição de valor pago a mais (PROCEC)",
+    what:
+      "Segundo os assuntos do PROCEC da Secretaria Municipal da Saúde: o estabelecimento que presta serviço ao SUS e está " +
+      "vinculado ao Cadastro Nacional de Estabelecimentos de Saúde (CNES) pede a isenção da taxa de Vigilância Sanitária " +
+      "(Lei Complementar nº 40/2001, art. 90); quem pagou a taxa indevidamente pede a restituição.",
+    carta: [["isencao", "taxa", "vigilancia", "sanitaria"], ["restituicao", "taxas", "vigilancia", "sanitaria"]],
+    subjects: [
+      [7664, "Isenção de taxa de Vigilância Sanitária para prestadores de serviços ao SUS", "Isenção"],
+      [7088, "Pedido de restituição de taxas Vigilância Sanitária", "Restituição"],
+    ],
+    documents:
+      "a isenção não lista documentos, só pede o vínculo ao CNES; a restituição pede, de pessoa física, RG, CPF e o número " +
+      "do NIT (PIS/PASEP), e de pessoa jurídica, contrato social e última alteração (ou ata de eleição ou estatuto), cartão " +
+      "CNPJ e documentos do representante legal; nos dois casos, a parte do extrato que identifica banco, agência e conta; " +
+      "quando couber, o comprovante do pagamento indevido, procuração específica com RG e CPF do procurador e a matrícula " +
+      "do imóvel; outros documentos podem ser pedidos na análise.",
+  }, SAUDE_3_AT),
+  rt_farmacia: procec({
+    id: "rt_farmacia",
+    title: "Responsável técnico de farmácia e de farmácia hospitalar: ingresso e baixa na Vigilância Sanitária (PROCEC)",
+    what:
+      "Segundo os assuntos do PROCEC da Secretaria Municipal da Saúde, a farmácia (com ou sem manipulação) e a farmácia " +
+      "hospitalar pedem à Vigilância Sanitária o ingresso e a baixa do responsável técnico (RT), cada caso no seu assunto. " +
+      "Distribuidoras de medicamentos têm assuntos próprios, não cobertos aqui.",
+    carta: [["ingresso", "baixa", "responsavel", "tecnico"], ["ingresso", "rt", "farmacia"], ["baixa", "rt", "farmacia"]],
+    subjects: [
+      [7617, "Ingresso de RT - Farmácia com ou sem manipulação", "Farmácia, ingresso"],
+      [7618, "Baixa de RT - Farmácia com ou sem manipulação", "Farmácia, baixa"],
+      [7629, "Ingresso de RT - Farmácia hospitalar", "Farmácia hospitalar, ingresso"],
+      [7630, "Baixa de RT - Farmácia hospitalar", "Farmácia hospitalar, baixa"],
+    ],
+    documents:
+      "sempre, cópia da carteira profissional ou do RG e CPF de quem pede e a habilitação no Conselho Regional de Farmácia " +
+      "do Paraná; no ingresso, o vínculo do RT (CTPS com o contrato, contrato social ou contrato de trabalho) e, na farmácia " +
+      "que não dispensa nem manipula medicamentos de controle especial (Portaria SVS/MS 344/98), declaração disso assinada " +
+      "pelo RT e pelo responsável legal; na baixa, o desligamento (CTPS com a rescisão, alteração do contrato social, " +
+      "distrato ou declaração do representante legal sobre a mudança de função) e, sobre os medicamentos de controle " +
+      "especial, o BMPO do período ou a declaração de que não houve movimentação (farmácia hospitalar), ou a declaração de " +
+      "baixa do modelo da Vigilância Sanitária ou a de que não houve comércio ou movimento (farmácia); o encerramento de " +
+      "atividades pede ainda as notas fiscais e o destino dos medicamentos que o assunto lista (Resolução SESA nº 590/2014).",
+  }, SAUDE_3_AT),
+  receituarios: {
+    title: "Talonários de notificação de receita (A, B, B2, retinoides, talidomida): numeração da Vigilância Sanitária pelo PROCEC",
+    what:
+      "Para profissional (médico, dentista, veterinário) ou instituição de saúde de Curitiba. Segundo os assuntos do PROCEC " +
+      "da Secretaria Municipal da Saúde, a Vigilância Sanitária envia pelo PROCEC uma autorização com a faixa de numeração, " +
+      "válida por 60 dias, e o talonário é impresso por conta do interessado conforme o modelo (a notificação A também, " +
+      "desde 06/07/2026); os blocos de talidomida são fornecidos pela Vigilância Sanitária. Não é orientação sobre medicamentos.",
+    carta: [["notificacao", "receita"], ["receituarios", "controlados"]],
+    fromDocument: saude(
+      "the public detail of PROCEC subjects 7503 and 7520 to 7527, the Secretaria Municipal da Saúde pages \"Orientação para " +
+        "solicitação de receituários e portarias\" and \"Modelos de notificações de receitas e termos pertinentes\" and its " +
+        "step-by-step PDF",
+      SAUDE_3_AT,
+    ),
+    note:
+      "Guide note (receituarios): the Carta links of the nine notification services carry these PROCEC codes; \"Vigilância " +
+      "Sanitária - Receituários Controlados\" has no online link and is matched by name. The screens after the e-Cidadão " +
+      "login were not seen. The misoprostol and retinoid dispensing authorizations (\"portarias\") are not covered. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Orientação para solicitação de receituários e portarias\" da Secretaria Municipal da Saúde, com o passo a passo e a relação de documentos.",
+        `${SMS_PAGE}orientacao-para-solicitacao-de-receituarios-e-portarias/2731`,
+      ),
+      {
+        action:
+          "Dizer ao interessado, pelos assuntos do PROCEC: um protocolo para cada tipo de notificação; documentos em PDF, JPG ou " +
+          "PNG, conforme quem tem o alvará do local (o profissional, a instituição de que ele é sócio, ou a instituição em que " +
+          "ele é ou não o diretor clínico ou técnico): carteira do conselho de classe, alvará de localização e, conforme o caso, " +
+          "contrato social, Certificado de Regularidade de Inscrição de Pessoa Jurídica ou declaração de vínculo do diretor. " +
+          "Quantidade diferente da padrão: anexar documento assinado e carimbado com a justificativa técnica.",
+      },
+      openFixed("Abrir os modelos de notificação de receita e de termos da Secretaria Municipal da Saúde.", `${SMS_PAGE}modelos-de-notificacoes-de-receitas-e-termos-pertinentes/1511`),
+      openFixed("Abrir o PROCEC; em Saúde, escolher \"Solicitação Receituários\" e o tipo de notificação.", "https://procec.curitiba.pr.gov.br/"),
+      {
+        action: "Entrar no PROCEC com a conta e-Cidadão ou com o login ISS-Curitiba.",
+        consent: "O interessado entra no PROCEC e digita ali o login. O assistente não digita a senha.",
+        types: ["CPF e senha do e-Cidadão, ou o login ISS-Curitiba"],
+      },
+      {
+        action:
+          "Escolher a modalidade da numeração em \"Descrição do Requerimento\", preencher o pedido e anexar os documentos. Não peça para " +
+          "ver os documentos nesta conversa.",
+        consent: "O interessado preenche o pedido e anexa os documentos no PROCEC. Nada é enviado nesta etapa.",
+        types: ["dados do pedido que o PROCEC pedir", "documentos anexados, só no PROCEC"],
+      },
+      {
+        action: "Confirmar o pedido e anotar o número do protocolo.",
+        consent: "Enviar o pedido à Prefeitura pelo PROCEC. Só se o interessado confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+      {
+        action:
+          "Acompanhar em \"Consultar Protocolos\" do PROCEC. Talidomida, pelo assunto do PROCEC: na primeira vez o profissional " +
+          "retira os blocos pessoalmente, com o carimbo profissional, o número do protocolo e documento de identidade, na R. " +
+          "Francisco Torres, nº 830, 3º andar, das 08h00 às 11h30 (outro horário: agendar pelo telefone 3350-9423). Não prometa prazo.",
+        consent: "O interessado acompanha no PROCEC, com o login dele. Só envia algo se confirmar.",
+      },
     ],
   },
   descarte_lixo: {
