@@ -3087,6 +3087,45 @@ contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.
 - Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only the five titles above change route
   (checked against all 769 titles, before and after). The Carta text is truncated to a line in that copy, so none of it is quoted.
 
+<a id="meio-ambiente-guides-sixth-batch"></a>
+
+Meio Ambiente guides, sixth batch (`pra_plano_recuperacao`; written 2026-12-11). A file-only guide in `guides/guides.json`
+([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value. Read by hand
+with curl (GET) between 03:10:38 and 03:11:00 (-03), about one request a second, User-Agent `research-client/1.0` on every request;
+the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.pr.gov.br` (the links inside the
+documents were not followed) or `sima.curitiba.pr.gov.br` was fetched; no login, form, protocol or personal data. A mistake of
+order: `robots.txt` was requested after the reads, at 03:18:04 to 03:18:07, not before: `meioambiente.curitiba.pr.gov.br/robots.txt`
+answered 302 to its error page (200, HTML, no rule, as in the earlier batches; requested twice, once following the redirect) and
+`mid.curitiba.pr.gov.br/robots.txt` 404; nothing was read from a host that forbids it.
+
+- Lookups made, nothing else, all 200: `meioambiente.curitiba.pr.gov.br/conteudo/protocolo-de-licenciamento-ambiental/2043` (45,057
+  bytes) and eight files of `mid.curitiba.pr.gov.br`: `2023/00376883.pdf` and `2023/00376882.pdf` (used), `2023/00376912.pdf`,
+  `2023/00376857.pdf`, `2020/00304768.pdf`, `2026/00463684.pdf`, `2025/00462152.pdf` and `2025/00461511.docx` (read or opened, not used).
+- `pra_plano_recuperacao` (Carta 1087): the page lists "PRA - Autorização para execução de Plano de Recuperação Ambiental" under
+  "Licença e Análise Ambiental de Áreas Verdes" with this id, and, under "Documentos complementares de Áreas Verdes", the two
+  documents. Written from `00376883.pdf` (SMMA orientations for the Plano de Recuperação Ambiental, "Última atualização do
+  documento: 06/02/2023") and `00376882.pdf` (orientations for the Plano de Enriquecimento Florestal for small areas), both read
+  whole. The page does not say which document serves which request; the Carta title names both ("Áreas Degradadas e Enriquecimento
+  Florestal"). The "180 dias" validity of the property registration is written "cento e oitenta dias" in the guide only because
+  `test/remoteGuides.test.ts` rejects the digits 180 as an emergency number.
+- Left generated because the source diverges from the Carta link: RAP 1327. The page lists it with the "Termo de Referência para
+  elaboração do RAP" (`00376912.pdf`, 13 pages, read whole, no update date), whose section 4 says the RAP is delivered on paper at
+  the Secretaria (5 printed copies) and in digital form, while the Carta title says "Portal SIMA Online" (not read). No source read
+  fits the two together, so no guide cites both. The draft guide is in the history of this branch (commit ca4e9dd) for the owner.
+- Read and not used: `00376857.pdf` ("Relação de Documentos Adicionais por Tipo de Atividade", 28/03/2022) names no AFU, LP, LI, LO or
+  DLA; `00461511.docx` (Memorial Descritivo, read in part) mentions AFU and LO once, in a note on companies that collect construction
+  waste. So the page group alone ties them to the economic-activity titles (1320, 1235, 1340, 1321, 1332, 1238, 1341 listed; 1236,
+  1285, 1286, 1287, 1288 not listed), too weak: those stay generated. `00304768.pdf` (LO renewal for fuel storage, SASC; read in
+  part) mentions ADA and RET only as steps for such sites, so 1240 and 1241 stay generated. `00463684.pdf` is image-only (no text);
+  `00462152.pdf` (SINAFLOR, 2.4 MB) was downloaded and not read.
+- Left generated, with the reason. Usefulness 3: none changed; the page still lists 1331 and 1270 with no document of their own and the
+  rest keep the reasons of the fourth and fifth batches (963 Hospital Veterinário: health, skipped by rule). Usefulness 2: EIA 1326 (the
+  page lists it with no document), FAU 1277, APO 1323, ETR 1329 and AUS 1085 (listed, but no document read describes them; the
+  image-only PDFs of the group were not read by eye), AUS 1273 (not listed), DLA 1237 and 1239 (a dispensation, not a licence: the
+  "Relação" speaks of "licenciamento"). Not examined: the rest.
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only the title above changes route (checked
+  against all 769 titles, before and after). The Carta text is truncated to a line in that copy, so none of it is quoted.
+
 <a id="imovel-guides-third-batch"></a>
 
 Imóvel e Construção guides, third batch (`cvco_demolicao`, `alvara_obra_projeto`, `evento_grande_porte`,

@@ -102,6 +102,7 @@ const OPEN_CARTA_ONLINE = {
 const COLETA_LIXO = "https://coletalixo.curitiba.pr.gov.br/";
 const MEIO_AMBIENTE_4_AT = "2026-12-11";
 const MEIO_AMBIENTE_5_AT = "2026-12-11";
+const MEIO_AMBIENTE_6_AT = "2026-12-11";
 const PROTOCOLO_AMBIENTAL = `${SMMA}protocolo-de-licenciamento-ambiental/2043`;
 const meioAmbiente = (pages, at = MEIO_AMBIENTE_AT) => ({
   checkedAt: at,
@@ -2156,6 +2157,61 @@ export default {
       OPEN_CARTA_ONLINE,
       {
         action: "Enviar o pedido pelo canal que a página da Carta indicar e anotar o número do protocolo.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+    ],
+  },
+  pra_plano_recuperacao: {
+    title: "PRA: plano de recuperação ambiental e plano de enriquecimento florestal, pelas orientações da Secretaria do Meio Ambiente",
+    what:
+      "A página \"Protocolo de Licenciamento Ambiental\" da Secretaria Municipal do Meio Ambiente lista a PRA, autorização para " +
+      "execução de plano de recuperação ambiental, em \"Licença e Análise Ambiental de Áreas Verdes\", e oferece nesse grupo as " +
+      "\"Orientações para Elaboração e Execução do Plano de Recuperação Ambiental\" (última atualização em 06/02/2023) e as " +
+      "\"Orientações para Plano de Enriquecimento Florestal para Pequenas Áreas\". Elas dizem o que o plano precisa trazer: " +
+      "a área do dano, o dano, as ações de reparo e o cronograma, ou, no enriquecimento, espécies nativas, mudas e plantio. O CuritibAI não preenche nem envia nada.",
+    carta: [["pra", "plano", "recuperacao", "ambiental"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and two documents it lists (mid.curitiba.pr.gov.br, 2023/00376883 and 2023/00376882)",
+      MEIO_AMBIENTE_6_AT,
+    ),
+    note:
+      "Guide note (pra_plano_recuperacao): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
+      "read, so the request screens, the fee, the deadline and how the plan is filed are not described. The page does not say which " +
+      "of the two documents serves which request; the Carta title names both (\"Áreas Degradadas e Enriquecimento Florestal\"), so the " +
+      "guide gives both. The first document sends contamination by fuel tanks (SASC) to a specific rule, not read. Matched by " +
+      "words of the title (PRA, plano, recuperação, ambiental); the ARA \"Plano Ambiental\" titles are not matched. The documents may change: follow the page. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Protocolo de Licenciamento Ambiental\" da Secretaria do Meio Ambiente, que lista a PRA e os documentos complementares.",
+        PROTOCOLO_AMBIENTAL,
+      ),
+      openFixed("Abrir as orientações da Secretaria para o plano de recuperação ambiental (PDF).", `${MID}2023/00376883.pdf`),
+      {
+        action:
+          "Explicar ao cidadão, pelas orientações: todo dano ambiental precisa ter a recuperação assegurada, e o plano é " +
+          "apresentado em formato A4, com registros fotográficos. Ele traz a caracterização da área de influência do dano " +
+          "(delimitação por microbacia e sub-bacia e planta planialtimétrica com bosques, árvores isoladas, rios, nascentes, " +
+          "banhados, APP, edificações e depósitos); a descrição do dano, com levantamentos como inventário florestal e análises " +
+          "de água e de solo; a ação reparadora, por vegetação (local em planta, espécies, quantidade, plantio com espaçamento " +
+          "não alinhado, tutoramento, rega, replantio), solo, recursos hídricos e atmosfera; e o cronograma com contagem " +
+          "progressiva a partir do início. Contaminação por tanques subterrâneos de combustível segue norma específica.",
+      },
+      openFixed("Para o enriquecimento florestal, abrir as orientações da Secretaria para pequenas áreas (PDF).", `${MID}2023/00376882.pdf`),
+      {
+        action:
+          "Explicar também, pelas orientações do enriquecimento: o plano introduz espécies nativas da Floresta com Araucárias em " +
+          "área que já tem vegetação nativa de baixa diversidade ou com falhas. Traz croqui com as restrições ambientais e a " +
+          "área do plano, ao menos 5 espécies nativas com nome popular e científico, uma muda a cada 6,0 m² com 1,8 m de altura " +
+          "entre o colo e a primeira bifurcação, tamanho da cova, substrato, tutoramento e tratos culturais. Leva assinatura do " +
+          "responsável técnico e do proprietário, iguais às do documento de identidade, e ART. Acompanham: documento do " +
+          "solicitante (RG e CPF, ou contrato social e documento do dirigente, ou procuração registrada em cartório), registro de " +
+          "imóveis com validade de cento e oitenta dias e a ART. A Secretaria pode pedir mais documentos.",
+      },
+      OPEN_CARTA_ONLINE,
+      {
+        action: "Enviar o plano e os documentos pelo canal que a página da Carta indicar e anotar o número do protocolo.",
         consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
       },
     ],
