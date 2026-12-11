@@ -2,8 +2,7 @@
 
 ## Changelog
 
-Node.js: `engines` is now `>=22.18.0`; it was `>=26.13.1`. `scripts/verify` exits 0 on Node 22.18.0 (Node 22 is the oldest line still in
-maintenance), 24.24.0 and 26.13.1, with the same 3167 tests. 22.18.0 is the lowest Node 22 that passes: type stripping, which
+Node.js: `engines` is now `>=22.18.0`; it was `>=26.13.1`. `scripts/verify` exits 0 on Node 22.18.0, 24.24.0 and 26.13.1. 22.18.0 is the lowest Node 22 that passes: type stripping, which
 `scripts/*.mjs` and the verify smoke test need, is on by default from 22.18.0, and `tls.getCACertificates` (INEP trust list) exists from 22.15.0.
 Anyone who ran the server on Node 26 sees no change. This widens the stated support in a patch release.
 
