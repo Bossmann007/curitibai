@@ -1,95 +1,72 @@
-# SPEC: v0.134.0
+# SPEC: v0.135.0
 
-Release of 4 changes merged since 0.133.0, written by `scripts/release.mjs` from the fragments in `changes/` ([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)). This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
+Release of 3 changes merged since 0.134.0, written by `scripts/release.mjs` from the fragments in `changes/` ([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)). This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
 
-## Five Alvarás e Licenças guides, file-only: certidão IAT, comércio ambulante (two), valet e tapume, equipamentos da Segurança Alimentar
+## Three more Imóvel e Construção guides, file-only: lote cadastramento e regularização, planta aprovada do lote, Consulta Informativa de Lote
 
 ### Goal
 
-A street vendor, a valet company or a builder asking about these services gets the right PROCEC subject, the documents
-and the rules the subject states, instead of generic steps, at no cost in packed bytes or `tools/list` size.
+People asking about these services get what the SMU pages and manuals say, with each source's limits stated, not generic steps.
 
 ### Changes
 
-`guides/source.mjs` (five guides), `guides/guides.json`, the `GUIDES_SHA256` pin, `test/guidesAlvarasThirdFile.test.ts`,
-ten citizen questions (q363 to q372), synthetic Carta titles in `test/eval/world.ts` (9170 to 9179) and docs.
+`guides/source.mjs` (three guides), `guides/guides.json`, the `GUIDES_SHA256` pin, `guides/skip-reasons.json`,
+`test/guidesImovelFifthFile.test.ts`, ten citizen questions (q403 to q412; q410 to q412 pin `data.service` to `carta` on purpose),
+synthetic Carta titles in `test/eval/world.ts` (9210 to 9216) and docs.
+
+### Out of scope
+
+`src/tools/guideData.ts`, `src/tools/guideTool.ts`, `scripts/coverage-report.mjs`, the link allowlist, `MAX_PACKED_BYTES`, any network call
+by the server, `servicos.curitiba.pr.gov.br`, the Serviço Digital portal, `legisladocexterno`, and the other Imóvel e Construção entries.
+
+### Check
+
+`scripts/verify` exit 0; `test/guidesImovelFifthFile.test.ts` serves the committed file and checks `data.service`.
+
+## Two more Meio Ambiente guides, file-only: public works licensing and native forest suppression
+
+### Goal
+
+An owner or developer asking about these services gets what the Secretaria's documents require on top of the SIMA request instead
+of generic steps, at no cost in packed bytes or `tools/list` size.
+
+### Changes
+
+`guides/source.mjs` (two guides), `guides/guides.json`, the `GUIDES_SHA256` pin, `test/guidesMeioAmbienteSeventhFile.test.ts`, six
+citizen questions (q373 to q378; q375 and q378 pin `data.service` to `carta` on purpose), synthetic Carta titles in
+`test/eval/world.ts` (9180 to 9183) and docs.
 
 ### Out of scope
 
 Any change to the package's guides, `service` values, contracts, `scripts/coverage-report.mjs`, the link allowlist or
-`MAX_PACKED_BYTES`; any network call by the server; submitting anything to the Prefeitura; reading
-`servicos.curitiba.pr.gov.br`; the other Alvarás e Licenças entries (reasons in `docs/sources.md`).
+`MAX_PACKED_BYTES`; any network call by the server; submitting anything to the Prefeitura; reading `servicos.curitiba.pr.gov.br`
+or SIMA; the other Meio Ambiente entries (reasons in the pull request and in `docs/sources.md`).
 
 ### Check
 
-`scripts/verify` exit 0; `test/guidesAlvarasThirdFile.test.ts` serves the committed file and checks `data.service`.
+`scripts/verify` exit 0; `test/guidesMeioAmbienteSeventhFile.test.ts` serves the committed file and checks `data.service`.
 
-## Four more Imóvel e Construção guides, file-only: parcelamento do solo, Subvenção Econômica do Centro, Domingo no Centro
-
-### Goal
-
-A citizen or a company asking about these services gets what the PROCEC subject says (who, which documents, what the
-protocol produces) instead of generic steps, at no cost in `tools/list` size.
-
-### Changes
-
-`guides/source.mjs` (four guides through `procec()`), `guides/guides.json`, the `GUIDES_SHA256` pin,
-`test/guidesImovelFourthFile.test.ts`, ten citizen questions (q353 to q362) and eight synthetic Carta titles in
-`test/eval/world.ts` (9160 to 9167), and docs.
-
-### Out of scope
-
-Any change to the package's guides, `service` values, contracts, `scripts/coverage-report.mjs`, the link allowlist,
-`src/tools/guideData.ts`, `src/tools/guideTool.ts` or `MAX_PACKED_BYTES`; any network call by the server; submitting
-anything to the Prefeitura; reading `servicos.curitiba.pr.gov.br` or the Serviço Digital portal (robots.txt `Disallow: /`);
-the other Imóvel e Construção entries (reasons in the pull request and in `docs/sources.md`).
-
-### Check
-
-`scripts/verify` exit 0; `test/guidesImovelFourthFile.test.ts` serves the committed file and checks `data.service`.
-
-## One more Meio Ambiente guide, file-only: PRA recovery plan
+## One more Meio Ambiente guide, file-only: appeals of the Fiscalização Ambiental
 
 ### Goal
 
-An owner or developer asking about this service gets what the Secretaria's documents require instead of generic steps, at no
-cost in packed bytes or `tools/list` size.
+A citizen who got an auto de infração from the Fiscalização Ambiental and asks about the appeals gets what the PROCEC subjects say
+instead of generic steps, at no cost in packed bytes or `tools/list` size.
 
 ### Changes
 
-`guides/source.mjs` (one guide), `guides/guides.json`, the `GUIDES_SHA256` pin, `test/guidesMeioAmbienteSixthFile.test.ts`, three
-citizen questions (q343 to q345; q345 pins `data.service` to `carta` on purpose), synthetic Carta titles in `test/eval/world.ts`
-(9150 and 9151) and docs.
+`guides/source.mjs` (one guide; the `procec` helper takes an optional `noteExtra`), `guides/guides.json`, the `GUIDES_SHA256` pin,
+`test/guidesMeioAmbienteEighthFile.test.ts`, one edit to `test/guidesMeioAmbienteThirdFile.test.ts` (it pinned the title of this guide as
+generated; it now expects the new guide, and its check that a title has no package guide now covers it), four citizen questions (q393 to q396; q395 pins `data.service` to `carta` and q396 to
+`recurso_hidrossanitario` on purpose), synthetic Carta titles in `test/eval/world.ts` (9200 to 9202) and docs.
 
 ### Out of scope
 
 Any change to the package's guides, `service` values, contracts, `scripts/coverage-report.mjs`, the link allowlist or
-`MAX_PACKED_BYTES`; any network call by the server; submitting anything to the Prefeitura; reading `servicos.curitiba.pr.gov.br`;
-the other Meio Ambiente entries (reasons in the pull request and in `docs/sources.md`).
+`MAX_PACKED_BYTES`; any network call by the server; submitting anything to the Prefeitura; reading `servicos.curitiba.pr.gov.br`
+or SIMA; the generic 2ª instância title (1336), which keeps the generated guide; the other Meio Ambiente entries (reasons in the
+pull request and in `docs/sources.md`).
 
 ### Check
 
-`scripts/verify` exit 0; `test/guidesMeioAmbienteSixthFile.test.ts` serves the committed file and checks `data.service`.
-
-## Four Saúde guides, file-only: licença sanitária, taxa de Vigilância Sanitária, RT de farmácia, receituários
-
-### Goal
-
-A pharmacy, clinic or prescriber asking about these Vigilância Sanitária services gets the right PROCEC subject, documents
-and rules instead of generic steps, at no cost in packed bytes or `tools/list` size.
-
-### Changes
-
-`guides/source.mjs` (four guides; `procec()` and `saude()` take the reading date), `guides/guides.json`, the
-`GUIDES_SHA256` pin, `test/guidesSaudeThirdFile.test.ts`, ten citizen questions (q333 to q342), synthetic Carta titles in
-`test/eval/world.ts` (9140 to 9149) and docs.
-
-### Out of scope
-
-Any change to the package's guides, `service` values, contracts, `scripts/coverage-report.mjs`, the link allowlist or
-`MAX_PACKED_BYTES`; any network call by the server; submitting anything to the Prefeitura; reading
-`servicos.curitiba.pr.gov.br`; the other Saúde entries (reasons in `docs/sources.md`).
-
-### Check
-
-`scripts/verify` exit 0; `test/guidesSaudeThirdFile.test.ts` serves the committed file and checks `data.service`.
+`scripts/verify` exit 0; `test/guidesMeioAmbienteEighthFile.test.ts` serves the committed file and checks `data.service`.
