@@ -3,7 +3,6 @@ import { cleanField, OBJECT_MAX_CHARS } from "../mask.js";
 import { decodeEntities } from "../text.js";
 import { Int, IsoDate } from "./common.js";
 import {
-  CARTA_DETAIL_FIELDS,
   CATALOG_FILE,
   CITY_SERVICES_SOURCE_URL,
   OBITUARY_HOST,
@@ -12,7 +11,7 @@ import {
   type Catalog,
 } from "./cityServicesSearch.js";
 import { GUIDE_ID } from "./remoteGuides.js";
-import { GUIDES_0_92_CHECKED_AT, TOPIC_156_IDS, TOPICS_156, type RequestType156, type Topic156Id } from "./guide156Topics.js";
+import { TOPIC_156_IDS, TOPICS_156, type RequestType156 } from "./guide156Topics.js";
 
 /**
  * Hosts a step link may point to (docs/adr/0010). Exact hosts, plus any subdomain of curitiba.pr.gov.br (the
@@ -61,7 +60,7 @@ export const GUIDES_CHECKED_AT = "2026-11-24";
 /** Where a step's link comes from: a fixed official URL, or the matched service of the user's Carta copy. */
 type LinkRef = { fixed: string } | "carta_page" | "carta_online" | null;
 
-interface StepDef {
+export interface StepDef {
   action: string;
   /** Plain-Portuguese description of what will happen; set exactly when the step leaves the conversation. */
   consent?: string;
@@ -105,14 +104,14 @@ export const FIRST_STEP: StepDef = {
     "endereço nem outro dado pessoal: esses dados ele digita só no site oficial.",
 };
 
-const LOGIN_ECIDADAO: StepDef = {
+export const LOGIN_ECIDADAO: StepDef = {
   action: "Entrar no site com a conta e-Cidadão, se o site pedir.",
   consent:
     "O cidadão entra com a conta e-Cidadão: ele mesmo digita CPF e senha no site oficial. O assistente não digita a senha.",
   types: ["CPF", "senha do e-Cidadão"],
 };
 
-const CARTA_PAGE: StepDef = {
+export const CARTA_PAGE: StepDef = {
   action: "Abrir a página oficial do serviço na Carta de Serviços da Prefeitura e ler os requisitos.",
   consent: "Abrir a página oficial do serviço no site da Prefeitura, no navegador do cidadão. Nada é digitado.",
   link: "carta_page",
@@ -124,19 +123,19 @@ const CHOOSE_TIME: StepDef = {
   types: ["escolha de serviço, dia e horário"],
 };
 
-const OPEN_ONLINE: StepDef = {
+export const OPEN_ONLINE: StepDef = {
   action: "Abrir o serviço online indicado pela página oficial do serviço.",
   consent: "Abrir o serviço online oficial no navegador do cidadão. Nada é digitado.",
   link: "carta_online",
 };
 
-const LOGIN_IF_ASKED: StepDef = {
+export const LOGIN_IF_ASKED: StepDef = {
   action: "Entrar no site oficial, se ele pedir login.",
   consent: "O cidadão digita o login no site oficial. O assistente não digita a senha.",
   types: ["login que o site pedir"],
 };
 
-const PAY: StepDef = {
+export const PAY: StepDef = {
   action: "Pagar, se houver valor a pagar.",
   consent:
     "O cidadão paga por conta própria, no banco, no app do banco ou por PIX. O assistente nunca digita dados de " +
@@ -172,7 +171,7 @@ const OPEN_156: StepDef = {
   link: { fixed: OPEN_156_URL },
 };
 
-const WRITE_156_REQUEST: StepDef = {
+export const WRITE_156_REQUEST: StepDef = {
   action: "Escrever o pedido no formulário junto com o cidadão.",
   consent:
     "O cidadão escreve no formulário oficial a descrição do pedido e, se o site pedir, o endereço do local. " +
@@ -180,7 +179,7 @@ const WRITE_156_REQUEST: StepDef = {
   types: ["descrição do pedido", "endereço do local, se o site pedir"],
 };
 
-const SEND_156_REQUEST: StepDef = {
+export const SEND_156_REQUEST: StepDef = {
   action: "Enviar o pedido e anotar o protocolo.",
   consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
 };
@@ -370,7 +369,7 @@ const WRITE_156_OWN: StepDef = {
 const CHANNEL_156 =
   "na Central 156, pelo site ou pelo telefone 156 (24 horas, todos os dias, inclusive feriados, segundo o site da Central 156)";
 
-const typeLine = (t: RequestType156) =>
+export const typeLine = (t: RequestType156) =>
   `"${t.name}": ${t.covers}` + (t.inform ? ` O que informar: ${t.inform}.` : "") + (t.limit ? ` Limite: ${t.limit}.` : "");
 
 const central156Steps = (topic: "arvore" | "animais", names: string[]): StepDef[] => {
@@ -1970,7 +1969,7 @@ const Step = z.object({
 
 const CartaMatch = z.object({ title: z.string(), official_url: z.string().url() });
 
-const CartaText = z.object({
+export const CartaText = z.object({
   category: z.string(),
   what: z.string().nullable(),
   who: z.string().nullable(),
@@ -2140,68 +2139,6 @@ export function buildSteps(guide: GuideDef, links: CartaLinks): StepOut[] {
   });
 }
 
-/** Host and path with no scheme: text a client does not turn into a link, for a page this project never opened. */
-const hostPath = (url: string) => {
-  const u = new URL(url);
-  return u.host + (u.pathname === "/" ? "" : u.pathname);
-};
-
-/** The 156 guide narrowed to one category of its service list (since 0.92.0); every step but the middle ones is the 156 guide's. */
-export function guideForTopic(id: Topic156Id): GuideDef {
-  const t = TOPICS_156[id];
-  const notice = t.notice === undefined ? "" : `${t.notice} `;
-  const chatRule = t.chatRule === undefined ? "" : `${t.chatRule} `;
-  const named =
-    t.extra === undefined
-      ? ""
-      : ` A página da categoria também indica ${t.extra.map((e) => `${e.what} (${hostPath(e.url)})`).join("; ")}; o CuritibAI não abriu essas páginas.`;
-  return {
-    ...GUIDES["156"],
-    title: `Central 156, ${t.name}: tipos de pedido e o que informar`,
-    what:
-      (t.list === "principais"
-        ? `Categoria "${t.name}" dos Principais Serviços da Central 156. `
-        : `Categoria "${t.name}" da lista completa de serviços da Central 156 (não está entre os Principais Serviços do site). `) +
-      `${notice}${t.covers} Também pelo telefone 156.`,
-    fromDocument: {
-      checkedAt: GUIDES_0_92_CHECKED_AT,
-      licenseNote:
-        `Guide written by this project on ${GUIDES_0_92_CHECKED_AT} from the Central 156 page of this category (step 3), ` +
-        "in this project's own words: the page's type names, what each covers, what to inform and limits (docs/adr/0001). Carta links come from your " +
-        "local copy of the Prefeitura's Carta de Serviços. ",
-    },
-    note:
-      `Guide note (156, ${id}): written from the category page read on ${GUIDES_0_92_CHECKED_AT}; this server does not ` +
-      "fetch it, so the types and limits may have changed: follow what the official page says. The site's \"Principais Serviços\" tab " +
-      "lists 10 of the 14 categories (the other 4 are only in its full list); no source ranks the categories. Not verified: the fields the form asks for, and service " +
-      "deadlines (the page gives none). Whether the site asks for the login before or after the type was not verified. Never promise a deadline or an outcome. ",
-    steps: [
-      FIRST_STEP,
-      {
-        action:
-          `Explicar ao cidadão, sem prometer prazo nem resultado, o que a página oficial da categoria "${t.name}" diz. ` +
-          `${notice}${chatRule}Tipos: ${t.types.map(typeLine).join(" ")}${named} Onde a página não diz o que informar, ` +
-          "vale o que o formulário pedir. Estas páginas não trazem prazo de atendimento: não prometa prazo.",
-      },
-      {
-        action: `Abrir a página da categoria "${t.name}" no site da Central 156.`,
-        consent: `Abrir a página da categoria "${t.name}" em 156.curitiba.pr.gov.br no navegador do cidadão. Nada é digitado.`,
-        link: { fixed: t.url },
-      },
-      LOGIN_ECIDADAO,
-      {
-        action: "Escolher na página da categoria o tipo de pedido que corresponde ao caso do cidadão e usar o botão do tipo.",
-        consent:
-          "O cidadão escolhe, na página oficial da categoria, o tipo de pedido que corresponde ao caso e usa o botão " +
-          "\"Abrir Pedido\" desse tipo. Nada é enviado nesta etapa.",
-        types: ["tipo do pedido, na página oficial da categoria"],
-      },
-      WRITE_156_REQUEST,
-      SEND_156_REQUEST,
-    ],
-  };
-}
-
 // ---- Guide generated from the user's Carta copy, for a service with no hand-written guide (since 0.37.0) ----
 
 /** Longest Carta text field returned in carta_text (code points; the PII mask caps at the same length). */
@@ -2226,7 +2163,7 @@ export const LINK_REMOVED = "[link removido]";
 /** A word, a period and a capitalized word with no space: "internet.Com". No hyphen, digit or third label. */
 const GLUED_SENTENCE = /^\p{L}+\.\p{Lu}\p{Ll}+$/u;
 /** The site's own "O que é?" label at the start of `what`. */
-const WHAT_LABEL = /^\s*o\s+que\s+(?:é|e|são|sao)(?![\p{L}\p{N}\p{M}])\s*\??\s*/iu;
+export const WHAT_LABEL = /^\s*o\s+que\s+(?:é|e|são|sao)(?![\p{L}\p{N}\p{M}])\s*\??\s*/iu;
 
 /**
  * Carta text is untrusted (a file the user saved from a web page). Control characters become spaces and format
@@ -2274,57 +2211,3 @@ export function cleanCartaText(raw: string, max: number = MAX_CARTA_FIELD): stri
     body = body.slice(0, last.index).trimEnd();
   }
 }
-
-const GENERATED_DATA: StepDef = {
-  action: "Informar os dados e documentos que a página oficial do serviço pedir, no site oficial ou no atendimento indicado.",
-  consent:
-    "O cidadão digita no site oficial, ou apresenta no atendimento indicado, os dados e documentos que a página " +
-    "oficial pedir. O assistente não digita nem recebe esses dados.",
-  types: ["dados e documentos que a página oficial pedir"],
-};
-
-const GENERATED_SEND: StepDef = {
-  action: "Enviar o pedido e anotar o protocolo ou o comprovante.",
-  consent: "Enviar o pedido à Prefeitura. Só se o cidadão confirmar; ele anota o protocolo ou o comprovante que receber.",
-};
-
-export const GENERATED_TITLE = "Guia gerado da Carta de Serviços";
-
-export type CartaService = Catalog["services"][number];
-
-/**
- * The generated guide: fixed server steps only (Carta text never becomes a step, an action or a consent text). The
- * conditional steps (login, data, send, pay) are always there, "se pedir", so no Carta text can drop a consent step.
- */
-export function generatedGuide(s: CartaService, captured: string): GuideDef {
-  const online = s.online_url === null ? null : allowedUrl(s.online_url);
-  return {
-    title: `${GENERATED_TITLE}: ${cleanCartaText(s.title, MAX_MATCH_TITLE)}`,
-    what:
-      `Guia gerado pelo CuritibAI a partir da sua cópia local da Carta de Serviços (capturada em ${captured}), sem ` +
-      "revisão manual. carta_text traz os campos da cópia, limpos e cortados; confira tudo na página oficial do serviço.",
-    carta: [],
-    steps: [FIRST_STEP, CARTA_PAGE, ...(online === null ? [] : [OPEN_ONLINE]), LOGIN_IF_ASKED, GENERATED_DATA, GENERATED_SEND, PAY],
-  };
-}
-
-const orNull = (raw: string | undefined) => {
-  const t = raw === undefined ? "" : cleanCartaText(raw);
-  return t === "" ? null : t;
-};
-
-export function cartaText(s: CartaService): z.infer<typeof CartaText> {
-  return {
-    category: cleanCartaText(s.category, 100),
-    what: orNull(s.text.what.normalize("NFC").replace(WHAT_LABEL, "")),
-    ...(Object.fromEntries(CARTA_DETAIL_FIELDS.map((f) => [f, orNull(s.text[f])])) as Record<(typeof CARTA_DETAIL_FIELDS)[number], string | null>),
-  };
-}
-
-/** The hand-written guide whose Carta query words are all in this title (hand-written guides keep priority). */
-export function handWrittenFor(title: string): GuideId | undefined {
-  return GUIDE_IDS.find((id) => titleRoutesTo(title, GUIDES[id]));
-}
-
-/** Can the generated guide reach this service? Its official page must pass the allowlist (scripts/coverage-report.mjs mirrors this). */
-export const reachesCartaService = (s: Pick<CartaService, "official_url">) => allowedUrl(s.official_url) !== null;
