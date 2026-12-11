@@ -222,6 +222,7 @@ const procec = (p, at = PROCEC_AT) => ({
     ...(p.contact
       ? [{ action: `Dúvidas sobre este assunto: a página do PROCEC indica o e-mail ${p.contact[0]}${p.contact[1] ? "; atendimento presencial só com dia e hora marcados na Agenda Online (guia agenda_online)" : ""}.` }]
       : []),
+    ...(p.help ? [{ action: `Dúvidas sobre este assunto: ${p.help} ${NO_MESSAGE}` }] : []),
   ],
 });
 
@@ -237,6 +238,7 @@ const uctSources = (what) => ({
     "all-rights-reserved notice, so nothing is copied from it. The Carta page of each service (servicos.curitiba.pr.gov.br) " +
     "was not read. Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
 });
+const ASSISTENCIA_4_AT = "2026-12-11";
 const SMU_MANUAIS = "https://urbanismo.curitiba.pr.gov.br/Conteudo/manuais-e-modelos-uce/353";
 const smuManual = (manual) => ({
   checkedAt: IMOVEL_3_AT,
@@ -2855,6 +2857,67 @@ export default {
       "e funcionamento da estrutura, fornecer ART ou RRT, seguro, EPIs, sinalização e acessibilidade, e reparar danos a " +
       "bens públicos.",
   }, IMOVEL_4_AT),
+  cmas_inscricao: procec({
+    id: "cmas_inscricao",
+    title: "Inscrição ou renovação de entidade no Conselho Municipal de Assistência Social (CMAS), no PROCEC",
+    what:
+      "Inscrição e renovação de inscrição, no Conselho Municipal de Assistência Social (CMAS) de Curitiba, das entidades ou " +
+      "organizações de assistência social e dos seus serviços, programas, projetos e benefícios socioassistenciais, segundo o " +
+      "assunto do PROCEC que a Carta linka. O título da Carta fala de conselhos municipais; este guia trata só do CMAS. A " +
+      "página do assunto pede a leitura completa da Resolução CMAS nº 370/2021 e dos seus anexos, que trazem os parâmetros " +
+      "da inscrição e não foram lidos aqui. O CuritibAI não preenche nem envia nada.",
+    carta: [["inscricao", "conselhos", "municipais"]],
+    subjects: [[7766, "Inscrição / Renovação no Conselho Municipal de Assistência Social - CMAS"]],
+    documents:
+      "os requerimentos, os planos de ação e, na renovação, o relatório de atividades seguem os modelos do Portal do CMAS " +
+      "(portaldosconselhos.curitiba.pr.gov.br) ou da página do CMAS no site da FAS, com o logo da instituição no cabeçalho. " +
+      "Em \"Outros documentos complementares\": na renovação, anexar o relatório de atividades. Se a entidade for fundação, " +
+      "anexar também a cópia da escritura registrada no Cartório de Registro Civil de Pessoa Jurídica (ou o ato normativo de " +
+      "criação) e o comprovante de aprovação dos estatutos e das alterações, se houver, pelo Ministério Público do Estado do Paraná. A " +
+      "página não lista outros documentos e manda ler a Resolução CMAS nº 370/2021 e os anexos, não lidos aqui.",
+    help:
+      "a página do PROCEC indica a Secretaria Executiva do CMAS, pelo e-mail cmascuritiba@curitiba.pr.gov.br ou pelos " +
+      "telefones 3250-7943 / 3250-7411 / 3250-7661 / 3250-7992 (WhatsApp).",
+  }, ASSISTENCIA_4_AT),
+  comtiba_oficio: procec({
+    id: "comtiba_oficio",
+    title: "Ofício eletrônico ao COMTIBA: validação de curso de aprendizagem, no PROCEC",
+    what:
+      "Ofício eletrônico ao Conselho Municipal da Criança e do Adolescente (COMTIBA). O assunto do PROCEC que a Carta linka " +
+      "(SMDH, tema Criança e Adolescente) trata só da validação de cursos de aprendizagem no COMTIBA; outros ofícios ao " +
+      "conselho não estão descritos ali. O CuritibAI não escreve nem envia o ofício.",
+    carta: [["oficio", "comtiba"]],
+    subjects: [[6529, "Ofício Eletrônico"]],
+    documents:
+      "o ofício de solicitação, o Plano de Ação, a ementa do programa, o modelo de calendário e a Declaração CNAP. O Plano de " +
+      "Ação traz a ocupação ou o arco ocupacional (com as CBO associadas) e a descrição conforme a Nomenclatura do Programa " +
+      "de Aprendizagem do Catálogo CONAP; a distribuição da carga horária (total, prática e teórica, com a teórica específica, " +
+      "a básica e a inicial, dizendo se a inicial é a distância e se há atividades complementares); e a modalidade " +
+      "(presencial, ou presencial com teórico inicial à distância). Nesta última, a entidade descreve como atende às " +
+      "condições do Art. 21 incisos 2º e 5º da Portaria nº 3.872/2023.",
+  }, ASSISTENCIA_4_AT),
+  ilpi_cmdpi: procec({
+    id: "ilpi_cmdpi",
+    title: "Inscrição ou renovação de ILPI com fins lucrativos no Conselho Municipal dos Direitos da Pessoa Idosa (CMDPI), no PROCEC",
+    what:
+      "Inscrição e renovação de ILPI com fins lucrativos no CMDPI, segundo os dois assuntos do PROCEC que a Carta linka " +
+      "(SMDH, tema Pessoa Idosa - CMDPI). A página diz que a inscrição garante a legalidade das ILPIs junto ao Ministério " +
+      "Público, à Vigilância Sanitária e ao Conselho do Idoso, e cita a RDC 502/2021, art. 31: toda ILPI deve elaborar um " +
+      "plano de trabalho com as atividades previstas no art. 6º. A página não lista documentos. O CuritibAI não preenche " +
+      "nem envia nada.",
+    carta: [["ilpi", "cmdpi"]],
+    subjects: [
+      [7719, "Inscrição com fins lucrativos (ILPIs) no CMDPI", "Primeira inscrição"],
+      [7720, "Renovação com fins lucrativos (ILPIs) no CMDPI", "Renovação"],
+    ],
+    noDocuments: true,
+    documents:
+      "as normativas do CMDPI ficam no Portal dos Conselhos (portaldosconselhos.curitiba.pr.gov.br), que a página indica e " +
+      "que não foi lido aqui; o que o PROCEC pede depois do login não foi visto aqui.",
+    help:
+      "a página do PROCEC indica o telefone (41) 3350-3576, no horário das 9H às 16H, para dúvidas sobre como anexar as " +
+      "documentações no PROCEC.",
+  }, ASSISTENCIA_4_AT),
   certidao_iat: procec({
     id: "certidao_iat",
     title: "Certidão direcionada ao IAT: renovar laudo ambiental com a certidão do alvará de funcionamento (PROCEC)",
