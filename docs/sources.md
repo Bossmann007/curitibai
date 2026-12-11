@@ -2804,6 +2804,49 @@ where the procedure lists the units and UPAs.
   prescriptions from SUS Curitiba services, the Saúde Já app or SUS-contracted clinics and hospitals; others go through
   a visit at the unit).
 
+<a id="saude-guides-third-batch"></a>
+
+Saúde guides, third batch (`licenca_sanitaria`, `taxas_visa`, `rt_farmacia`, `receituarios`; written 2026-12-11).
+File-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached
+through `carta_id`, never a `service` value. Read by hand with curl between 01:36 and 01:44 (-03), about one request a
+second, User-Agent `curitibai-research`; GET only, except the read-only PROCEC lists and details (`POST`, no login, no
+form, no protocol, no personal data). The server never contacts these hosts. Nothing from `servicos.curitiba.pr.gov.br`,
+`www.curitiba.pr.gov.br`, `servicodigital` or `autenticacao-ecidadao` was fetched. Public service navigation, never
+medical advice; no guide names an emergency channel (the file test checks this), so none is quoted.
+
+- `saude.curitiba.pr.gov.br` (`robots.txt`: a 302 to `/Erro/404`, as on 2026-12-10): `licenca-sanitaria-digital/1496`
+  (`licenca_sanitaria`: who needs the licence, digital filing with e-Cidadão except the Empresa Fácil cases, the optional
+  Dispensa, the MEI rule, Resolução SMS nº 02/2018, renewal 30 days before expiry, the 2ª via once up to 10 days, vehicles
+  in person at a Distrito Sanitário, the licence shown to the public; the fee amount is not given), `orientacao-para-solicitacao-de-receituarios-e-portarias/2731`
+  and `modelos-de-notificacoes-de-receitas-e-termos-pertinentes/1511` (`receituarios`). Also read and not used: the home
+  page, `servicos-ao-cidadao/1411`, `central-de-transporte-sanitario-eletivo/2820` and its manual page `.../2878`,
+  `pessoa-idosa/2817`, `atendimento-adulto/1470`, `doencas-transmissiveis/1338`, `crianca/1491`, `devolucao-de-taxas-visa/1435`,
+  `requerimentos/1584`, `equipamentos-da-saude-por-distrito/1449`, `consulta-protocolo/1301`, `ingresso-e-baixa-de-rt/2732`
+  (lists the RT subjects) and `vacinas-imunizacao/1594`. Five first requests had a space in the URL from a shell quoting
+  mistake; curl reported code 000 and no answer was received.
+- `mid.curitiba.pr.gov.br` (`robots.txt` 404): `2026/00463500.pdf` (the citizen manual of the PJ licence, version 1.1;
+  no staff name is copied), `2026/00466397.pdf` (receituário step-by-step: one protocol per type, the numbering mode, Consultar
+  Protocolos) and `2025/00461990.pdf` (document list); `2026/00465813.pdf` (the CTSE staff manual) read and not used.
+- PROCEC (`robots.txt` 404): `POST /Home/Secretarias`, `POST /Home/Temas` (`idSecretaria=7`), `POST /Home/Assuntos` for
+  themes 95, 25, 60 and 77, and for 7729, 7622, 7664, 7088, 7629, 7630, 7617, 7618, 7503 and 7520 to 7527 one `GET
+  /Home/AssuntoPorCodigo` and one `POST /Home/InformacaoAssunto`. Used: 7664 and 7088 (`taxas_visa`), 7617, 7618,
+  7629 and 7630 (`rt_farmacia`), 7503 and 7520 to 7527 (`receituarios`: 60-day authorization, PDF/JPG/PNG, the documents by
+  who holds the alvará, the talidomida pickup address, hours and phone 3350-9423). The Carta online links of 141, 2486, 2470,
+  2476, 137 and 1788 to 1796 carry these codes; 144's is the service the SMS page sends to; 208 links the 144 page; 200 has
+  no link and is matched by name.
+- Routing, from the local Carta copy of 2026-12-09 (no request), all 769 titles before and after: 17 change, all from the
+  generated guide: 144 and 208 (`licenca_sanitaria`), 141 and 2486 (`taxas_visa`), 137, 2470 and 2476 (`rt_farmacia`), 200
+  and 1788 to 1796 (`receituarios`). `licenca_sanitaria` has `notFor: ["equipamento"]`, so 990 keeps the generated guide.
+- Left generated, with the reason. Only staff or clinical material found on the SMS site: 980 (Central de Transporte
+  Sanitário: two staff manuals; access is by the unit's request), 984, 1857 and 982 (Atenção Domiciliar: only a clinical
+  protocol on `atendimento-adulto/1470`) and 855 (Covid-19 doses: `vacinas-imunizacao/1594` is staff material). 975 (COA)
+  and 1011 (Laboratório): the SMS menu links them to `www.curitiba.pr.gov.br/servicos`, the Carta, not read. 977, 1005, 979
+  and 2571: no SMS page found in the menu; not searched further. 2454 (Declaração de Nascido
+  Vivo, PROCEC 7729): for hospitals, notaries and professionals, and its request carries a pregnant woman's data. 990 (PROCEC
+  7622, public bodies only) and 728 (food truck: the page speaks of vehicles, not food trucks): not tied. 1798 (misoprostol,
+  PROCEC 7529 not read). The other Vigilância Sanitária titles (food, PROJEVISA, AFE/AE/CBPDA, CVCO, controlled-medicine books,
+  processes and appeals): not examined in this batch (400-line limit).
+
 <a id="alimentacao-guides"></a>
 
 Alimentação guides (`restaurante_popular`, `armazem_familia`, `sacolao_familia`, `mesa_solidaria`, `banco_alimentos`,
