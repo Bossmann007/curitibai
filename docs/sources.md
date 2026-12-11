@@ -3341,6 +3341,56 @@ no login, form, protocol or personal data.
   cancelamento, retificação and prorrogação of the termo, and prestação de contas and recurso of the subvenção, on the
   generated guide.
 
+<a id="imovel-guides-fifth-batch"></a>
+
+Imóvel e Construção guides, fifth batch (`lote_cadastramento_regularizacao`, `prancha_autenticada_lote`,
+`consulta_informativa_lote`; written 2026-12-11). File-only guides in `guides/guides.json`
+([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value. Written
+from the Departamento de Cadastro Técnico (UCT) pages of the Secretaria Municipal do Urbanismo and two of its manuals, read by
+hand with curl on 2026-12-11, a browser User-Agent, about one request a second, no redirect followed on a page; the server never
+contacts these hosts; nothing from `servicos.curitiba.pr.gov.br` was fetched; no login, form, protocol or personal data.
+
+- `robots.txt` per host, asked on 2026-12-11 before the host's first page: `urbanismo.curitiba.pr.gov.br` 302 to `/Erro/404` (an error
+  page, no rule, as in the [third batch](#imovel-guides-third-batch)), `mid.curitiba.pr.gov.br` 404 and `procec.curitiba.pr.gov.br` 404:
+  read. `servicodigital.curitiba.pr.gov.br` 200 `Disallow: /`, `guiaamarela.curitiba.pr.gov.br` 403 and `sima.curitiba.pr.gov.br` 200
+  `Disallow: /`: not read. Asked and not needed: `centro.curitiba.pr.gov.br` 302 to `/Erro/404`, `ippuc.org.br` 200 (no rule on these
+  paths), `geocuritiba.ippuc.org.br` 404 and `potencialconstrutivo.curitiba.pr.gov.br` 404 (no page requested; the guides only
+  name the Mapa Cadastral, which is not on the link allowlist).
+- Pages read on `urbanismo` (all 200): `/conteudo/cadastro-tecnico/3032`, Lote Resolvido (`/Conteudo/regulamentacao-da-documentacao-lote-resolvido/350`),
+  Prova de Domínio (`/351`), Parcelamento do Solo (`/352`), Manuais e Modelos UCT (`/349`), Alvarás Cadastrados no Lote (`/452`) and
+  Plantão Técnico (`/conteudo/plantao-tecnico-como-agendar-seu-atendimento/219`, contact lines). Read, not used: the home page, Uso do
+  solo, Solicitação de parecer, Fiscalização and Potencial Construtivo - Legislação Específica (links to `legisladocexterno`, never
+  used). Links to `servicos`, `www.curitiba.pr.gov.br` and `legisladocexterno` found in these pages were not fetched.
+- Documents on `mid` (200): `2025/00460700.pdf`, Manual do Usuário - Parcelamento do Solo (April 2025, 29 pages of screens read as
+  images; the UCT page lists "versão maio/2025"; no rights notice seen); `2022/00336019.pdf`, Consulta de Plantas de Loteamento e
+  Projetos de Parcelamento Aprovados (2nd edition, February 2022, 12 pages, all rights reserved: paraphrased, nothing quoted);
+  `2022/00345177.pdf`, Mapa Cadastral tutorial (May 2022, 23 pages, read, not used). `procec`: `GET /` (200) and
+  `GET /Home/Protocolos` (302, not followed): no subject list found.
+- `lote_cadastramento_regularizacao` (Carta 903, 904): the Lote Resolvido page links Carta 903's and 904's service pages (the identity
+  check, without reading them) and defines regularização and retificação administrativa; the Parcelamento do Solo page defines
+  cadastramento; the 2025 manual gives the form (indicação fiscal, matrícula of at most 90 days, termo de responsabilidade, answers on
+  the project, ART, signed project), the guia de recolhimento (analysis starts after payment, up to 3 business days to clear, overdue
+  guide cancels), pendências and the outcomes. The requester is the responsável técnico. Not given: any fee amount, the deadline of
+  the analysis, the documents of each modality (the Guia de Serviço pages were not read) and what the portal asks today.
+- `prancha_autenticada_lote` (Carta 764): the Lote Resolvido page (the authenticated copy comes from the Mapa Cadastral, no protocol)
+  and the 2022 manual (search, Planta and Projeto tabs, croqui foreiro by e-mail). The manual does not say its download is the
+  authenticated copy, and the guide says so.
+- `consulta_informativa_lote` (Carta 197): the Lote Resolvido and Alvarás Cadastrados pages (compare the CIL with matrícula and plantas;
+  alvará situations), the 2022 manual (CIL issued from the lot in the Mapa Cadastral) and the 2025 manual (CIL available when the
+  indicação fiscal is active). The Carta link (`guiaamarela`) was not read; the guide says so.
+- Left generated, with the reason. Skip entries added (notes in `guides/skip-reasons.json`): 285, 918 and 689, whose PROCEC subject
+  (7763, 7309, 7790; `GET /Home/Index/<code>` and `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>`, both 200) is not what the
+  Carta text describes, and 2350 (7478: 200 with an empty body, twice). Read for the same check, not written: 2357 (7010, plus one
+  `POST /Home/InformacaoAssunto` with `idAssuntoTema=154`, cookie and `X-Requested-With` as in the fourth batch: "acesso exclusivo
+  para os serviços de registros de imóveis") and 124 (7041, one sentence, as in the third batch). Not written: 220 (loteamento approval
+  has only a definition and the prova de domínio page) and 760 (the only source is a `.docx` model). The services whose only link is
+  the Serviço Digital portal (700, 176, 178, 177, 179, 180, 699, 701 to 704, 819, 820, 943, 2557, 527, 528), 959, 1275 and 1324 keep
+  the reasons of the [third](#imovel-guides-third-batch) and [fourth](#imovel-guides-fourth-batch) batches, not re-read; every other
+  generated-only service was not examined here. Nothing in this batch involves health or emergency channels.
+- Carta side, from the local Carta copy of 2026-12-09 (no request): only the four titles above change route (checked against all 769
+  titles, before and after, with the routing rule of `scripts/coverage-report.mjs`); `notFor` keeps cancelamento and retificação
+  titles of the lote guide and the alertas titles of the CIL on the generated guide.
+
 <a id="transito-guides-first-batch"></a>
 
 Trânsito guides, first batch (`alerta_autuacao_pj`, `extrato_debitos_veiculo`, `pontuacao_cnh`; written 2026-12-10).
