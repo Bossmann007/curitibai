@@ -26,7 +26,7 @@ const stubs = GUIDE_IDS.filter((id) => (GUIDES as Record<string, GuideDef>)[id]!
 const committed = () => parseGuidesFile(readFileSync(GUIDES_PATH, "utf8"), stubs, GUIDE_IDS, FIRST_STEP, allowedUrl);
 const TITLES: [number, string, string | undefined][] = [
   [9340, "Licenciamento Sanitário sintético", "licenca_sanitaria"],
-  [9341, "Dispensa sintética de Licenciamento Sanitário - Isentos", "licenca_sanitaria"],
+  [9341, "Dispensa sintética de Licenciamento Sanitário - Isentos", undefined],
   [9342, "Dispensa sintética de Licenciamento Sanitário para Equipamento Público", undefined],
   [9343, "Licença Sanitária sintética para Food Truck", undefined],
   [9344, "Isenção sintética de Taxa de Vigilância Sanitária para Prestadores de Serviços ao SUS", "taxas_visa"],
@@ -57,7 +57,7 @@ describe("Saúde guides, third batch (licença sanitária, taxa VISA, RT de farm
     for (const [, title] of TITLES) expect(handWrittenFor(title), title).toBeUndefined();
   });
 
-  it("each Carta title is served by its guide; the public-body dispensation, food truck and controlled-medicine book titles keep the generated guide", async () => {
+  it("each Carta title is served by its guide; the public-body and Isentos dispensations, food truck and controlled-medicine book titles keep the generated guide", async () => {
     loader.load = async () => committed();
     for (const [id, title, guide] of TITLES) {
       const r = await cartaGuideResult(id, undefined, CATALOG, undefined);

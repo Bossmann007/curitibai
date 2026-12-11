@@ -2821,7 +2821,7 @@ medical advice; no guide names an emergency channel (the file test checks this),
   and `modelos-de-notificacoes-de-receitas-e-termos-pertinentes/1511` (`receituarios`). Also read and not used: the home
   page, `servicos-ao-cidadao/1411`, `central-de-transporte-sanitario-eletivo/2820` and its manual page `.../2878`,
   `pessoa-idosa/2817`, `atendimento-adulto/1470`, `doencas-transmissiveis/1338`, `crianca/1491`, `devolucao-de-taxas-visa/1435`,
-  `requerimentos/1584`, `equipamentos-da-saude-por-distrito/1449`, `consulta-protocolo/1301`, `ingresso-e-baixa-de-rt/2732`
+  `requerimentos/1584` (lists PROCEC 7664 and 7622), `equipamentos-da-saude-por-distrito/1449`, `consulta-protocolo/1301`, `ingresso-e-baixa-de-rt/2732`
   (lists the RT subjects) and `vacinas-imunizacao/1594`. Five first requests had a space in the URL from a shell quoting
   mistake; curl reported code 000 and no answer was received.
 - `mid.curitiba.pr.gov.br` (`robots.txt` 404): `2026/00463500.pdf` (the citizen manual of the PJ licence, version 1.1;
@@ -2832,11 +2832,13 @@ medical advice; no guide names an emergency channel (the file test checks this),
   /Home/AssuntoPorCodigo` and one `POST /Home/InformacaoAssunto`. Used: 7664 and 7088 (`taxas_visa`), 7617, 7618,
   7629 and 7630 (`rt_farmacia`), 7503 and 7520 to 7527 (`receituarios`: 60-day authorization, PDF/JPG/PNG, the documents by
   who holds the alvará, the talidomida pickup address, hours and phone 3350-9423). The Carta online links of 141, 2486, 2470,
-  2476, 137 and 1788 to 1796 carry these codes; 144's is the service the SMS page sends to; 208 links the 144 page; 200 has
+  2476, 137 and 1788 to 1796 carry these codes; 144's is the service the SMS page sends to; 200 has
   no link and is matched by name.
-- Routing, from the local Carta copy of 2026-12-09 (no request), all 769 titles before and after: 17 change, all from the
-  generated guide: 144 and 208 (`licenca_sanitaria`), 141 and 2486 (`taxas_visa`), 137, 2470 and 2476 (`rt_farmacia`), 200
-  and 1788 to 1796 (`receituarios`). `licenca_sanitaria` has `notFor: ["equipamento"]`, so 990 keeps the generated guide.
+- Routing, from the local Carta copy of 2026-12-09 (no request), all 769 titles before and after: 16 change, all from the
+  generated guide: 144 (`licenca_sanitaria`), 141 and 2486 (`taxas_visa`), 137, 2470 and 2476 (`rt_farmacia`), 200
+  and 1788 to 1796 (`receituarios`). `licenca_sanitaria` has `notFor: ["equipamento", "isentos"]`: 990 keeps the generated guide, and so does 208
+  ("Dispensa de Licenciamento Sanitário - Isentos"), whose Carta text speaks of low-risk activities related to health while
+  the SMS page gives the Dispensa to activities not of interest to health.
 - Left generated, with the reason. Only staff or clinical material found on the SMS site: 980 (Central de Transporte
   Sanitário: two staff manuals; access is by the unit's request), 984, 1857 and 982 (Atenção Domiciliar: only a clinical
   protocol on `atendimento-adulto/1470`) and 855 (Covid-19 doses: `vacinas-imunizacao/1594` is staff material). 975 (COA)

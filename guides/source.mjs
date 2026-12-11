@@ -1365,7 +1365,7 @@ export default {
       "emitir pela internet a Dispensa de Licenciamento Sanitário, documento opcional. O MEI está dispensado de qualquer ato " +
       "público de liberação (Resolução CGSIM nº 59/2020).",
     carta: [["licenciamento", "sanitario"]],
-    notFor: ["equipamento"],
+    notFor: ["equipamento", "isentos"],
     fromDocument: saude(
       "the Secretaria Municipal da Saúde page \"Licença Sanitária Digital\" and its \"Manual do Cidadão Licença Sanitária " +
         "Pessoa Jurídica\" (PDF, version 1.1)",
@@ -1374,7 +1374,8 @@ export default {
     note:
       "Guide note (licenca_sanitaria): the online service (servicodigital.curitiba.pr.gov.br, robots.txt \"Disallow: /\") was " +
       "not read; its screens are told only as the manual shows them. The fee amount is not given: the page says the fee is " +
-      "adjusted every year by decree. The public-body dispensation and the food truck licence keep their own Carta pages. ",
+      "adjusted every year by decree. The public-body dispensation, the \"Isentos\" dispensation (its Carta text describes " +
+      "low-risk health activities, the SMS page activities not of interest to health) and the food truck licence keep their own Carta pages. ",
     steps: [
       FIRST_STEP,
       CARTA_PAGE,
@@ -1496,7 +1497,7 @@ export default {
       },
       {
         action:
-          "Escolher a modalidade da numeração (física ou eletrônica), preencher o pedido e anexar os documentos. Não peça para " +
+          "Escolher a modalidade da numeração em \"Descrição do Requerimento\", preencher o pedido e anexar os documentos. Não peça para " +
           "ver os documentos nesta conversa.",
         consent: "O interessado preenche o pedido e anexa os documentos no PROCEC. Nada é enviado nesta etapa.",
         types: ["dados do pedido que o PROCEC pedir", "documentos anexados, só no PROCEC"],
