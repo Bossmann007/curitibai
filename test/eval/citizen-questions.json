@@ -219,5 +219,9 @@
   {"id":"q259","question":"Levei multa hidrossanitária e quero recorrer. Como faço?","tool":"city_service_guide","args":{"carta_id":9052},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q260","question":"Recebi um auto de infração ambiental de limpeza pública (MALP). Como apresento a defesa?","tool":"city_service_guide","args":{"carta_id":9053},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q243","question":"Onde procuro atendimento de saúde mental ou um CAPS pelo SUS em Curitiba?","tool":"city_service_guide","args":{"service":"saude_mental"},"expect":{"status":"guide","fields":["data.steps","data.what"]}},
-  {"id":"q244","question":"Onde tem dentista de urgência no fim de semana pelo SUS?","tool":"city_service_guide","args":{"service":"dentista"},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
+  {"id":"q244","question":"Onde tem dentista de urgência no fim de semana pelo SUS?","tool":"city_service_guide","args":{"service":"dentista"},"expect":{"status":"guide","fields":["data.steps","data.title"]}},
+  {"id":"q273","question":"A minha empresa quer receber por e-mail os avisos de multa dos carros no nome dela. O que eu faço?","tool":"city_service_guide","args":{"carta_id":9080},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q274","question":"Como consulto o extrato de débitos do meu carro no site do Detran?","tool":"city_service_guide","args":{"carta_id":9081},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q275","question":"Quero ver quantos pontos tenho na minha carteira de motorista. Onde consulto?","tool":"city_service_guide","args":{"carta_id":9082},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q276","question":"Abre a página do Detran para pedir o alerta de autuação da empresa","tool":"city_service_guide","args":{"carta_id":9080,"open_step":3},"expect":{"status":"guide","fields":["data.open_step.url","data.title"]}}
 ]

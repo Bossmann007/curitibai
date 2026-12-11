@@ -105,6 +105,16 @@ const GUIDES_0_42_CHECKED_AT = "2026-11-25";
 const GUIDES_0_43_CHECKED_AT = "2026-11-25";
 const CGM_EMAIL = "falecomacgm@curitiba.pr.gov.br";
 
+const TRANSITO_AT = "2026-12-10";
+const transito = (pages) => ({
+  checkedAt: TRANSITO_AT,
+  licenseNote:
+    `Guide written by this project on ${TRANSITO_AT} from ${pages}, read that day (GET only), in this project's own ` +
+    "words; the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your " +
+    "local copy of the Prefeitura's Carta de Serviços. ",
+});
+const DETRAN_CENTRAL = "0800-6437373";
+
 const PROCEC_AT = "2026-12-10";
 const procec = (p) => ({
   title: p.title,
@@ -1507,4 +1517,132 @@ export default {
       "documento do representante legal); por terceiros, procuração e documento do procurador; no 2º recurso, o número " +
       "do protocolo do 1º.",
   }),
+  alerta_autuacao_pj: {
+    title: "Alerta de Autuação para empresa: pedir ao Detran-PR o aviso por e-mail dos autos de trânsito dos veículos da pessoa jurídica",
+    what:
+      "Segundo a página do Detran-PR, o Serviço Alerta de Autuação envia mensagens eletrônicas ao e-mail cadastrado " +
+      "sempre que é liberado um novo auto de infração de trânsito, emitido pelo Detran-PR ou por órgão de trânsito " +
+      "permissionário que use o sistema GIT, de veículo registrado em nome da pessoa jurídica que aderiu. Só a pessoa " +
+      "jurídica proprietária do veículo pode pedir; o serviço é gratuito e a análise do pedido leva até 30 dias. O aviso " +
+      "é informativo e não substitui as notificações previstas na legislação de trânsito.",
+    carta: [["alerta", "autuacao"]],
+    fromDocument: transito("the Detran-PR page \"Solicitar Adesão ao Serviço Alerta de Autuação\""),
+    note:
+      "Guide note (alerta_autuacao_pj): the page names the Detran-PR and permissionary traffic bodies that use the GIT " +
+      "system as issuers and does not name the Prefeitura de Curitiba, so never promise that the city's fines are " +
+      "covered. The screens after \"Solicitar\" and the login were not opened here, so the fill-in and send steps are " +
+      "generic. The page shows two neighbourhoods for the Detran address: no address is given. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página do Detran-PR \"Solicitar Adesão ao Serviço Alerta de Autuação\".",
+        "https://www.detran.pr.gov.br/servicos/Infracoes/Adesoes-e-convenios/Solicitar-Adesao-ao-Servico-Alerta-de-Autuacao-lqNJ9nox",
+      ),
+      {
+        action:
+          "Explicar ao cidadão, pela página: o serviço é só para veículos registrados em nome de pessoa jurídica e só a " +
+          "pessoa jurídica proprietária pode pedir; é gratuito; é informativo, ajuda a controlar os prazos de " +
+          "identificação de condutor e de defesa e não substitui as notificações previstas na legislação de trânsito. " +
+          "A página cita os autos do Detran-PR e de órgãos de trânsito permissionários que usam o sistema GIT; ela não " +
+          "cita a Prefeitura de Curitiba pelo nome.",
+      },
+      {
+        action:
+          "Reunir os documentos que a página pede: documento constitutivo da pessoa jurídica (CNPJ, contrato social ou " +
+          "estatuto atualizado), documento de identificação do representante legal, declaração de ciência para o Termo " +
+          "de Adesão e, quando for o caso, procuração.",
+      },
+      {
+        action:
+          "Clicar em \"Solicitar\" e seguir o passo a passo da página. O requerimento é um formulário eletrônico " +
+          "gerado depois de entrar, como pessoa física, na Central de Segurança do Estado do Paraná.",
+        consent:
+          "O cidadão entra na Central de Segurança do Estado do Paraná e digita ali o login. O assistente não digita a senha.",
+        types: ["login e senha da Central de Segurança do Estado do Paraná"],
+      },
+      {
+        action: "Preencher o requerimento e juntar os documentos como o passo a passo do site indicar.",
+        consent: "O cidadão preenche o requerimento e junta os documentos no site oficial. Nada é enviado nesta etapa.",
+        types: ["dados do requerimento da empresa", "documentos da empresa, só no site oficial"],
+      },
+      {
+        action: "Enviar o pedido e anotar o comprovante que o site mostrar.",
+        consent: "Enviar o pedido ao Detran-PR. Só se o cidadão confirmar; ele anota o comprovante que o site mostrar.",
+      },
+      {
+        action:
+          "Dizer ao cidadão, pela página: depois da solicitação, o prazo de análise é de até 30 dias. Dúvidas: central de " +
+          `atendimento do Detran-PR, telefone ${DETRAN_CENTRAL}. ${NO_MESSAGE}`,
+      },
+    ],
+  },
+  extrato_debitos_veiculo: {
+    title: "Extrato de débitos do veículo: consulta no site do Detran-PR pelo Renavam",
+    what:
+      "A Carta de Serviços descreve o serviço como consultar e emitir o extrato de débitos relacionados ao veículo. O " +
+      "link da Carta leva à página \"Consulta Consolidada do Veículo\" do Detran-PR, que abre sem login e pede o " +
+      "Renavam do veículo e o texto de uma imagem de controle; o botão \"Pesquisar\" faz a consulta. A página também " +
+      "tem o botão \"Autenticar - Pesquisa Completa\". O CuritibAI não vê o resultado.",
+    carta: [["extrato", "debitos", "multa", "veiculo"]],
+    fromDocument: transito("the Detran-PR page \"Consulta Consolidada do Veículo\" (the extrato form) and the Carta text of the service"),
+    note:
+      "Guide note (extrato_debitos_veiculo): the Carta link is http://www.detran.pr.gov.br/servico/extratodebito; the " +
+      "guide links the same address in https, which the Detran-PR redirects to its extrato site " +
+      "(www.extratodebito.detran.pr.gov.br, a host the link allowlist does not hold, so it is not linked). Nothing was " +
+      "typed or sent: the result screen and the \"Pesquisa Completa\" button were not opened, so what the extrato shows is " +
+      "not described. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed("Abrir a página \"Consulta Consolidada do Veículo\" do Detran-PR.", "https://www.detran.pr.gov.br/servico/extratodebito"),
+      {
+        action:
+          "Digitar no site o Renavam do veículo e o texto da imagem de controle, e clicar em \"Pesquisar\". O botão " +
+          "\"Limpar\" apaga os campos.",
+        consent:
+          "O cidadão digita no site oficial o Renavam e o texto da imagem de controle. O assistente não digita nem recebe " +
+          "esses dados.",
+        types: ["Renavam do veículo, só no site oficial", "texto da imagem de controle"],
+      },
+      {
+        action:
+          "Ler o resultado na tela do site. A página tem também o botão \"Autenticar - Pesquisa Completa\"; o que ele " +
+          "acrescenta não foi visto aqui, então o cidadão confere no site.",
+      },
+    ],
+  },
+  pontuacao_cnh: {
+    title: "Pontuação da CNH: consultar no site do Detran-PR com a conta da Central de Segurança",
+    what:
+      "A Carta de Serviços descreve o serviço como consultar a pontuação registrada na CNH. O link da Carta leva ao " +
+      "serviço do Detran-PR, que pede o login da Central de Segurança do Estado do Paraná (não o e-Cidadão da " +
+      "Prefeitura). A tela de login oferece várias formas de entrar: CPF, e-mail ou Login Sentinela com senha, número " +
+      "do celular com código por SMS, Token PIÁ, gov.br e certificado digital, entre outras. O CuritibAI não vê a " +
+      "pontuação.",
+    carta: [["consulta", "pontuacao", "carteira", "nacional", "motorista"]],
+    fromDocument: transito("the login screen the Detran-PR link opens (Central de Segurança) and the Carta text of the service"),
+    note:
+      "Guide note (pontuacao_cnh): the Carta link is http://www.detran.pr.gov.br/servicos/consultar-a-pontuacao-da-cnh/; " +
+      "the guide links the same address in https, which opens the Central de Segurança login screen. The screens after " +
+      "the login were not seen here, so what the service shows is not described. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed("Abrir o serviço de consulta da pontuação da CNH do Detran-PR.", "https://www.detran.pr.gov.br/servicos/consultar-a-pontuacao-da-cnh/"),
+      {
+        action:
+          "Entrar na Central de Segurança do Estado do Paraná, que o link abre. Não é o login e-Cidadão da Prefeitura. A " +
+          "tela oferece, entre outras, entrar com CPF, e-mail ou Login Sentinela e senha, pelo número do celular (código " +
+          "por SMS), pelo Token PIÁ, pelo gov.br ou por certificado digital.",
+        consent:
+          "O cidadão entra na Central de Segurança do Estado do Paraná e digita ali o login e a senha, ou usa o meio que " +
+          "escolher. O assistente não digita a senha nem recebe o código.",
+        types: ["CPF, e-mail ou login", "senha da Central de Segurança", "código de segurança, só no site oficial"],
+      },
+      {
+        action: "Depois de entrar, consultar a pontuação na tela do site. Esta leitura parou na tela de login: o que aparece depois não foi visto.",
+      },
+    ],
+  },
 };
