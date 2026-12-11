@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { FileTooLargeError, LocalFileError } from "../localfs.js";
+import { cleanField, OBJECT_MAX_CHARS } from "../mask.js";
+import { decodeEntities } from "../text.js";
 import { fail, ok, type ToolContext, type ToolDef } from "./common.js";
 import {
   CARTA_DETAIL_FIELDS,
@@ -9,14 +11,14 @@ import {
   InvalidCatalogError,
   loadCatalog,
   OPEN_156_URL,
+  queryWords,
   type Catalog,
 } from "./cityServicesSearch.js";
 import { GUIDES_0_92_CHECKED_AT, TOPICS_156, type Topic156Id } from "./guide156Topics.js";
 import {
-  allowedUrl, buildSteps, CARTA_HOW_TO, CARTA_PAGE, cartaFor, CartaText, cityServiceGuideInput, cityServiceGuideOutput, cleanCartaText,
-  CONSENT_RULE, FIRST_STEP, GUIDE_IDS, GUIDES, GUIDES_CHECKED_AT, LOGIN_ECIDADAO, LOGIN_IF_ASKED, matchCarta, MAX_MATCH_TITLE, OPEN_ONLINE,
-  PAY, SEND_156_REQUEST, titleRoutesTo, typeLine, WHAT_LABEL, WRITE_156_REQUEST,
-  type CartaInfo, type GuideDef, type GuideId, type StepDef, type StepOut,
+  allowedUrl, buildSteps, CARTA_HOW_TO, CARTA_PAGE, CartaText, cityServiceGuideInput, cityServiceGuideOutput, CONSENT_RULE, FIRST_STEP,
+  GUIDE_IDS, GUIDES, GUIDES_CHECKED_AT, LOGIN_ECIDADAO, LOGIN_IF_ASKED, OPEN_ONLINE, PAY, SEND_156_REQUEST, typeLine, WRITE_156_REQUEST,
+  type CartaInfo, type CartaLinks, type GuideDef, type GuideId, type StepDef, type StepOut,
 } from "./guideData.js";
 import { loadRemoteGuides } from "./remoteGuides.js";
 
@@ -29,6 +31,90 @@ const DELEGATION =
   "Autorização Digital: segundo a Prefeitura (notícia de 2025-10-26), o cidadão pode autorizar, no e-Cidadão, outra " +
   "pessoa ou empresa a usar serviços em seu nome. Quem faz isso é o cidadão, no e-Cidadão; o CuritibAI não faz nem " +
   "verifica essa autorização.";
+
+export type GuideRule = Pick<GuideDef, "carta" | "notFor" | "needs">;
+
+/** Words a bare title may have around it: "Alertas da Defesa Civil de Curitiba", "EstaR - ... (URBS)". */
+export const BARE_FILLER = ["de", "da", "do", "curitiba", "urbs"];
+const bareKey = (words: readonly string[]) =>
+  [...new Set(words.filter((w) => !BARE_FILLER.includes(w)))].sort().join(" ");
+
+/**
+ * Does this Carta title route to the guide? Every word of one of its queries, as whole words; none of its notFor
+ * words; and, when it has `needs`, one of its words or exactly one of its bare titles. handWrittenFor, matchCarta and
+ * scripts/coverage-report.mjs (classifyService) use the same rule.
+ */
+export function titleRoutesTo(title: string, guide: GuideRule): boolean {
+  const list = queryWords(title);
+  const words = new Set(list);
+  if (guide.notFor?.some((w) => words.has(w))) return false;
+  const routes = (q: string[]) => {
+    const need = queryWords(q.join(" "));
+    return need.length > 0 && need.every((w) => words.has(w));
+  };
+  if (!guide.carta.some(routes)) return false;
+  if (guide.needs === undefined) return true;
+  const key = bareKey(list);
+  return guide.needs.words.some((w) => words.has(w)) || guide.needs.bare.some((b) => bareKey(queryWords(b.join(" "))) === key);
+}
+
+/** Services of the user's Carta copy whose title routes to the guide (titleRoutesTo). */
+export function matchCarta(catalog: Catalog, guide: GuideRule) {
+  return catalog.services
+    .filter((s) => titleRoutesTo(s.title, guide))
+    .sort((a, b) => a.title.localeCompare(b.title, "pt-BR") || a.id - b.id);
+}
+
+/** Longest Carta title returned: it is local-file text placed next to the consent rules. */
+export const MAX_MATCH_TITLE = 120;
+const clip = (t: string) => (t.length > MAX_MATCH_TITLE ? `${t.slice(0, MAX_MATCH_TITLE - 1)}…` : t);
+
+/** Carta status and links for one guide. Links pass the allowlist or are left out; ambiguous matches give no link. */
+export function cartaFor(catalog: Catalog | Error | null, guide: GuideDef): { info: CartaInfo; links: CartaLinks } {
+  const none: CartaLinks = { page: null, online: null };
+  if (catalog === null) return { info: { status: "not_available", matches: [], message: CARTA_HOW_TO }, links: none };
+  if (catalog instanceof Error) return { info: { status: "invalid", matches: [], message: catalog.message }, links: none };
+  // Each match's official_url passes the allowlist here (normalized), not only in the module that read the copy: a
+  // match whose URL fails it is dropped. Ambiguity still counts every title match, so dropping one never turns two
+  // candidates into a single confident link.
+  const all = matchCarta(catalog, guide);
+  const found = all.flatMap((s) => {
+    const official = allowedUrl(s.official_url);
+    return official === null ? [] : [{ ...s, official_url: official }];
+  });
+  const matches = found.slice(0, 3).map((s) => ({ title: clip(s.title), official_url: s.official_url }));
+  if (all.length === 0) {
+    return { info: { status: "no_match", matches, message: "No service in the local Carta copy matched this guide." }, links: none };
+  }
+  if (all.length === 1 && found.length === 0) {
+    const message =
+      "1 service in the local Carta copy matched, but its link is not on the official-host allowlist; no Carta link " +
+      "is given.";
+    return { info: { status: "no_match", matches, message }, links: none };
+  }
+  if (all.length > 1) {
+    const refused =
+      found.length === 0
+        ? " none of their links is on the official-host allowlist, so"
+        : found.length < all.length
+          ? all.length - found.length === 1
+            ? " 1 of their links is not on the official-host allowlist and is not listed;"
+            : ` ${all.length - found.length} of their links are not on the official-host allowlist and are not listed;`
+          : "";
+    const message =
+      `${all.length} services in the local Carta copy match;${refused} no Carta link is given. Ask the user which one ` +
+      "(matches, at most 3) or use city_services_search.";
+    return { info: { status: "ambiguous", matches, message }, links: none };
+  }
+  const s = found[0]!;
+  return {
+    info: { status: "matched", matches, message: null },
+    links: {
+      page: allowedUrl(s.official_url),
+      online: s.online_url === null ? null : allowedUrl(s.online_url),
+    },
+  };
+}
 
 const NOT_AFFILIATED =
   "Unofficial; not affiliated with the Prefeitura de Curitiba, URBS or Detran-PR. The sites may change: follow what " +
@@ -254,6 +340,79 @@ async function guideResult(
   };
   const note = notePrefix + (guide.note ?? "");
   return answer(base, guide, `guia "${guide.title}"`, buildSteps(guide, links), envelope, openStep, ctx, note);
+}
+
+// ---- Guide generated from the user's Carta copy, for a service with no hand-written guide (since 0.37.0) ----
+
+/** Longest Carta text field returned in carta_text (code points; the PII mask caps at the same length). */
+export const MAX_CARTA_FIELD = OBJECT_MAX_CHARS;
+/** Markdown link or image: its text is kept, its target goes through the URL check like any other link. */
+const MD_LINK = /!?\[([^\]]*)\]\(\s*([^)\s]*)[^)]*\)/g;
+/**
+ * A link-like token: scheme://..., www...., a scheme that runs code or reaches the device (javascript:, data:...), or a
+ * bare host (labels and a dot, then a path or one of a few top-level domains that are not Portuguese words:
+ * "evil.example/x", "pix-pague.com"). Only a
+ * letter before it stops a match ("_https://..." and "1www..." are links to a Markdown renderer too).
+ */
+const URL_TOKEN = new RegExp(
+  [
+    String.raw`(?<!\p{L})(?:[a-z][a-z0-9+.-]*:\/\/|www\.)[^\s<>"'()[\]]+`,
+    String.raw`(?<!\p{L})(?:javascript|data|vbscript|file|mailto|tel|sms|blob):[^\s<>"']+`,
+    String.raw`(?<![\p{L}\p{N}@.-])(?:[a-z0-9-]+\.)+(?:[a-z]{2,24}\/[^\s<>"'()[\]]*|(?:com|net|org|br|info|biz|io|xyz|ru|cn)(?![\p{L}\p{N}-]|\.[\p{L}\p{N}]))`,
+  ].join("|"),
+  "giu",
+);
+export const LINK_REMOVED = "[link removido]";
+/** A word, a period and a capitalized word with no space: "internet.Com". No hyphen, digit or third label. */
+const GLUED_SENTENCE = /^\p{L}+\.\p{Lu}\p{Ll}+$/u;
+/** The site's own "O que é?" label at the start of `what`. */
+const WHAT_LABEL = /^\s*o\s+que\s+(?:é|e|são|sao)(?![\p{L}\p{N}\p{M}])\s*\??\s*/iu;
+
+/**
+ * Carta text is untrusted (a file the user saved from a web page). Control characters become spaces and format
+ * characters (bidi, zero width) are removed; entities are decoded and then every tag and stray "<" or ">" removed; a
+ * Markdown link keeps its text and every other "[" or "]" is removed; every link-like token that is not an https link on an allowed host becomes
+ * "[link removido]" (an allowed one is emitted normalized); then cleanField collapses whitespace, masks e-mail, phone
+ * and CPF/CNPJ shapes and cuts at `max` code points.
+ */
+export function cleanCartaText(raw: string, max: number = MAX_CARTA_FIELD): string {
+  let t = raw.replace(/\p{Cc}/gu, " ").replace(/\p{Cf}/gu, "");
+  t = decodeEntities(t).replace(/\p{Cc}/gu, " ").replace(/\p{Cf}/gu, "");
+  t = t.replace(/<[^>]*>/g, " ").replace(/[<>]/g, " ");
+  t = t.replace(MD_LINK, (_m, text: string, url: string) => `${text} ${url}`);
+  // No bracket survives, so no Markdown link (nested, reference-style) can form again; markers are added after this.
+  t = t.replace(/[[\]]/g, " ");
+  t = t.replace(URL_TOKEN, (tok) => {
+    const link = tok.replace(/[.,;:!?]+$/, "");
+    // "internet.Com o protocolo": a sentence glued after a period, not a host (a host written so is not autolinked).
+    // Only one plain word before the dot: a hyphen, a digit or another label ("pix-pague.Com", "pag2.Com",
+    // "pague.pix.Com") is host-shaped, so it is a link (since 0.39.1).
+    if (!/^www\./i.test(link) && GLUED_SENTENCE.test(link)) return tok;
+    const kept = allowedUrl(/^[a-z][a-z0-9+.-]*:/i.test(link) ? link : `https://${link}`);
+    return (kept ?? LINK_REMOVED) + tok.slice(link.length);
+  });
+  // The mask and the link marker write "[...]" after the bracket strip: "11999998888(//x)" would become
+  // "[masked](//x)", a Markdown link again, and "11999998888: //x" would become "[masked]: //x", a reference
+  // definition. Break every "](" and "]:" pair, here and after a cut.
+  let out = cleanField(t, max).replace(/\]\(/g, "] (").replace(/\]:/g, "] :");
+  // Each break adds a character: cut again so the cap holds (a cut never forms a pair again: it only drops text).
+  const points = Array.from(out);
+  if (points.length > max) out = `${points.slice(0, max - 1).join("").trimEnd()}…`;
+  if (!out.endsWith("…")) return out;
+  // A cut inside a kept link or a "[link removido]" marker would show a different link or half a marker: drop it.
+  // The marker has a space, so its half ("[link removi") is found by its open "[", before the last-word check.
+  // Repeat until neither applies: dropping a last word such as `removido]"https://...` opens a "[link" again (0.39.1).
+  let body = out.slice(0, -1);
+  for (;;) {
+    const open = /\[[^\]]*$/.exec(body);
+    if (open !== null) {
+      body = body.slice(0, open.index).trimEnd();
+      continue;
+    }
+    const last = /\S+$/.exec(body);
+    if (last === null || !(last[0].includes("://") || last[0].includes("["))) return `${body}…`;
+    body = body.slice(0, last.index).trimEnd();
+  }
 }
 
 const GENERATED_DATA: StepDef = {
