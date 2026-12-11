@@ -46,7 +46,7 @@ means a guide with the official link, and the citizen acts ([ADR 0010](adr/0010-
 
 ```sh
 CURITIBAI_DATA_DIR=/path/to/your/data node scripts/coverage-report.mjs
-# or: node scripts/coverage-report.mjs --carta /path/to/carta-servicos.json [--tools docs/tools.md]
+# or: node scripts/coverage-report.mjs --carta /path/to/carta-servicos.json [--tools docs/tools.md] [--skips guides/skip-reasons.json]
 ```
 
 A dev script, not in the package; it reads and never writes or fetches. It prints:
@@ -60,7 +60,7 @@ A dev script, not in the package; it reads and never writes or fetches. It print
   reads, [Local data files](local-data.md)): each service classed data, guide or none, with counts and percentages
   per category (since v0.37.0 also `guide_generated` and `reachable_without_generated_pct`), the uncovered count per
   usefulness score, the 30 most useful uncovered services and the 30 most useful services only the generated guide
-  reaches. Those titles go
+  reaches (the unreviewed ones: see skip reasons below). Those titles go
   to the terminal only.
 - **A JSON summary** with numbers per category (category labels, counts and percentages, no service title), safe to
   paste in a pull request.
@@ -77,6 +77,16 @@ How a service is classed, from the words of its title (accents and case ignored,
   "feriado") and has no word that asks the citizen to act (matrícula, inscrição, solicitação, agendamento, emissão,
   licença, segunda via and similar).
 - **none:** anything else (with a valid copy, only an item whose `url` is not a Carta service page).
+
+A service only the generated guide reaches may carry a written reason for not getting a hand-written guide, in
+`guides/skip-reasons.json` (`{"skips": [{id, reason, note}]}`): `id` is the number its Carta page URL ends with (the
+`carta_id` the tool takes; no title is committed), `reason` is `source_conflict` (the Carta text and its link
+disagree) or `no_primary_source` (no primary source to cite), `note` is a short English fact. The file is not in the
+package and changes no tool output. The summary adds `generated_only_skipped`, `generated_only_unreviewed` (generated
+only minus skipped: the number the exit condition wants at 0) and `skip_stale`: entries whose id is not in the copy or
+whose service now has a hand-written guide or a tool. A stale entry counts nowhere else, so it never hides an unreviewed
+service; its id and title print in the terminal only. An invalid skip file (unknown reason, duplicate id, extra key)
+exits 2. Which services get a reason is the owner's decision.
 
 The rules err toward none: the scoreboard can understate coverage, never overstate it. Since v0.37.0 every service of a
 valid copy is at least a generated guide, so reachable reads 100%; `reachable_without_generated_pct` is the number to
