@@ -29,6 +29,8 @@ const TITLES: [number, string, string | undefined][] = [
   [9245, "Pavimentação sintética - Buraco na rua", undefined],
   [9246, "Vistoria sintética de pavimentação", undefined],
   [9247, "Alvará sintético de Projeto Aprovado por Certidão", undefined],
+  [9248, "Cancelamento sintético de Projeto Aprovado de Demolição", undefined],
+  [9249, "Cancelamento sintético de Pranchas de Projeto Aprovado", undefined],
 ];
 const CATALOG = buildCatalog({
   source: "synthetic test data",
@@ -72,7 +74,7 @@ describe("Imóvel e Construção guides (cancelamento de projeto de parcelamento
     for (const re of [
       /unificação e\/ou subdivisão/, /ainda não foi levado ao Registro de Imóveis/, /proprietário registrado na matrícula ou o procurador/,
       /novas indicações fiscais/, /suplementação de IPTU/, /quitação total dos débitos municipais do imóvel relativos ao ano vigente/,
-      /mais de um proprietário/, /não lista outros documentos/, /30 dias depois da publicação do parecer/, /só se admite uma complementação/,
+      /mais de um proprietário/, /não lista outros documentos/, /pede depois do login não foi visto aqui/, /30 dias depois da publicação do parecer/, /só se admite uma complementação/,
       /novo recolhimento de taxa/, /não diz o valor da taxa/, /item 10 of the subject/,
     ]) expect(text("cancelamento_parcelamento_solo"), String(re)).toMatch(re);
     expect(text("cancelamento_parcelamento_solo")).not.toMatch(/R\$|\breais\b|dias úteis/);
@@ -83,9 +85,9 @@ describe("Imóvel e Construção guides (cancelamento de projeto de parcelamento
   it("the pavimentação guide gives the page's protocol data and the 2019 procedure's rules, dated, with the guarantee figures as no fee", () => {
     const t = text("pavimentacao_projetos_vistorias");
     for (const re of [
-      /Rua Emílio de Menezes, 450/, /das 9h às 12h e das 14h às 17h/, /R\$ 8,5 milhões por km/, /R\$ 14,5 milhões por km/, /não é taxa/,
+      /Rua Emílio de Menezes, 450/, /das 9h às 12h e das 14h às 17h/, /R\$ 8,5 milhões por km/, /R\$ 14,5 milhões por km/, /não diz a quem nem em que casos isso se aplica/,
       /junho de 2019/, /anterior ao Decreto 255\/2026/, /até 30 dias/, /pelo menos 15 dias/, /SEPLAD/, /90 dias depois/, /Termo de Responsabilidade/,
-      /Alguns itens só se aplicam em certos casos/, /não diz se há protocolo online nem taxa de análise/,
+      /só a doação da área da rua/, /sem essa ressalva/, /consultar a SMOP por escrito/, /não diz se há protocolo online nem taxa de análise/,
     ]) expect(t, String(re)).toMatch(re);
     expect(t.match(PHONE)).toEqual(["(41) 3350-9666", "(41) 3350-9667"]);
     expect(t).not.toContain("3350-9704");

@@ -349,6 +349,7 @@ const IMOVEL_6_TITLES = [
   "Pranchas sintéticas de Projeto Aprovado - Retificação", "Cancelamento sintético de alvará de obra ou demolição",
   "Pavimentação sintética - Projetos e Vistorias", "Pavimentação sintética - Buraco na rua",
   "Vistoria sintética de pavimentação", "Alvará sintético de Projeto Aprovado por Certidão",
+  "Cancelamento sintético de Projeto Aprovado de Demolição", "Cancelamento sintético de Pranchas de Projeto Aprovado",
 ];
 const withImovel6FileGuideServices = (copy: { count: number; items: Record<string, unknown>[] }) => {
   const what = "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.";

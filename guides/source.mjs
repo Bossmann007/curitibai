@@ -3284,7 +3284,7 @@ export default {
           "Preencher o pedido no PROCEC. O único documento que a página cita é a autorização: havendo mais de um proprietário " +
           "registrado, todos precisam anuir com autorização assinada, anexada ao processo (a página linka um modelo de termo de " +
           "anuência, em outro endereço da Prefeitura que não foi aberto aqui). Ela não lista outros documentos, e o que o PROCEC " +
-          "pede depois do login não foi visto aqui: o restante varia conforme o caso e se vê na tela do pedido.",
+          "pede depois do login não foi visto aqui.",
         consent: "O cidadão preenche o pedido e anexa a autorização no site oficial. Nada é enviado nesta etapa.",
         types: ["dados do pedido que o PROCEC pedir", "autorização assinada dos proprietários, só no PROCEC"],
       },
@@ -3313,8 +3313,8 @@ export default {
     what:
       "Os projetos de obras de pavimentação de ruas do Município (loteamentos, vias locais, abertura de ruas como " +
       "condicionante de alvará de construção e outras) passam por análise e aprovação da SMOP, que também vistoria os " +
-      "serviços. Segundo a página da SMOP e o procedimento de junho de 2019 que ela linka, o responsável técnico protocola o " +
-      "projeto e a obra só pode começar depois da aprovação. O CuritibAI não protocola nem analisa nada.",
+      "serviços. Segundo a página da SMOP e o procedimento de junho de 2019 que ela linka, o projeto é protocolado para " +
+      "análise e a obra só pode começar depois da aprovação. O CuritibAI não protocola nem analisa nada.",
     carta: [["pavimentacao", "projetos", "vistorias"]],
     fromDocument: {
       checkedAt: IMOVEL_6_AT,
@@ -3329,8 +3329,8 @@ export default {
       "paragraph are the Carta title and excerpt. The PDF is the June 2019 revision and predates the Decreto 255/2026 the page " +
       "now cites, so deadlines and lists in it may have changed; the guide gives the page's phones and hours, not the PDF's. " +
       "Annexes I and II of the PDF (technical criteria, meio-fio drawing) are not described. The Decreto (legisladocexterno) " +
-      "was not opened. No fee: the R$ figures are the page's cost per km to measure the guarantee. Follow what the SMOP page " +
-      "and its protocol say. ",
+      "was not opened. No fee amount: the R$ figures are the page's cost per km to measure the guarantee under the parcelamento decree, and the page " +
+      "does not say to whom they apply. Follow what the SMOP page and its protocol say. ",
     steps: [
       FIRST_STEP,
       CARTA_PAGE,
@@ -3338,26 +3338,29 @@ export default {
         'Abrir a página "Pavimentação - Projetos e Vistoria" da SMOP. Ela diz que o projeto de pavimentação de rua precisa ser ' +
           "analisado e aprovado pela SMOP, que também vistoria os serviços; que a execução é de responsabilidade do proprietário " +
           "e do responsável técnico (engenheiro ou arquiteto); e que obra feita sem autorização da Prefeitura sujeita a autuação e " +
-          "multas (Lei 11.095/2004). Pelo Decreto 255/2026, a garantia se mede pelo custo do km: R$ 8,5 milhões por km em rua de " +
-          "tráfego leve e R$ 14,5 milhões por km em rua de tráfego médio a pesado (não é taxa).",
+          "multas (Lei 11.095/2004). Ela também diz que, em atendimento ao Decreto 255/2026 (procedimentos do parcelamento do solo " +
+          "de glebas ou lotes), a garantia deve ser medida pelo custo do km: R$ 8,5 milhões por km em rua de tráfego leve e R$ 14,5 " +
+          "milhões por km em rua de tráfego médio a pesado. A página não diz a quem nem em que casos isso se aplica.",
         SMOP_PAVIMENTACAO,
       ),
       {
         action:
           "Dizer onde protocolar, segundo a página: sede da SMOP, Rua Emílio de Menezes, 450, São Francisco; telefones (41) " +
           "3350-9666 e (41) 3350-9667; segunda a sexta, das 9h às 12h e das 14h às 17h. A página não diz se há protocolo online " +
-          "nem taxa de análise. Quem trata do projeto é o responsável técnico: não peça dados pessoais nesta conversa.",
+          "nem taxa de análise. A página se dirige ao responsável técnico, que encontra ali os documentos exigidos; o PDF chama " +
+          "quem protocola de requerente, empreendedor ou interessado. Não peça dados pessoais nesta conversa.",
       },
       openFixed(
         "Abrir o procedimento de aprovação (PDF, revisão de junho de 2019) que a página linka. Item 1, o que se protocola, com " +
           "índice da folha de cada documento: cópia do alvará de construção ou do parecer da SMU ou do IPPUC com as medidas " +
           "mitigadoras; documento do imóvel com a doação da área da rua, quando for o caso; projeto geométrico e de paisagismo ou " +
           "calçamento, aprovados no IPPUC; projeto de galerias de águas pluviais, aprovado na SMOP; sinalização horizontal e vertical " +
-          "(e semafórica, se exigida), aprovada na SETRAN; iluminação pública, aprovada na COPEL, com consulta prévia por " +
-          "escrito à SMOP; projeto de contenção ou declaração de que não precisa; terraplenagem; e o projeto de pavimentação, " +
-          "com estudo de tráfego, estudos geotécnicos e ensaios. A ART vem com o comprovante de quitação. Alguns itens só se " +
-          "aplicam em certos casos (doação de área, sinalização semafórica, iluminação, contenção); os elementos mínimos do " +
-          "projeto de pavimentação e dois anexos técnicos estão no PDF.",
+          "(e semafórica, se exigida), aprovada na SETRAN; projeto de iluminação pública, aprovado na COPEL (antes, " +
+          "consultar a SMOP por escrito sobre a necessidade desse projeto e anexar o parecer dela ao processo); projeto de " +
+          "contenção ou declaração de que não precisa; terraplenagem; e o projeto de pavimentação, com estudo de tráfego, " +
+          "estudos geotécnicos e ensaios. A ART vem com o comprovante de quitação. Pelo PDF, só a doação da área da rua " +
+          "(\"quando for o caso\") e a sinalização semafórica (\"se exigido\") são condicionais; os demais itens constam da " +
+          "lista sem essa ressalva. Os elementos mínimos do projeto de pavimentação e dois anexos técnicos estão no PDF.",
         `${MID}2019/00274129.pdf`,
       ),
       {

@@ -3515,6 +3515,10 @@ scoreboard's terms (760 is 2, 391 is 3); the batch is two guides because no othe
   read, `GET /Home/Index/<code>`, `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>` and `POST /Home/InformacaoAssunto` with
   `idAssuntoTema=<id>` (X-Requested-With header, the cookie of `GET /Home/Index`), all 200: 6993 (written), and 6913, 7104, 6736,
   6735, 7435, 7437, 7042, 7577, 6638, 7041, 7202 (read, not used: none is tied to a generated Carta title).
+- Pages read (all 200): `urbanismo`: `/`, `/conteudo/cadastro-tecnico/3032`, `/Conteudo/parcelamento-do-solo/352`, `/conteudo/uso-do-solo/3034`,
+  `/conteudo/controle-de-edificacoes/3031`, `/conteudo/fiscalizacao/3035`, `/Conteudo/projeto-simplificado/354`,
+  `/conteudo/potencial-construtivo-legislacao-especifica/610`; `obras`: `/` and `/conteudo/pavimentacao-projetos-e-vistoria/196`;
+  `mid`: `/2019/00274129.pdf`. No link in them to `www.curitiba.pr.gov.br`, `legisladocexterno` or a `www5` page was fetched.
 - `cancelamento_parcelamento_solo` (Carta 760 "Cancelamento de Projeto Aprovado"): PROCEC subject 6993 "Cancelamento projeto
   parcelamento do solo" (Urbanismo, tema Cadastro Técnico), found in that catalogue. The Carta link is the PROCEC protocol list with
   no code; identity rests on item 10 of the subject, which points to the Carta page of this service (760), and on the Carta excerpt,
@@ -3527,16 +3531,23 @@ scoreboard's terms (760 is 2, 391 is 3); the batch is two guides because no othe
 - `pavimentacao_projetos_vistorias` (Carta 391 "Pavimentação - Projetos e Vistorias", no Carta link): the SMOP page
   `obras.curitiba.pr.gov.br/conteudo/pavimentacao-projetos-e-vistoria/196` (200; its title and first paragraph are the Carta title and
   excerpt) and the PDF it links, `mid.curitiba.pr.gov.br/2019/00274129.pdf` (200, "Revisão junho/2019", text extracted, annex II is
-  a drawing). From the page: the SMOP analyses and approves and does the vistorias, the cost per km for the guarantee under
-  Decreto 255/2026 (R$ 8,5 and R$ 14,5 million per km), the protocol address, the two phones and the hours, the fines for work without
-  authorization. From the PDF: the item 1 document list, the 30-day analysis rule, the Termo de Responsabilidade, SEPLAD
+  a drawing). From the page: the SMOP analyses and approves and does the vistorias, the cost per km for the guarantee that the page
+  attaches to Decreto 255/2026, the decree of the parcelamento do solo (R$ 8,5 and R$ 14,5 million per km; the page does not say to
+  whom it applies, so the guide says that), the protocol address, the two phones and the hours, the fines for work without
+  authorization. The page speaks to the responsável técnico; the PDF calls who files requerente, empreendedor or interessado, and
+  the guide says both. In the PDF only the doação da área da rua ("quando for o caso") and the sinalização semafórica ("se exigido")
+  are conditional; the iluminação item asks for a written consult to the SMOP and its parecer attached. From the PDF: the item 1 document list, the 30-day analysis rule, the Termo de Responsabilidade, SEPLAD
   registration, 15 days' notice of start, the Termo de Recebimento (provisório, definitivo after 90 days). The PDF predates the Decreto
   and gives another phone (3350-9704); the guide says so and gives the page's. Annexes and the PDF's minimum project elements are
   not described, only named. The Decreto itself is on `legisladocexterno` and was not opened.
 - Skip entries added (`no_primary_source`): 176, 178, 700 and 819 (their only Carta link is `servicodigital`, `Disallow: /`, read
-  today; the SMU manuals and pages read in the [third](#imovel-guides-third-batch) to [fifth](#imovel-guides-fifth-batch) batches
-  give one generic licensing flow and no rule per service; for 819 the UCE page read today names potencial construtivo only as a
-  competence), and 1925 and 2314 (sections with no link and no text).
+  today). Leads followed today from the saved Controle de Edificações page: "Projeto Simplificado"
+  (`urbanismo.curitiba.pr.gov.br/Conteudo/projeto-simplificado/354`, 200: the Decreto 799/2020 model of drawing, and it sends the
+  request for an alvará or certidão de aprovação to the service portal, with no steps) and `potencial-construtivo-legislacao-especifica/610`
+  (200: a list of laws and decrees, no steps; the laws live on `legisladocexterno`, not opened); "Consulta Individual Alvará/CVCO"
+  (`consultardadosalvaraconstrucao`) and "Relatório Mensal" (`www5`) are look-up tools on other hosts, not the services, and their
+  robots.txt were not read, so nothing there was used. The manuals of the [third](#imovel-guides-third-batch) to
+  [fifth](#imovel-guides-fifth-batch) batches give one generic licensing flow. 1925 and 2314 are sections with no link and no text.
 - Left generated, with the reason. Read here and not usable: 195 and 749 (no Carta link; the urbanismo pages read today, Cadastro
   Técnico, Parcelamento do Solo, Uso do Solo, Controle de Edificações and Fiscalização, have no text for them; PROCEC 6913 "Instituição
   de condomínio" is an IPTU subject, not tied to 195, so it was not used), 919 (link on `www`, 403; PROCEC 7042 is two sentences and
