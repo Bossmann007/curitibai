@@ -88,27 +88,36 @@ numbers per category. Exit code: 0 when the report is printed (an open gate is n
 read (a `--carta` file that does not exist included; only the `CURITIBAI_DATA_DIR` copy may be absent) or the table
 has a status the script does not know.
 
-## The citizen eval
+## The citizen contract evaluation
 
-"Useful to the citizen" is measured by a bank of realistic questions (`test/eval/citizen-questions.json`, since
-v0.36.0): about 100 questions in Brazilian Portuguese, invented, with no personal data and places named only by public
-landmarks. Each names the tool that should answer it, the arguments, and the shape of the answer expected:
+A bank of realistic questions (`test/eval/citizen-questions.json`, since v0.36.0) checks that the tools a Curitiba
+citizen needs exist, take the arguments a question implies and answer in the shape expected. It is a contract
+evaluation: it checks the tool contract and the routing, not that an answer is correct, and its counts are not an
+accuracy or quality score. About 220 questions in Brazilian Portuguese, invented, with no personal data and places
+named only by public landmarks. Each names the tool that should answer it, the arguments, and the answer expected:
 
 - `status`: `ok` (the tool's answer list is non-empty), `not_found` (it is empty), `outside_curitiba` (the place is
   not in Curitiba), `guide` (a `city_service_guide` answer) or `error` with its code;
 - `fields`: paths that must be present and non-empty; `link`: the path of the source or official link (`source_url`
   unless given; `null` for `local_csv_summary`, which reads a local file and has none);
+- `values`: for 21 questions over 19 tools, a path and the exact value the synthetic fixture holds there (a stop name,
+  a time, an address, a phone number), so a tool that returns another value fails the question;
 - for a guide, at least one step that needs consent, each such step with its consent text, and an official link.
 
-Shape only, never exact text. `test/eval/citizenEval.test.ts` runs every question offline in `scripts/verify`
-(synthetic fixtures, one fixed clock, every request stubbed): the tool exists, the arguments pass its input schema
-with no unknown key, and the answer has the shape. A question no tool answers yet has `tool: null` and a `gap` label
+Free text is never compared, and a value is pinned only for a fixture of this repository: bundled data (the Detran
+calendar, the SUS list, the guides) can change on a refresh. `test/eval/citizenEval.test.ts` runs every question
+offline in `scripts/verify` (synthetic fixtures, one fixed clock, every request stubbed): the tool exists, the
+arguments pass its input schema with no unknown key, and the answer has the shape and the values. A question no tool
+answers yet has `tool: null` and a `gap` label
 (`other_city` today; a Curitiba App row not covered gets its own label, such as
 `realtime_bus` until v0.120.0, `le_digital` and `estar` until v0.38.0, `defesa_civil` until v0.39.0, `cultural_spaces` until v0.40.0, `route_planning` until v0.41.0, `vale_creche` until v0.42.0, `useful_phones` until v0.43.0); gaps are counted, not failed. A question tagged
 `outside_curitiba` to a tool with no city check of its own (a bus stop or a feira near a point in São Paulo) expects
 `not_found`; `place_at_point` refuses such a point and expects `outside_curitiba`. `node scripts/eval-summary.mjs` prints the one-line count
-that `scripts/verify` shows. Closing a gap means a tool, its fixture and the question moved from `tool: null` to that
-tool in the same pull request.
+that `scripts/verify` shows: questions mapped to a tool, not questions answered correctly. Closing a gap means a tool,
+its fixture and the question moved from `tool: null` to that tool in the same pull request.
+
+The entries of "Where it stands" below, written before this name, say "the citizen eval answers N of M questions": read
+that as "N of M questions are mapped to a tool whose contract holds".
 
 ## Where it stands
 

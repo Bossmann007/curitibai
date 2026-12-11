@@ -1,5 +1,7 @@
-// Shape checks of the citizen eval: what a question expects (status, fields, link) against what a tool returned.
-// Shape, never exact text: the fixtures are synthetic and the wording of notes may change.
+// Checks of the contract evaluation: what a question expects (status, fields, link, a few fixture values) against what
+// a tool returned. It checks the tool contract and its routing, not that an answer is correct. Shape first; `values`
+// pins a small value the fixture holds, so a tool that returns another one fails; free text is never compared.
+import { isDeepStrictEqual } from "node:util";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
 export type Status = "ok" | "not_found" | "outside_curitiba" | "guide" | "error";
@@ -10,6 +12,8 @@ export interface Expect {
   error?: string;
   /** Dotted paths in the structured result that must be present and non-empty. */
   fields?: string[];
+  /** Dotted path → the exact value the synthetic fixture holds there (a name, a time, an address). Compared whole. */
+  values?: Record<string, unknown>;
   /** Dotted path of the source or official link (an https URL). Default "source_url"; null: the tool has none. */
   link?: string | null;
 }
@@ -107,7 +111,7 @@ export function observe(tool: string, res: CallToolResult): Observed {
   return { status: found.every((v) => isEmpty(v) || v === 0) ? "not_found" : "ok", structured };
 }
 
-/** Every mismatch between what a question expects and what its tool returned; empty when the shape holds. */
+/** Every mismatch between what a question expects and what its tool returned; empty when the contract holds. */
 export function mismatches(q: Question, obs: Observed): string[] {
   const exp = q.expect!;
   const out: string[] = [];
@@ -115,6 +119,10 @@ export function mismatches(q: Question, obs: Observed): string[] {
   if (exp.error !== undefined && obs.error !== exp.error) out.push(`error ${obs.error ?? "none"}, expected ${exp.error}`);
   if (obs.structured === undefined) return out;
   for (const path of exp.fields ?? []) if (isEmpty(at(obs.structured, path))) out.push(`field ${path} missing or empty`);
+  for (const [path, want] of Object.entries(exp.values ?? {})) {
+    const got = at(obs.structured, path);
+    if (!isDeepStrictEqual(got, want)) out.push(`value ${path} is ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+  }
   const linkPath = exp.link === undefined ? "source_url" : exp.link;
   if (linkPath !== null) {
     const link = at(obs.structured, linkPath);

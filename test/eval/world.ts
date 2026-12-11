@@ -1,4 +1,4 @@
-// The offline "world" of the citizen eval (test/eval/citizen-questions.json): one fixed clock, one temporary data
+// The offline "world" of the contract evaluation (test/eval/citizen-questions.json): one fixed clock, one temporary data
 // folder and, per tool, the stubbed routes its arguments reach. Synthetic fixtures only; nothing here reaches the
 // network (test/setup.ts fails any request a route does not cover).
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";

@@ -1,5 +1,6 @@
-// Citizen eval (docs/roadmap-1.0.md, phase A): realistic questions of a Curitiba citizen, each mapped to the tool,
-// arguments and answer shape expected. Offline: synthetic fixtures, one fixed clock, fetch stubbed per tool.
+// Contract evaluation (docs/roadmap-1.0.md, phase A): realistic questions of a Curitiba citizen, each mapped to the
+// tool, arguments and answer shape expected, plus a few values the fixtures hold. It checks that the tool contract and
+// the routing hold, not that an answer is correct. Offline: synthetic fixtures, one fixed clock, fetch stubbed per tool.
 // Questions no tool answers yet have tool null and a gap label: counted, not failed.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -55,7 +56,7 @@ async function run(tool: (typeof tools)[number], args: Record<string, unknown>):
   return call;
 }
 
-describe("citizen question bank", () => {
+describe("contract evaluation: question bank", () => {
   it("has unique ids, a question each, and a tool or a gap label", () => {
     const ids = BANK.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -80,6 +81,13 @@ describe("citizen question bank", () => {
     expect(BANK.some((q) => q.tags?.includes("ambiguous"))).toBe(true);
   });
 
+  it("pins fixture values on at least 20 questions, spread over at least 15 tools", () => {
+    const pinned = BANK.filter((q) => Object.keys(q.expect?.values ?? {}).length > 0);
+    expect(pinned.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(pinned.map((q) => q.tool)).size).toBeGreaterThanOrEqual(15);
+    for (const q of pinned) expect(q.expect!.status, `${q.id}: values need an answer`).toBe("ok");
+  });
+
   it("every args object passes its tool's input schema, with no unknown key", () => {
     for (const q of BANK.filter((x) => x.tool !== null)) {
       const res = z.object(TOOLS.get(q.tool!)!.inputSchema).strict().safeParse(q.args ?? {});
@@ -88,7 +96,7 @@ describe("citizen question bank", () => {
   });
 });
 
-describe("citizen questions answered offline", () => {
+describe("contract evaluation: questions run offline", () => {
   it.each(BANK.filter((q) => q.tool !== null).map((q) => [q.id, q] as const))("%s", async (_id, q) => {
     const tool = TOOLS.get(q.tool!)!;
     vi.stubEnv(DATA_DIR_ENV, dataDir);
