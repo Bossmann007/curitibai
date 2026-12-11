@@ -2,7 +2,7 @@ import { z } from "zod";
 import { FileTooLargeError, LocalFileError } from "../localfs.js";
 import { cleanField, OBJECT_MAX_CHARS } from "../mask.js";
 import { decodeEntities } from "../text.js";
-import { fail, ok, type ToolContext, type ToolDef } from "./common.js";
+import { fail, Int, IsoDate, ok, type ToolContext, type ToolDef } from "./common.js";
 import {
   CARTA_DETAIL_FIELDS,
   CATALOG_FILE,
@@ -14,13 +14,12 @@ import {
   queryWords,
   type Catalog,
 } from "./cityServicesSearch.js";
-import { GUIDES_0_92_CHECKED_AT, TOPICS_156, type Topic156Id } from "./guide156Topics.js";
+import { GUIDES_0_92_CHECKED_AT, TOPIC_156_IDS, TOPICS_156, type Topic156Id } from "./guide156Topics.js";
 import {
-  allowedUrl, buildSteps, CARTA_HOW_TO, CARTA_PAGE, CartaText, cityServiceGuideInput, cityServiceGuideOutput, CONSENT_RULE, FIRST_STEP,
-  GUIDE_IDS, GUIDES, GUIDES_CHECKED_AT, LOGIN_ECIDADAO, LOGIN_IF_ASKED, OPEN_ONLINE, PAY, SEND_156_REQUEST, typeLine, WRITE_156_REQUEST,
-  type CartaInfo, type CartaLinks, type GuideDef, type GuideId, type StepDef, type StepOut,
+  allowedUrl, CARTA_PAGE, FIRST_STEP, GUIDES, GUIDES_CHECKED_AT, LOGIN_ECIDADAO, LOGIN_IF_ASKED, OPEN_ONLINE, PAY, SEND_156_REQUEST,
+  typeLine, WRITE_156_REQUEST, type GuideDef, type StepDef,
 } from "./guideData.js";
-import { loadRemoteGuides } from "./remoteGuides.js";
+import { GUIDE_ID, loadRemoteGuides } from "./remoteGuides.js";
 
 export * from "./guideData.js";
 
@@ -31,6 +30,107 @@ const DELEGATION =
   "Autorização Digital: segundo a Prefeitura (notícia de 2025-10-26), o cidadão pode autorizar, no e-Cidadão, outra " +
   "pessoa ou empresa a usar serviços em seu nome. Quem faz isso é o cidadão, no e-Cidadão; o CuritibAI não faz nem " +
   "verifica essa autorização.";
+
+export type GuideId = keyof typeof GUIDES;
+export const GUIDE_IDS = Object.keys(GUIDES) as [GuideId, ...GuideId[]];
+
+const CONSENT_RULE =
+  "Consent rule: one step at a time. Before each step with needs_consent true, show its consent text to the user " +
+  "and wait for an explicit yes; if the user does not confirm, stop. Never type passwords, CPF or payment data for " +
+  "the user, and never ask for them in the conversation: the user types them only on the official site. This server " +
+  "never logs in, submits or opens anything; open_step asks the user's client to show the link for approval.";
+
+export const cityServiceGuideInput = {
+  service: z.enum(GUIDE_IDS).optional().describe("Which hand-written service guide. Give this or carta_id, not both."),
+  topic: z
+    .enum(TOPIC_156_IDS)
+    .optional()
+    .describe("Only with service 156: a category of the Central 156 service list (10 are its \"Principais Serviços\", 4 more are in its full list), with its request types, what to inform and limits."),
+  carta_id: z
+    .number()
+    .int()
+    .min(1)
+    .max(99_999_999)
+    .optional()
+    .describe(
+      "Numeric id of a Carta de Serviços service (the `id` from city_services_search), for a service with no " +
+        "hand-written guide: the guide is generated from the user's local Carta copy. A hand-written guide whose " +
+        "words match the service title is returned instead.",
+    ),
+  open_step: z.number().int()
+    .min(1)
+    .max(10)
+    .optional()
+    .describe("Ask the user's client to confirm opening this step's link (URL-mode elicitation); else returns the link."),
+};
+
+const Step = z.object({
+  step: Int,
+  action: z.string(),
+  needs_consent: z.boolean(),
+  consent: z.string().nullable(),
+  citizen_types_on_site: z.array(z.string()),
+  url: z.string().url().nullable(),
+  url_host: z.string().nullable(),
+  link_source: z.enum(["official_allowlist", "carta_copy"]).nullable(),
+});
+
+const CartaMatch = z.object({ title: z.string(), official_url: z.string().url() });
+
+const CartaText = z.object({
+  category: z.string(),
+  what: z.string().nullable(),
+  who: z.string().nullable(),
+  how: z.string().nullable(),
+  documents: z.string().nullable(),
+  channels: z.string().nullable(),
+  cost: z.string().nullable(),
+});
+
+export const cityServiceGuideOutput = z.object({
+  data: z.object({
+    // A file-only guide (docs/adr/0019) has an id of guides/guides.json, not of this enum.
+    service: z.union([z.enum(GUIDE_IDS), z.literal("carta"), z.string().regex(GUIDE_ID)]),
+    title: z.string(),
+    what: z.string(),
+    steps: z.array(Step).optional(),
+    generated: z
+      .object({ from: z.literal("carta_copy"), carta_id: Int, captured: z.string(), reviewed_by_hand: z.literal(false) })
+      .optional(),
+    carta_text: CartaText.optional(),
+    available_guides: z.array(z.object({ service: z.enum(GUIDE_IDS), title: z.string() })).optional(),
+    carta: z.object({
+      status: z.enum(["matched", "ambiguous", "no_match", "not_available", "invalid"]),
+      matches: z.array(CartaMatch),
+      message: z.string().nullable(),
+    }),
+    delegation: z.object({ text: z.string(), source_url: z.string().url() }),
+    open_step: z
+      .object({
+        step: Int,
+        result: z.enum(["accepted", "declined", "cancelled", "no_answer", "not_supported"]),
+        url: z.string().url().nullable(),
+        url_host: z.string().nullable(),
+      })
+      .optional(),
+  }),
+  source_url: z.string().url(),
+  checked_at: IsoDate,
+  license_note: z.string(),
+  note: z.string(),
+});
+
+type CartaInfo = z.infer<typeof cityServiceGuideOutput>["data"]["carta"];
+type StepOut = z.infer<typeof Step>;
+interface CartaLinks {
+  page: string | null;
+  online: string | null;
+}
+
+const CARTA_HOW_TO =
+  `Without the local catalog copy the Carta links are left out. To add them, open ${CITY_SERVICES_SOURCE_URL} in a ` +
+  `browser and save the listing yourself as ${CATALOG_FILE} in the folder set by CURITIBAI_DATA_DIR (shape and steps: ` +
+  "docs/local-data.md, \"Finding a city service\"). The server never downloads it.";
 
 export type GuideRule = Pick<GuideDef, "carta" | "notFor" | "needs">;
 
@@ -114,6 +214,37 @@ export function cartaFor(catalog: Catalog | Error | null, guide: GuideDef): { in
       online: s.online_url === null ? null : allowedUrl(s.online_url),
     },
   };
+}
+
+/** The guide's steps with links resolved; any link that fails the allowlist becomes null. */
+export function buildSteps(guide: GuideDef, links: CartaLinks): StepOut[] {
+  return guide.steps.map((s, i) => {
+    let url: string | null = null;
+    let source: StepOut["link_source"] = null;
+    if (s.link === "carta_page") {
+      // Without a Carta match, the catalog listing itself (the user searches the service there).
+      url = links.page ?? CITY_SERVICES_SOURCE_URL;
+      source = links.page !== null ? "carta_copy" : "official_allowlist";
+    } else if (s.link === "carta_online") {
+      url = links.online;
+      source = url !== null ? "carta_copy" : null;
+    } else if (s.link) {
+      url = s.link.fixed;
+      source = "official_allowlist";
+    }
+    if (url !== null) url = allowedUrl(url);
+    if (url === null) source = null;
+    return {
+      step: i + 1,
+      action: s.action,
+      needs_consent: s.consent !== undefined,
+      consent: s.consent ?? null,
+      citizen_types_on_site: [...(s.types ?? [])],
+      url,
+      url_host: url === null ? null : new URL(url).hostname,
+      link_source: source,
+    };
+  });
 }
 
 const NOT_AFFILIATED =
