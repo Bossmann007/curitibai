@@ -2,6 +2,53 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.135.0 - 2026-12-11
+
+Release of 3 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### Three more Imóvel e Construção guides, file-only: lote cadastramento e regularização, planta aprovada do lote, Consulta Informativa de Lote
+
+`city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for four Carta services of Imóvel e Construção (checked against a local Carta copy of 2026-12-09):
+they replace the generated guide there while the pinned file is readable. Written from pages and two manuals of the
+Departamento de Cadastro Técnico of the Secretaria Municipal do Urbanismo, read on 2026-12-11, in this project's own words.
+Publishes nothing.
+
+- `lote_cadastramento_regularizacao` ("Lote - Cadastramento", "Lote - Regularização"): cadastramento, regularização and retificação
+  told apart, the prova de domínio cases, the form of the 2025 manual and what follows. The requester is the responsável técnico and
+  the documents of each case vary.
+- `prancha_autenticada_lote` ("Prancha Autenticada - Loteamento/projeto/croqui"): the Mapa Cadastral search and where plantas and
+  projetos are; the manual does not confirm the download is the authenticated copy, and the guide says so.
+- `consulta_informativa_lote` ("Consulta Informativa de Lote - CIL"): what to compare the CIL with and its alvará situations; the Carta
+  link (`guiaamarela`, robots 403) was not read and the guide says so.
+- Skip entries: 285, 689, 918 (`source_conflict`: the PROCEC subject the link opens is not what the Carta text describes) and 2350
+  (`no_primary_source`: PROCEC subject 7478 answers with an empty body).
+
+### Two more Meio Ambiente guides, file-only: public works licensing and native forest suppression
+
+`city_service_guide` gets two hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for two Carta services of Meio Ambiente (checked against a local Carta copy of 2026-12-09): each
+replaces the generated guide there while the pinned file is readable. Written from the Secretaria Municipal do Meio Ambiente
+page "Protocolo de Licenciamento Ambiental" and three documents it lists, read on 2026-12-11. Publishes nothing.
+
+- `lic_obras_servicos_publicos` ("Licenciamento Ambiental de Obras ou Serviços Públicos (LP,LI,LO,RLO)/Portal SIMA Online"): what
+  the Secretaria's complementary document asks to attach to the Licença Prévia, de Instalação, de Operação and its renewal, and its
+  criteria for plants, projects and surveys.
+- `lic_empreendimento_bosque` ("Licenciamento Ambiental de Empreendimentos Imobiliários com previsão de supressão de vegetação nativa
+  ... Bosque Nativo Relevante"): the Secretaria's additional documents for projects that cut native forest, the same plant criteria
+  and the page's model declaration of no wetland.
+
+### One more Meio Ambiente guide, file-only: appeals of the Fiscalização Ambiental
+
+`city_service_guide` gets one hand-written guide in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for one Carta service of Meio Ambiente (checked against a local Carta copy of 2026-12-09): it replaces the
+generated guide there while the pinned file is readable. Written from the Secretaria Municipal do Meio Ambiente page "Protocolo de
+Fiscalização Ambiental" and the public detail of PROCEC subjects 7086 and 7087, read on 2026-12-11. Publishes nothing.
+
+- `recurso_fiscalizacao_ambiental` ("Fiscalização Ambiental - Recursos Administrativos"): the defesa prévia (recurso em 1ª instância)
+  and the recurso em 2ª instância of an Auto de Infração Ambiental of the Fiscalização, as the two PROCEC subjects describe them:
+  the deadline is the one in the auto and in Lei Municipal 15.852/2021, and the document items are listed in full.
+
 ## 0.134.0 - 2026-12-11
 
 Release of 4 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
