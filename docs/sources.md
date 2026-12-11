@@ -2943,8 +2943,8 @@ Meio Ambiente guides, fourth batch (`aes_evento_sonoro`, `pgrcc_rgrcc`, `pesquis
 reached through `carta_id`, never a `service` value. Read by hand with curl between 00:32 and 00:41 (-03), about one
 request a second; the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`,
 `www.curitiba.pr.gov.br` or `sima.curitiba.pr.gov.br` (beyond its `robots.txt`) was fetched; no login, form, protocol or
-personal data. The first requests, up to 00:40:10, sent a User-Agent (set with curl `-A`) that named this project and its repository; a
-mistake, since the user agent should not carry the project: from 00:40:22 it was `research-client/1.0`.
+personal data. The requests up to 00:40:10 sent a User-Agent (set with curl `-A`) that named this project and its repository; from
+00:40:22 it was `research-client/1.0`.
 
 - `aes_evento_sonoro` (Carta "Licenciamento Ambiental – Evento com uso de Equipamento Sonoro - AES"): the page
   `meioambiente.curitiba.pr.gov.br/conteudo/protocolo-de-licenciamento-ambiental/2043` lists "AES" with the Carta link of
@@ -2952,10 +2952,10 @@ mistake, since the user agent should not carry the project: from 00:40:22 it was
   (`mid.curitiba.pr.gov.br/2026/00464285.docx`, whose header says "Instruções para requerer a AES"); the guide is written from both. Its
   Carta link is SIMA, not read. The sister title "AAE - Evento SEM uso de equipamento sonoro" shares most words and keeps the generated guide.
 - `pgrcc_rgrcc` (Carta ids 1278, 1279 and 1282): the same page lists them under "Gerenciamento de Resíduos" with these ids;
-  the guide is written from its forms `2026/00463670.docx` (PGRCC) and `00463671.docx` (RGRCC) and the two terms
+  the guide is written from its forms `2026/00463670.docx` (PGRCC, requests "Execução de Obras" and "Execução de Demolição") and `00463671.docx` (RGRCC, requests "Parcial de Obras" and "Final de Obras") and the two terms
   `00463672.docx` and `00463699.docx`. Left generated: the generic "PGRCC - Gerenciamento Resíduos Construção Civil" (857, the
   page does not list it) and the carrier registration (1268, usefulness 1). The page lists the RGRCC tied to the CVCO (1281), which is not in the Carta copy.
-  The manual `2016/00178995.pdf` was requested, the 30-second limit cut it at 8 MiB, and it was not read.
+  The manual `2016/00178995.pdf` was requested; the saved file is 8,388,608 bytes and it was not read.
 - `pesquisa_unidade_conservacao` (Carta id 2148): its Carta link is the requerimento
   `mid.curitiba.pr.gov.br/2023/00376954.docx`, read whole (it says "Última atualização: 26/11/2021" and that the filing
   is in person at the Protocolo Geral); address, hours and the Protocolo phone are from `.../contatos/380`.
@@ -2970,12 +2970,12 @@ mistake, since the user agent should not carry the project: from 00:40:22 it was
   the 2026 election, 1 to 20 April 2026, is closed). Plant identification (471): the page defers the how to the Carta. Health or
   emergency, skipped by rule: 963 (Hospital Veterinário Municipal) and 885 (Resgate Animal, emergencies). Not examined (usefulness 2): the rest.
 - Lookups made, nothing else. Hosts and what they answered: `meioambiente.curitiba.pr.gov.br` (`robots.txt` 200, its error
-  page, no rule) with `/`, three requests to `/conteudo/` by a typing mistake (its 404 page), and the pages `educacao-ambiental-material-grafico/1993`,
+  page, no rule) with `/`, four requests to `/conteudo/` (three by a typing mistake, one to see it; its 404 page), and the pages `educacao-ambiental-material-grafico/1993`,
   `curitiba-verde/756`, `arvores-imunes-ao-corte/730`, `licencimento-e-fiscalizacao-ambiental/2044`, `protocolo/2045`, `consultas/2046`, `protocolo-de-licenciamento-ambiental/2043`,
   `sobre-pesquisa-flora-e-fauna/282`, `locais/1258`, `reserva-particular-rppnm/1259`, `rede-de-protecao-animal/757`, `contatos/380`, `estrutura/237`,
   `museu-botanico-municipal-de-curitiba/283`, `museu-de-historia-natural-do-capao-da-imbuia-bosque-municipal-capao-da-imbuia/281`, `colecoes-botanicas/1254`,
   `hortos-municipais-de-curitiba/1246`, `pracas/1265`, `legislacao-municipal-sobre-meio-ambiente/260`, `fiscalizacao-ambiental/1791`,
-  `protocolo-de-servicos-administrativos/2619` and `aguas-de-curitiba/762`, all 200; `mid.curitiba.pr.gov.br` (`robots.txt` 404): the five forms above and the manual; `sima`:
+  `protocolo-de-servicos-administrativos/2619` and `aguas-de-curitiba/762`, all 200; `mid.curitiba.pr.gov.br` (`robots.txt` 404): the six forms above and the manual; `sima`:
   `robots.txt` only (`Disallow: /`); `protecaoanimal` `robots.txt` (403); `adoteumapraca.curitiba.pr.gov.br` `robots.txt` (no rule on `/`) and its home page;
   PROCEC (`robots.txt` 404 in the earlier batches, not requested again today): `POST /Home/Temas` (`idSecretaria=4`), `POST /Home/Assuntos` for themes 15, 18, 19, 23, 41, 42, 51, 65 and 86, and for 7116 one `GET /Home/Index/7116`,
   one `GET /Home/AssuntoPorCodigo` and one `POST /Home/InformacaoAssunto`. Read and not used: the pages not named in a guide.

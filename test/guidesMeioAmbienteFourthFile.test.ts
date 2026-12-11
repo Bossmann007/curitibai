@@ -73,7 +73,7 @@ describe("Meio Ambiente guides (AES, PGRCC e RGRCC, pesquisa em unidade de conse
 
   it("the guides say what their documents say, and that SIMA and the Carta text were not read", () => {
     for (const re of [/Memorial Descritivo/, /CPV/, /trio elétrico/, /Boca Maldita/, /CAGE/, /45 dias/, /robots\.txt disallows/]) expect(text("aes_evento_sonoro"), String(re)).toMatch(re);
-    for (const re of [/906\/2022/, /280\/2020/, /SINIR/, /01\/01\/2021/, /CVCO|Certificado de Vistoria/, /ART/, /robots\.txt disallows/]) expect(text("pgrcc_rgrcc"), String(re)).toMatch(re);
+    for (const re of [/906\/2022/, /280\/2020/, /SINIR/, /01\/01\/2021/, /CVCO|Certificado de Vistoria/, /ART/, /Execução de Demolição/, /Parcial de Obras/, /Certidão de Demolição/, /robots\.txt disallows/]) expect(text("pgrcc_rgrcc"), String(re)).toMatch(re);
     for (const re of [/26\/11\/2021/, /presencial/, /PDF\/A/, /IBAMA, ICMBio ou CNPq/, /13\.726\/2018/, /3350-8033/]) expect(text("pesquisa_unidade_conservacao"), String(re)).toMatch(re);
   });
 });

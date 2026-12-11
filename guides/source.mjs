@@ -1660,8 +1660,9 @@ export default {
       "Guide note (pgrcc_rgrcc): the Carta links are a Serviços Digitais page (PGRCC with the Alvará de Construção) and SIMA " +
       "(the other two); SIMA's robots.txt disallows automated reads and neither was read, so the filing screens, the fee " +
       "and the deadline are not described. Matched by words of the title (PGRCC with plano, RGRCC with relatório); the " +
-      "generic PGRCC title and the construction waste carrier registration keep the generated guide. The forms may change: " +
-      "follow the page. ",
+      "generic PGRCC title and the construction waste carrier registration keep the generated guide. The RGRCC form lists " +
+      "only \"Parcial de Obras\" and \"Final de Obras\" as requests; the PGRCC responsibility term ties the report to the " +
+      "Certidão de Demolição too, so confirm the case on the Carta page. The forms may change: follow the page. ",
     steps: [
       FIRST_STEP,
       CARTA_PAGE,
@@ -1674,8 +1675,10 @@ export default {
       {
         action:
           "Explicar ao cidadão, pelos formulários: ambos pedem a identificação do solicitante e do empreendimento (indicação " +
-          "fiscal, endereço, título e área da obra), a do responsável técnico, e a quantidade de resíduos, em m³, das classes " +
-          "A, B, C e D. O PGRCC pede ainda o processo construtivo, o responsável técnico pela execução da obra, a anuência " +
+          "fiscal, endereço, título, área e processo construtivo da obra), a do responsável técnico, e a quantidade de " +
+          "resíduos, em m³, das classes A, B, C e D. No campo \"Solicitação desejada\", o PGRCC oferece \"Execução de Obras\" e " +
+          "\"Execução de Demolição\" e o RGRCC, \"Parcial de Obras\" e \"Final de Obras\". O PGRCC pede ainda o responsável " +
+          "técnico pela execução da obra, a anuência " +
           "assinada do proprietário e dos responsáveis técnicos (assinatura reconhecida em cartório ou por certificado " +
           "digital) e o que será reutilizado ou reciclado na própria obra. O RGRCC pede o período da obra, o número do alvará " +
           "de construção da SMU e, se houver, o da licença ambiental, e o número da ART.",
@@ -1788,7 +1791,7 @@ export default {
       {
         action:
           "Preencher o requerimento (solicitante, unidade de conservação, nível do trabalho, instituição de ensino, " +
-          "financiador, título, duração da coleta, material a coletar e ferramentas) e assinar. Não peça para ver nem revisar o texto nesta conversa.",
+          "financiador, título, duração da coleta, material a coletar e ferramentas, e se é pesquisa científica, atividade docente ou as duas) e assinar. Não peça para ver nem revisar o texto nesta conversa.",
         consent: "O cidadão preenche e assina o requerimento por conta própria. O assistente não pede esses dados.",
         types: ["dados do pesquisador e do projeto", "assinatura do requerimento e do termo, só nos documentos oficiais"],
       },

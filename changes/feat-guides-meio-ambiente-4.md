@@ -5,7 +5,7 @@
 `city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
 reached through `carta_id` for five Carta services of Meio Ambiente (checked against a local Carta copy of 2026-12-09):
 they replace the generated guide there while the pinned file is readable. Written from two Secretaria Municipal do Meio
-Ambiente pages and five official forms, read on 2026-12-11. Publishes nothing.
+Ambiente pages and six official forms, read on 2026-12-11. Publishes nothing.
 
 - `aes_evento_sonoro` ("Licenciamento Ambiental – Evento com uso de Equipamento Sonoro - AES"): what the AES instructions
   and memorial descritivo ask of an event with sound equipment.
