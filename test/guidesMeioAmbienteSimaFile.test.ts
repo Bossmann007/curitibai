@@ -20,7 +20,6 @@ const LINKS = {
     `${SMMA}veracidade-de-documentos-emitidos/272`,
   ],
   licenciamento_administrativo: procec(7091, 7090, 7118),
-  recurso_infracao_ambiental: procec(7087),
   mhnci_colecoes: procec(7417, 7415, 7416),
 } as const;
 type Id = keyof typeof LINKS;
@@ -33,7 +32,7 @@ const TITLES: [number, string, string | undefined][] = [
   [9101, "Solicitação sintética de Segunda Via de Parecer Técnico ou de Licença Ambiental", "licenciamento_administrativo"],
   [9102, "Solicitação sintética de Declaração de Nada Consta", "licenciamento_administrativo"],
   [9103, "Solicitação sintética de Ressarcimento de Taxa Ambiental", "licenciamento_administrativo"],
-  [9104, "Solicitação sintética de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental", "recurso_infracao_ambiental"],
+  [9104, "Solicitação sintética de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental", undefined],
   [9105, "Solicitar sintético Consulta ao Material Zoológico - MHNCI", "mhnci_colecoes"],
   [9106, "Solicitar Carta de Aceite sintética para Depósito de Material Biológico - MHNCI", "mhnci_colecoes"],
   [9107, "Solicitar Depósito sintético de Material Científico - MHNCI", "mhnci_colecoes"],
@@ -54,15 +53,15 @@ const text = (id: Id) => [guides()[id]!.what, guides()[id]!.note ?? "", ...steps
 
 afterEach(() => void (loader.load = async () => null));
 
-describe("Meio Ambiente guides (corte de árvores, serviços administrativos, recurso de 2ª instância, MHNCI) that live only in the file (written 2026-12-10)", () => {
+describe("Meio Ambiente guides (corte de árvores, serviços administrativos, MHNCI) that live only in the file (written 2026-12-10)", () => {
   it("the committed file passes the loader checks; the package holds nothing for these guides and routes none of their titles", () => {
     expect(committed()).not.toBeNull();
     for (const id of IDS) expect([Object.keys(guides()).includes(id), GUIDE_IDS.includes(id as never)], id).toEqual([true, false]);
     for (const [, title, guide] of TITLES.filter((t) => !IDS.includes(t[2] as Id))) expect(handWrittenFor(title) !== undefined, title).toBe(guide !== undefined);
-    for (const [, title, guide] of TITLES.filter((t) => IDS.includes(t[2] as Id))) expect(handWrittenFor(title), title).toBeUndefined();
+    for (const [, title] of TITLES.filter((t) => IDS.includes(t[2] as Id))) expect(handWrittenFor(title), title).toBeUndefined();
   });
 
-  it("each Carta title is served by its guide; the 1ª instância, Fiscalização and equipamentos titles keep the generated guide, the embargo title its package guide", async () => {
+  it("each Carta title is served by its guide; the 1ª and 2ª instância, Fiscalização and equipamentos titles keep the generated guide, the embargo title its package guide", async () => {
     loader.load = async () => committed();
     for (const [id, title, guide] of TITLES) {
       const r = await cartaGuideResult(id, undefined, CATALOG, undefined);
@@ -86,11 +85,9 @@ describe("Meio Ambiente guides (corte de árvores, serviços administrativos, re
     for (const re of [/15\.376\/2019/, /ano e mês/, /indeferidos/, /QR Code/, /answered 403/, /robots\.txt disallows/, /não faz a pesquisa/]) expect(t, String(re)).toMatch(re);
   });
 
-  it("the PROCEC guides keep the documents their subjects list; the 2ª instância and MHNCI guides state their conditions", () => {
+  it("the PROCEC guides keep the documents their subjects list; the MHNCI guide states its conditions", () => {
     expect(text("licenciamento_administrativo")).toMatch(/matrícula do imóvel[\s\S]*comprovante do recolhimento correto[\s\S]*a ser ressarcido/);
     expect(text("licenciamento_administrativo")).toMatch(/Matched by name/);
-    expect(text("recurso_infracao_ambiental")).toMatch(/protocolo do recurso em 1ª instância[\s\S]*Auto de Infração Ambiental/);
-    expect(text("recurso_infracao_ambiental")).toMatch(/Lei Municipal\s+15\.852\/2021/);
     expect(text("mhnci_colecoes")).toMatch(/validade de dois anos[\s\S]*presencial|presencial[\s\S]*validade de dois anos/);
     expect(text("mhnci_colecoes")).not.toMatch(/Matched by name/);
   });

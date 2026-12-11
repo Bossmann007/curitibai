@@ -2883,8 +2883,8 @@ The server never contacts PROCEC. Subjects 6998, 7027, 6999 (`bloqueio_hidrossan
 
 <a id="meio-ambiente-guides-third-batch"></a>
 
-Meio Ambiente guides, third batch (`consulta_corte_arvore`, `licenciamento_administrativo`, `recurso_infracao_ambiental`,
-`mhnci_colecoes`; written 2026-12-10). File-only guides in `guides/guides.json`
+Meio Ambiente guides, third batch (`consulta_corte_arvore`, `licenciamento_administrativo`, `mhnci_colecoes`; written
+2026-12-10). File-only guides in `guides/guides.json`
 ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value.
 Read by hand with curl between 23:27 and 23:31 (-03), `GET` and the PROCEC read-only `POST`s of the earlier batches;
 about one request a second; the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br` was
@@ -2904,14 +2904,15 @@ fetched; no login, form, protocol or personal data.
   the Carta text of each ("serviço administrativo prestado pela SMMA") and `.../protocolo-de-servicos-administrativos/2619`,
   which lists the same three services, agree. The 2ª via subject's first document item is garbled, and 7091 and 7090 say
   the identity document is the "autuado's": the guide says only what is unambiguous.
-- `recurso_infracao_ambiental` (Carta "Solicitação de Recurso Administrativo em 2ª Instancia de Auto de Infração
-  Ambiental"): PROCEC subject 7087, by name (generic Carta link). The 1ª instância title is a Serviços Funerários entry
-  whose link carries `65||7559`, not the 7086 of the same theme, so it stays generated.
 - `mhnci_colecoes` (Carta "Solicitar Consulta ao Material Zoológico - MHNCI", "Solicitar Carta de Aceite para Depósito
   de Material Biológico - MHNCI", "Solicitar Depósito de Material Científico - MHNCI"): PROCEC subjects 7417, 7415 and
   7416 (theme "Coleções Científicas"), the codes of the three Carta links (`param=50||<code>`); their Carta text matches
   the subject text.
-- Not given, because no page read states it: a fee or a deadline for any of the four guides (the PROCEC subjects give
+- Left generated: "Solicitação de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental". Its Carta link is the generic PROCEC protocols page, and PROCEC has one 2ª-instância subject per kind of
+  infraction (7087 MALF/CMMA, 7210 MALP, 7471 MAPCF, 7546 hidrossanitário), so the title cannot be matched to one by name
+  (7087 was read, then dropped); `test/guidesMeioAmbienteProcecFile.test.ts` already pins it generated. The 1ª instância title is a Serviços Funerários
+  entry whose link carries `65||7559`, not the 7086 of the same theme: also generated.
+- Not given, because no page read states it: a fee or a deadline for any of the three guides (the PROCEC subjects give
   none; the 2026 fee table of `.../valores-das-taxas-ambientais/269` was read and not used, because it is year-bound),
   e-mail addresses, how to ask for a cut or a pruning, what the SIMA search form shows.
 - Lookups made, nothing else. First five, with a curl User-Agent that named this project: `GET` of
@@ -2928,9 +2929,9 @@ fetched; no login, form, protocol or personal data.
   /Scripts/js/etapas.js`, `POST /Home/Secretarias` (411 without a body, then 200), `POST /Home/Temas` (`idSecretaria=4`),
   `POST /Home/Assuntos` for themes 18, 19, 42 and 50, and for 7091, 7090, 7118, 7116, 7087, 7086, 7417, 7416 and 7415 one
   `GET /Home/AssuntoPorCodigo` and one `POST /Home/InformacaoAssunto`. Read and not used: the pages not named in a guide,
-  and 7116 and 7086.
-- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request). Only the eight titles above change
-  route; the 1ª instância, "Fiscalização Ambiental - Recursos Administrativos" and equipamentos comerciais titles keep the
+  and 7116, 7087 and 7086.
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request). Only the seven titles above change
+  route; the 1ª and 2ª instância, "Fiscalização Ambiental - Recursos Administrativos" and equipamentos comerciais titles keep the
   generated guide, and "Levantamento de Embargo Ambiental" its package guide.
 
 <a id="transito-guides-first-batch"></a>

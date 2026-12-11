@@ -1586,23 +1586,6 @@ export default {
       "solicitação cujo valor se quer de volta, cópia do comprovante do recolhimento correto e cópia do comprovante do " +
       "recolhimento a ser ressarcido.",
   }),
-  recurso_infracao_ambiental: procec({
-    id: "recurso_infracao_ambiental",
-    title: "Auto de infração ambiental: recurso em 2ª instância (PROCEC)",
-    what:
-      "Quem não concorda com o resultado do recurso em 1ª instância e tem dados novos apresenta o recurso em 2ª instância " +
-      "no PROCEC (assunto CMMA da Secretaria do Meio Ambiente). Segundo o assunto, o prazo está na Lei Municipal " +
-      "15.852/2021 e, fora dele, o recurso é intempestivo; outros assuntos protocolados ali podem ser indeferidos. O " +
-      "CuritibAI não diz se o recurso será aceito.",
-    carta: [["recurso", "administrativo", "2ª", "instancia", "auto", "infracao", "ambiental"]],
-    subjects: [[7087, "Recurso 2ª instância - auto de infração ambiental - CMMA", "2º recurso", "byName"]],
-    documents:
-      "o recurso com a justificativa plausível da discordância e o fato novo, se houver, que não foi apresentado na defesa " +
-      "prévia; o número do protocolo do recurso em 1ª instância; cópia digitalizada do Auto de Infração Ambiental; " +
-      "documento de identificação com foto, frente e verso (RG, CPF, RNE, CNH ou Carteira de Trabalho) do autuado " +
-      "(empresa: inscrição CNPJ, contrato social atualizado e documento do representante legal); por terceiros, " +
-      "procuração e documento do procurador.",
-  }),
   mhnci_colecoes: procec({
     id: "mhnci_colecoes",
     title: "Museu de História Natural do Capão da Imbuia: consultar o material zoológico, pedir carta de aceite e depositar material científico (PROCEC)",
