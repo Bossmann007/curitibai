@@ -3,9 +3,9 @@ import {
   allowedUrl,
   cityServiceGuideOutput,
   cityServiceGuideResult,
-  GUIDES,
   topic156Result,
-} from "../src/tools/guideTool.js";
+} from "../src/tools/cityServiceGuide.js";
+import { GUIDES } from "../src/tools/guideData.js";
 import { TOPIC_156_IDS, TOPICS_156, type Topic156Id } from "../src/tools/guide156Topics.js";
 import { connectClient, errorOf } from "./helpers.js";
 

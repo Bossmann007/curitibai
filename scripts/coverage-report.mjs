@@ -137,7 +137,7 @@ export const FILE_ONLY_GUIDES = fileOnlyGuides(
   Object.keys(GUIDE_TERMS),
 );
 
-/** Words a bare title may have around it (BARE_FILLER in src/tools/guideTool.ts; a test keeps them equal). */
+/** Words a bare title may have around it (BARE_FILLER in src/tools/cityServiceGuide.ts; a test keeps them equal). */
 export const BARE_FILLER = ["de", "da", "do", "curitiba", "urbs"];
 const bareKey = (words) => [...new Set(words.filter((w) => !BARE_FILLER.includes(w)))].sort().join(" ");
 

@@ -49,7 +49,7 @@ async function outputs(root, module, dataDir) {
 const [base, baseModule, head, headModule, dataDir] = process.argv.slice(2);
 if (!base || !baseModule || !head || !headModule || !dataDir) {
   console.error("usage: node scripts/guide-parity.mjs <base checkout> <base module> <head checkout> <head module> <data folder>");
-  console.error("  module: the dist path that exports cityServiceGuide, e.g. tools/guideTool.js");
+  console.error("  module: the dist path that exports cityServiceGuide, e.g. tools/cityServiceGuide.js");
   process.exit(2);
 }
 const { out: a, services } = await outputs(resolve(base), baseModule, resolve(dataDir));

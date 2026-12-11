@@ -7,7 +7,7 @@ import { busRouteBetween } from "./busRouteBetween.js";
 import { busStopsNear } from "./busStopsNear.js";
 import { cityFacilitiesSearch } from "./cityFacilitiesSearch.js";
 import { cityPointsSearch } from "./cityPointsSearch.js";
-import { cityServiceGuide } from "./guideTool.js";
+import { cityServiceGuide } from "./cityServiceGuide.js";
 import { cityServicesSearch } from "./cityServicesSearch.js";
 import { cityStatistics } from "./cityStatistics.js";
 import { datasetFiles } from "./datasetFiles.js";

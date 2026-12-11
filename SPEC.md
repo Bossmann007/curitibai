@@ -16,7 +16,7 @@ synthetic Carta titles in `test/eval/world.ts` (9210 to 9216) and docs.
 
 ### Out of scope
 
-`src/tools/guideData.ts`, `src/tools/guideTool.ts`, `scripts/coverage-report.mjs`, the link allowlist, `MAX_PACKED_BYTES`, any network call
+`src/tools/guideData.ts`, `src/tools/cityServiceGuide.ts`, `scripts/coverage-report.mjs`, the link allowlist, `MAX_PACKED_BYTES`, any network call
 by the server, `servicos.curitiba.pr.gov.br`, the Serviço Digital portal, `legisladocexterno`, and the other Imóvel e Construção entries.
 
 ### Check
