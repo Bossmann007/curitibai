@@ -2670,7 +2670,7 @@ export default {
       "(Autorização Provisória), no preposto a prova do parentesco e, para vender alimentos, o certificado vigente do curso " +
       "de Manipulação de Alimentos em nome de quem entra; na transferência, nome, documento com foto e CPF de quem pede, " +
       "telefone, e-mail, endereço, cópia do crachá e da certidão de óbito do titular, a certidão de casamento ou de união " +
-      "estável (se for o cônjuge) e a declaração de desemprego, dependência socioeconômica ou outra; a página manda " +
+      "estável (se for o cônjuge) e a declaração de desemprego, dependência socioeconômica ou outra; a página da transferência manda " +
       "consultar o Instituto Municipal de Turismo (fone 3250-7741) para artesanato e a Secretaria Municipal de Segurança " +
       "Alimentar e Nutricional (fone 3350-3800) para feiras livres, e lembra que é proibida a venda de bebidas alcoólicas " +
       "em área pública; a análise pode pedir documentos complementares.",

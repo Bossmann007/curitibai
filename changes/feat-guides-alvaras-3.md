@@ -3,7 +3,7 @@
 ## Changelog
 
 `city_service_guide` gets five hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
-reached through `carta_id` for 12 Carta services of Alvarás e Licenças (checked against a local Carta copy of 2026-12-09):
+reached through `carta_id` for 12 Carta services of Alvarás e Licenças (checked against a local Carta copy captured 2026-12-09):
 they replace the generated guide there while the pinned file is readable. Written from the public detail of 12 PROCEC
 subjects, read on 2026-12-11. Publishes nothing; no fee amount is given.
 

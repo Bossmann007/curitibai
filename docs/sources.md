@@ -2547,9 +2547,10 @@ Alvarás e Licenças guides, third batch (`certidao_iat`, `ambulante_ponto`, `am
 Source: the public detail of 16 PROCEC subjects, read by hand with curl between 03:26 and 03:34 (-03), about one request
 a second, User-Agent `curitibai-research`: `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>`, then `POST
 /Home/InformacaoAssunto` with the `idAssuntoTema` it returns (no login, no form, no protocol, no personal data), and
-`GET /Home/Index/<code>` for each linked code (all 200). PROCEC `robots.txt` answered 404. The server never contacts
+`GET /Home/Index/<code>` for each linked code and for 7497 (all 200). PROCEC `robots.txt` answered 404. The server never contacts
 PROCEC. Nothing from `servicos.curitiba.pr.gov.br`, `autenticacao-ecidadao`, `servicodigital` or
-`www.curitiba.pr.gov.br` was read (its `robots.txt` and one page answered 403 Access Denied). Each guide says what its
+`www.curitiba.pr.gov.br` was read (its `robots.txt` and one page, asked once each later the same morning, answered 403 Access Denied;
+the `cadastrosincronizado` and `cnd-cidadao` `robots.txt`, asked once each, answered 403). Each guide says what its
 subject says, in this project's own words; no fee amount is given, only the decree each page cites. No page of a
 channel of Saúde is linked.
 
@@ -2577,7 +2578,7 @@ page cites Decreto 2116/2021 for the fee and says an occasional request goes in 
 certificate cites Tabela X of Decreto 1725/2020. `smsan_equipamentos` has `notFor: ["evento", "eventos"]`, so "Eventos e Uso
 do Espaço Público" (2089) keeps the generated guide.
 
-Routing, from the local Carta copy of 2026-12-09 (no request), all 769 titles before (main 80753f2) and after: 12
+Routing, from the local Carta copy captured 2026-12-09 (`captured` in the file; no request), all 769 titles before (main 80753f2) and after: 12
 titles change, all from the generated guide: 960 (`certidao_iat`); 1948, 1950, 1956, 1957 (`ambulante_ponto`); 1951,
 1953, 1955 (`ambulante_pessoas`); 340, 357 (`valet_tapume`); 2059, 2061 (`smsan_equipamentos`).
 
@@ -2589,11 +2590,15 @@ Left generated, with the reason:
   "imóvel privado".
 - 199 (Consulta Prévia de Viabilidade) and 754 (Débitos de Profissionais Autônomos - Consulta): their online hosts
   (`cadastrosincronizado`, `cnd-cidadao`) and `www.curitiba.pr.gov.br` answer 403 to this client, `robots.txt`
-  included; not worked around. A web search showed an official page for the CPV on `www.curitiba.pr.gov.br` only.
-- 382 (food truck): a sanitary service, left to a Saúde batch; 6600 returned no detail. 2202 (Plano Massa): 7565
-  returned no detail.
-- 2055, 1947, 193, 1012, 139, 216, 2167, 2200, 2330, 2544: section or enforcement pages with no online link; not read.
-- 171, 212, 706, 707, 2083: Serviço Digital (`robots.txt` `Disallow: /`), not read. 213, 361, 126 and the Alvará Comercial
+  included; not worked around. One web search listed `mid.curitiba.pr.gov.br` PDFs for the CPV, none read: 199 is the
+  first candidate for the next batch.
+- 382 (food truck): its Carta link carries theme 9 and code 6600; 6600 returned no detail and is not in the theme 9
+  subject list, so there is no source. Whether it belongs to a Saúde batch is for the operator to say. 2202 (Plano
+  Massa): 7565 returned no detail.
+- 2055, 1947, 193, 1012, 139, 216, 2167, 2200, 2330, 2544, 2083: section, enforcement or other pages with no online
+  link; not read.
+- 171, 212, 706, 707: Serviço Digital (`robots.txt` `Disallow: /`, as recorded by earlier batches; not asked today), not
+  read. 213, 361, 126 and the Alvará Comercial
   family (1628, 363, 344, 282, 353, 695, 945): not examined in this batch (400-line limit); the second PROCEC batch
   already noted that 361's link points to 7794 and that 213's detail lists no documents (not read again).
 
