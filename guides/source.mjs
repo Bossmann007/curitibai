@@ -2861,9 +2861,9 @@ export default {
     documents:
       "os requerimentos, os planos de ação e, na renovação, o relatório de atividades seguem os modelos do Portal do CMAS " +
       "(portaldosconselhos.curitiba.pr.gov.br) ou da página do CMAS no site da FAS, com o logo da instituição no cabeçalho. " +
-      "Em \"Outros documentos complementares\" vão, na renovação, o relatório de atividades e, se a entidade for fundação, a " +
-      "cópia da escritura registrada no Cartório de Registro Civil de Pessoa Jurídica (ou o ato normativo de criação) e o " +
-      "comprovante de aprovação dos estatutos e das alterações, se houver, pelo Ministério Público do Estado do Paraná. Os " +
+      "Em \"Outros documentos complementares\": na renovação, anexar o relatório de atividades. Se a entidade for fundação, " +
+      "anexar também a cópia da escritura registrada no Cartório de Registro Civil de Pessoa Jurídica (ou o ato normativo de " +
+      "criação) e o comprovante de aprovação dos estatutos e das alterações, se houver, pelo Ministério Público do Estado do Paraná. Os " +
       "demais itens dependem do caso e estão na Resolução CMAS nº 370/2021 e nos anexos, que a página manda ler.",
     help:
       "a página do PROCEC indica a Secretaria Executiva do CMAS, pelo e-mail cmascuritiba@curitiba.pr.gov.br ou pelos " +
