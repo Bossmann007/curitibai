@@ -2928,8 +2928,8 @@ checked against a local Carta copy (base and head routing: only those eight chan
   no rule for `/saude`): CVV 188, free call from any phone, 24 hours, in `urgencia` and `saude_mental`. `cvv.org.br`
   (read the same day) says the same. Neither page is linked by the guides (the Ministério link step was left out to keep
   4,000 packed bytes spare; `cvv.org.br` is not on the link allowlist).
-- `156.curitiba.pr.gov.br` home (`robots.txt` disallows only `/APP/`): "Estamos on-line 24 horas". `zoonoses` gives only
-  "ligar 156", as its page does, with no 156 web steps.
+- `156.curitiba.pr.gov.br` home (`robots.txt` disallows only `/APP/`): "Estamos on-line 24 horas"; `zoonoses` does not
+  repeat the older "24 horas, todos os dias, inclusive feriados" wording, which this read did not show.
 
 Defesa Civil alerts guide (`defesa_civil`, since 0.39.0, written 2026-11-25). Found by web search, then read once
 each with a web fetch on 2026-11-25 (the server never contacts these hosts):

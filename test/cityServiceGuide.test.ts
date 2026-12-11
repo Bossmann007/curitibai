@@ -1945,7 +1945,7 @@ describe("Saúde risk guides, bundled (written 2026-12-10)", () => {
     expect(await fixedLinks("urgencia")).toEqual(["https://saudeja.curitiba.pr.gov.br/atendimento-urgencia/menu"]);
     expect(await fixedLinks("saude_mental")).toEqual([`${SMS}saude-mental/1953`]);
     expect(await fixedLinks("dentista")).toEqual([`${SMS}saude-bucal/1563`]);
-    expect(await fixedLinks("zoonoses")).toEqual([`${SMS}zoonoses-e-vetores/1603`]);
+    expect(await fixedLinks("zoonoses")).toEqual([`${SMS}zoonoses-e-vetores/1603`, "https://156.curitiba.pr.gov.br/"]);
   });
 
   it("start with the emergency channel in the summary and step 1, CVV 188 where suicide risk can come up, and ask no health data", async () => {
