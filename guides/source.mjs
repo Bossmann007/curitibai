@@ -2230,8 +2230,9 @@ export default {
       "A página \"Protocolo de Licenciamento Ambiental\" da Secretaria Municipal do Meio Ambiente lista esse licenciamento " +
       "(licenças prévia, de instalação e de operação e a renovação da LO, pelo SIMA Online) e oferece o documento \"Documentos " +
       "complementares para licenciamento ambiental de obras/serviços públicos e critérios para apresentação de plantas, projetos e " +
-      "levantamentos\" (6 páginas, sem data de atualização). Ele diz o que anexar a cada licença quando o caso se aplica. É um " +
-      "complemento: a lista-base do pedido está no SIMA Online, que o CuritibAI não leu. O CuritibAI não preenche nem envia nada.",
+      "levantamentos\" (6 páginas, sem data de atualização). Ele diz o que anexar a cada licença quando o caso se aplica. O " +
+      "próprio documento se diz complementar, e a página da Carta e o SIMA Online não foram lidos: o pedido completo não está " +
+      "descrito aqui. O CuritibAI não preenche nem envia nada.",
     carta: [["licenciamento", "obras", "servicos", "publicos"]],
     fromDocument: meioAmbiente(
       "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and the document it lists for public works (mid.curitiba.pr.gov.br, 2026/00463705)",
@@ -2239,8 +2240,8 @@ export default {
     ),
     note:
       "Guide note (lic_obras_servicos_publicos): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
-      "read, so the request screens, the base list of documents, the fee and the deadline are not described. The document is an " +
-      "image-only PDF, read by eye, and says it complements the request; the page lists the title with this Carta id and the " +
+      "read, so the request screens, whatever else the request asks, the fee and the deadline are not described. The document is an " +
+      "image-only PDF, read by eye, whose title calls the documents complementary; the page lists the title with this Carta id and the " +
       "document under the same name. Matched by words of the title (licenciamento, obras, serviços, públicos); the AAE title " +
       "\"Canteiro de obras públicas\" and the AEO titles are not matched. The document may change: follow the page. ",
     steps: [
@@ -2276,9 +2277,10 @@ export default {
       {
         action:
           "Explicar, pelo documento, a Licença de Operação (LO) e a renovação (RLO). LO: termos de recebimento das obras de " +
-          "infraestrutura urbana e da sinalização; em edificações de 600,0 m² ou mais, o protocolo ou parecer de aprovação do " +
+          "infraestrutura urbana e da sinalização; em edificações, se a área construída for de 600,0 m² ou mais, o protocolo ou parecer de aprovação do " +
           "relatório de gerenciamento de resíduos (a LO só sai com o parecer), a carta de anuência ou o certificado de vistoria da " +
-          "SANEPAR e a foto da estação de tratamento de efluentes; relatórios de poços, caixas separadoras e tanques. RLO: " +
+          "SANEPAR quando o imóvel é atendido pela rede de esgoto e, sem rede, a foto da estação de tratamento de efluentes ou o " +
+          "parecer do sistema alternativo; relatórios de poços, caixas separadoras e tanques. RLO: " +
           "comprovante da outorga ou do cadastro de uso de água; laudos do automonitoramento semestral dos poços e das caixas " +
           "separadoras, com certificado de cadastramento do laboratório no IAT; comprovantes do destino dos resíduos das caixas; e, " +
           "nos tanques subterrâneos, o ensaio de estanqueidade e o relatório técnico de vistoria.",
@@ -2297,8 +2299,8 @@ export default {
       "A página \"Protocolo de Licenciamento Ambiental\" da Secretaria Municipal do Meio Ambiente lista o licenciamento de " +
       "empreendimento imobiliário com supressão de vegetação nativa (bosque) e oferece os \"Documentos adicionais para projetos com " +
       "previsão de supressão (corte) de vegetação nos estágios secundários avançado e médio de regeneração do bioma Mata Atlântica " +
-      "- Bosque Nativo Relevante\" (2 páginas, sem data de atualização), que se anexam para a análise. É um complemento: a " +
-      "lista-base do pedido está no SIMA Online, que o CuritibAI não leu. O CuritibAI não preenche nem envia nada.",
+      "- Bosque Nativo Relevante\" (2 páginas, sem data de atualização), que se anexam para a análise do licenciamento. A página da " +
+      "Carta e o SIMA Online não foram lidos: o pedido completo não está descrito aqui. O CuritibAI não preenche nem envia nada.",
     carta: [["empreendimentos", "imobiliarios", "supressao", "vegetacao", "nativa"]],
     fromDocument: meioAmbiente(
       "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and the document it lists for the suppression of native forest (mid.curitiba.pr.gov.br, 2026/00463682)",
@@ -2306,8 +2308,8 @@ export default {
     ),
     note:
       "Guide note (lic_empreendimento_bosque): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
-      "read, so the request screens, the base list of documents, the fee and the deadline are not described. The document is an " +
-      "image-only PDF, read by eye, and says it lists what is attached to the licensing analysis; the page lists the title with " +
+      "read, so the request screens, whatever else the request asks, the fee and the deadline are not described. The document is an " +
+      "image-only PDF, read by eye, whose title calls the documents additional and which says they are attached to the licensing analysis; the page lists the title with " +
       "this Carta id and the document in the same group. Matched by the words of the title (empreendimentos, imobiliários, supressão, " +
       "vegetação, nativa); the APO title (\"Análise Preliminar de Ocupação\") is not matched. The model declaration of the last " +
       "document step is the one the page lists; the document only says \"modelo da SMMA\". The documents may change: follow the page. ",

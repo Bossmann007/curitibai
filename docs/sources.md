@@ -3134,7 +3134,7 @@ guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-
 `research-client/1.0` on every request; the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`,
 `www.curitiba.pr.gov.br`, `sima.curitiba.pr.gov.br` or `protecaoanimal.curitiba.pr.gov.br` was fetched; no login, form, protocol or
 personal data. `robots.txt` was requested first on each host, before any other request to it: `meioambiente.curitiba.pr.gov.br` 302 to
-its error page (no rule, as in the earlier batches), `mid.curitiba.pr.gov.br` 404, `procec.curitiba.pr.gov.br` 404 (PROCEC itself was not
+its error page (not followed this time; the earlier batches followed it to a 200 HTML page with no rule), `mid.curitiba.pr.gov.br` 404, `procec.curitiba.pr.gov.br` 404 (PROCEC itself was not
 requested), `156.curitiba.pr.gov.br` 200 with only `Disallow: /APP/`, `portal-faunasilvestre.curitiba.pr.gov.br` 404.
 
 - Lookups made, nothing else, all 200 unless said: on `meioambiente.curitiba.pr.gov.br/conteudo/`, `protocolo-de-licenciamento-ambiental/2043`
@@ -3149,9 +3149,9 @@ requested), `156.curitiba.pr.gov.br` 200 with only `Disallow: /APP/`, `portal-fa
   three carries an update date.
 - `lic_obras_servicos_publicos` (Carta 1322): the protocol page lists "LP, LI, LO para obras ou serviços públicos - SIMA Online" with
   this id, and `00463705.pdf` ("Documentos complementares para licenciamento ambiental de obras/serviços públicos e critérios para
-  apresentação de plantas, projetos e levantamentos") has sections for LP, LI, LO and RLO. The guide summarises them and says they
-  complement a base list that sits on SIMA (Carta link `sima.curitiba.pr.gov.br/tipo-solicitacao`, `robots.txt` `Disallow: /`, not read);
-  nothing in the document names a channel, so it does not contradict that link.
+  apresentação de plantas, projetos e levantamentos") has sections for LP, LI, LO and RLO. The guide summarises them and says the
+  document calls itself complementary and that the Carta page and SIMA (Carta link `sima.curitiba.pr.gov.br/tipo-solicitacao`,
+  `robots.txt` `Disallow: /`) were not read; nothing in the document names a channel, so it does not contradict that link.
 - `lic_empreendimento_bosque` (Carta 1325): the page lists "Licenciamento ambiental de empreendimento imobiliário COM supressão de vegetação
   nativa (Bosque)" with this id and, in the same group, `00463682.pdf` ("Documentos adicionais para projetos com previsão de supressão
   (corte) de vegetação ... Bosque Nativo Relevante", items A to K, "para análise do licenciamento ambiental"). Same SIMA link, same

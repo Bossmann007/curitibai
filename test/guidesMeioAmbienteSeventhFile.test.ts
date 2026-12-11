@@ -64,12 +64,12 @@ describe("Meio Ambiente guides (seventh batch) that live only in the file (writt
       for (const s of steps(id).filter((x) => /^(Enviar|Entrar|Digitar|Preencher|Protocolar)/.test(x.action) || (x.types ?? []).length > 0)) expect(s.consent, `${id} ${s.action}`).toBeTruthy();
       expect(text(id), id).not.toMatch(/R\$|\breais\b|dias úteis|@curitiba|\bprazo de \d/);
       expect(text(id), id).toMatch(/robots\.txt disallows/);
-      expect(guides()[id]!.what, id).toMatch(/lista-base/);
+      expect(guides()[id]!.what, id).toMatch(/não foram lidos/);
     }
   });
 
   it("the guides say what their documents say", () => {
-    for (const re of [/90 \(noventa\)/, /600,0 m²/, /SANEPAR/, /RLO/, /estanqueidade/, /15 cm/, /1,30 m/, /17,5 x 9,0 cm/]) expect(text("lic_obras_servicos_publicos"), String(re)).toMatch(re);
+    for (const re of [/90 \(noventa\)/, /600,0 m²/, /SANEPAR/, /rede de esgoto/, /sistema alternativo/, /RLO/, /estanqueidade/, /15 cm/, /1,30 m/, /17,5 x 9,0 cm/]) expect(text("lic_obras_servicos_publicos"), String(re)).toMatch(re);
     for (const re of [/Portaria nº 104\/2024/, /12\.651\/2012/, /8 cm/, /KMZ e SHP/, /área úmida/, /APO/, /15 cm/, /3 m/]) expect(text("lic_empreendimento_bosque"), String(re)).toMatch(re);
   });
 });
