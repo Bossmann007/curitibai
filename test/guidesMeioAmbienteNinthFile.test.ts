@@ -22,7 +22,7 @@ const TITLES: [number, string, string][] = [
   [9230, "Solicitação sintética de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental", APPEAL],
   [9231, "Legislação Ambiental Municipal sintética", LAWS],
   [9232, "Solicitação sintética de Recurso Administrativo em 1ª Instancia de Auto de Infração Ambiental", "carta"],
-  [9233, "Apresentar sintético recurso 2ª instância de auto de infração - MASE", "carta"],
+  [9233, "Apresentar sintético recurso 2ª instância de auto de infração - MASE", "mase_recurso_2a"],
   [9234, "Legislação Municipal sintética de Curitiba", "carta"],
   [9235, "Apresentar Recurso 2ª Instância sintético - Auto de Infração Ambiental Hidrossanitário", "recurso_hidrossanitario"],
   [9236, "Fiscalização Ambiental sintética - Recursos Administrativos", "recurso_fiscalizacao_ambiental"],
@@ -47,7 +47,7 @@ describe("Meio Ambiente guides (ninth batch) that live only in the file: 2ª ins
     for (const [, title] of TITLES) expect(handWrittenFor(title), title).toBeUndefined();
   });
 
-  it("only the two exact titles are served by the new guides: the 1ª instância, MASE and general-legislation titles keep the generated guide, the neighbours their own guide", async () => {
+  it("only the two exact titles are served by the new guides: the 1ª instância and general-legislation titles keep the generated guide, the MASE title its Serviços Funerários guide, the neighbours their own guide", async () => {
     loader.load = async () => committed();
     for (const [id, title, service] of TITLES) {
       const r = await cartaGuideResult(id, undefined, CATALOG, undefined);
