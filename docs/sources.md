@@ -3094,8 +3094,9 @@ guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-
 a `service` value. Read by hand with curl (GET) between 03:10:38 and 03:11:00 (-03), about one request a second, User-Agent
 `research-client/1.0` on every request; the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`,
 `www.curitiba.pr.gov.br` (the links inside the documents were not followed) or `sima.curitiba.pr.gov.br` was fetched; no login,
-form, protocol or personal data. `robots.txt` was not requested in this batch: the guides rely on the earlier batches' reads
-of `meioambiente.curitiba.pr.gov.br` (no rule) and `mid.curitiba.pr.gov.br` (404).
+form, protocol or personal data. A mistake of order: `robots.txt` was requested after the reads, at 03:18:04 to 03:18:07, not
+before: `meioambiente.curitiba.pr.gov.br/robots.txt` answered 302 to its error page (200, HTML, no rule, as in the earlier batches;
+requested twice, once following the redirect) and `mid.curitiba.pr.gov.br/robots.txt` 404; nothing was read from a host that forbids it.
 
 - Lookups made, nothing else, all 200: `meioambiente.curitiba.pr.gov.br/conteudo/protocolo-de-licenciamento-ambiental/2043` (45,057
   bytes) and eight files of `mid.curitiba.pr.gov.br`: `2023/00376883.pdf`, `2023/00376882.pdf`, `2023/00376912.pdf` (used),
