@@ -2936,6 +2936,54 @@ fetched; no login, form, protocol or personal data.
   route; the 1ª and 2ª instância, "Fiscalização Ambiental - Recursos Administrativos" and equipamentos comerciais titles keep the
   generated guide, and "Levantamento de Embargo Ambiental" its package guide.
 
+<a id="meio-ambiente-guides-fourth-batch"></a>
+
+Meio Ambiente guides, fourth batch (`aes_evento_sonoro`, `pgrcc_rgrcc`, `pesquisa_unidade_conservacao`; written
+2026-12-11). File-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id`, never a `service` value. Read by hand with curl between 00:32 and 00:41 (-03), about one
+request a second; the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`,
+`www.curitiba.pr.gov.br` or `sima.curitiba.pr.gov.br` (beyond its `robots.txt`) was fetched; no login, form, protocol or
+personal data. The requests up to 00:40:10 sent a User-Agent (set with curl `-A`) that named this project and its repository; from
+00:40:22 it was `research-client/1.0`.
+
+- `aes_evento_sonoro` (Carta "Licenciamento Ambiental – Evento com uso de Equipamento Sonoro - AES"): the page
+  `meioambiente.curitiba.pr.gov.br/conteudo/protocolo-de-licenciamento-ambiental/2043` lists "AES" with the Carta link of
+  this service (id 580) and the form "Memorial Descritivo, Termo de Ciência e Responsabilidade da AES"
+  (`mid.curitiba.pr.gov.br/2026/00464285.docx`, whose header says "Instruções para requerer a AES"); the guide is written from both. Its
+  Carta link is SIMA, not read. The sister title "AAE - Evento SEM uso de equipamento sonoro" shares most words and keeps the generated guide.
+- `pgrcc_rgrcc` (Carta ids 1278, 1279 and 1282): the same page lists them under "Gerenciamento de Resíduos" with these ids;
+  the guide is written from its forms `2026/00463670.docx` (PGRCC, requests "Execução de Obras" and "Execução de Demolição") and `00463671.docx` (RGRCC, requests "Parcial de Obras" and "Final de Obras") and the two terms
+  `00463672.docx` and `00463699.docx`. Left generated: the generic "PGRCC - Gerenciamento Resíduos Construção Civil" (857, the
+  page does not list it) and the carrier registration (1268, usefulness 1). The page lists the RGRCC tied to the CVCO (1281), which is not in the Carta copy.
+  The manual `2016/00178995.pdf` was requested; the saved file is 8,388,608 bytes and it was not read.
+- `pesquisa_unidade_conservacao` (Carta id 2148): its Carta link is the requerimento
+  `mid.curitiba.pr.gov.br/2023/00376954.docx`, read whole (it says "Última atualização: 26/11/2021" and that the filing
+  is in person at the Protocolo Geral); address, hours and the Protocolo phone are from `.../contatos/380`.
+- Not given, because no page read states it: any fee, any deadline, the SIMA screens, how the Protocolo Geral of the
+  document maps to the sector of the Contatos page.
+- Left generated, with the reason. Source unreadable: the whole Rede de Proteção Animal group (540, 673, 674, 894, 2326:
+  `protecaoanimal.curitiba.pr.gov.br/robots.txt` answered 403, not retried; the Secretaria page `rede-de-protecao-animal/757` gives no steps), the
+  educação ambiental services (395, 469, 850, 851, 560, 2001, 2002: the Secretaria has no page for them, only materials and contacts), 577 (podar/cortar árvore: its link is the SIMA
+  home; the protocol page names an "ARP" with Carta id 1272, which is not in the copy, so the two cannot be tied), 817
+  (Adote uma Árvore: `adoteumapraca` says nothing of it), the SIMA licensing titles that the protocol page lists with no
+  per-service text (1244, 1270, 1331, 1083, 1084 and the rest of that list). Stale: 2004 (PROCEC 7116, the registration window of
+  the 2026 election, 1 to 20 April 2026, is closed). Plant identification (471): the page defers the how to the Carta. Health or
+  emergency, skipped by rule: 963 (Hospital Veterinário Municipal) and 885 (Resgate Animal, emergencies). Not examined (usefulness 2): the rest.
+- Lookups made, nothing else. Hosts and what they answered: `meioambiente.curitiba.pr.gov.br` (`robots.txt` 200, its error
+  page, no rule) with `/`, four requests to `/conteudo/` (three by a typing mistake, one to see it; its 404 page), and the pages `educacao-ambiental-material-grafico/1993`,
+  `curitiba-verde/756`, `arvores-imunes-ao-corte/730`, `licencimento-e-fiscalizacao-ambiental/2044`, `protocolo/2045`, `consultas/2046`, `protocolo-de-licenciamento-ambiental/2043`,
+  `sobre-pesquisa-flora-e-fauna/282`, `locais/1258`, `reserva-particular-rppnm/1259`, `rede-de-protecao-animal/757`, `contatos/380`, `estrutura/237`,
+  `museu-botanico-municipal-de-curitiba/283`, `museu-de-historia-natural-do-capao-da-imbuia-bosque-municipal-capao-da-imbuia/281`, `colecoes-botanicas/1254`,
+  `hortos-municipais-de-curitiba/1246`, `pracas/1265`, `legislacao-municipal-sobre-meio-ambiente/260`, `fiscalizacao-ambiental/1791`,
+  `protocolo-de-servicos-administrativos/2619` and `aguas-de-curitiba/762`, all 200; `mid.curitiba.pr.gov.br` (`robots.txt` 404): the six forms above and the manual; `sima`:
+  `robots.txt` only (`Disallow: /`); `protecaoanimal` `robots.txt` (403); `adoteumapraca.curitiba.pr.gov.br` `robots.txt` (no rule on `/`) and its home page;
+  PROCEC (`robots.txt` 404 in the earlier batches, not requested again today): `POST /Home/Temas` (`idSecretaria=4`), `POST /Home/Assuntos` for themes 15, 18, 19, 23, 41, 42, 51, 65 and 86, and for 7116 one `GET /Home/Index/7116`,
+  one `GET /Home/AssuntoPorCodigo` and one `POST /Home/InformacaoAssunto`. Read and not used: the pages not named in a guide.
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only the five titles above change
+  route (checked against all 769 titles, before and after). The Carta text is truncated to a line in that copy, so none of it is quoted.
+- Carry-over from the third batch: `licenciamento_administrativo` gets `notFor: ["debitos"]`, so a title such as "Declaração de
+  Nada Consta de Débitos" keeps the generated guide; the only real "Nada Consta" title (Meio Ambiente, 1338) routes as before.
+
 <a id="transito-guides-first-batch"></a>
 
 Trânsito guides, first batch (`alerta_autuacao_pj`, `extrato_debitos_veiculo`, `pontuacao_cnh`; written 2026-12-10).

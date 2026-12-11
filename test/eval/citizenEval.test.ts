@@ -83,9 +83,10 @@ describe("contract evaluation: question bank", () => {
 
   it("pins fixture values on at least 20 questions, spread over at least 15 tools", () => {
     const pinned = BANK.filter((q) => Object.keys(q.expect?.values ?? {}).length > 0);
-    expect(pinned.length).toBeGreaterThanOrEqual(20);
-    expect(new Set(pinned.map((q) => q.tool)).size).toBeGreaterThanOrEqual(15);
-    for (const q of pinned) expect(q.expect!.status, `${q.id}: values need an answer`).toBe("ok");
+    const pinnedOk = pinned.filter((q) => q.expect!.status === "ok");
+    expect(pinnedOk.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(pinnedOk.map((q) => q.tool)).size).toBeGreaterThanOrEqual(15);
+    for (const q of pinned) expect(["ok", "guide"], `${q.id}: values need an answer`).toContain(q.expect!.status);
   });
 
   it("every args object passes its tool's input schema, with no unknown key", () => {
