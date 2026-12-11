@@ -2887,7 +2887,7 @@ Meio Ambiente guides, third batch (`consulta_corte_arvore`, `licenciamento_admin
 2026-12-10). File-only guides in `guides/guides.json`
 ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value.
 Read by hand with curl between 23:27 and 23:31 (-03), `GET` and the PROCEC read-only `POST`s of the earlier batches;
-about one request a second; the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br` was
+the first five requests had no pause between them, the rest about one second; the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br` was
 fetched; no login, form, protocol or personal data.
 
 - `consulta_corte_arvore` (Carta "Árvore - Consulta a Poda e Corte Autorizados"): its Carta link
@@ -2902,7 +2902,7 @@ fetched; no login, form, protocol or personal data.
 - `licenciamento_administrativo` (Carta "Solicitação de Segunda Via de Parecer Técnico ou de Licença Ambiental", "...
   de Declaração de Nada Consta", "... de Ressarcimento de Taxa Ambiental"): PROCEC subjects 7091, 7090 and 7118 (theme
   "Licenciamento Ambiental"). The three Carta links are the generic PROCEC protocols page, so they are matched by name;
-  the Carta text of each ("serviço administrativo prestado pela SMMA") and `.../protocolo-de-servicos-administrativos/2619`,
+  the Carta text of each ("serviço administrativo") and `.../protocolo-de-servicos-administrativos/2619`,
   which lists these three services and the Certidão de Inteiro Teor, agree. The 2ª via subject's first document item is garbled, and 7091 and 7090 say
   the identity document is the "autuado's": the guide says only what is unambiguous.
 - `mhnci_colecoes` (Carta "Solicitar Consulta ao Material Zoológico - MHNCI", "Solicitar Carta de Aceite para Depósito

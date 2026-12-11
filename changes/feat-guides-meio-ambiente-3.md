@@ -22,7 +22,7 @@ packed bytes or `tools/list` size.
 ## Changes
 
 `guides/source.mjs` (three guides), `guides/guides.json`, the `GUIDES_SHA256` pin, `test/guidesMeioAmbienteThirdFile.test.ts`,
-nine citizen questions (q293 to q301), synthetic Carta titles in `test/eval/world.ts` and docs.
+nine citizen questions (q293 to q301; q297 asks about a title that keeps the generated guide, on purpose), synthetic Carta titles in `test/eval/world.ts` and docs.
 
 ## Out of scope
 

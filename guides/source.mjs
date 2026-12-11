@@ -1563,8 +1563,8 @@ export default {
     id: "licenciamento_administrativo",
     title: "Segunda via de parecer ou licença ambiental, declaração de nada consta e ressarcimento de taxa ambiental (PROCEC)",
     what:
-      "Três serviços administrativos da Secretaria Municipal do Meio Ambiente, pedidos no PROCEC e ligados indiretamente " +
-      "ao licenciamento ambiental, segundo a página da Secretaria: a 2ª via de parecer técnico ou de licença ambiental; " +
+      "Três serviços administrativos da Secretaria Municipal do Meio Ambiente, pedidos no PROCEC, no tema \"Licenciamento " +
+      "Ambiental\": a 2ª via de parecer técnico ou de licença ambiental; " +
       "a Declaração de Nada Consta, que informa que não há licenças pendentes, bloqueios sobre o imóvel nem passivo " +
       "ambiental; e o ressarcimento de taxa ambiental recolhida em duplicidade ou que não corresponde ao serviço pedido. " +
       "Segundo os assuntos do PROCEC.",
