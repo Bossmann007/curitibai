@@ -9,8 +9,8 @@ Ambiente page "Protocolo de Licenciamento Ambiental" and five documents it lists
 
 - `ara_estudos_ambientais` (ARA "Investigação e Diagnóstico ambiental de área contaminada", "Investigação Detalhada de Passivo
   Ambiental" and "Estudo Hidrogeológico-Laudo Geológico"): the Secretaria's term of reference for fuel contamination, the minimum
-  guidelines of the geological/hydrogeological report and the technical responsibility declaration. The investigação detalhada is
-  only pointed to (Annex VII of Resolução SEDEST 003/2020, not read).
+  guidelines of the geological/hydrogeological report and the technical responsibility declaration. The term's step-by-step stops
+  at the confirmatory stage; for the investigação detalhada it points to Annex VII of Resolução SEDEST 003/2020 (not read).
 - `aat_movimentacao_solo` ("Autorização Ambiental para movimentação de solo - aterro, escavação, terraplenagem (AAT)"): the
   responsibility term for cut, fill and earth movement.
 - `cvc_restricoes_ambientais` ("Certificado de Conclusão de Obra – CVC integrado com a emissão do CVC do Urbanismo"): the
@@ -25,7 +25,7 @@ generic steps, at no cost in packed bytes or `tools/list` size.
 
 `guides/source.mjs` (three guides), `guides/guides.json`, the `GUIDES_SHA256` pin, `test/guidesMeioAmbienteFifthFile.test.ts`,
 eight citizen questions (q313 to q320; q316 and q320 pin `data.service` to `carta` on purpose), synthetic Carta titles in
-`test/eval/world.ts` (9120 to 9127) and docs.
+`test/eval/world.ts` (9120 to 9127; 9122 and 9123 are the real titles plus "de Curitiba", which the bare-title match ignores) and docs.
 
 ## Out of scope
 

@@ -26,8 +26,8 @@ const committed = () => parseGuidesFile(readFileSync(GUIDES_PATH, "utf8"), stubs
 const TITLES: [number, string, string | undefined][] = [
   [9120, "Análise sintética de Relatório/Estudo/Plano Ambiental – ARA/Investigação e Diagnóstico ambiental de área contaminada", "ara_estudos_ambientais"],
   [9121, "Relatório/Estudo/Plano Ambiental sintético – ARA / Investigação Detalhada de Passivo Ambiental e Plano de Remediação", "ara_estudos_ambientais"],
-  [9122, "Relatório/Estudo/Plano Ambiental – ARA / Estudo Hidrogeológico-Laudo Geológico", "ara_estudos_ambientais"],
-  [9123, "Análise de Relatório/Estudo/Plano Ambiental – ARA - Estudo Hidrogeológico-Laudo Geológico", undefined],
+  [9122, "Relatório/Estudo/Plano Ambiental – ARA / Estudo Hidrogeológico-Laudo Geológico de Curitiba", "ara_estudos_ambientais"],
+  [9123, "Análise de Relatório/Estudo/Plano Ambiental – ARA - Estudo Hidrogeológico-Laudo Geológico de Curitiba", undefined],
   [9124, "Relatório/Estudo/Plano Ambiental sintético – ARA/Relatório semestral de monitoramento de Área Contaminada", undefined],
   [9125, "Autorização Ambiental sintética para movimentação de solo - aterro, escavação, terraplenagem (AAT)", "aat_movimentacao_solo"],
   [9126, "Certificado de Conclusão de Obra sintético – CVC integrado com a emissão do CVC do Urbanismo", "cvc_restricoes_ambientais"],
@@ -72,8 +72,8 @@ describe("Meio Ambiente guides (ARA, AAT, CVC) that live only in the file (writt
   });
 
   it("the guides say what their documents say, and that SIMA and the Carta text were not read", () => {
-    for (const re of [/302953|termo de referência/, /CONAMA 273\/2000/, /ISO\/IEC 17025/, /não é aceito/, /Anexo VII/, /10 dias corridos/, /90 dias corridos/, /500 m/, /26\/11\/2021/, /certificado digital/, /robots\.txt disallows/]) expect(text("ara_estudos_ambientais"), String(re)).toMatch(re);
+    for (const re of [/302953|termo de referência/, /CONAMA 273\/2000/, /ISO\/IEC 17025/, /não é aceito/, /Anexo VII/, /10 dias corridos/, /90 dias corridos/, /não são descritos/, /500 m/, /26\/11\/2021/, /certificado digital/, /robots\.txt disallows/]) expect(text("ara_estudos_ambientais"), String(re)).toMatch(re);
     for (const re of [/CONAMA 307\/2002/, /bota-fora/, /áreas licenciadas/, /não diz|does not say/, /robots\.txt disallows/]) expect(text("aat_movimentacao_solo"), String(re)).toMatch(re);
-    for (const re of [/Alvará de Construção/, /AEO ou da LI/, /9806\/2000/, /sub-bosque/, /Serviços Digitais/, /robots\.txt disallows/]) expect(text("cvc_restricoes_ambientais"), String(re)).toMatch(re);
+    for (const re of [/Alvará de Construção/, /AEO ou da LI/, /atendimento das condicionantes da AEO\/LI/, /9806\/2000/, /sub-bosque/, /Serviços Digitais/, /robots\.txt disallows/]) expect(text("cvc_restricoes_ambientais"), String(re)).toMatch(re);
   });
 });

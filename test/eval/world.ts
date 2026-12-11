@@ -205,8 +205,8 @@ const withMeioAmbiente4FileGuideServices = (copy: { count: number; items: Record
 const MEIO_AMBIENTE_5_TITLES = [
   "Análise sintética de Relatório/Estudo/Plano Ambiental – ARA/Investigação e Diagnóstico ambiental de área contaminada",
   "Relatório/Estudo/Plano Ambiental sintético – ARA / Investigação Detalhada de Passivo Ambiental e Plano de Remediação",
-  "Relatório/Estudo/Plano Ambiental – ARA / Estudo Hidrogeológico-Laudo Geológico",
-  "Análise de Relatório/Estudo/Plano Ambiental – ARA - Estudo Hidrogeológico-Laudo Geológico",
+  "Relatório/Estudo/Plano Ambiental – ARA / Estudo Hidrogeológico-Laudo Geológico de Curitiba",
+  "Análise de Relatório/Estudo/Plano Ambiental – ARA - Estudo Hidrogeológico-Laudo Geológico de Curitiba",
   "Relatório/Estudo/Plano Ambiental sintético – ARA/Relatório semestral de monitoramento de Área Contaminada",
   "Autorização Ambiental sintética para movimentação de solo - aterro, escavação, terraplenagem (AAT)",
   "Certificado de Conclusão de Obra sintético – CVC integrado com a emissão do CVC do Urbanismo",

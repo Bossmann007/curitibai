@@ -2996,7 +2996,10 @@ contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.
 - What the fourth batch did not have: the fourth batch recorded that the "Protocolo de Licenciamento Ambiental" page lists the
   SIMA licensing titles with no per-service text. This batch read the documents the page lists under "Documentos complementares":
   `mid.curitiba.pr.gov.br/2020/00302953.pdf`, `2021/00329710.pdf`, `2026/00465136.docx`, `2026/00463677.docx` and `2026/00463678.docx`
-  (all downloaded whole; the two PDFs are text and were read whole, the three Word files by their XML text).
+  (downloaded whole; the two PDFs are text and were read whole; the three Word files were read through `word/document.xml`
+  and `word/header1.xml`, whose header gives each form's title: "Termo de Responsabilidade quanto à movimentação de solo",
+  "... de atendimento das condicionantes da AEO/LI para obtenção do Certificado de Conclusão de Obra – CVC" and "Declaração de
+  responsabilidade técnica pelo estudo/plano/relatório da solicitação de ARA"; the glossary part of the files was not read).
 - `ara_estudos_ambientais` (Carta 1098, 1244 and 1261): the page lists them under "Licença e Análise de Risco Ambiental" with
   these ids. Written from `00302953.pdf` (the SMMA term of reference for investigation and environmental diagnosis of fuel
   contamination, titled in the page "Orientações para Execução de investigação/diagnóstico ambiental para a detecção de áreas
@@ -3004,22 +3007,27 @@ contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.
   guidelines for the geological/hydrogeological report, "Última atualização do documento: 26/11/2021") and `00465136.docx` (the
   technical responsibility declaration for ARA). The term covers the preliminary assessment and the confirmatory investigation; the
   investigação detalhada only by a pointer to Annex VII of Resolução SEDEST 003/2020 and ABNT NBR 15515-3, which were not
-  read, so the guide says exactly that. Routing uses `needs` so the exact hydrogeological title routes and its near twin does not.
+  read. The term does say what the investigation and diagnosis reports must contain and that the aim includes delimiting the
+  contamination and justifying remediation, so the guide gives that; the health risk assessment and the remediation plan are not
+  described. 1244 is the weakest tie of the PR for that reason. Routing uses `needs` so the exact hydrogeological title routes and
+  its near twin does not.
 - `aat_movimentacao_solo` (Carta 1119): the page lists "AAT" under "Licença e Análise Ambiental de Áreas Verdes", and
   `00463677.docx` is the "Termo de Responsabilidade quanto à execução de corte, aterro e movimentação de solo" of that group. The page does
-  not say the term is only for the AAT; the guide says so.
+  not say the term is only for the AAT, and its header does not name the AAT; the guide says so.
 - `cvc_restricoes_ambientais` (Carta 1274): the page lists "CVC - Certificado quanto as restrições ambientais (Laudo da SMMA) para
   CVCO da SMU" with this id; `00463678.docx` is the "Termo de Responsabilidade de atendimento de condicionante ambiental para
-  obtenção do CVC". The Carta link is a Serviços Digitais page (`robots.txt`: `Disallow: /`), not read.
+  obtenção do CVC". The Carta link is a Serviços Digitais page (`robots.txt`: `Disallow: /`), not read. The page also lists a
+  CVC that does not depend on the CVCO of the SMU (SIMA, not in the Carta copy) and does not say which of the two the term serves.
 - Read and not used: `2026/00463686.pdf`, `00463682.pdf` and `00463705.pdf` are image-only (`pdftotext` returns nothing); they were
   read by OCR (tesseract), which makes errors, so no guide uses a fact from them (candidates for a later batch, after reading them by eye:
   1322 obras ou serviços públicos, 1325 bosque nativo relevante). Also read, not used: `00464021.docx`, `00463679.docx`, `00463680.docx`.
 - Left generated, with the reason. Usefulness 3: 1331 (AEO) and 1270 (AAE canteiro): the page lists them with no document or text
-  of their own, and the shared documents of the group are not tied to them; 1083 and 1084 (AEO) the same; 857 (generic PGRCC) and 577
-  (podar/cortar árvore), 817, 2001, 395, 469, 850 and 2002: reasons of the fourth batch, not re-examined; 963 (Hospital Veterinário
-  Municipal): health, skipped by rule. Usefulness 2, examined now: 1097 (the page does not list it; it differs from 1261 by "Análise de"),
-  1267 and 1251 (listed, but no document read describes the report or the plan), 2329 and 373 (the Central 156 categories Animais,
-  Coleta and Pavimentação, read, have no type for dead animals and none that the Carta text ties to logradouros), 576 (the page
+  of their own, and the shared documents of the group are not tied to them; 857 (generic PGRCC) and 577 (podar/cortar árvore), 817,
+  2001, 395, 469, 850 and 2002: reasons of the fourth batch, not re-examined; 963 (Hospital Veterinário Municipal): health,
+  skipped by rule. Usefulness 2, examined now: 1083 and 1084 (AEO, as 1331), 1097 (the page does not list it; it differs from 1261 by
+  "Análise de"), 1267 and 1251 (listed, but no document read describes the report or the plan), 2329 (the Central 156 categories
+  Animais and Coleta, read, have no type for dead animals) and 373 (the category Pavimentação has a "Manutenção" type, but the Carta
+  text was not read, so the tie is unproven), 576 (the page
   `legislacao-municipal-sobre-meio-ambiente/260` is only four links), 986 and 987 (`reserva-particular-rppnm/1259` and
   `reservas-particulares-do-patrimonio-natural-municipal/254` list the decrees and three Carta links, no steps), 892 (its link is
   the e-Cidadão login of `portal-faunasilvestre`), 885 (emergency, skipped by rule). Not examined: the rest of usefulness 2.
@@ -3027,8 +3035,8 @@ contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.
   before), `protocolo-de-licenciamento-ambiental/2043`, `licencimento-e-fiscalizacao-ambiental/2044`, `protocolo/2045`, `consultas/2046`,
   `fiscalizacao-ambiental/1791`, `protocolo-de-servicos-administrativos/2619`, `legislacao-municipal-sobre-meio-ambiente/260`,
   `reserva-particular-rppnm/1259`, `reservas-particulares-do-patrimonio-natural-municipal/254`, `unidades-de-conservacao/1258` and
-  `locais/1258` (both answered 200 with the same page, 26,146 bytes), all 200; `mid.curitiba.pr.gov.br`: the nine files above (all 200);
-  `servicodigital.curitiba.pr.gov.br/robots.txt` (200, `Disallow: /`); `portal-faunasilvestre.curitiba.pr.gov.br`: `robots.txt` (404) and
+  `locais/1258` (both answered 200 with the same page, 26,146 bytes), all 200; `mid.curitiba.pr.gov.br`: the eleven files above (five used, six read and not used; all 200);
+  `servicodigital.curitiba.pr.gov.br/robots.txt` (200, `Disallow: /`); `sima`'s `robots.txt` was not requested in this batch (the guides rely on the fourth batch's read, `Disallow: /`); `portal-faunasilvestre.curitiba.pr.gov.br`: `robots.txt` (404) and
   `/animal-em-risco` (200, a login prompt); `156.curitiba.pr.gov.br`: `robots.txt` (200, `Disallow: /APP/`) and the category pages Animais (6),
   Coleta (27) and Pavimentação (424), all 200. Read and not used: the pages not named in a guide.
 - Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only the five titles above change route

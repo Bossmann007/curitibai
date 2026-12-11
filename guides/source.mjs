@@ -100,6 +100,7 @@ const OPEN_CARTA_ONLINE = {
 };
 const COLETA_LIXO = "https://coletalixo.curitiba.pr.gov.br/";
 const MEIO_AMBIENTE_4_AT = "2026-12-11";
+const MEIO_AMBIENTE_5_AT = "2026-12-11";
 const PROTOCOLO_AMBIENTAL = `${SMMA}protocolo-de-licenciamento-ambiental/2043`;
 const meioAmbiente = (pages, at = MEIO_AMBIENTE_AT) => ({
   checkedAt: at,
@@ -1809,7 +1810,7 @@ export default {
     ],
   },
   ara_estudos_ambientais: {
-    title: "ARA: investigação de passivo ambiental em posto de combustível e laudo hidrogeológico, pelos documentos da Secretaria do Meio Ambiente",
+    title: "ARA: investigação de áreas contaminadas por combustíveis e laudo hidrogeológico, pelos documentos da Secretaria do Meio Ambiente",
     what:
       "Na página \"Protocolo de Licenciamento Ambiental\", a Secretaria Municipal do Meio Ambiente lista, em \"Licença e Análise de " +
       "Risco Ambiental\", a ARA para investigação e diagnóstico de área contaminada, para investigação detalhada de passivo " +
@@ -1826,13 +1827,15 @@ export default {
     needs: { words: ["investigacao"], bare: [["relatorio", "estudo", "plano", "ambiental", "ara", "estudo", "hidrogeologico", "laudo", "geologico"]] },
     fromDocument: meioAmbiente(
       "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and three documents it lists (mid.curitiba.pr.gov.br, 2020/00302953, 2021/00329710 and 2026/00465136)",
-      MEIO_AMBIENTE_4_AT,
+      MEIO_AMBIENTE_5_AT,
     ),
     note:
       "Guide note (ara_estudos_ambientais): the Carta links are SIMA, whose robots.txt disallows automated reads: nothing of it " +
       "was read, so the request screens, the fee and the deadline are not described. The term of reference is for fuel " +
-      "(hydrocarbon) contamination; the page offers no document for other contaminants, and the investigação detalhada is only " +
-      "pointed to (Annex VII of Resolução SEDEST 003/2020 and ABNT NBR 15515-3, not read). Matched by words of the title; the " +
+      "(hydrocarbon) contamination; the page offers no document for other contaminants. For the investigação detalhada the term " +
+      "gives the report contents and aim but its step-by-step stops at the preliminary and confirmatory stages, and it points to " +
+      "Annex VII of Resolução SEDEST 003/2020 and ABNT NBR 15515-3 (not read); the health risk assessment and the remediation plan " +
+      "are not described, so title 1244 is the weakest tie of this guide. Matched by words of the title; the " +
       "semestral monitoring report and the monitoring-well plugging plan, which the page lists but no document read describes, " +
       "and \"Análise de ... Estudo Hidrogeológico-Laudo Geológico\", which the page does not list, keep the generated guide. ",
     steps: [
@@ -1854,11 +1857,14 @@ export default {
       },
       {
         action:
-          "Explicar também, pelo termo: se algum composto passa do valor de referência ou de intervenção, ou há produto em fase " +
-          "livre ou residual, a área é considerada contaminada e a investigação detalhada é obrigatória, pelo Anexo VII da " +
-          "Resolução SEDEST 003/2020 e pela ABNT NBR 15515-3, que este guia não leu. Com fase livre, o responsável legal comunica o " +
-          "órgão ambiental por ofício em até 10 dias corridos e, em até 90 dias corridos, apresenta a delimitação da pluma, o " +
-          "projeto executivo e o cronograma e implanta o sistema de extração do produto.",
+          "Explicar também, pelo termo: o roteiro dele é o da avaliação preliminar e o da investigação confirmatória. Se algum " +
+          "composto passa do valor de referência ou de intervenção, a área é considerada contaminada e a investigação detalhada é " +
+          "obrigatória, pelo Anexo VII da Resolução SEDEST 003/2020 e pela ABNT NBR 15515-3, que este guia não leu. O termo diz " +
+          "que o relatório de diagnóstico leva histórico, sondagens, mapa potenciométrico e laudos e que o objetivo inclui delimitar " +
+          "a contaminação e justificar a remediação; avaliação de risco à saúde e plano de remediação não são descritos. Produto em " +
+          "fase livre ou residual basta para declarar a área contaminada; com fase livre, o responsável legal comunica o órgão " +
+          "ambiental por ofício em até 10 dias corridos e, depois da comunicação, tem até 90 dias corridos para apresentar a " +
+          "delimitação da pluma, o projeto executivo e o cronograma e implantar o sistema de extração do produto.",
       },
       openFixed(
         "Para o estudo hidrogeológico e o laudo geológico, abrir as diretrizes mínimas da Secretaria (PDF) e explicar: valem para " +
@@ -1895,7 +1901,7 @@ export default {
     carta: [["aat", "movimentacao", "solo"]],
     fromDocument: meioAmbiente(
       "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and its form \"Termo de Responsabilidade quanto à execução de corte, aterro e movimentação de solo\" (mid.curitiba.pr.gov.br, 2026/00463677)",
-      MEIO_AMBIENTE_4_AT,
+      MEIO_AMBIENTE_5_AT,
     ),
     note:
       "Guide note (aat_movimentacao_solo): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
@@ -1936,17 +1942,18 @@ export default {
       "A página \"Protocolo de Licenciamento Ambiental\" da Secretaria Municipal do Meio Ambiente lista o CVC, certificado quanto às " +
       "restrições ambientais (laudo da Secretaria) para o CVCO da Secretaria de Urbanismo, e oferece o \"Termo de Responsabilidade " +
       "de atendimento de condicionante ambiental para obtenção do CVC\". Nele o proprietário e o responsável técnico pela execução " +
-      "declaram a obra concluída, em parte ou toda, conforme o projeto do Alvará de Construção e as condicionantes da AEO ou da LI. " +
+      "declaram a obra concluída, em parte ou toda, conforme o projeto do Alvará de Construção e as condicionantes da AEO ou da LI " +
+      "(o título do documento diz \"atendimento das condicionantes da AEO/LI\"). " +
       "O CuritibAI não preenche nem envia nada.",
     carta: [["certificado", "conclusao", "obra", "cvc", "integrado"]],
     fromDocument: meioAmbiente(
       "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and its form \"Termo de Responsabilidade de atendimento de condicionante ambiental para obtenção do CVC\" (mid.curitiba.pr.gov.br, 2026/00463678)",
-      MEIO_AMBIENTE_4_AT,
+      MEIO_AMBIENTE_5_AT,
     ),
     note:
       "Guide note (cvc_restricoes_ambientais): the Carta link is a Serviços Digitais page whose robots.txt disallows automated " +
       "reads, so the request screens, the fee and the deadline are not described. The page also lists a CVC that does not " +
-      "depend on the CVCO (SIMA), which is not in the Carta copy; the term is the same for both as far as the page shows. " +
+      "depend on the CVCO (SIMA), which is not in the Carta copy; the page does not say which of the two the term serves. " +
       "Matched by words of the title (certificado, conclusão, obra, CVC, integrado). The form may change: follow the page. ",
     steps: [
       FIRST_STEP,
@@ -1967,9 +1974,9 @@ export default {
           "licenciado e os resíduos tiveram destino correto; e que as instalações hidrossanitárias destinam bem os efluentes.",
       },
       {
-        action: "Preencher o termo (número do Alvará de Construção e da AEO ou da LI, parcial ou total) e assinar. Não peça para ver nem revisar o texto nesta conversa.",
+        action: "Preencher o termo (número do Alvará de Construção e da AEO ou da LI, obra parcial ou total) e assinar. Não peça para ver nem revisar o texto nesta conversa.",
         consent: "O proprietário e o responsável técnico preenchem e assinam o termo por conta própria. O assistente não pede esses dados.",
-        types: ["números do alvará e da licença", "nome e CPF do proprietário e do responsável técnico", "assinaturas do termo, só no documento oficial"],
+        types: ["números do alvará e da licença", "nomes do proprietário e do responsável técnico", "assinaturas do termo, só no documento oficial"],
       },
       OPEN_CARTA_ONLINE,
       {
