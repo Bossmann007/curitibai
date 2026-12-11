@@ -2984,6 +2984,56 @@ personal data. The requests up to 00:40:10 sent a User-Agent (set with curl `-A`
 - Carry-over from the third batch: `licenciamento_administrativo` gets `notFor: ["debitos"]`, so a title such as "Declaração de
   Nada Consta de Débitos" keeps the generated guide; the only real "Nada Consta" title (Meio Ambiente, 1338) routes as before.
 
+<a id="meio-ambiente-guides-fifth-batch"></a>
+
+Meio Ambiente guides, fifth batch (`ara_estudos_ambientais`, `aat_movimentacao_solo`, `cvc_restricoes_ambientais`; written
+2026-12-11). File-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id`, never a `service` value. Read by hand with curl between 01:11 and 01:15 (-03), about one request
+a second (two to three seconds for the Central 156 pages), User-Agent `research-client/1.0` on every request; the server never
+contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.pr.gov.br`, `sima.curitiba.pr.gov.br` or
+`servicodigital.curitiba.pr.gov.br` (beyond its `robots.txt`) was fetched; no login, form, protocol or personal data.
+
+- What the fourth batch did not have: the fourth batch recorded that the "Protocolo de Licenciamento Ambiental" page lists the
+  SIMA licensing titles with no per-service text. This batch read the documents the page lists under "Documentos complementares":
+  `mid.curitiba.pr.gov.br/2020/00302953.pdf`, `2021/00329710.pdf`, `2026/00465136.docx`, `2026/00463677.docx` and `2026/00463678.docx`
+  (all downloaded whole; the two PDFs are text and were read whole, the three Word files by their XML text).
+- `ara_estudos_ambientais` (Carta 1098, 1244 and 1261): the page lists them under "Licença e Análise de Risco Ambiental" with
+  these ids. Written from `00302953.pdf` (the SMMA term of reference for investigation and environmental diagnosis of fuel
+  contamination, titled in the page "Orientações para Execução de investigação/diagnóstico ambiental para a detecção de áreas
+  contaminadas com produtos combustíveis derivados de hidrocarbonetos e álcool (Estudo de Passivo)"), `00329710.pdf` (minimum
+  guidelines for the geological/hydrogeological report, "Última atualização do documento: 26/11/2021") and `00465136.docx` (the
+  technical responsibility declaration for ARA). The term covers the preliminary assessment and the confirmatory investigation; the
+  investigação detalhada only by a pointer to Annex VII of Resolução SEDEST 003/2020 and ABNT NBR 15515-3, which were not
+  read, so the guide says exactly that. Routing uses `needs` so the exact hydrogeological title routes and its near twin does not.
+- `aat_movimentacao_solo` (Carta 1119): the page lists "AAT" under "Licença e Análise Ambiental de Áreas Verdes", and
+  `00463677.docx` is the "Termo de Responsabilidade quanto à execução de corte, aterro e movimentação de solo" of that group. The page does
+  not say the term is only for the AAT; the guide says so.
+- `cvc_restricoes_ambientais` (Carta 1274): the page lists "CVC - Certificado quanto as restrições ambientais (Laudo da SMMA) para
+  CVCO da SMU" with this id; `00463678.docx` is the "Termo de Responsabilidade de atendimento de condicionante ambiental para
+  obtenção do CVC". The Carta link is a Serviços Digitais page (`robots.txt`: `Disallow: /`), not read.
+- Read and not used: `2026/00463686.pdf`, `00463682.pdf` and `00463705.pdf` are image-only (`pdftotext` returns nothing); they were
+  read by OCR (tesseract), which makes errors, so no guide uses a fact from them (candidates for a later batch, after reading them by eye:
+  1322 obras ou serviços públicos, 1325 bosque nativo relevante). Also read, not used: `00464021.docx`, `00463679.docx`, `00463680.docx`.
+- Left generated, with the reason. Usefulness 3: 1331 (AEO) and 1270 (AAE canteiro): the page lists them with no document or text
+  of their own, and the shared documents of the group are not tied to them; 1083 and 1084 (AEO) the same; 857 (generic PGRCC) and 577
+  (podar/cortar árvore), 817, 2001, 395, 469, 850 and 2002: reasons of the fourth batch, not re-examined; 963 (Hospital Veterinário
+  Municipal): health, skipped by rule. Usefulness 2, examined now: 1097 (the page does not list it; it differs from 1261 by "Análise de"),
+  1267 and 1251 (listed, but no document read describes the report or the plan), 2329 and 373 (the Central 156 categories Animais,
+  Coleta and Pavimentação, read, have no type for dead animals and none that the Carta text ties to logradouros), 576 (the page
+  `legislacao-municipal-sobre-meio-ambiente/260` is only four links), 986 and 987 (`reserva-particular-rppnm/1259` and
+  `reservas-particulares-do-patrimonio-natural-municipal/254` list the decrees and three Carta links, no steps), 892 (its link is
+  the e-Cidadão login of `portal-faunasilvestre`), 885 (emergency, skipped by rule). Not examined: the rest of usefulness 2.
+- Lookups made, nothing else. `meioambiente.curitiba.pr.gov.br`: `robots.txt` (302 to its `/Erro/404`, 200, an error page with no rule, as
+  before), `protocolo-de-licenciamento-ambiental/2043`, `licencimento-e-fiscalizacao-ambiental/2044`, `protocolo/2045`, `consultas/2046`,
+  `fiscalizacao-ambiental/1791`, `protocolo-de-servicos-administrativos/2619`, `legislacao-municipal-sobre-meio-ambiente/260`,
+  `reserva-particular-rppnm/1259`, `reservas-particulares-do-patrimonio-natural-municipal/254`, `unidades-de-conservacao/1258` and
+  `locais/1258` (both answered 200 with the same page, 26,146 bytes), all 200; `mid.curitiba.pr.gov.br`: the nine files above (all 200);
+  `servicodigital.curitiba.pr.gov.br/robots.txt` (200, `Disallow: /`); `portal-faunasilvestre.curitiba.pr.gov.br`: `robots.txt` (404) and
+  `/animal-em-risco` (200, a login prompt); `156.curitiba.pr.gov.br`: `robots.txt` (200, `Disallow: /APP/`) and the category pages Animais (6),
+  Coleta (27) and Pavimentação (424), all 200. Read and not used: the pages not named in a guide.
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only the five titles above change route
+  (checked against all 769 titles, before and after). The Carta text is truncated to a line in that copy, so none of it is quoted.
+
 <a id="transito-guides-first-batch"></a>
 
 Trânsito guides, first batch (`alerta_autuacao_pj`, `extrato_debitos_veiculo`, `pontuacao_cnh`; written 2026-12-10).
