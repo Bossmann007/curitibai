@@ -446,7 +446,7 @@ export const GUIDES = {
     ],
   },
   urgencia: {
-    title: "Urgência e emergência",
+    title: "Urgência e emergência: SAMU 192, SIATE 193 e UPAs 24 horas",
     what:
       `Emergência: ${SAMU_SIGNS}; UPA 24 horas para outra urgência; SIATE 193 para acidente de trânsito com vítima; CVV ` +
       "188 em risco de suicídio.",
