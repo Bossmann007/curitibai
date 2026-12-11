@@ -3008,7 +3008,7 @@ nothing from `servicos.curitiba.pr.gov.br` was fetched; no login, form, protocol
   the new source, the portal is still unread.
 - `evento_grande_porte` (Carta 2092) and `evento_esportivo_area_publica` (2095): PROCEC subjects 7340 and 7343 (tema Eventos,
   Urbanismo), whose Carta links carry the code and whose Carta text matches the subject. Each: `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>`,
-  then `POST /Home/InformacaoAssunto` with the body `idAssuntoTema=<id>`. The first POST of every code, with the bare number as
+  then `POST /Home/InformacaoAssunto` with the body `idAssuntoTema=<id>`; `GET /Home/Index/7340` and `/7343`, the links the guides give, answered 200. The first POST of every code, with the bare number as
   body, got an HTTP error page (no data; 13 requests in all) and was repeated with the parameter name. Same method for 7539, 7677, 7775,
   7776, 7779, 7640, 7010, 7790, 7041, 7309 and 7763 (read, not written, below); for 7478 the GET returned an empty body.
   Both subjects state no analysis fee, and name an e-mail for questions. They list an ambulance contract and the Corpo de Bombeiros,
@@ -3025,10 +3025,10 @@ nothing from `servicos.curitiba.pr.gov.br` was fetched; no login, form, protocol
   report cracks; link: PROCEC 7790, the appeal) and 2090 "Carta de ciência - editais culturais" (text: events on private property;
   link: 7539, the carta de ciência). Portal unreadable and no manual rule per service: 176, 178, 700, 177, 179, 180, 699, 701 to
   704 (Licenciamento Urbano), 819, 820, 943, 2557 (potencial construtivo), 527, 528, 903, 904, 220. Hosts not read: 925 and 926 (`potencialconstrutivo*`), 764 (`geocuritiba.ippuc.org.br`), 1318 (Agenda Online). Other: 197 (403), 1275 (SIMA
-  environmental CVC), 919 (link: the generic PROCEC page), 124 (7041, one sentence), 285 and 918 (links point to 7763 and 7309:
-  other subjects), 2357 (7010 is for the registry offices only), 2350 (no answer), 391, 1925, 2314 (no link). Read, matching, and
-  left for a later batch to keep this pull request within 400 lines: 1899 (7640) and 2500 (7779), and the sponsorship and
-  subvenção subjects 7677, 7775, 7776 (business). Not examined: the rest of the 63.
+  environmental CVC), 919 (link: a PROCEC service page on `www.curitiba.pr.gov.br`, 403), 124 (7041, one sentence), 285 and 918 (links point to 7763, the De Volta ao Centro ISS reduction,
+  and 7309, the substitution of drainage projects), 2357 (7010 is for the registry offices only), 2350 (no answer), 391, 1925, 2314 (no link). Read, the Carta text
+  matching, and left for a later batch to keep this pull request within 400 lines: 1899 (7640) and 2500 (7779). Business
+  subjects, 7677 read and 7775, 7776 only fetched (2495, 2388, 2389; their Carta text was not compared). Not examined: the rest of the 63.
 - Not given, because no page read states it: any fee, any deadline in days, what the Serviço Digital screens ask today.
 
 <a id="transito-guides-first-batch"></a>

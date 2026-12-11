@@ -2073,11 +2073,12 @@ export default {
       {
         action:
           "Explicar o que ter pronto antes de abrir o formulário: os documentos que o alvará deixou condicionados; a certidão " +
-          "negativa de ISS da mão de obra, sempre; no CVCO de construção, o laudo da Sanepar sobre a ligação do esgoto ou, " +
-          "sem rede, a fossa aprovada pela Secretaria do Meio Ambiente; o relatório de resíduos da construção civil, quando " +
-          "o alvará o condiciona (na demolição, ele vem antes, pedido à Secretaria do Meio Ambiente); e as fotos: no CVCO, " +
-          "fachadas, passeio público, recuo frontal ajardinado, número predial, sanitário, cozinha e ambientes internos; na " +
-          "demolição, o lote sem as edificações e o passeio com vedação e número predial.",
+          "negativa de ISS da mão de obra, sempre; no CVCO dos alvarás comuns (construção, reforma, ampliação, restauro e " +
+          "regularização), o laudo da Sanepar sobre a ligação do esgoto ou, sem rede, a fossa aprovada pela Secretaria do " +
+          "Meio Ambiente; o relatório de resíduos da construção civil, quando o alvará o condiciona (na demolição, ele vem " +
+          "antes, pedido à Secretaria do Meio Ambiente); e as fotos: no CVCO comum, fachadas, passeio público, recuo frontal " +
+          "ajardinado, número predial, sanitário, cozinha e ambientes internos; na reforma simplificada, fachadas, número " +
+          "predial e os serviços concluídos; na demolição, o lote sem as edificações e o passeio com vedação e número predial.",
       },
       OPEN_CARTA_ONLINE,
       {

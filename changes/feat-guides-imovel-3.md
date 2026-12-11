@@ -14,6 +14,8 @@ in the guides) and two PROCEC subjects, read on 2026-12-11. Publishes nothing.
   the author of the project files, what the owners sign, what the certidão does not allow, from the manual.
 - `evento_grande_porte` ("Solicitar alvará para evento de grande porte em área pública") and `evento_esportivo_area_publica`
   ("Evento esportivo em área pública"): the documents and lead time of PROCEC subjects 7340 and 7343, no emergency contact.
+- `test/guidesImovelFile.test.ts` pinned the title "Evento esportivo sintético em área pública" to the generated guide; that
+  title now has a guide, so the pin moves to "Evento cultural sintético em área pública".
 - `notFor` keeps retificação, segunda via, cancelamento, prorrogação and transferência titles on the generated guide.
 
 ## Goal

@@ -75,7 +75,7 @@ describe("Imóvel e Construção guides (CVCO e demolição, alvará de obra, ev
   });
 
   it("the guides say what their sources say, and that the Serviço Digital and the Carta text were not read", () => {
-    for (const re of [/3ª edição, julho de 2021/, /ICP-Brasil/, /ISS da mão de obra/, /Sanepar/, /600 m²|resíduos/, /taxa adicional/, /indeferimento/, /Disallow: \//]) expect(text("cvco_demolicao"), String(re)).toMatch(re);
+    for (const re of [/3ª edição, julho de 2021/, /ICP-Brasil/, /ISS da mão de obra/, /Sanepar/, /reforma simplificada/, /resíduos/, /taxa adicional/, /indeferimento/, /Disallow: \//]) expect(text("cvco_demolicao"), String(re)).toMatch(re);
     for (const re of [/setembro de 2020/, /CPF/, /90 dias/, /escritura pública/, /contrato particular/, /não permite começar a obra/, /Meu Painel/, /Disallow: \//]) expect(text("alvara_obra_projeto"), String(re)).toMatch(re);
     for (const re of [/45 dias/, /3\.999/, /DEMAFE/, /ICP-Brasil/, /eventosmu@curitiba\.pr\.gov\.br/, /não tem taxa de análise/]) expect(text("evento_grande_porte"), String(re)).toMatch(re);
     for (const re of [/30 a 60 dias/, /3\.999/, /DEMAFE/, /percurso de corrida/, /eventosmu@curitiba\.pr\.gov\.br/, /Não tem taxa de análise/]) expect(text("evento_esportivo_area_publica"), String(re)).toMatch(re);

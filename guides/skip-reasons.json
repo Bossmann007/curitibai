@@ -1,6 +1,8 @@
 {
   "skips": [
     { "id": 63, "reason": "source_conflict", "note": "The Carta text describes an IPPUC approval but its link opens a SETRAN subject (7778): text and link diverge, so no guide can cite both." },
-    { "id": 206, "reason": "no_primary_source", "note": "The Carta link is the generic protocols page with no subject; the only diretriz subject found (6609) is cancel or alter, not information." }
+    { "id": 206, "reason": "no_primary_source", "note": "The Carta link is the generic protocols page with no subject; the only diretriz subject found (6609) is cancel or alter, not information." },
+    { "id": 689, "reason": "source_conflict", "note": "The Carta text is about reporting cracks in buildings but its link opens PROCEC subject 7790, the appeal of a COSEDI fine." },
+    { "id": 2090, "reason": "source_conflict", "note": "The Carta text is about licensing events on private property but its link opens PROCEC subject 7539, the carta de ciência for cultural calls." }
   ]
 }
