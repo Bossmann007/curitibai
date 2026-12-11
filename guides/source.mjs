@@ -109,7 +109,7 @@ const TRANSITO_AT = "2026-12-10";
 const transito = (pages) => ({
   checkedAt: TRANSITO_AT,
   licenseNote:
-    `Guide written by this project on ${TRANSITO_AT} from ${pages}, read that day (GET only), in this project's own ` +
+    `Guide written by this project on ${TRANSITO_AT} from ${pages}, read that day, in this project's own ` +
     "words; the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your " +
     "local copy of the Prefeitura's Carta de Serviços. ",
 });
@@ -1598,8 +1598,7 @@ export default {
       openFixed("Abrir a página \"Consulta Consolidada do Veículo\" do Detran-PR.", "https://www.detran.pr.gov.br/servico/extratodebito"),
       {
         action:
-          "Digitar no site o Renavam do veículo e o texto da imagem de controle, e clicar em \"Pesquisar\". O botão " +
-          "\"Limpar\" apaga os campos.",
+          "Digitar no site o Renavam do veículo e o texto da imagem de controle, e clicar em \"Pesquisar\".",
         consent:
           "O cidadão digita no site oficial o Renavam e o texto da imagem de controle. O assistente não digita nem recebe " +
           "esses dados.",
@@ -1617,11 +1616,9 @@ export default {
     what:
       "A Carta de Serviços descreve o serviço como consultar a pontuação registrada na CNH. O link da Carta leva ao " +
       "serviço do Detran-PR, que pede o login da Central de Segurança do Estado do Paraná (não o e-Cidadão da " +
-      "Prefeitura). A tela de login oferece várias formas de entrar: CPF, e-mail ou Login Sentinela com senha, número " +
-      "do celular com código por SMS, Token PIÁ, gov.br e certificado digital, entre outras. O CuritibAI não vê a " +
-      "pontuação.",
+      "Prefeitura). O CuritibAI não vê a pontuação.",
     carta: [["consulta", "pontuacao", "carteira", "nacional", "motorista"]],
-    fromDocument: transito("the login screen the Detran-PR link opens (Central de Segurança) and the Carta text of the service"),
+    fromDocument: transito("the title of the login screen the Detran-PR link opens (Central de Segurança) and the Carta text of the service"),
     note:
       "Guide note (pontuacao_cnh): the Carta link is http://www.detran.pr.gov.br/servicos/consultar-a-pontuacao-da-cnh/; " +
       "the guide links the same address in https, which opens the Central de Segurança login screen. The screens after " +
@@ -1632,13 +1629,11 @@ export default {
       openFixed("Abrir o serviço de consulta da pontuação da CNH do Detran-PR.", "https://www.detran.pr.gov.br/servicos/consultar-a-pontuacao-da-cnh/"),
       {
         action:
-          "Entrar na Central de Segurança do Estado do Paraná, que o link abre. Não é o login e-Cidadão da Prefeitura. A " +
-          "tela oferece, entre outras, entrar com CPF, e-mail ou Login Sentinela e senha, pelo número do celular (código " +
-          "por SMS), pelo Token PIÁ, pelo gov.br ou por certificado digital.",
+          "Entrar na Central de Segurança do Estado do Paraná, que o link abre. Não é o login e-Cidadão da Prefeitura.",
         consent:
-          "O cidadão entra na Central de Segurança do Estado do Paraná e digita ali o login e a senha, ou usa o meio que " +
-          "escolher. O assistente não digita a senha nem recebe o código.",
-        types: ["CPF, e-mail ou login", "senha da Central de Segurança", "código de segurança, só no site oficial"],
+          "O cidadão entra na Central de Segurança do Estado do Paraná e digita ali o login que ela pedir. O assistente " +
+          "não digita a senha.",
+        types: ["login e senha da Central de Segurança do Estado do Paraná"],
       },
       {
         action: "Depois de entrar, consultar a pontuação na tela do site. Esta leitura parou na tela de login: o que aparece depois não foi visto.",

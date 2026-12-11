@@ -86,7 +86,7 @@ describe("Trânsito guides (Alerta de Autuação, extrato de débitos, pontuaç�
     expect(steps("extrato_debitos_veiculo")[at("extrato_debitos_veiculo", /^Digitar no site/)]!.consent).toMatch(/não digita nem recebe/);
     expect(text("extrato_debitos_veiculo")).toMatch(/não foi visto/);
     expect(text("pontuacao_cnh")).toMatch(/Não é o login e-Cidadão/);
-    expect(steps("pontuacao_cnh")[at("pontuacao_cnh", /^Entrar na Central/)]!.consent).toMatch(/não digita a senha nem recebe o código/);
+    expect(steps("pontuacao_cnh")[at("pontuacao_cnh", /^Entrar na Central/)]!.consent).toMatch(/não digita a senha/);
     expect(text("pontuacao_cnh")).toMatch(/parou na tela de login/);
   });
 });

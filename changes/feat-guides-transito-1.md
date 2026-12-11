@@ -5,7 +5,7 @@
 `city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
 reached through `carta_id` for three Carta services of Trânsito (checked against a local Carta copy of 2026-12-09): they
 replace the generated guide there while the pinned file is readable. Written from the Detran-PR pages the Carta entries
-link, read with `GET` only on 2026-12-10. Publishes nothing. First batch of Trânsito: most other Trânsito entries link a
+link, read with `GET` on 2026-12-10. Publishes nothing. First batch of Trânsito: most other Trânsito entries link a
 login-only or script-only page, a host the link allowlist does not hold, or no page, so nothing citable was found.
 
 - `alerta_autuacao_pj` ("Multa - Alerta de Autuação para Pessoa Jurídica"): who may ask, the documents, the Central de
