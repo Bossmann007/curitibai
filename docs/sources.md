@@ -3257,6 +3257,8 @@ no login, form, protocol or personal data. `robots.txt` was requested first on e
   subjects give no deadline in days: the guide says "o prazo indicado no próprio auto" and sends the 2ª instância deadline to Lei Municipal
   15.852/2021, which the subject cites; every document item is listed. The tie is by name and by that page, not by a code in a Carta
   link, so the guide says it is not confirmed (the Carta page was not read) and names it in its `note`.
+- The third batch left 922 on the generated guide with no reason written (its test pinned the title as generated); this batch changes that pin in
+  `test/guidesMeioAmbienteThirdFile.test.ts` on the evidence above, for the owner to confirm.
 - The generic 2ª instância title (1336) keeps the generated guide, as the third batch decided: its Carta link is the PROCEC protocols page and
   PROCEC has one 2ª instância subject per kind of infraction (7087, 7210, 7471, 7546). The new theme evidence is for the owner to weigh; this
   batch does not change that title. The 1ª instância title of the page (1335) is a Serviços Funerários entry whose link carries 65||7559 and is not touched.
