@@ -140,6 +140,16 @@ const cohabSources = (pages) => ({
 const GUIDES_0_42_CHECKED_AT = "2026-11-25";
 const GUIDES_0_43_CHECKED_AT = "2026-11-25";
 const CGM_EMAIL = "falecomacgm@curitiba.pr.gov.br";
+const FUNERARIO_1_AT = "2026-12-11";
+const MASE_ID_PF =
+  "Se for pessoa física: identificação com foto, frente e verso (RG, CPF, RNE, CNH, Carteira de Trabalho, entre outros) de quem pede.";
+const MASE_ID_PJ =
+  "Se for pessoa jurídica: cópia da última alteração contratual, desde que consolidada e registrada no órgão competente, ou do " +
+  "contrato social e das alterações posteriores registradas, junto com a identificação com foto, frente e verso, do representante legal.";
+const MASE_ID_PROCURADOR =
+  "Se o pedido for assinado por procurador: documentos que comprovem a outorga de poderes e, se a procuração for particular, " +
+  "a identificação de quem outorga e de quem recebe os poderes.";
+const MASE_COMPLEMENTARES = "Durante a análise a Prefeitura pode pedir documentos complementares, conforme o caso.";
 
 const TRANSITO_AT = "2026-12-10";
 const transito = (pages) => ({
@@ -2950,6 +2960,106 @@ export default {
       "e funcionamento da estrutura, fornecer ART ou RRT, seguro, EPIs, sinalização e acessibilidade, e reparar danos a " +
       "bens públicos.",
   }, IMOVEL_4_AT),
+  mase_inteiro_teor: procec({
+    id: "mase_inteiro_teor",
+    title: "Cópia de documento ou processo do serviço funerário (certidão de inteiro teor, MASE), no PROCEC",
+    what:
+      "Pedido de cópia de documentos e processos do serviço funerário (assunto \"Certidão de inteiro teor - cópia de documento - " +
+      "MASE\" do PROCEC, tema Serviço Funerário). A página diz que o atendimento segue as Leis nacionais 12.527/2011 e 13.709/2018 " +
+      "e os Decretos Municipais 1135/2012 e 1111/2004, que tratam do fornecimento de cópias de documentos públicos e privados, e que " +
+      "o atendimento preferencial segue a Lei 10741/2003 (Estatuto do Idoso). Só o título da Carta com \"MASE\" usa este assunto. " +
+      "O CuritibAI não preenche nem envia nada.",
+    carta: [["certidao", "inteiro", "teor", "mase"]],
+    subjects: [[7558, "Certidão de inteiro teor - cópia de documento - MASE / e-SUP"]],
+    documents:
+      "o requerimento, que diga qual é o documento, ou o número do processo, do ofício, do auto de infração ou da notificação " +
+      `de que se quer a cópia. ${MASE_ID_PF} ${MASE_ID_PJ} ${MASE_ID_PROCURADOR} ${MASE_COMPLEMENTARES}`,
+    fee:
+      "A página do assunto avisa que pode incidir taxa, conforme decreto específico com reajuste anual, e manda consultar a " +
+      "página de taxas municipais da Prefeitura; o valor não foi lido aqui. Se houver guia, confira o valor ali antes de pagar.",
+  }, FUNERARIO_1_AT),
+  mase_restituicao: procec({
+    id: "mase_restituicao",
+    title: "Restituição de valores pagos ao serviço funerário (MASE), no PROCEC",
+    what:
+      "Pedido de restituição de valores recolhidos em duplicidade, ou de taxa paga que não corresponde ao serviço solicitado, " +
+      "relacionados ao serviço funerário de Curitiba (assunto \"Pedido de restituição de valores - MASE / e-SUP\" do PROCEC, tema " +
+      "Serviço Funerário). Só o título da Carta com \"MASE\" usa este guia: outro título da Carta linka o mesmo assunto, mas fala " +
+      "de multas de trânsito. O CuritibAI não preenche nem envia nada.",
+    carta: [["restituicao", "valores", "mase"]],
+    subjects: [[7507, "Pedido de restituição de valores - MASE / e-SUP"]],
+    documents:
+      "1) requerimento com os fatos e os motivos do ressarcimento; 2) cópia do comprovante do pagamento correto " +
+      "e da guia de recolhimento (se for o caso); 3) cópia do comprovante do pagamento a ressarcir e da guia de recolhimento " +
+      `(se for o caso); 4) ${MASE_ID_PF} ${MASE_ID_PJ} ${MASE_ID_PROCURADOR} 5) as provas com que se quer demonstrar os fatos alegados; ` +
+      "6) cópia do extrato da conta bancária, só a parte que mostra banco, agência e conta corrente. A conta deve ter a mesma " +
+      "titularidade de quem pede a devolução; conta de terceiros só é aceita com procuração específica, e havendo procuração o " +
+      "empenho sai no nome indicado nela.",
+  }, FUNERARIO_1_AT),
+  mase_sugestao: procec({
+    id: "mase_sugestao",
+    title: "Reclamação, sugestão, elogio ou denúncia sobre o serviço funerário, no PROCEC",
+    what:
+      "Manifestação ao Departamento de Serviços Especiais sobre o serviço funerário de Curitiba (assunto \"Reclamação e/ou " +
+      "sugestão de usuários\" do PROCEC, tema Serviço Funerário). A página diz que serve para elogio, sugestão, reclamação e " +
+      "denúncia, inclusive sobre serviços de terceiros, como funerárias, seguro de vida e plano funerário. A reclamação leva ao " +
+      "Departamento uma conduta ligada ao serviço funerário que ameace ou viole direito do usuário ou de terceiros, e deve se " +
+      "referir a serviço que não foi prestado, ou foi prestado de forma insatisfatória ou fora das normas; a sugestão " +
+      "contribui com a administração. O CuritibAI não escreve nem envia nada.",
+    carta: [["sugestao", "usuarios"]],
+    subjects: [[7373, "Reclamação e ou sugestão de usuários / e-SUP"]],
+    documents:
+      "por escrito, em requerimento padrão ou próprio, a descrição dos fatos e os documentos que o cidadão achar necessários " +
+      `para apoiar o que diz. ${MASE_ID_PF} ${MASE_ID_PJ} ${MASE_ID_PROCURADOR} O atendimento preferencial segue a Lei ` +
+      `10741/2003 (Estatuto do Idoso). ${MASE_COMPLEMENTARES} A página diz que a denúncia pode ser anônima: nesse caso basta ` +
+      "informar os dados da denúncia (a descrição dos fatos e os documentos). Ela não explica como isso funciona dentro do " +
+      "PROCEC, que pede login.",
+  }, FUNERARIO_1_AT),
+  mase_recurso_2a: procec({
+    id: "mase_recurso_2a",
+    title: "Recurso de segunda instância contra auto de infração do serviço funerário (MASE), no PROCEC",
+    what:
+      "Recurso de quem foi autuado, depois de a defesa de primeira instância ser julgada e o resultado não satisfazer (assunto " +
+      "\"Recurso 2ª instância de auto de infração - MASE / e-SUP\" do PROCEC, tema Serviço Funerário). Podem recorrer pessoas " +
+      "físicas ou jurídicas autuadas ou seus representantes; a página diz que o recurso não precisa ser assinado por advogado. " +
+      "Ela cita a Lei Municipal 10595/2002 e o Decreto Municipal 699/2009 e manda verificar os prazos: na leitura de " +
+      "2026-12-11 dizia que \"atualmente\" a Lei 10595/2002 estabelece 5 (cinco) dias úteis, contados da notificação do " +
+      "indeferimento da impugnação de primeira instância. O custo não é dado aqui: confira no PROCEC. O " +
+      "CuritibAI não preenche nem envia nada.",
+    carta: [["recurso", "instancia", "infracao", "mase"]],
+    subjects: [[7560, "Recurso 2ª instância de auto de infração - MASE / e-SUP"]],
+    documents:
+      "1) o formulário de defesa, com os motivos de fato e de direito pelos quais o autuado entende que a infração é " +
+      "improcedente; 2) se o autuado for pessoa física, identificação com foto, frente e verso (RG, CPF, RNE, CNH, Carteira de " +
+      "Trabalho, entre outros); se for pessoa jurídica, cópia da última alteração contratual consolidada e registrada, ou do contrato social e das " +
+      "alterações posteriores registradas, e a identificação do representante legal; se o recurso for assinado por procurador, " +
+      "documentos que comprovem a outorga de poderes e a identificação, com foto, frente e verso, de quem outorga e de quem " +
+      "recebe (obrigatório); 3) os documentos que o autuado julgar necessários para apoiar as alegações; 4) se o auto aplicou multa " +
+      "pecuniária, o comprovante de recolhimento da importância (art. 15 da Lei Municipal 10595/2002). " +
+      MASE_COMPLEMENTARES,
+  }, FUNERARIO_1_AT),
+  mase_alteracao_contrato: procec({
+    id: "mase_alteracao_contrato",
+    title: "Anuência para alterar o contrato social de concessionária do serviço funerário, no PROCEC",
+    what:
+      "Pedido de anuência prévia da Secretaria Municipal do Meio Ambiente para alterar o contrato social de concessionária " +
+      "(assunto \"Alteração contrato social de concessionária / e-SUP\" do PROCEC, tema Serviço Funerário). A página cita o " +
+      "art. 19 do Decreto Municipal 699/2009: toda alteração contratual da concessionária de serviço público depende dessa " +
+      "anuência prévia, sob pena de cassação do instrumento de outorga. Serve a concessionárias e seus sócios, não a quem " +
+      "busca atendimento funerário. A página cita ainda a Lei Municipal 10595/2002 e a concorrência pública 018/2008. O " +
+      "CuritibAI não preenche nem envia nada.",
+    carta: [["alteracao", "contrato", "social", "concessionaria"]],
+    subjects: [[7315, "Alteração contrato social de concessionária / e-SUP"]],
+    documents:
+      "1) requerimento com os motivos de fato e de direito da alteração; 2) cópia da última alteração contratual consolidada e " +
+      "registrada no órgão competente, ou do contrato social e das alterações posteriores registradas, junto com a " +
+      "identificação com foto, frente e verso, do representante legal; 3) se o pedido for assinado por procurador, documentos " +
+      "que comprovem a outorga de poderes e, se a procuração for particular, a identificação de quem outorga e de quem recebe; " +
+      "4) a minuta do novo contrato social; 5) se mudar o quadro societário, observar o art. 17 do Decreto Municipal 699/2009 e " +
+      "o item 3 do edital de concorrência pública 018/2008 (não lidos aqui) e apresentar declaração do sócio que entra de que " +
+      "não integra o quadro societário de outra empresa funerária; 6) outros documentos que a concessionária considerar " +
+      `necessários para apoiar o pedido. ${MASE_COMPLEMENTARES}`,
+  }, FUNERARIO_1_AT),
   cmas_inscricao: procec({
     id: "cmas_inscricao",
     title: "Inscrição ou renovação de entidade no Conselho Municipal de Assistência Social (CMAS), no PROCEC",
