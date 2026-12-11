@@ -1,0 +1,6 @@
+{
+  "skips": [
+    { "id": 63, "reason": "source_conflict", "note": "The Carta text describes an IPPUC approval but its link opens a SETRAN subject (7778): text and link diverge, so no guide can cite both." },
+    { "id": 206, "reason": "no_primary_source", "note": "The Carta link is the generic protocols page with no subject; the only diretriz subject found (6609) is cancel or alter, not information." }
+  ]
+}

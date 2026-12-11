@@ -2989,6 +2989,41 @@ search was submitted; nothing was fetched from `servicos.curitiba.pr.gov.br`.
 - Skipped, with the reason: see the pull request body (the other Trânsito entries link a login-only page, a script-only
   page, a host the allowlist does not hold, or no page at all).
 
+<a id="transito-guides-procec-batch"></a>
+
+Trânsito PROCEC guides (`alerta_guia_amarela`, `via_local_projeto`, `arruamento_projeto`, `termo_referencia_pgt`,
+`sinalizacao_projeto_geometria`, `sinalizacao_guia_rebaixada`, `sinalizacao_vaga_condominio`; written 2026-12-10).
+Second batch of Trânsito, after the [first](#transito-guides-first-batch): file-only guides in `guides/guides.json`
+([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value.
+Written from the public detail of the PROCEC subjects the Carta entries link, read by hand on 2026-12-10 with curl;
+`procec.curitiba.pr.gov.br/robots.txt` answers 404. The server never contacts PROCEC. Subjects 7599, 7579, 7583, 7644,
+7777, 7778, 7412 and 7413.
+
+- Lookups made, nothing else: `GET /Scripts/js/etapas.js` (to see which requests the page makes);
+  `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>` for each of the eight subjects (secretaria and theme: 7599, 7579,
+  7583 and 7644 are IPPUC, Sistema Viário; 7777, 7778, 7412 and 7413 are SETRAN, Sinalização); eight read-only
+  `POST /Home/InformacaoAssunto`, one per subject, whose whole body is the numeric `idAssuntoTema` the GET returned, to
+  read the public detail text shown before login; one read-only `POST /Home/Assuntos` with `idTema=69` (Sistema
+  Viário), which lists five subjects. No login, no personal data, no form submitted, no protocol created; nothing
+  fetched from `servicos.curitiba.pr.gov.br`. Read-only PROCEC POST lookups of this kind are allowed (Enzo,
+  2026-12-10).
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): the `online` link of each entry
+  carries the subject code (`<idTema>||<code>` or `/Home/index/<code>`). 7579 serves "Aprovação - Projeto de Via Local"
+  and "Protocolar projeto de via local (geométrico e calçamento)"; 7777 and 7778 serve the two "Solicitar análise de
+  projeto sinalização" titles, one guide with both subjects.
+- None of the eight subjects states a fee, a deadline, a phone or an e-mail, so the guides give none. The two Viário
+  subjects (7579, 7583) list no documents: they name the two projects to approve and the directives and models they
+  link (PDFs on `mid.curitiba.pr.gov.br`, not linked or described here: the same file is under several labels).
+- The signage subjects say the manuals and the caderno de encargos are on `transito.curitiba.pr.gov.br` (7413 and 7412
+  give a path under it); that site was not read and no link to it is given.
+- Not given: what happens after the login (the screens after it were not seen), the content of the directive and model
+  PDFs.
+- Left on the generated guide, with the reason: "Aprovação - Projeto Viário" (its Carta text is about IPPUC approval of
+  road-engineering projects, but its link is subject 7778, a SETRAN signage subject; subject 7583 mentions "aprovação de
+  Projetos Viários" and is a candidate for a later decision); "Diretriz de Arruamento - Informações" (the link is the
+  PROCEC "Meus protocolos" page with no subject; the one arruamento-directive subject of the theme, 6609, is
+  "cancelamento ou alteração de diretriz de arruamento", not the information the Carta text describes).
+
 <a id="meio-ambiente-guides"></a>
 
 Meio Ambiente guides (`arvore_rua`, `animais_156`, `fauna_silvestre`, `adote_praca`, `ressarcimento_arvore`,
