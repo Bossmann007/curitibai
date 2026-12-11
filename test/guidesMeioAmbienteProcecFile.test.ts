@@ -32,7 +32,7 @@ const TITLES: [number, string, string | undefined][] = [
   [9406, "Recurso 1ª Instância sintético - Auto de Infração Ambiental Hidrossanitário", "recurso_hidrossanitario"],
   [9407, "Apresentar Recurso 2ª Instância sintético - Auto de Infração Ambiental Hidrossanitário", "recurso_hidrossanitario"],
   [9408, "Apresentar Recurso 1ª Instância sintético - Auto de Infração Ambiental - MALP", "recurso_malp"],
-  [9409, "Solicitação sintética de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental", undefined],
+  [9409, "Solicitação sintética de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental", "recurso_2a_instancia_ambiental"],
 ];
 const CATALOG = buildCatalog({
   source: "synthetic test data",
@@ -55,7 +55,7 @@ describe("Meio Ambiente PROCEC guides (sewage block, notice, appeals, MALP) that
     expect(handWrittenFor("Prazo sintético de Notificação Hidrossanitária"), "the PROCEC batch of #171 keeps its assertion").toBeUndefined();
   });
 
-  it("each guide is served for its Carta titles, by id, and the generic 2nd-instance title keeps the generated guide", async () => {
+  it("each guide is served for its Carta titles, by id, and the generic 2nd-instance title the guide of the ninth batch", async () => {
     loader.load = async () => committed();
     for (const [id, title, guide] of TITLES) {
       const r = await cartaGuideResult(id, undefined, CATALOG, undefined);
