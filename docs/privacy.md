@@ -50,6 +50,12 @@ behind it.
   another person or company act for the citizen in e-Cidadão) is only mentioned; CuritibAI plays no part in it.
   The links are public: consent is enforced by the citizen's client and assistant, not by withholding the URL, and a
   call without `open_step` returns every step with its link.
+  A step link may point to any subdomain of `curitiba.pr.gov.br` (except the obituary system) and to four exact federal
+  and state hosts. Among the hosts the hand-written Saúde, Meio Ambiente and PROCEC guides link are
+  `procec.curitiba.pr.gov.br`, `coletalixo.curitiba.pr.gov.br`, `meioambiente.curitiba.pr.gov.br`,
+  `saude.curitiba.pr.gov.br`, `saudeja.curitiba.pr.gov.br` and `156.curitiba.pr.gov.br`: the server only links to these
+  six and never contacts them. The list is not every linked host. Opening a link is the citizen's act in their own
+  browser, never the server's.
 - **User position (`place_at_point` since 0.22.0; its service areas since 0.23.0 and census since 0.27.0, separate tools
   until 0.31.0).** It is the only tool that sends a position to a source, and every part, including `risk` (since 0.90.0: two more layer queries at the same point, same host), follows the same rules. The point is rounded to 4 decimals (about 11 m) before anything else; only the rounded point is sent to
   `geocuritiba.ippuc.org.br` (in the query URL), kept as the in-memory cache key (6 hours, at most 500 points) and

@@ -121,7 +121,7 @@ const LOGIN_ECIDADAO: StepDef = {
   action: "Entrar no site com a conta e-Cidadão, se o site pedir.",
   consent:
     "O cidadão entra com a conta e-Cidadão: ele mesmo digita CPF e senha no site oficial. O assistente não digita a senha.",
-  types: ["CPF (ou cartão SUS no Saúde Já)", "senha do e-Cidadão"],
+  types: ["CPF", "senha do e-Cidadão"],
 };
 
 const CARTA_PAGE: StepDef = {

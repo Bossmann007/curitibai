@@ -73,6 +73,12 @@
   either: each user's computer downloads the file from INEP, CuritibAI ships and commits no INEP row (test fixtures
   are synthetic), values are returned unchanged (a school name over 300 characters is cut), selected columns only, no computed score, sorted by name, with "INEP,
   Ideb resultados por escola; filtered to Curitiba by CuritibAI" and the file link in every result.
+- **Prefeitura pages named by the hand-written guides** (`city_service_guide`): among the hosts the guides link are `procec.curitiba.pr.gov.br`,
+  `coletalixo.curitiba.pr.gov.br`, `meioambiente.curitiba.pr.gov.br`, `saude.curitiba.pr.gov.br`,
+  `saudeja.curitiba.pr.gov.br` and `156.curitiba.pr.gov.br`. The server only links to these six and never contacts them: it
+  fetches and copies no page, no file and no dataset from them, so nothing from those sites is shipped. The
+  guide texts are this project's own words, facts and links only, written from pages read by hand
+  ([sources.md](sources.md)); no licence is claimed for those pages.
 - **Test fixtures with real third-party content**:
 
 | File | Source | Licence |
