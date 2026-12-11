@@ -7,9 +7,12 @@
 //     the tool generates from the copy, counted apart as guide_generated) or none, by the rules below. Absent copy:
 //     part (a) only.
 // Uncovered services are ranked by usefulness to a Curitiba citizen (usefulness below); their titles go to the terminal only; the JSON summary at the end holds numbers per category (category labels, counts, percentages), never a service title.
-// Usage: scripts/coverage-report.mjs [--tools <docs/tools.md>] [--carta <carta-servicos.json>]
+// A service only the generated guide reaches may carry a written reason for not getting a hand-written guide
+// (guides/skip-reasons.json, keyed by Carta id, no title). The report counts those as skipped, the rest as unreviewed;
+// the 1.0 exit condition is 0 unreviewed.
+// Usage: scripts/coverage-report.mjs [--tools <docs/tools.md>] [--carta <carta-servicos.json>] [--skips <skip-reasons.json>]
 // Exit: 0 report printed, 2 an input could not be read or parsed (unknown table status, bad catalog shape, a --carta
-// file that does not exist; only the CURITIBAI_DATA_DIR copy may be absent).
+// file that does not exist, an invalid skip file; only the CURITIBAI_DATA_DIR copy may be absent).
 import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -257,6 +260,39 @@ export function classifyService(title, url) {
 
 export class InputError extends Error {}
 
+/** Carta id of a service: the number its Carta page URL ends with (what city_service_guide's carta_id takes); null if the url is not one. */
+export function cartaId(url) {
+  const m = typeof url === "string" ? GENERIC_GUIDE_URL.exec(url) : null;
+  return m ? Number(m[1]) : null;
+}
+
+/** Why a generated-only service gets no hand-written guide: its sources disagree, or no primary source was found. */
+export const SKIP_REASONS = ["source_conflict", "no_primary_source"];
+export const SKIPS_PATH = fileURLToPath(new URL("../guides/skip-reasons.json", import.meta.url));
+const SKIP_KEYS = ["id", "note", "reason"];
+const SKIP_NOTE_MAX = 300;
+
+/** Validates guides/skip-reasons.json ({"skips": [{id, reason, note}]}), strictly; returns the entries or throws InputError. */
+export function parseSkips(json) {
+  if (json === null || typeof json !== "object" || Array.isArray(json) || Object.keys(json).join() !== "skips" || !Array.isArray(json.skips)) {
+    throw new InputError('the skip file must be {"skips": [...]}');
+  }
+  const seen = new Set();
+  for (const e of json.skips) {
+    if (e === null || typeof e !== "object" || Object.keys(e).sort().join() !== SKIP_KEYS.join()) {
+      throw new InputError(`a skip entry must have exactly the keys ${SKIP_KEYS.join(", ")}`);
+    }
+    if (!Number.isSafeInteger(e.id) || e.id < 1) throw new InputError(`skip entry id must be a positive integer (got ${JSON.stringify(e.id)})`);
+    if (seen.has(e.id)) throw new InputError(`duplicate skip entry for id ${e.id}`);
+    seen.add(e.id);
+    if (!SKIP_REASONS.includes(e.reason)) throw new InputError(`skip entry ${e.id}: reason must be one of ${SKIP_REASONS.join(", ")}`);
+    if (typeof e.note !== "string" || e.note.trim() === "" || e.note.length > SKIP_NOTE_MAX) {
+      throw new InputError(`skip entry ${e.id}: note must be 1 to ${SKIP_NOTE_MAX} characters`);
+    }
+  }
+  return json.skips;
+}
+
 const STATUS = [
   [/^✓/, "data"],
   [/^guide \+ official link/, "guide"],
@@ -332,19 +368,26 @@ export function cartaItems(json) {
   return items;
 }
 
-/** Part (b): per category counts and %, overall totals, and the uncovered services (category, title) for the terminal. */
-export function cartaReport(items) {
+/**
+ * Part (b): per category counts and %, overall totals, and the uncovered services (category, title) for the terminal.
+ * `skips` (parseSkips): a skip counts only when its id is one of the generated-only services; any other entry is stale
+ * (id not in the copy, or the service now has a hand-written guide or a tool), so it never hides an unreviewed service.
+ */
+export function cartaReport(items, skips = []) {
   const byCat = new Map();
   const uncovered = [];
   const generatedOnly = [];
+  const titleById = new Map();
   for (const item of items) {
     const { coverage, via } = classifyService(item.title, item.url);
+    const id = cartaId(item.url);
+    if (id !== null) titleById.set(id, item.title);
     const c = byCat.get(item.cat) ?? { category: item.cat, total: 0, data: 0, guide: 0, guide_generated: 0, none: 0 };
     c.total += 1;
     c[coverage] += 1;
     if (via === GENERATED_VIA) {
       c.guide_generated += 1;
-      generatedOnly.push({ category: item.cat, title: item.title, usefulness: usefulness(item) });
+      generatedOnly.push({ id, category: item.cat, title: item.title, usefulness: usefulness(item) });
     }
     byCat.set(item.cat, c);
     if (coverage === "none") uncovered.push({ category: item.cat, title: item.title, usefulness: usefulness(item) });
@@ -358,6 +401,12 @@ export function cartaReport(items) {
     b.usefulness - a.usefulness || a.category.localeCompare(b.category, "pt-BR") || a.title.localeCompare(b.title, "pt-BR");
   uncovered.sort(byUsefulness);
   generatedOnly.sort(byUsefulness);
+  const generatedIds = new Set(generatedOnly.map((g) => g.id));
+  const skippedIds = new Set(skips.map((e) => e.id));
+  const unreviewed = generatedOnly.filter((g) => !skippedIds.has(g.id));
+  const stale = skips
+    .filter((e) => !generatedIds.has(e.id))
+    .map((e) => ({ id: e.id, title: titleById.get(e.id) ?? null, why: titleById.has(e.id) ? "now answered by a guide or a tool" : "not in this copy" }));
   const tier = (n) => uncovered.filter((u) => u.usefulness === n).length;
   return {
     total,
@@ -371,27 +420,34 @@ export function cartaReport(items) {
     none_pct: pct(sum("none"), total),
     reachable_pct: pct(sum("data") + sum("guide"), total),
     reachable_without_generated_pct: pct(sum("data") + sum("guide") - sum("guide_generated"), total),
+    generated_only_skipped: generatedOnly.length - unreviewed.length,
+    generated_only_unreviewed: unreviewed.length,
+    skip_stale: stale.length,
     uncovered_by_usefulness: { everyday: tier(3), other: tier(2), business_or_internal: tier(1) },
     categories,
     uncovered,
     generated_only: generatedOnly,
+    unreviewed,
+    stale,
   };
 }
 
-/** The JSON summary: numbers per category (labels, counts, percentages), never a service title. */
+const TERMINAL_ONLY = new Set(["uncovered", "generated_only", "unreviewed", "stale"]);
+
+/** The JSON summary: numbers per category (labels, counts, percentages), never a service title or id. */
 export function summary(app, carta) {
   return {
     app: { ...app },
-    carta: carta === null ? null : Object.fromEntries(Object.entries(carta).filter(([k]) => k !== "uncovered" && k !== "generated_only")),
+    carta: carta === null ? null : Object.fromEntries(Object.entries(carta).filter(([k]) => !TERMINAL_ONLY.has(k))),
   };
 }
 
 function parseArgs(argv, env) {
-  const opts = { tools: join(fileURLToPath(new URL("..", import.meta.url)), "docs", "tools.md"), carta: null, explicit: false };
+  const opts = { tools: join(fileURLToPath(new URL("..", import.meta.url)), "docs", "tools.md"), carta: null, explicit: false, skips: SKIPS_PATH };
   for (let i = 0; i < argv.length; i += 2) {
     const [flag, value] = [argv[i], argv[i + 1]];
-    if ((flag !== "--tools" && flag !== "--carta") || value === undefined || value.startsWith("--")) {
-      throw new InputError(`usage: coverage-report.mjs [--tools <file>] [--carta <file>] (got "${flag}")`);
+    if ((flag !== "--tools" && flag !== "--carta" && flag !== "--skips") || value === undefined || value.startsWith("--")) {
+      throw new InputError(`usage: coverage-report.mjs [--tools <file>] [--carta <file>] [--skips <file>] (got "${flag}")`);
     }
     opts[flag.slice(2)] = value;
   }
@@ -424,6 +480,15 @@ function readCarta(path, explicit) {
   }
 }
 
+function readSkips(path) {
+  const text = readInput(path, "the skip file");
+  try {
+    return parseSkips(JSON.parse(text));
+  } catch (e) {
+    throw e instanceof InputError ? e : new InputError("the skip file is not valid JSON");
+  }
+}
+
 export function main(argv, env = process.env, out = console.log, err = console.error) {
   try {
     const opts = parseArgs(argv, env);
@@ -437,17 +502,19 @@ export function main(argv, env = process.env, out = console.log, err = console.e
     if (items === null) {
       out(opts.carta === null ? "Carta de Serviços: CURITIBAI_DATA_DIR not set and no --carta; part (b) skipped" : "Carta de Serviços: no carta-servicos.json in CURITIBAI_DATA_DIR; part (b) skipped");
     } else {
-      carta = cartaReport(items);
+      carta = cartaReport(items, readSkips(opts.skips));
       out(`Carta de Serviços (local copy): ${carta.total} services, reachable ${carta.reachable_pct}%`);
       out(`  data ${carta.data} (${carta.data_pct}%) | guide ${carta.guide} (${carta.guide_pct}%; generated ${carta.guide_generated}) | none ${carta.none} (${carta.none_pct}%)`);
       for (const c of carta.categories) out(`  ${c.category}: ${c.total} | data ${c.data} | guide ${c.guide} (generated ${c.guide_generated}) | none ${c.none} | reachable ${c.reachable_pct}%`);
+      out(`  generated only ${carta.guide_generated}: skipped with a reason ${carta.generated_only_skipped}, unreviewed ${carta.generated_only_unreviewed}, stale skip entries ${carta.skip_stale}`);
+      for (const s of carta.stale) out(`  stale skip entry ${s.id}${s.title === null ? "" : ` [${s.title}]`} (${s.why}); local titles, terminal only`);
       const t = carta.uncovered_by_usefulness;
       out(`  uncovered by usefulness: everyday ${t.everyday} | other ${t.other} | business or internal ${t.business_or_internal}`);
       out(`Top ${TOP_UNCOVERED} uncovered services by usefulness to a citizen (3 everyday, 2 other, 1 business; local titles, terminal only):`);
       for (const u of carta.uncovered.slice(0, TOP_UNCOVERED)) out(`  ${u.usefulness} [${u.category}] ${u.title}`);
       out(`  reachable without generated guides ${carta.reachable_without_generated_pct}%`);
-      out(`Top ${TOP_UNCOVERED} services reached only by the generated guide, by usefulness (candidates for a hand-written guide; terminal only):`);
-      for (const u of carta.generated_only.slice(0, TOP_UNCOVERED)) out(`  ${u.usefulness} [${u.category}] ${u.title}`);
+      out(`Top ${TOP_UNCOVERED} unreviewed services reached only by the generated guide, by usefulness (candidates for a hand-written guide or a skip reason; terminal only):`);
+      for (const u of carta.unreviewed.slice(0, TOP_UNCOVERED)) out(`  ${u.usefulness} [${u.category}] ${u.title}`);
     }
     out("JSON summary (numbers per category):");
     out(JSON.stringify(summary(app, carta), null, 2));

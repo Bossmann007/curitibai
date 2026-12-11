@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   appReport,
+  cartaId,
   cartaItems,
   cartaReport,
   classifyService,
@@ -15,6 +16,9 @@ import {
   GUIDE_TERMS,
   main,
   parseAppTable,
+  parseSkips,
+  SKIP_REASONS,
+  SKIPS_PATH,
   summary,
   usefulness,
 } from "../scripts/coverage-report.mjs";
@@ -203,6 +207,99 @@ describe("coverage-report", () => {
       expect(run(["--bogus", "x"]).code).toBe(2);
       expect(run(["--carta", "--tools", tools]).code).toBe(2);
       expect(run(["--tools", dir]).error).toBe("coverage-report: FAIL: cannot read the tools table (EISDIR)");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+// Synthetic services with Carta page URLs: four only the generated guide reaches, one a hand-written guide routes.
+const link = (slug: string, id: number) => `https://servicos.curitiba.pr.gov.br/${slug}/${id}`;
+const WITH_URLS = [
+  { cat: "Meio Ambiente", title: "Serviço sintético alfa", url: link("servico-sintetico-alfa", 9001) },
+  { cat: "Meio Ambiente", title: "Serviço sintético beta", url: link("servico-sintetico-beta", 9002) },
+  { cat: "Obras", title: "Serviço sintético gama", url: link("servico-sintetico-gama", 9003) },
+  { cat: "Obras", title: "Serviço sintético delta", url: link("servico-sintetico-delta", 9004) },
+  { cat: "Tributos", title: "IPTU sintético – segunda via", url: link("iptu-sintetico", 9005) },
+];
+const skip = (id: number, reason = "source_conflict", note = "Synthetic note.") => ({ id, reason, note });
+
+describe("coverage-report skip reasons", () => {
+  it("counts a generated-only service with a reason as skipped, the rest as unreviewed", () => {
+    const carta = cartaReport(cartaItems({ items: WITH_URLS }), parseSkips({ skips: [skip(9001), skip(9003, "no_primary_source")] }));
+    expect(carta).toMatchObject({ guide_generated: 4, generated_only_skipped: 2, generated_only_unreviewed: 2, skip_stale: 0 });
+    expect(carta.unreviewed.map((u: { title: string }) => u.title)).toEqual(["Serviço sintético beta", "Serviço sintético delta"]);
+    expect(cartaReport(cartaItems({ items: WITH_URLS }))).toMatchObject({ generated_only_skipped: 0, generated_only_unreviewed: 4 });
+  });
+
+  it("a stale entry (id not in the copy, or no longer generated-only) is reported and hides no unreviewed service", () => {
+    const carta = cartaReport(cartaItems({ items: WITH_URLS }), parseSkips({ skips: [skip(9001), skip(9005), skip(9999)] }));
+    expect(carta).toMatchObject({ guide_generated: 4, generated_only_skipped: 1, generated_only_unreviewed: 3, skip_stale: 2 });
+    expect(carta.stale).toEqual([
+      { id: 9005, title: "IPTU sintético – segunda via", why: "now answered by a guide or a tool" },
+      { id: 9999, title: null, why: "not in this copy" },
+    ]);
+  });
+
+  it("the JSON summary holds the new numbers and no id, reason, note or title", () => {
+    const carta = cartaReport(cartaItems({ items: WITH_URLS }), parseSkips({ skips: [skip(9001, "source_conflict", "Distinctive note."), skip(9999)] }));
+    const sum = summary(appReport(parseAppTable(TABLE)), carta);
+    expect(sum.carta).toMatchObject({ generated_only_skipped: 1, generated_only_unreviewed: 3, skip_stale: 1 });
+    const json = JSON.stringify(sum);
+    for (const { title } of WITH_URLS) expect(json).not.toContain(title);
+    for (const text of ["9001", "9999", "Distinctive note", "source_conflict", '"stale"', '"unreviewed"']) expect(json).not.toContain(text);
+  });
+
+  it("rejects a bad skip file: unknown reason, duplicate id, bad id, empty note, extra key, wrong shape", () => {
+    expect(() => parseSkips({ skips: [skip(1, "because")] })).toThrow(/reason/);
+    expect(() => parseSkips({ skips: [skip(1), skip(1, "no_primary_source")] })).toThrow(/duplicate/);
+    expect(() => parseSkips({ skips: [skip(1.5)] })).toThrow(/id/);
+    expect(() => parseSkips({ skips: [skip(0)] })).toThrow(/id/);
+    expect(() => parseSkips({ skips: [skip(1, "source_conflict", "")] })).toThrow(/note/);
+    expect(() => parseSkips({ skips: [{ ...skip(1), title: "x" }] })).toThrow(/key/);
+    expect(() => parseSkips({ skips: {} })).toThrow(/"skips"/);
+    expect(() => parseSkips([])).toThrow(/"skips"/);
+    expect(parseSkips({ skips: [] })).toEqual([]);
+  });
+
+  it("reads the Carta id from the page URL as the tool does", () => {
+    expect(cartaId(link("x", 63))).toBe(63);
+    expect(cartaId("http://servicos.curitiba.pr.gov.br/x/63")).toBeNull();
+    expect(cartaId(undefined)).toBeNull();
+  });
+
+  it("the committed skip file parses: the two services PR 212 left generated on purpose", () => {
+    const entries = parseSkips(JSON.parse(readFileSync(SKIPS_PATH, "utf8")));
+    expect(entries.map((e: { id: number }) => e.id)).toEqual([63, 206]);
+    for (const e of entries) expect(SKIP_REASONS).toContain(e.reason);
+  });
+
+  it("CLI: prints the skipped, unreviewed and stale lines; a bad skip file exits 2", () => {
+    const dir = mkdtempSync(join(tmpdir(), "coverage-report-"));
+    try {
+      const tools = join(dir, "tools.md");
+      const carta = join(dir, "carta.json");
+      const skips = join(dir, "skips.json");
+      writeFileSync(tools, TABLE);
+      writeFileSync(carta, JSON.stringify({ items: WITH_URLS }));
+      writeFileSync(skips, JSON.stringify({ skips: [skip(9001), skip(9999)] }));
+      const run = (argv: string[]) => {
+        const lines: string[] = [];
+        const errors: string[] = [];
+        return { code: main(argv, {}, (l) => lines.push(l), (l) => errors.push(l)), text: lines.join("\n"), error: errors.join("\n") };
+      };
+      const ok = run(["--tools", tools, "--carta", carta, "--skips", skips]);
+      expect(ok.code).toBe(0);
+      expect(ok.text).toMatch(/generated only 4: skipped with a reason 1, unreviewed 3, stale skip entries 1/);
+      expect(ok.text).toMatch(/stale skip entry 9999 \(not in this copy\)/);
+      expect(ok.text).not.toMatch(/\] Serviço sintético alfa/);
+      expect(ok.text).toMatch(/\] Serviço sintético beta/);
+      writeFileSync(skips, JSON.stringify({ skips: [skip(9001, "nope")] }));
+      const bad = run(["--tools", tools, "--carta", carta, "--skips", skips]);
+      expect([bad.code, bad.error]).toEqual([2, expect.stringMatching(/^coverage-report: FAIL: .*reason/)]);
+      writeFileSync(skips, "{");
+      expect(run(["--tools", tools, "--carta", carta, "--skips", skips]).code).toBe(2);
+      expect(run(["--tools", tools, "--carta", carta, "--skips", join(dir, "missing.json")]).code).toBe(2);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
