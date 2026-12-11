@@ -2950,7 +2950,9 @@ an address or opening hours.
   titles, before and after, with the routing rule of `scripts/coverage-report.mjs`). Routing words are `certidao inteiro
   teor mase`, `restituicao valores mase`, `sugestao usuarios`, `recurso instancia infracao mase` and `alteracao contrato social
   concessionaria`; "mase" keeps the funeral and the other MA* titles apart, and no other title of the copy has all the words of
-  `sugestao usuarios`.
+  `sugestao usuarios`. The Meio Ambiente ninth batch left the MASE 2ª instância title (1717) on the generated guide for this
+  batch; it now has `mase_recurso_2a`, and the two pins that said otherwise (synthetic 9233 in
+  `test/guidesMeioAmbienteNinthFile.test.ts` and `q429`) are updated.
 
 <a id="saude-file-guides"></a>
 
