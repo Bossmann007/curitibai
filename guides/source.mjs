@@ -1534,7 +1534,8 @@ export default {
       "consulta-as-solicitacoes-de-cortes-de-arvores/3134) answered 403 to this project's requests and was not read; " +
       "the guide is written from the Secretaria's page of the same subject, so the citizen should confirm it. The " +
       "\"Pesquisar\" link of that page opens sima.curitiba.pr.gov.br, whose robots.txt disallows automated reads: " +
-      "nothing of it was read, so the search form is not described. Not given: how to ask for a cut or a pruning, and " +
+      "nothing of it was read, so the search form is not described. The page carries a notice that the Secretaria is " +
+      "updating some procedures for its Departamento de Licenciamento e Fiscalização (MALF), so it may change. Not given: how to ask for a cut or a pruning, and " +
       "any fee. ",
     steps: [
       FIRST_STEP,
@@ -1562,8 +1563,8 @@ export default {
     id: "licenciamento_administrativo",
     title: "Segunda via de parecer ou licença ambiental, declaração de nada consta e ressarcimento de taxa ambiental (PROCEC)",
     what:
-      "Três serviços administrativos da Secretaria Municipal do Meio Ambiente, pedidos no PROCEC, ligados às solicitações " +
-      "analisadas pelo Departamento de Licenciamento e Fiscalização: a 2ª via de parecer técnico ou de licença ambiental; " +
+      "Três serviços administrativos da Secretaria Municipal do Meio Ambiente, pedidos no PROCEC e ligados indiretamente " +
+      "ao licenciamento ambiental, segundo a página da Secretaria: a 2ª via de parecer técnico ou de licença ambiental; " +
       "a Declaração de Nada Consta, que informa que não há licenças pendentes, bloqueios sobre o imóvel nem passivo " +
       "ambiental; e o ressarcimento de taxa ambiental recolhida em duplicidade ou que não corresponde ao serviço pedido. " +
       "Segundo os assuntos do PROCEC.",
