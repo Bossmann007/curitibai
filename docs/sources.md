@@ -2845,6 +2845,50 @@ above on the same day (no robots.txt), not repeated here.
   (the two funds, the 6% and 1% limits, the SMDH Assessoria Financeira line). Its donation forms
   (`servicos-fas.curitiba.pr.gov.br`) are not linked.
 
+<a id="assistencia-social-guides-fourth-batch"></a>
+
+Assistência Social guides, fourth batch (`cmas_inscricao`, `comtiba_oficio`, `ilpi_cmdpi`; written 2026-12-11). File-only
+guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`,
+never a `service` value. Each is written from the public detail of the PROCEC subject whose code is in its Carta link, read
+by hand with curl on 2026-12-11 between 07:27 and 07:29 UTC, a browser User-Agent, about one request a second; the server
+never contacts these hosts. GET only, except the read-only `POST /Home/InformacaoAssunto` (no login, form, protocol or
+personal data). Nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.pr.gov.br`, `autenticacao-ecidadao`,
+`servicodigital`, `portaldosconselhos` or `legisladocexterno` was fetched. No guide names an emergency channel.
+
+- `robots.txt`, read before the first request to each host that day: `procec.curitiba.pr.gov.br` 404 (no rule);
+  `fas.curitiba.pr.gov.br`, `desenvolvimentohumano.curitiba.pr.gov.br` and `pessoacomdeficiencia.curitiba.pr.gov.br`
+  each a 302 to `/Erro/404`, a 200 "Página não encontrada" page (no rule). Only PROCEC was then read.
+- Method per code: `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>`, `GET /Home/Index/<code>` (the link each guide
+  gives) and `POST /Home/InformacaoAssunto` with `idAssuntoTema=<id>`, the cookie of the index page and
+  `X-Requested-With: XMLHttpRequest`. Codes 7519, 7719, 7720, 6529, 7766 and 7728: every request 200, one `DOCUMENTO`
+  entry each. Codes 7753, 7752 and 7711: lookup 200 with an empty body, index 200; the three POSTs that followed were sent
+  with an empty `idAssuntoTema` by the reading script and answered 500. They say nothing about the site.
+- `cmas_inscricao` (Carta 280): subject 7766 (CMAS, "Inscrição/Renovação CMAS"). The Carta title is plural and its excerpt
+  does not open the subject text, so the code in the link is the only tie; the guide says it covers the CMAS only. Facts: the
+  Resolução CMAS nº 370/2021 and annexes (named, not read), the models on the Portal do CMAS or the FAS CMAS page (named as
+  text, not linked or fetched), the logo, the renovação report and the fundação documents (the page lists no others), the
+  Secretaria Executiva e-mail and the phones `3250-7943 / 3250-7411 / 3250-7661 / 3250-7992 (WhatsApp)`, copied as
+  written (no area code given).
+- `comtiba_oficio` (Carta 1627): subject 6529 (SMDH, tema Criança e Adolescente), whose text the Carta excerpt opens. Facts:
+  only the validation of apprenticeship courses; the five documents; what the Plano de Ação holds; Art. 21 of Portaria
+  nº 3.872/2023, as written ("CNAP" and "CONAP" kept as the page writes them).
+- `ilpi_cmdpi` (Carta 1588, 1589): subjects 7719 and 7720 (SMDH, tema Pessoa Idosa - CMDPI, both "com fins lucrativos"),
+  identical texts that the two Carta excerpts open. Facts: the purpose, RDC 502/2021 art. 31, no document list, the
+  normativas on the Portal dos Conselhos (named, not read) and the phone `(41) 3350-3576`, 9H to 16H, for doubts about
+  attaching documents in PROCEC.
+- The `procec` helper's note in each guide names the Central 156 (phone 156), as in every PROCEC guide.
+- Skip reasons added (`guides/skip-reasons.json`): 1314 (`source_conflict`: the Carta text is a care service for
+  families with disabled or older members, the link opens 7519, the FAS accreditation of elderly shelters); 1780, 1781 and
+  1824 (`no_primary_source`: subjects 7753, 7752 and 7711 answer an empty lookup).
+- Read and not used: subject 7728 (Carta 1552, accreditation of therapeutic communities, usefulness 1): it matches the Carta
+  text but business services are out of this batch.
+- Left generated, not examined in this batch: the other Assistência Social entries reached only by the generated guide,
+  most with no Carta link (1307, 1310, 1311, 1343, 1357, 1358, 1359, 1447, 157, 1621, 1726, 1762, 1779, 1822, 266, 270, 426,
+  582, 664, 785, 803, 811, 843, 846, 961, 971, 972, 981) and 215 (`servicodigital`), 410 and 1451 (`www.curitiba.pr.gov.br`)
+  and 499 (`portaldosconselhos`), whose links were not read.
+- Carta side, from the local Carta copy of 2026-12-09 (no request): only 280, 1588, 1589 and 1627 change route (all 769
+  titles, before and after, with the routing rule of `scripts/coverage-report.mjs`).
+
 <a id="saude-file-guides"></a>
 
 Saúde guides, file-only (`especialidades`, `dengue`, `medicamentos`; written 2026-12-10, ported from the closed pull
@@ -3235,6 +3279,63 @@ requested), `156.curitiba.pr.gov.br` 200 with only `Disallow: /APP/`, `portal-fa
   against all 769 titles, with the coverage script and with the router, before and after). The Carta text is truncated to a line in that
   copy, so none of it is quoted.
 
+<a id="meio-ambiente-guides-eighth-batch"></a>
+
+Meio Ambiente guides, eighth batch (`recurso_fiscalizacao_ambiental`; written 2026-12-11). A file-only guide in `guides/guides.json`
+([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value. Read by hand with
+curl (GET, and the read-only `POST`s of the earlier PROCEC batches) from 04:04 to 04:20 (-03), about one request a second (a few
+pairs back to back), User-Agent `research-client/1.0` on every request; the server never contacts these hosts; nothing from
+`servicos.curitiba.pr.gov.br`, `www.curitiba.pr.gov.br`, `sima.curitiba.pr.gov.br` or `legisladocexterno.curitiba.pr.gov.br` was fetched;
+no login, form, protocol or personal data. `robots.txt` was requested first on each host that was read, at 04:04:30 and after: `meioambiente.curitiba.pr.gov.br`
+302 to its `/Erro/404`, followed, 200 HTML (4,171 bytes) with no rule, as in the earlier batches; `mid.curitiba.pr.gov.br` 404;
+`procec.curitiba.pr.gov.br` 404; `156.curitiba.pr.gov.br` 200 with only `Disallow: /APP/`. Six guessed hosts for the education services
+(`escolasustentabilidade`, `educacaoambiental`, `jardimbotanico`, `aguasdecuritiba`, `sustentabilidade` and `educacao-ambiental`, each
+`.curitiba.pr.gov.br/robots.txt`) did not answer (curl code 000, no connection): nothing more was asked of them.
+
+- `recurso_fiscalizacao_ambiental` (Carta 922 "Fiscalização Ambiental - Recursos Administrativos"; its Carta link is empty in the copy). Written
+  from PROCEC subjects 7086 (recurso 1ª instância, MALF, the defesa prévia) and 7087 (recurso 2ª instância, CMMA), read by `POST
+  /Home/InformacaoAssunto` with their `idAssuntoTema` (120 and 121); the page `meioambiente.curitiba.pr.gov.br/conteudo/fiscalizacao-ambiental/1791`
+  ("Protocolo de Fiscalização Ambiental") has a first sentence that, after its first words, is the Carta line's ("atua no atendimento de denúncias de poluição ambiental das atividades"), and lists four requests (atendimento de notificação,
+  defesa prévia, recurso em 2ª instância, levantamento de embargo) that PROCEC holds, by name, as the four subjects of its theme "Fiscalização
+  Ambiental" (42): 7089, 7086, 7087 and 7502. The first and last are already in `notificacao_ambiental`; the guide takes the other two. The
+  subjects give no deadline in days: the guide says "o prazo indicado no próprio auto" and sends the 2ª instância deadline to Lei Municipal
+  15.852/2021, which the subject cites; every document item is listed. The tie is by name and by that page, not by a code in a Carta
+  link, so the guide says it is not confirmed (the Carta page was not read) and names it in its `note`.
+- The third batch left 922 on the generated guide with no reason written (its test pinned the title as generated); this batch changes that pin in
+  `test/guidesMeioAmbienteThirdFile.test.ts` on the evidence above, for the owner to confirm.
+- The generic 2ª instância title (1336) keeps the generated guide, as the third batch decided: its Carta link is the PROCEC protocols page and
+  PROCEC has one 2ª instância subject per kind of infraction (7087, 7210, 7471, 7546). The new theme evidence is for the owner to weigh; this
+  batch does not change that title. The 1ª instância title of the page (1335) is a Serviços Funerários entry whose link carries 65||7559 and is not touched.
+- Lookups, all 200 unless said. `meioambiente.curitiba.pr.gov.br/conteudo/`: `fiscalizacao-ambiental/1791` (used), `protocolo-de-licenciamento-ambiental/2043`,
+  `educacao-ambiental-material-grafico/1993`, `consultar-solicitacao-em-andamento/270`, `consultar-licencas/1247`, `valores-das-taxas-ambientais/269`,
+  `recursos-hidricos/360`, `unidades-de-conservacao/1258`, `arvores-imunes-ao-corte/730`, `protocolo/2045`, `consultas/2046` and
+  `licencimento-e-fiscalizacao-ambiental/2044` (twice) (read, not used); `contatos/380`, `curitiba-verde/756`, `aguas-de-curitiba/762`,
+  `resultado-das-solicitacoes-de-cortes-de-arvores/271` and `pracas/1265` (341 KB) (requested and saved, not read). PROCEC: `POST /Home/Temas`
+  (`idSecretaria=4`); `POST /Home/Assuntos` for themes 15, 18, 19, 23, 41, 42, 50, 51, 65 and 86; the two `GET /Home/Index/<code>` pages the guide links (7086 and 7087, 200, 10,237 bytes each, 04:19:36 to 04:19:41); four `GET /Home/AssuntoPorCodigo` (the
+  `?codigo=` form for 7086, 7087 and 7089 and the path form for 7086), each 200 with an empty body; five `POST /Home/InformacaoAssunto` that
+  answered 500 (one with `codigoAssunto=7086`, four from a shell mistake that sent the parameter empty; the endpoint wants `idAssuntoTema`), then
+  one 200 each for `idAssuntoTema` 120 (7086), 121 (7087), 117 (7089) and 123 (7116); 7089 and 7116 were read and not used. `156.curitiba.pr.gov.br`: the home page and
+  `/Servico/Veja-todos-servicos-...` (searched for praça, marimbondo, vespa, enxame, morto, jardim, parque, bosque, roçada and vegetação: only
+  the tree and Coleta categories answered). `mid.curitiba.pr.gov.br`: `2026/00463679.docx`, `2026/00463680.docx` and `2026/00464021.docx`, read
+  through `word/document.xml` and `word/header1.xml`: a negative-property declaration, the area-úmida declaration (it names AEO and LI) and
+  the SIMA electronic-request responsibility term, all blank forms.
+- Left generated, with the reason (70 Meio Ambiente titles were generated-only in the Carta copy of 2026-12-09 on main 23d4afe, 69 after this
+  guide). Usefulness 3: the education services (395, 469, 850, 2001, 2002): the Secretaria has only the page of printed materials (17 PDFs of posters, flyers,
+  banners, folders and booklets) and, per the fourth batch, contacts, and the guessed hosts did not answer; the Jardim Botânico page that page 1258 links is on `www.curitiba.pr.gov.br`, which answered 403 to the
+  third batch and was not asked again; 577, 817 and 857: the reasons of the fourth batch stand and nothing read now ties them; 1270 and
+  1331: the page lists them with no document of their own, and the only Word forms of the group are the blank declarations above; 963
+  (Hospital Veterinário Municipal) skipped by rule (health). Usefulness 2: 2004 (PROCEC 7116 re-read: it is still the call of the 2026-2028
+  council election, registration 1 to 20 April 2026, closed); 561 (the 2026 fee table of page 269 cites Decreto 2673/2025 and is year-bound, so
+  no amount is given; the Carta link, `sima.curitiba.pr.gov.br/licenciamento/pesquisar`, is the list of requested and granted licences that page 1247 describes, not read);
+  2142 (page 360 is the hidrossanitário page, and the protocol page lists ARH as 1271, not 2142); 2134 (the protocol page lists the integrated AEO as 1330); 576
+  (page 260 is four links, one to the legislation system this project does not use); 358 (page 1258 is a list of links, no text of the service);
+  2109 (no Carta text), 718, 719, 720 and 575 (a one-line Carta text and no link; page 2044 is three links, no tie); 892 and 2329 (the Central 156 all-services page, searched by keyword only, has no
+  wasp, dead-animal or praça line, and the wasp link is a login); 373 (no source tied). Health or emergency, for the separate batch: 963 and 885;
+  castração, microchipagem and the Rede de Proteção Animal group (673, 2326, 540, 674, 894) are not examined. Not examined: the rest.
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only title 922 changes route (checked against all 769
+  titles with the coverage script's matcher, before and after, main's `guides.json` against this one). The Carta text is truncated to a line in that
+  copy, so none of it is quoted. The synthetic ids 9200 to 9202 of `test/eval/world.ts` and 9200 to 9204 of the new test are in catalogs of their own; `test/cityServiceGuide.test.ts` also uses 9201 and 9202 in another catalog, never merged with them.
+
 <a id="imovel-guides-third-batch"></a>
 
 Imóvel e Construção guides, third batch (`cvco_demolicao`, `alvara_obra_projeto`, `evento_grande_porte`,
@@ -3340,6 +3441,56 @@ no login, form, protocol or personal data.
   against all 769 titles, before and after, with the routing rule of `scripts/coverage-report.mjs`); `notFor` keeps
   cancelamento, retificação and prorrogação of the termo, and prestação de contas and recurso of the subvenção, on the
   generated guide.
+
+<a id="imovel-guides-fifth-batch"></a>
+
+Imóvel e Construção guides, fifth batch (`lote_cadastramento_regularizacao`, `prancha_autenticada_lote`,
+`consulta_informativa_lote`; written 2026-12-11). File-only guides in `guides/guides.json`
+([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value. Written
+from pages of the Departamento de Cadastro Técnico (UCT) of the Secretaria Municipal do Urbanismo and two of its manuals, read by
+hand with curl on 2026-12-11 (browser User-Agent, about one request a second, no redirect followed on a page); the server never contacts
+these hosts; nothing from `servicos.curitiba.pr.gov.br` was fetched; no login, form, protocol or personal data.
+
+- `robots.txt` per host, asked on 2026-12-11 before the host's first page: `urbanismo.curitiba.pr.gov.br` 302 to `/Erro/404` (an error
+  page, no rule, as in the [third batch](#imovel-guides-third-batch)), `mid.curitiba.pr.gov.br` 404 and `procec.curitiba.pr.gov.br` 404:
+  read. `servicodigital.curitiba.pr.gov.br` 200 `Disallow: /`, `guiaamarela.curitiba.pr.gov.br` 403 and `sima.curitiba.pr.gov.br` 200
+  `Disallow: /`: not read. Asked, no page requested: `centro.curitiba.pr.gov.br` 302 to `/Erro/404`, `ippuc.org.br` 200,
+  `geocuritiba.ippuc.org.br` 404 and `potencialconstrutivo.curitiba.pr.gov.br` 404 over http (https gave no answer); the guides only
+  name the Mapa Cadastral, which is not on the link allowlist.
+- Pages read on `urbanismo` (all 200): `/conteudo/cadastro-tecnico/3032`, Lote Resolvido (`/Conteudo/regulamentacao-da-documentacao-lote-resolvido/350`),
+  Prova de Domínio (`/351`), Parcelamento do Solo (`/352`), Manuais e Modelos UCT (`/349`), Alvarás Cadastrados no Lote (`/452`) and
+  Plantão Técnico (`/conteudo/plantao-tecnico-como-agendar-seu-atendimento/219`, contact lines). Read, not used: the home page and four
+  other pages (Uso do solo, Solicitação de parecer, Fiscalização, Potencial Construtivo). Links to `servicos`, `www.curitiba.pr.gov.br`
+  and `legisladocexterno` found in these pages were not fetched.
+- Documents on `mid` (200): `2025/00460700.pdf`, Manual do Usuário - Parcelamento do Solo (April 2025, 29 pages of screens read as
+  images; the UCT page lists "versão maio/2025"; no rights notice seen); `2022/00336019.pdf`, Consulta de Plantas de Loteamento e
+  Projetos de Parcelamento Aprovados (2nd edition, February 2022, 12 pages, all rights reserved: paraphrased, nothing quoted);
+  `2022/00345177.pdf`, Mapa Cadastral tutorial (May 2022, read, not used). `procec`: `GET /` (200), `GET /Home/Protocolos` (302, not followed).
+- `lote_cadastramento_regularizacao` (Carta 903, 904): the Lote Resolvido page links Carta 903's and 904's service pages (the identity
+  check, without reading them) and defines regularização and retificação administrativa; the Parcelamento do Solo page defines
+  cadastramento; the 2025 manual's unificação example gives the form (indicação fiscal, matrícula of at most 90 days, termo, answers on
+  the project, ART, signed project), the guia de recolhimento (analysis starts after payment, up to 3 business days to clear, overdue
+  guide cancels), pendências and outcomes. The requester is the responsável técnico. Not given: any fee amount, the analysis deadline,
+  the documents of each modality (Guia de Serviço pages not read), what the portal asks today.
+- `prancha_autenticada_lote` (Carta 764): the Lote Resolvido page (the authenticated copy comes from the Mapa Cadastral, no protocol)
+  and the 2022 manual (search, Planta and Projeto tabs, croqui foreiro by e-mail); the manual does not say its download is the
+  authenticated copy, and the guide says so.
+- `consulta_informativa_lote` (Carta 197): the Lote Resolvido and Alvarás Cadastrados pages (compare the CIL with matrícula and plantas;
+  alvará situations), the 2022 manual (CIL issued from the lot in the Mapa Cadastral) and the 2025 manual (CIL available when the
+  indicação fiscal is active). The Carta link (`guiaamarela`) was not read; the guide says so.
+- Left generated, with the reason. Skip entries added (notes in `guides/skip-reasons.json`; the `source_conflict` ones are a choice of
+  this batch, the kickoff named only `no_primary_source`): 285, 918 and 689, whose link opens a PROCEC subject (7763, 7309, 7790;
+  `GET /Home/Index/<code>` and `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>`, both 200) titled differently from what the Carta
+  text describes (only the title was read), and 2350 (7478: 200 with an empty body, twice). Read for the same check, not written: 2357
+  (7010, plus one `POST /Home/InformacaoAssunto`, `idAssuntoTema=154`: "acesso exclusivo para os serviços de registros de imóveis") and
+  124 (7041, one sentence, as in the third batch). Not written: 220 (only a definition and the prova de domínio page) and 760 (only a
+  `.docx` model). Usefulness 3, left generated: 700, 176, 178, 819 (Serviço Digital portal, `Disallow: /`, and the reasons of the
+  [third](#imovel-guides-third-batch) and [fourth](#imovel-guides-fourth-batch) batches, not re-read) and 391, 1925, 2314 (no Carta
+  link; no source looked for here). The other portal-only services (177, 179, 180, 699, 701 to 704, 820, 943, 2557, 527, 528), 959,
+  1275 and 1324 keep those reasons; every other generated-only service was not examined. Nothing here involves health or emergencies.
+- Carta side, from the local Carta copy of 2026-12-09 (no request): only the four titles above change route (checked against all 769
+  titles, before and after, with the routing rule of `scripts/coverage-report.mjs`); `notFor` keeps cancelamento, retificação and
+  CIL alertas titles on the generated guide.
 
 <a id="transito-guides-first-batch"></a>
 
