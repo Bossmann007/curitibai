@@ -115,6 +115,26 @@ const transito = (pages) => ({
 });
 const DETRAN_CENTRAL = "0800-6437373";
 
+const SINALIZACAO_PROJETO =
+  "o projeto precisa mostrar as cores das pinturas e das placas, com as escritas legíveis, o quantitativo de pinturas " +
+  "e placas e os detalhes dos dispositivos a implantar. ";
+const SINALIZACAO_SUPERINTENDENCIA =
+  "Segundo o assunto do PROCEC (SETRAN, tema Sinalização), as sinalizações horizontal e vertical devem seguir os " +
+  "Manuais de Sinalizações do CONTRAN, o Manual de Sinalização da SETRAN e o caderno de encargos de sinalização da " +
+  "Superintendência de Trânsito de Curitiba; ";
+const VIARIO_OBSERVACOES =
+  "Se árvores forem atingidas pelo projeto, o corte precisa de autorização da Secretaria Municipal do Meio Ambiente " +
+  "(SMMA). Antes da execução da obra da via local e das ruas, a página diz que é preciso aprovar os projetos " +
+  "complementares nos órgãos da Prefeitura que ela lista: sinalização horizontal e vertical (Superintendência de " +
+  "Trânsito da Secretaria Municipal de Defesa Social e Trânsito, SMDT) e, na Secretaria Municipal de Obras Públicas " +
+  "(SMOP), drenagem (Departamento de Pontes e Drenagem), iluminação pública (Departamento de Iluminação Pública, " +
+  "conforme o Decreto Municipal 477/2024; se for preciso realocar estrutura(s) da rede de distribuição urbana de " +
+  "energia elétrica, também o Projeto de Rede de Distribuição Urbana, na COPEL) e terraplenagem e pavimentação " +
+  "(Departamento de Pavimentação). As diretrizes de cada projeto vêm dos respectivos órgãos. ";
+const VIARIO_PROJETOS =
+  "ela trata da aprovação do Projeto Geométrico e do Projeto de paisagismo/calçamento, que seguem as diretrizes que a página linka " +
+  "(levantamento topográfico, projeto geométrico e projeto de paisagismo/calçamento).";
+
 const PROCEC_AT = "2026-12-10";
 const procec = (p) => ({
   title: p.title,
@@ -1640,4 +1660,101 @@ export default {
       },
     ],
   },
+  alerta_guia_amarela: procec({
+    id: "alerta_guia_amarela",
+    title: "Alertas na Guia Amarela (consulta informativa do lote): pedido de informações ao IPPUC pelo PROCEC",
+    what:
+      "Segundo o assunto do PROCEC (IPPUC, tema Sistema Viário), o alerta na consulta informativa de lotes (Guia " +
+      "Amarela) traz informações sobre o Sistema Viário, Transporte, Ciclomobilidade, Planejamento Viário, Patrimônio " +
+      "Histórico, Uso do Solo e Calçadas, pertinentes ao lote. A Carta diz que é possível obter informações sobre os " +
+      "alertas e bloqueios que constam na Guia Amarela, decorrentes de estudos e projetos.",
+    carta: [["alertas", "bloqueios", "consulta", "informativa", "lote"]],
+    subjects: [[7599, "Alertas na consulta informativa de lotes/Guia Amarela", ""]],
+    documents:
+      "a Consulta informativa de lotes / Guia Amarela do lote a analisar; documentos do pedido que possam esclarecer o " +
+      "assunto, se houver (levantamento topográfico, projetos, estudos, pareceres etc.); a matrícula do imóvel, com o " +
+      "nome do requerente; a procuração do proprietário autorizando a busca de informações.",
+  }),
+  via_local_projeto: procec({
+    id: "via_local_projeto",
+    title: "Projeto de via local (geométrico e calçamento): aprovação no IPPUC pelo PROCEC",
+    what:
+      "Segundo o assunto do PROCEC (IPPUC, tema Sistema Viário): em lotes onde há a obrigatoriedade de implantação " +
+      "de via local, consoante a Lei Municipal 15.511/2019, é necessária a aprovação do Projeto Geométrico e do " +
+      "Projeto de paisagismo/calçamento no IPPUC. Os dois devem seguir as diretrizes e os modelos que a página linka (modelos para " +
+      "vias externas dos eixos estruturais e para a Av. Comendador Franco), que variam com a via, a posição do lote em " +
+      "relação à quadra e a extensão da testada do lote. " + VIARIO_OBSERVACOES,
+    carta: [["projeto", "via", "local"]],
+    subjects: [[7579, "Projeto de via local (geométrico e calçamento)", ""]],
+    documents: VIARIO_PROJETOS,
+    noDocuments: true,
+  }),
+  arruamento_projeto: procec({
+    id: "arruamento_projeto",
+    title: "Projeto de arruamento (geométrico e calçamento): aprovação no IPPUC pelo PROCEC",
+    what:
+      "Segundo o assunto do PROCEC (IPPUC, tema Sistema Viário): quando pareceres ou alvarás exigem a implantação de " +
+      "arruamento ou a aprovação de projetos viários, é necessária a aprovação do Projeto Geométrico e do Projeto de " +
+      "paisagismo/calçamento, que seguem as diretrizes que a página linka. " + VIARIO_OBSERVACOES,
+    carta: [["protocolar", "projeto", "arruamento"]],
+    subjects: [[7583, "Projeto de arruamento (geométrico e calçamento)", ""]],
+    documents: VIARIO_PROJETOS,
+    noDocuments: true,
+  }),
+  termo_referencia_pgt: procec({
+    id: "termo_referencia_pgt",
+    title: "Termo de referência do estudo de tráfego de polo gerador de tráfego (PGT): pedido pelo PROCEC",
+    what:
+      "Segundo o assunto do PROCEC (IPPUC, tema Sistema Viário), o termo de referência é um roteiro a seguir para " +
+      "apresentar o estudo de impacto de tráfego, para aprovação de empreendimentos caracterizados como polos geradores " +
+      "de tráfego (PGT), conforme condição do Conselho Municipal de Urbanismo (CMU) ou exigência da legislação vigente " +
+      "(RAP ou EIV).",
+    carta: [["termo", "referencia", "estudo", "trafego", "pgt"]],
+    subjects: [[7644, "Termo de referência para elaboração de estudo de tráfego para PGT", ""]],
+    documents:
+      "a prancha de implantação, com a localização dos acessos de veículos, de pedestres e de carga/descarga (se " +
+      "houver); o parecer do CMU com a condicionante de aprovação do Estudo de Polo Gerador de Tráfego (PGT), ou o " +
+      "requerimento informando a exigência de RAP ou EIV.",
+  }),
+  sinalizacao_projeto_geometria: procec({
+    id: "sinalizacao_projeto_geometria",
+    title: "Análise de projeto de sinalização viária, com ou sem alteração da geometria: pedido à SETRAN pelo PROCEC",
+    what:
+      "Segundo os assuntos do PROCEC (SETRAN, tema Sinalização), as sinalizações horizontal e vertical devem seguir os " +
+      "Manuais de Sinalizações do CONTRAN, o Manual de Sinalização e o caderno de encargos da SETRAN, que a página diz " +
+      "estar no site transito.curitiba.pr.gov.br; " + SINALIZACAO_PROJETO +
+      "Há um assunto para projeto sem alteração da geometria e outro para projeto com alteração.",
+    carta: [["projeto", "sinalizacao", "geometria"]],
+    subjects: [
+      [7777, "Análise de projeto sinalização - sem alteração da geometria", "Sem alteração da geometria"],
+      [7778, "Análise de projeto sinalização - com alteração da geometria", "Com alteração da geometria"],
+    ],
+    documents:
+      "sem alteração da geometria, a solicitação de origem informando que é para aprovar o projeto de sinalização na " +
+      "Setran, o projeto de sinalização viária para análise e a ART/RRT do projeto de sinalização viária; com alteração " +
+      "da geometria, os mesmos três e também o projeto geométrico/calçamento e acessibilidade aprovados pelo IPPUC.",
+  }),
+  sinalizacao_guia_rebaixada: procec({
+    id: "sinalizacao_guia_rebaixada",
+    title: "Análise de projeto de sinalização para adequação em guia rebaixada: pedido à SETRAN pelo PROCEC",
+    what:
+      SINALIZACAO_SUPERINTENDENCIA + SINALIZACAO_PROJETO,
+    carta: [["analise", "projeto", "sinalizacao", "guia", "rebaixada"]],
+    subjects: [[7412, "Análise de projeto de sinalização - adequação em guia rebaixada", ""]],
+    documents:
+      "a solicitação da SMU informando que é para aprovar o projeto de sinalização na Setran; o projeto aprovado pela " +
+      "SMU que mostra a guia rebaixada; o projeto de sinalização da adequação da sinalização; a ART/RRT do projeto de " +
+      "sinalização.",
+  }),
+  sinalizacao_vaga_condominio: procec({
+    id: "sinalizacao_vaga_condominio",
+    title: "Análise de projeto de sinalização para retirada parcial de estacionamento em frente a condomínio: pedido à SETRAN pelo PROCEC",
+    what:
+      SINALIZACAO_SUPERINTENDENCIA + SINALIZACAO_PROJETO,
+    carta: [["analise", "projeto", "sinalizacao", "retirada", "parcial", "estacionamento", "condominio"]],
+    subjects: [[7413, "Análise projeto de sinalização - retirada parcial de estacionamento em frente a condomínio", ""]],
+    documents:
+      "a ata do condomínio em que conste o pedido; o projeto de sinalização da retirada da vaga; a ART/RRT do projeto " +
+      "de sinalização.",
+  }),
 };
