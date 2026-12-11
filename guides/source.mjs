@@ -125,7 +125,8 @@ const COHAB_1_AT = "2026-12-11";
 const COHAB = "https://cohab.curitiba.pr.gov.br/conteudo/";
 const COHAB_FAQ = `${COHAB}duvidas-frequentes/1869`;
 const COHAB_ENDERECOS = `${COHAB}enderecos-de-atendimento/1868`;
-const ALO_COHAB = "Alô Cohab: 0800 041 3233 (ligação gratuita; (41) 3221-8133 para celular ou interurbano), de segunda a sexta, das 9h às 15h";
+const ALO_COHAB =
+  "Alô Cohab: 0800 041 3233 ou (41) 3221-8133 (este, segundo a página Quitação, para celular ou interurbano), de segunda a sexta, das 9h às 15h";
 const cohabSources = (pages) => ({
   checkedAt: COHAB_1_AT,
   licenseNote:
@@ -3253,10 +3254,10 @@ export default {
       "técnica da Cohab, com o alvará simplificado para moradia popular, nas condições que a página lista. A Cohab decide cada " +
       "caso: o CuritibAI não diz se alguém se enquadra e não envia nada.",
     carta: [["alvara", "moradia", "popular"]],
-    fromDocument: cohabSources("one page (Projetos gratuitos para construção e ampliação) and the contact pages"),
+    fromDocument: cohabSources("one page (Projetos gratuitos para construção e ampliação), the Contatos page and the Dúvidas Frequentes page"),
     note:
       "Guide note (cohab_alvara_simplificado): the page shows no date and no page read links to it (found by a web search, " +
-      "then read directly); its phones and e-mail may be out of date, so the Alô Cohab line from the contact page is given too. " +
+      "then read directly); its phones and e-mail may be out of date, so the Alô Cohab line (Contatos and Dúvidas pages) is given too. " +
       "The page lists two documents only; it states no opening hours and does not say whether an appointment is needed. " +
       "Matched by the words of two titles. ",
     steps: [
@@ -3282,7 +3283,7 @@ export default {
         action:
           "Atendimento, segundo a página: Setor de Aprovação de Projetos da Cohab, 5º andar da sede, Rua Barão do Rio Branco, 45; " +
           "telefones 3221-8074 ou 3221-8073; e-mail setpcohab@curitiba.pr.gov.br. A página não traz horário nem diz se precisa " +
-          "agendar. Pela página de contatos da Cohab: " + ALO_COHAB + ". " + NO_MESSAGE,
+          "agendar. Pelas páginas de contatos e de dúvidas da Cohab: " + ALO_COHAB + ". " + NO_MESSAGE,
       },
       {
         action:
@@ -3302,9 +3303,9 @@ export default {
     carta: [["via", "boleto", "prestacao"]],
     fromDocument: cohabSources("the Dúvidas Frequentes, Endereços de atendimento and Contatos pages"),
     note:
-      "Guide note (cohab_segunda_via_boleto): the Carta link is the older Cohab system (www2.cohabct.com.br), not on the link " +
-      "allowlist and not read; the Dúvidas page says the site has a link \"Segunda via de boletos\" and gives no address for it. " +
-      "No fee is stated. ",
+      "Guide note (cohab_segunda_via_boleto): the Carta link (www2.cohabct.com.br) is not on the link allowlist and was not " +
+      "read; the Dúvidas page says the site has a link \"Segunda via de boletos\", which points to a Carta page on " +
+      "www.curitiba.pr.gov.br, not read either. No fee is stated. ",
     steps: [
       FIRST_STEP,
       CARTA_PAGE,
@@ -3316,10 +3317,11 @@ export default {
       ),
       {
         action:
-          "Para o site, a página diz ter em mãos o CNR (Código Numérico Reduzido) e o CPF do titular do financiamento. O CNR está " +
-          "num boleto já pago, no terceiro campo do canto esquerdo (\"Nosso Número\"): são os seis algarismos que vêm depois dos " +
-          "oito primeiros dígitos do número. O cidadão digita só no site oficial; não peça CPF nem CNR nesta conversa.",
-        consent: "O cidadão digita o CPF do titular e o CNR no site da Cohab. O assistente não pede nem digita esses dados.",
+          "Para obter o documento, a página diz ter em mãos o CNR (Código Numérico Reduzido) e o CPF do titular do financiamento. " +
+          "O CNR está num boleto já pago, no terceiro campo do canto esquerdo (\"Nosso Número\"): são os seis algarismos que vêm " +
+          "depois dos oito primeiros dígitos do número. O cidadão informa esses dados só no site da Cohab ou na agência; não peça " +
+          "CPF nem CNR nesta conversa.",
+        consent: "O cidadão digita o CPF do titular e o CNR no site da Cohab ou os informa na agência. O assistente não pede nem digita esses dados.",
         types: ["CPF do titular do financiamento", "CNR (Código Numérico Reduzido)"],
       },
       openFixed(
@@ -3331,8 +3333,8 @@ export default {
       PAY,
       {
         action:
-          "Se o mesmo mês foi pago duas vezes, a página de dúvidas diz que o crédito é lançado automaticamente no mês seguinte; se " +
-          "não for, ir a uma agência com os dois comprovantes. Para outras dúvidas: " + ALO_COHAB + ". " + NO_MESSAGE,
+          "Para os financiamentos da Cohab, se uma prestação foi paga em duplicidade, a página de dúvidas diz que o crédito é " +
+          "lançado automaticamente no mês seguinte; se não for, ir a uma agência com os dois comprovantes. Para outras dúvidas: " + ALO_COHAB + ". " + NO_MESSAGE,
       },
     ],
   },
@@ -3386,12 +3388,12 @@ export default {
       "Segundo a página de dúvidas e a página \"Quitação\" da Cohab, depois de confirmada a quitação o mutuário pode iniciar o " +
       "processo da escritura na Cohab ou em cartório de sua preferência, com as condições que as páginas listam. O CuritibAI " +
       "não agenda nem envia nada.",
-    carta: [["escritura", "imovel"]],
+    carta: [["escritura", "definitiva", "imovel"], ["orientacao", "escritura", "registro"]],
     fromDocument: cohabSources("the Dúvidas Frequentes and Quitação pages"),
     note:
       "Guide note (cohab_escritura): neither page lists the documents for the escritura nor a fee or deadline; the Quitação " +
-      "page describes the Carta de Encaminhamento in the context of the FCVS discount and of negotiated debts, and does not " +
-      "say whether it is required in every case. ",
+      "page describes the Carta de Encaminhamento in the context of the FCVS discount (contracts signed before 31 December " +
+      "1987) and of negotiated debts, and does not say whether it is required in other cases. ",
     steps: [
       FIRST_STEP,
       CARTA_PAGE,
@@ -3403,15 +3405,16 @@ export default {
         COHAB_FAQ,
       ),
       openFixed(
-        "Abrir a página \"Quitação\" da Cohab. Ao descrever a quitação, ela diz que depois de pagar os boletos liberados pela " +
-          "Cohab o mutuário providencia a escritura pedindo a Carta de Encaminhamento da Escritura na própria agência, e que, se " +
-          "houve negociação de parcelas atrasadas ou de saldo devedor, a carta só é entregue depois da quitação total da dívida. " +
-          "A página não diz se a carta é necessária em todo caso: pergunte à Cohab.",
+        "Abrir a página \"Quitação\" da Cohab. Ao descrever o pedido de desconto na quitação de contrato do Sistema Financeiro " +
+          "de Habitação com cobertura do FCVS assinado antes de 31 de dezembro de 1987, ela diz que depois de pagar os boletos " +
+          "liberados pela Cohab o mutuário providencia a escritura pedindo a Carta de Encaminhamento da Escritura na própria " +
+          "agência, e que, se houve negociação de parcelas atrasadas ou de saldo devedor, a carta só é entregue depois da " +
+          "quitação total da dívida. A página não diz se a carta é necessária em outros casos de quitação: pergunte à Cohab.",
         `${COHAB}quitacao/1861`,
       ),
       {
         action:
-          "Para atendimento presencial, as páginas dizem agendar pela Agenda Online (guia agenda_online); o cidadão agenda por " +
+          "Para atendimento presencial, a página Quitação diz agendar pela Agenda Online (guia agenda_online); o cidadão agenda por " +
           "conta própria. Agências: " + facilities("cohab") + ". Dúvidas: " + ALO_COHAB + ", com CPF e nome completo do titular " +
           "do contrato, ditos só na ligação. As páginas lidas não listam documentos, valor nem prazo. " + NO_MESSAGE,
       },

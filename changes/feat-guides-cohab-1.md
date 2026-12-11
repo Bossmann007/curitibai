@@ -13,7 +13,7 @@ own words. Publishes nothing.
 - `cohab_transferir_financiamento` ("Transferir imóveis com financiamento ativo"): the initial documents, the conditions and the care
   to take when buying from a third party; the final document list comes from Cohab after the analysis.
 - `cohab_escritura` ("Escritura definitiva do imóvel", "Solicitar orientação sobre escritura ou registro de imóvel popular"): what
-  the pages say before and after the escritura, without claiming the Carta de Encaminhamento is required in every case.
+  the pages say before and after the escritura; the Carta de Encaminhamento is tied to the FCVS discount and negotiated debts, as the page does.
 - No skip entry. The fila group (73, 82, 74, 1094, 2107, 81, 2104) stays generated: the Cohab pages disagree on income, age and
   scheduling, so it needs its own batch.
 

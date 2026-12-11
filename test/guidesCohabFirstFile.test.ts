@@ -74,11 +74,11 @@ describe("Cohab guides (alvará simplificado, 2ª via do boleto, transferência,
   it("the guides say what the Cohab pages say, and not more: other documents case by case, no fee, no promise, no eligibility verdict", () => {
     for (const re of [/até cinco salários mínimos/, /70,00 m²/, /lista só esses dois/, /caso a caso/, /prazo médio de 45 dias \(média, não promessa\)/, /Quem confirma se o caso se enquadra é a Cohab/, /não envia nada/, /não traz horário/, /CVCO/])
       expect(text("cohab_alvara_simplificado"), String(re)).toMatch(re);
-    for (const re of [/CNR/, /seis algarismos/, /não pede nem digita/, /as agências não atendem por telefone/, /os horários diferem/, /dois comprovantes/])
+    for (const re of [/CNR/, /seis algarismos/, /não pede nem digita/, /Para os financiamentos da Cohab/, /as agências não atendem por telefone/, /os horários diferem/, /dois comprovantes/])
       expect(text("cohab_segunda_via_boleto"), String(re)).toMatch(re);
     for (const re of [/Agenda Online/, /lista inicial, não a final/, /não pode ter outro imóvel quitado ou financiado/, /contrato de gaveta não tem valor/, /não informam valor/])
       expect(text("cohab_transferir_financiamento"), String(re)).toMatch(re);
-    for (const re of [/matrícula do imóvel não pode ter ônus/, /Carta de Encaminhamento da Escritura/, /só é entregue depois da quitação total/, /não diz se a carta é necessária em todo caso/, /não listam documentos, valor nem prazo/])
+    for (const re of [/matrícula do imóvel não pode ter ônus/, /Carta de Encaminhamento da Escritura/, /só é entregue depois da quitação total/, /antes de 31 de dezembro de 1987/, /não diz se a carta é necessária em outros casos/, /não listam documentos, valor nem prazo/])
       expect(text("cohab_escritura"), String(re)).toMatch(re);
     for (const id of IDS) expect(text(id), id).not.toMatch(/gratuit(a|o)s? (para|do) (você|cidadão)|você (tem direito|se enquadra|pode se inscrever)|sem custo/i);
   });
