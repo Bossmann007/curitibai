@@ -3235,6 +3235,61 @@ requested), `156.curitiba.pr.gov.br` 200 with only `Disallow: /APP/`, `portal-fa
   against all 769 titles, with the coverage script and with the router, before and after). The Carta text is truncated to a line in that
   copy, so none of it is quoted.
 
+<a id="meio-ambiente-guides-eighth-batch"></a>
+
+Meio Ambiente guides, eighth batch (`recurso_fiscalizacao_ambiental`; written 2026-12-11). A file-only guide in `guides/guides.json`
+([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value. Read by hand with
+curl (GET, and the read-only `POST`s of the earlier PROCEC batches) from 04:04 to 04:13 (-03), about one request a second (a few
+pairs back to back), User-Agent `research-client/1.0` on every request; the server never contacts these hosts; nothing from
+`servicos.curitiba.pr.gov.br`, `www.curitiba.pr.gov.br`, `sima.curitiba.pr.gov.br` or `legisladocexterno.curitiba.pr.gov.br` was fetched;
+no login, form, protocol or personal data. `robots.txt` was requested first on each host that was read, at 04:04:30 and after: `meioambiente.curitiba.pr.gov.br`
+302 to its `/Erro/404`, followed, 200 HTML (4,171 bytes) with no rule, as in the earlier batches; `mid.curitiba.pr.gov.br` 404;
+`procec.curitiba.pr.gov.br` 404; `156.curitiba.pr.gov.br` 200 with only `Disallow: /APP/`. Six guessed hosts for the education services
+(`escolasustentabilidade`, `educacaoambiental`, `jardimbotanico`, `aguasdecuritiba`, `sustentabilidade` and `educacao-ambiental`, each
+`.curitiba.pr.gov.br/robots.txt`) did not answer (curl code 000, no connection): nothing more was asked of them.
+
+- `recurso_fiscalizacao_ambiental` (Carta 922 "Fiscalização Ambiental - Recursos Administrativos"; its Carta link is empty in the copy). Written
+  from PROCEC subjects 7086 (recurso 1ª instância, MALF, the defesa prévia) and 7087 (recurso 2ª instância, CMMA), read by `POST
+  /Home/InformacaoAssunto` with their `idAssuntoTema` (120 and 121); the page `meioambiente.curitiba.pr.gov.br/conteudo/fiscalizacao-ambiental/1791`
+  ("Protocolo de Fiscalização Ambiental") opens with the words the Carta line opens with and lists four requests (atendimento de notificação,
+  defesa prévia, recurso em 2ª instância, levantamento de embargo) that PROCEC holds, by name, as the four subjects of its theme "Fiscalização
+  Ambiental" (42): 7089, 7086, 7087 and 7502. The first and last are already in `notificacao_ambiental`; the guide takes the other two. The
+  subjects give no deadline in days: the guide says "o prazo indicado no próprio auto" and sends the 2ª instância deadline to Lei Municipal
+  15.852/2021, which the subject cites; every document item is listed. The tie is by name and by that page, not by a code in a Carta
+  link, so the guide says it is not confirmed (the Carta page was not read) and names it in its `note`.
+- The generic 2ª instância title (1336) keeps the generated guide, as the third batch decided: its Carta link is the PROCEC protocols page and
+  PROCEC has one 2ª instância subject per kind of infraction (7087, 7210, 7471, 7546). The new theme evidence is for the owner to weigh; this
+  batch does not change that title. The 1ª instância title of the page (1335) is a Serviços Funerários entry whose link carries 65||7559 and is not touched.
+- Lookups, all 200 unless said. `meioambiente.curitiba.pr.gov.br/conteudo/`: `fiscalizacao-ambiental/1791` (used), `protocolo-de-licenciamento-ambiental/2043`,
+  `educacao-ambiental-material-grafico/1993`, `consultar-solicitacao-em-andamento/270`, `consultar-licencas/1247`, `valores-das-taxas-ambientais/269`,
+  `recursos-hidricos/360`, `unidades-de-conservacao/1258`, `arvores-imunes-ao-corte/730`, `protocolo/2045`, `consultas/2046` and
+  `licencimento-e-fiscalizacao-ambiental/2044` (twice) (read, not used); `contatos/380`, `curitiba-verde/756`, `aguas-de-curitiba/762`,
+  `resultado-das-solicitacoes-de-cortes-de-arvores/271` and `pracas/1265` (341 KB) (requested and saved, not read). PROCEC: `POST /Home/Temas`
+  (`idSecretaria=4`); `POST /Home/Assuntos` for themes 15, 18, 19, 23, 41, 42, 50, 51, 65 and 86; four `GET /Home/AssuntoPorCodigo` (the
+  `?codigo=` form for 7086, 7087 and 7089 and the path form for 7086), each 200 with an empty body; five `POST /Home/InformacaoAssunto` that
+  answered 500 (one with `codigoAssunto=7086`, four from a shell mistake that sent the parameter empty; the endpoint wants `idAssuntoTema`), then
+  one 200 each for `idAssuntoTema` 120 (7086), 121 (7087), 117 (7089) and 123 (7116); 7089 and 7116 were read and not used. `156.curitiba.pr.gov.br`: the home page and
+  `/Servico/Veja-todos-servicos-...` (searched for praça, marimbondo, vespa, enxame, morto, jardim, parque, bosque, roçada and vegetação: only
+  the tree and Coleta categories answered). `mid.curitiba.pr.gov.br`: `2026/00463679.docx`, `2026/00463680.docx` and `2026/00464021.docx`, read
+  through `word/document.xml` and `word/header1.xml`: a negative-property declaration, the area-úmida declaration (it names AEO and LI) and
+  the SIMA electronic-request responsibility term, all blank forms.
+- Left generated, with the reason (70 Meio Ambiente titles were generated-only in the Carta copy of 2026-12-09 on main 23d4afe, 69 after this
+  guide). Usefulness 3: the education services (395, 469, 850, 2001, 2002): the Secretaria has only the page of printed materials (17 PDFs of posters, flyers,
+  banners, folders and booklets) and contacts, and the guessed hosts do not exist; the Jardim Botânico page that page 1258 links is on `www.curitiba.pr.gov.br`, which answered 403 to the
+  third batch and was not asked again; 577, 817 and 857: the reasons of the fourth batch stand and nothing read now ties them; 1270 and
+  1331: the page lists them with no document of their own, and the only Word forms of the group are the blank declarations above; 963
+  (Hospital Veterinário Municipal) skipped by rule (health). Usefulness 2: 2004 (PROCEC 7116 re-read: it is still the call of the 2026-2028
+  council election, registration 1 to 20 April 2026, closed); 561 (the 2026 fee table of page 269 cites Decreto 2673/2025 and is year-bound, so
+  no amount is given; the Carta link, `sima.curitiba.pr.gov.br/licenciamento/pesquisar`, is the list of requested and granted licences that page 1247 describes, not read);
+  2142 (page 360 is the hidrossanitário page, and the protocol page lists ARH as 1271, not 2142); 2134 (the protocol page lists the integrated AEO as 1330); 576
+  (page 260 is four links, one to the legislation system this project does not use); 358 (page 1258 is a list of links, no text of the service);
+  2109, 718, 719, 720 and 575 (no Carta link and no text; page 2044 is three links); 892 and 2329 (the Central 156 service list has no
+  wasp, dead-animal or praça service, and the wasp link is a login); 373 (no source tied). Health or emergency, for the separate batch: 963 and 885;
+  castração, microchipagem and the Rede de Proteção Animal group (673, 2326, 540, 674, 894) are not examined. Not examined: the rest.
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only title 922 changes route (checked against all 769
+  titles with the coverage script's matcher, before and after, main's `guides.json` against this one). The Carta text is truncated to a line in that
+  copy, so none of it is quoted. The synthetic ids 9200 to 9202 of `test/eval/world.ts` and 9200 to 9204 of the new test are in catalogs of their own; `test/cityServiceGuide.test.ts` also uses 9201 and 9202 in another catalog, never merged with them.
+
 <a id="imovel-guides-third-batch"></a>
 
 Imóvel e Construção guides, third batch (`cvco_demolicao`, `alvara_obra_projeto`, `evento_grande_porte`,

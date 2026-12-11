@@ -105,6 +105,7 @@ const MEIO_AMBIENTE_5_AT = "2026-12-11";
 const ALVARAS_3_AT = "2026-12-11";
 const MEIO_AMBIENTE_6_AT = "2026-12-11";
 const MEIO_AMBIENTE_7_AT = "2026-12-11";
+const MEIO_AMBIENTE_8_AT = "2026-12-11";
 const PROTOCOLO_AMBIENTAL = `${SMMA}protocolo-de-licenciamento-ambiental/2043`;
 const PLANTAS_AMBIENTAIS =
   "Plantas, projetos e levantamentos usam a mesma escala, com letras e números de ao menos 2 mm de altura, e trazem a escala, " +
@@ -172,6 +173,7 @@ const procec = (p, at = PROCEC_AT) => ({
     "The screens after the e-Cidadão login were not seen here, so the fill-in, send and follow-up steps are generic; " +
     "documents and rules may change: follow what the PROCEC page says. " +
     (p.byName || p.subjects.some((s) => s[3]) ? "Matched by name, not by a code in its Carta link. " : "") +
+    (p.noteExtra ?? "") +
     "If a link fails, open procec.curitiba.pr.gov.br and pick the subject, or use the Central 156 (phone 156). ",
   steps: [
     FIRST_STEP,
@@ -1732,6 +1734,41 @@ export default {
       "documento do representante legal); por terceiros, procuração e documento do procurador; no 2º recurso, o número " +
       "do protocolo do 1º.",
   }),
+  recurso_fiscalizacao_ambiental: procec({
+    id: "recurso_fiscalizacao_ambiental",
+    title: "Multa (auto de infração) da Fiscalização Ambiental: defesa prévia e recurso em 2ª instância (PROCEC)",
+    what:
+      "A página \"Protocolo de Fiscalização Ambiental\" da Secretaria Municipal do Meio Ambiente lista quatro pedidos: " +
+      "atendimento de notificação, defesa prévia de auto de infração, recurso em 2ª instância e levantamento de embargo. " +
+      "Segundo os assuntos do PROCEC (tema \"Fiscalização Ambiental\", assunto MALF): quem discorda do Auto de Infração " +
+      "Ambiental e tem dados novos apresenta a defesa prévia (recurso em 1ª instância) no prazo indicado no próprio auto; " +
+      "quem discorda do resultado e tem fato novo apresenta o recurso em 2ª instância (assunto CMMA), cujo prazo está na " +
+      "Lei Municipal 15.852/2021, que a página manda consultar. Fora do prazo o recurso é intempestivo, e a página avisa " +
+      "que outros assuntos protocolados nesses pedidos podem ser indeferidos. Notificação e embargo estão no guia " +
+      "notificacao_ambiental; autos hidrossanitário, de limpeza pública (MALP) e de fauna (MAPCF) têm assuntos próprios. " +
+      "O CuritibAI não diz se o recurso será aceito.",
+    carta: [["fiscalizacao", "ambiental", "recursos", "administrativos"]],
+    notFor: ["hidrossanitario", "hidrossanitaria", "malp", "mapcf"],
+    byName: true,
+    subjects: [
+      [7086, "Recurso 1ª instância de auto de infração ambiental - MALF", "Defesa prévia"],
+      [7087, "Recurso 2ª instância - auto de infração ambiental - CMMA", "2º recurso"],
+    ],
+    documents:
+      "nos dois, a justificativa da discordância e o fato novo, se houver (na defesa prévia, o que não foi apresentado na " +
+      "ação de fiscalização; no 2º recurso, o que não foi apresentado na defesa prévia); cópia digitalizada do Auto de " +
+      "Infração Ambiental; de pessoa física, documento de identificação com foto, frente e verso (RG, CPF, RNE, CNH ou " +
+      "Carteira de Trabalho) do autuado; de empresa, inscrição CNPJ, contrato social atualizado e o documento de " +
+      "identificação do representante legal; por terceiros, procuração e documento do procurador. No 2º recurso, também o " +
+      "número do protocolo do recurso em 1ª instância.",
+    noteExtra:
+      "The Carta link of this service is empty in the local copy, so it is matched by title and by the Secretaria page " +
+      "\"Protocolo de Fiscalização Ambiental\" (meioambiente.curitiba.pr.gov.br/conteudo/fiscalizacao-ambiental/1791, read " +
+      `${MEIO_AMBIENTE_8_AT}), which opens with the same words as the Carta line and lists the four requests that PROCEC holds ` +
+      "as the subjects of its theme \"Fiscalização Ambiental\". The Carta page was not read, so that it means these appeals is " +
+      "not confirmed. The generic 2ª instância title keeps the generated guide: its Carta link is the PROCEC protocols page " +
+      "and PROCEC has one 2ª instância subject per kind of infraction. ",
+  }, MEIO_AMBIENTE_8_AT),
   consulta_corte_arvore: {
     title: "Cortes e podas de árvores autorizados (e negados): conferir por ano e mês no site da Secretaria do Meio Ambiente",
     what:
