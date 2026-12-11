@@ -103,7 +103,14 @@ const COLETA_LIXO = "https://coletalixo.curitiba.pr.gov.br/";
 const MEIO_AMBIENTE_4_AT = "2026-12-11";
 const MEIO_AMBIENTE_5_AT = "2026-12-11";
 const MEIO_AMBIENTE_6_AT = "2026-12-11";
+const MEIO_AMBIENTE_7_AT = "2026-12-11";
 const PROTOCOLO_AMBIENTAL = `${SMMA}protocolo-de-licenciamento-ambiental/2043`;
+const PLANTAS_AMBIENTAIS =
+  "Plantas, projetos e levantamentos usam a mesma escala, com letras e números de ao menos 2 mm de altura, e trazem a escala, " +
+  "o nome das ruas da testada do lote com as dimensões e um quadro de identificação (no máximo 17,5 x 9,0 cm, no canto inferior " +
+  "direito) com nome e assinatura do responsável técnico e o texto de responsabilidade do documento. Marcam e numeram as árvores " +
+  "isoladas com diâmetro de 15 cm ou mais a 1,30 m do chão, no imóvel e no passeio; a copa real das araucárias e de outras espécies " +
+  "ameaçadas; o bosque, com faixa de proteção de 3 m; e os recursos hídricos e as APP (margens, nascentes, banhados, áreas úmidas e declividades).";
 const meioAmbiente = (pages, at = MEIO_AMBIENTE_AT) => ({
   checkedAt: at,
   licenseNote:
@@ -2213,6 +2220,124 @@ export default {
       OPEN_CARTA_ONLINE,
       {
         action: "Enviar o plano e os documentos pelo canal que a página da Carta indicar e anotar o número do protocolo.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+    ],
+  },
+  lic_obras_servicos_publicos: {
+    title: "Licenciamento ambiental de obras ou serviços públicos (LP, LI, LO e RLO): documentos complementares da Secretaria do Meio Ambiente",
+    what:
+      "A página \"Protocolo de Licenciamento Ambiental\" da Secretaria Municipal do Meio Ambiente lista esse licenciamento " +
+      "(licenças prévia, de instalação e de operação e a renovação da LO, pelo SIMA Online) e oferece o documento \"Documentos " +
+      "complementares para licenciamento ambiental de obras/serviços públicos e critérios para apresentação de plantas, projetos e " +
+      "levantamentos\" (6 páginas, sem data de atualização). Ele diz o que anexar a cada licença quando o caso se aplica. É um " +
+      "complemento: a lista-base do pedido está no SIMA Online, que o CuritibAI não leu. O CuritibAI não preenche nem envia nada.",
+    carta: [["licenciamento", "obras", "servicos", "publicos"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and the document it lists for public works (mid.curitiba.pr.gov.br, 2026/00463705)",
+      MEIO_AMBIENTE_7_AT,
+    ),
+    note:
+      "Guide note (lic_obras_servicos_publicos): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
+      "read, so the request screens, the base list of documents, the fee and the deadline are not described. The document is an " +
+      "image-only PDF, read by eye, and says it complements the request; the page lists the title with this Carta id and the " +
+      "document under the same name. Matched by words of the title (licenciamento, obras, serviços, públicos); the AAE title " +
+      "\"Canteiro de obras públicas\" and the AEO titles are not matched. The document may change: follow the page. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Protocolo de Licenciamento Ambiental\" da Secretaria do Meio Ambiente, que lista esse licenciamento e os documentos complementares.",
+        PROTOCOLO_AMBIENTAL,
+      ),
+      openFixed("Abrir os documentos complementares da Secretaria para obras e serviços públicos (PDF).", `${MID}2026/00463705.pdf`),
+      {
+        action:
+          "Explicar ao cidadão, pelo documento, o que se anexa à Licença Prévia (LP), quando o caso se aplica: matrícula ou " +
+          "transcrição do imóvel do Cartório de Registro de Imóveis, de no máximo 90 (noventa) dias; Carta de Viabilidade da " +
+          "SANEPAR quando há edificação (sem rede de esgoto, projeto do tratamento de efluentes com ART quitada); cadastro de uso " +
+          "de água ou publicação da outorga quando há uso de água ou intervenção em recurso hídrico; anuência de outro município e " +
+          "de órgãos externos à Secretaria (como IPPUC, SMOP e DNIT); portaria específica para tanques subterrâneos de compostos " +
+          "químicos (SASC); e, havendo supressão de bosque nativo relevante da Mata Atlântica, o parecer favorável da APO, o " +
+          "inventário florístico, o memorial, o histórico por aerofotos, mapas, a certidão negativa de débitos ambientais, o " +
+          "relatório fotográfico e o cronograma, entre outros itens.",
+      },
+      {
+        action:
+          "Explicar, pelo documento, a Licença de Instalação (LI): em obras de infraestrutura urbana, projetos detalhados " +
+          "(geométrico, paisagismo, calçadas e obras de arte especial, pavimentação, drenagem e sinalização) com ART quitada e visto " +
+          "dos órgãos competentes, relatório e proposta aprovados pela SETRAN sobre os caminhões da obra, relatório da SMOP sobre a " +
+          "pavimentação antes da obra, plano de ataque e planos e programas ambientais; decreto municipal quando há " +
+          "desapropriação; em edificações, o protocolo do plano de gerenciamento de resíduos da construção civil se a área " +
+          "construída for de 600,0 m² ou mais; projeto de aterro, corte e terraplenagem com termo de responsabilidade quando há " +
+          "movimentação de solo; e itens para poços de monitoramento, caixas separadoras de água e óleo, tanques e árvores " +
+          "isoladas atingidas, e o parecer do Conselho Municipal do Urbanismo, se couber.",
+      },
+      {
+        action:
+          "Explicar, pelo documento, a Licença de Operação (LO) e a renovação (RLO). LO: termos de recebimento das obras de " +
+          "infraestrutura urbana e da sinalização; em edificações de 600,0 m² ou mais, o protocolo ou parecer de aprovação do " +
+          "relatório de gerenciamento de resíduos (a LO só sai com o parecer), a carta de anuência ou o certificado de vistoria da " +
+          "SANEPAR e a foto da estação de tratamento de efluentes; relatórios de poços, caixas separadoras e tanques. RLO: " +
+          "comprovante da outorga ou do cadastro de uso de água; laudos do automonitoramento semestral dos poços e das caixas " +
+          "separadoras, com certificado de cadastramento do laboratório no IAT; comprovantes do destino dos resíduos das caixas; e, " +
+          "nos tanques subterrâneos, o ensaio de estanqueidade e o relatório técnico de vistoria.",
+      },
+      { action: `Explicar, pelo mesmo documento: ${PLANTAS_AMBIENTAIS}` },
+      OPEN_CARTA_ONLINE,
+      {
+        action: "Enviar o pedido e os documentos pelo canal que a página da Carta indicar e anotar o número do protocolo.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+    ],
+  },
+  lic_empreendimento_bosque: {
+    title: "Licenciamento ambiental de empreendimento imobiliário com supressão de bosque nativo: documentos adicionais da Secretaria do Meio Ambiente",
+    what:
+      "A página \"Protocolo de Licenciamento Ambiental\" da Secretaria Municipal do Meio Ambiente lista o licenciamento de " +
+      "empreendimento imobiliário com supressão de vegetação nativa (bosque) e oferece os \"Documentos adicionais para projetos com " +
+      "previsão de supressão (corte) de vegetação nos estágios secundários avançado e médio de regeneração do bioma Mata Atlântica " +
+      "- Bosque Nativo Relevante\" (2 páginas, sem data de atualização), que se anexam para a análise. É um complemento: a " +
+      "lista-base do pedido está no SIMA Online, que o CuritibAI não leu. O CuritibAI não preenche nem envia nada.",
+    carta: [["empreendimentos", "imobiliarios", "supressao", "vegetacao", "nativa"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and the document it lists for the suppression of native forest (mid.curitiba.pr.gov.br, 2026/00463682)",
+      MEIO_AMBIENTE_7_AT,
+    ),
+    note:
+      "Guide note (lic_empreendimento_bosque): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
+      "read, so the request screens, the base list of documents, the fee and the deadline are not described. The document is an " +
+      "image-only PDF, read by eye, and says it lists what is attached to the licensing analysis; the page lists the title with " +
+      "this Carta id and the document in the same group. Matched by the words of the title (empreendimentos, imobiliários, supressão, " +
+      "vegetação, nativa); the APO title (\"Análise Preliminar de Ocupação\") is not matched. The model declaration of the last " +
+      "document step is the one the page lists; the document only says \"modelo da SMMA\". The documents may change: follow the page. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Protocolo de Licenciamento Ambiental\" da Secretaria do Meio Ambiente, que lista esse licenciamento e os documentos adicionais.",
+        PROTOCOLO_AMBIENTAL,
+      ),
+      openFixed("Abrir os documentos adicionais da Secretaria para projetos com supressão de bosque nativo (PDF).", `${MID}2026/00463682.pdf`),
+      {
+        action:
+          "Explicar ao cidadão, pelo documento, o que se anexa: o parecer favorável da Análise Preliminar de Ocupação (APO, outro " +
+          "serviço da Carta); o inventário florístico por amostragem de toda a vegetação nativa da Mata Atlântica do imóvel, com ART " +
+          "quitada, conforme o Anexo II da Portaria nº 104/2024 do IAT; o memorial descritivo com ART, ligado ao levantamento " +
+          "planialtimétrico com o perímetro georreferenciado (SIRGAS 2000, UTM zona 21 ou 22, ou coordenadas geográficas); o " +
+          "histórico por aerofotos; o mapa digital da área de supressão com as APP e restrições da Lei Federal nº 12.651/2012 (PDF); " +
+          "o mapa de delimitação do imóvel com as coordenadas dos vértices, em KMZ e SHP, com precisão de 8 cm; a certidão negativa " +
+          "de débitos ambientais municipal, estadual e federal; o estudo de fauna, quando couber; o relatório fotográfico; o laudo " +
+          "geológico-geotécnico, se houver área úmida, ou a declaração de inexistência de atingimento por área úmida; e o cronograma.",
+      },
+      { action: `Explicar, pelo mesmo documento: ${PLANTAS_AMBIENTAIS}` },
+      openFixed(
+        "Abrir o modelo da Secretaria da declaração de inexistência de atingimento por área úmida, que a página lista (Word).",
+        `${MID}2026/00463680.docx`,
+      ),
+      OPEN_CARTA_ONLINE,
+      {
+        action: "Enviar o pedido e os documentos pelo canal que a página da Carta indicar e anotar o número do protocolo.",
         consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
       },
     ],
