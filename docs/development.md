@@ -5,7 +5,7 @@ scripts/verify   # no tracked carta-servicos.json, URBS export, events output or
 ```
 
 `scripts/verify` is the required local check. The CI workflow `.github/workflows/verify.yml` is set to run it on every
-pull request and on pushes to `main`: one Ubuntu job, Node from `.nvmrc`, actions pinned by commit SHA, read-only token, no secrets, 10-minute timeout. It sets
+pull request and on pushes to `main`: one Ubuntu job per Node line (22.18.0, 24 and `.nvmrc`; a final `verify` job reports the required check), actions pinned by commit SHA, read-only token, no secrets, 10-minute timeout. It sets
 `CURITIBAI_SKIP_AUDIT=1`, so the separate `npm audit` step is skipped there: it never changes the result, and new
 advisories would only add noise to unrelated CI runs (Dependabot, `.github/dependabot.yml`, opens weekly npm and
 GitHub Actions update PRs instead).

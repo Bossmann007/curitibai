@@ -108,8 +108,18 @@ describe("GitHub Actions workflows", () => {
     expect(verify).toContain("types: [opened, synchronize, reopened, edited]");
     expect(verify).toContain("fetch-depth: 2");
     expect(verify).toContain("if: github.event.action != 'edited' || github.event.pull_request.state == 'open'");
-    expect(verify).toMatch(/- if: \$\{\{ !cancelled\(\) && steps\.checkout\.outcome == 'success' && github\.event_name == 'pull_request' \}\}\n {8}run: scripts\/pr-size\.mjs HEAD\^1 HEAD\n {8}env:\n {10}PR_BODY: \$\{\{ github\.event\.pull_request\.body \}\}\n/);
+    expect(verify).toMatch(/- if: \$\{\{ !cancelled\(\) && steps\.checkout\.outcome == 'success' && github\.event_name == 'pull_request' && matrix\.node == 'nvmrc' \}\}\n {8}run: scripts\/pr-size\.mjs HEAD\^1 HEAD\n {8}env:\n {10}PR_BODY: \$\{\{ github\.event\.pull_request\.body \}\}\n/);
     expect(code(verify).filter((l) => l.includes("pull_request.body"))).toEqual(["          PR_BODY: ${{ github.event.pull_request.body }}"]);
+  });
+
+  it("verify: runs scripts/verify on Node 22.18.0 (the engines floor), 24 and .nvmrc, and a job named verify reports the required check", () => {
+    const verify = readFileSync(new URL("verify.yml", DIR), "utf8");
+    const engines = JSON.parse(readFileSync(new URL("../../package.json", DIR), "utf8")).engines.node as string;
+    expect(verify).toContain('node: ["22.18.0", "24", "nvmrc"]');
+    expect(engines).toBe(">=22.18.0");
+    expect(verify).toContain("fail-fast: false");
+    expect(verify).toMatch(/\n {2}verify:\n {4}needs: verify-node\n/);
+    expect(verify).toContain('[ "$RESULT" = "success" ]');
   });
 
   it("publish: started by hand on main or a release tag, OIDC only in the job without npm ci, checks before the irreversible steps", () => {

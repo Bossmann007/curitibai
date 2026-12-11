@@ -8,7 +8,7 @@
 <div align="center">
 
 [![License](https://img.shields.io/badge/License-Apache--2.0%20%2B%20ODbL%20%28OSM%20extract%29-blue?style=for-the-badge)](docs/licences.md)
-[![Node](https://img.shields.io/badge/Node-%3E%3D26.13.1-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](.nvmrc)
+[![Node](https://img.shields.io/badge/Node-%3E%3D22.18.0-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](.nvmrc)
 [![MCP](https://img.shields.io/badge/MCP-stdio-7751FF?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io)
 [![verify](https://img.shields.io/github/actions/workflow/status/Bossmann007/curitibai/verify.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=verify)](https://github.com/Bossmann007/curitibai/actions/workflows/verify.yml)
 [![Não oficial](https://img.shields.io/badge/N%C3%A3o%20oficial-no%20link%20with%20the%20Prefeitura-lightgrey?style=for-the-badge)](#curitibai)
@@ -23,7 +23,7 @@
 
 CuritibAI é um servidor [MCP](https://modelcontextprotocol.io) **somente leitura** que dá a assistentes de IA (Claude Desktop, Claude Code e outros clientes MCP) 32 ferramentas sobre dados públicos de Curitiba. É para quem usa um assistente de IA e quer respostas sobre a cidade com fonte, e para quem desenvolve com dados abertos de Curitiba. Funcionam direto com `npx`: previsão do tempo, eventos do Teatro Guaíra, unidades de saúde, locais de vacinação, preços de combustíveis, feriados municipais, nível dos rios e mais; 30 das 32 ferramentas devolvem o endereço da fonte (`source_url`). As ferramentas de ônibus e a busca na Carta de Serviços leem arquivos que você baixa ([arquivos locais](docs/local-data.md)).
 
-**Como testar:** instale o [Node.js](https://nodejs.org) 26.13.1 ou mais novo e adicione o servidor ao seu cliente MCP com `npx -y curitibai-mcp` ([passo a passo](#quick-start)). Sem conta, sem chave de API; o servidor não guarda nem registra as consultas. Veja uma [chamada real](#exemplo-real) logo abaixo.
+**Como testar:** instale o [Node.js](https://nodejs.org) 22.18.0 ou mais novo e adicione o servidor ao seu cliente MCP com `npx -y curitibai-mcp` ([passo a passo](#quick-start)). Sem conta, sem chave de API; o servidor não guarda nem registra as consultas. Veja uma [chamada real](#exemplo-real) logo abaixo.
 
 **Projeto independente, não oficial:** sem vínculo com a Prefeitura Municipal de Curitiba, a URBS ou qualquer órgão citado. Os dados podem estar incompletos ou desatualizados: confirme nos canais oficiais. **Não serve para emergências: ligue 190, 192, 193 ou 199.**
 
@@ -116,7 +116,7 @@ or the 156 (Prefeitura). **Not for emergencies: call 190 (Polícia Militar), 192
 
 ## Quick start
 
-Requires Node.js 26.13.1 or newer (`engines` in `package.json` is `>=26.13.1`; check with `node -v`).
+Requires Node.js 22.18.0 or newer (`engines` in `package.json` is `>=22.18.0`; check with `node -v`). CI runs `scripts/verify` on 22.18.0, 24 and the version in `.nvmrc` (26.13.1).
 
 <a id="install-from-npm-after-the-first-release"></a>
 

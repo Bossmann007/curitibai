@@ -1,6 +1,6 @@
 # Como contribuir
 
-Obrigado por querer ajudar. O CuritibAI é TypeScript (Node.js 26.13.1 ou mais novo, a versão do `.nvmrc`), com o SDK
+Obrigado por querer ajudar. O CuritibAI é TypeScript (Node.js 22.18.0 ou mais novo; o `.nvmrc`, 26.13.1, é a versão do dia a dia), com o SDK
 oficial do MCP e o `zod`.
 
 ## Antes de começar
