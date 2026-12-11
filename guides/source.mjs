@@ -122,6 +122,21 @@ const meioAmbiente = (pages, at = MEIO_AMBIENTE_AT) => ({
     "of the Prefeitura's Carta de Serviços. ",
 });
 
+const COHAB_1_AT = "2026-12-11";
+const COHAB = "https://cohab.curitiba.pr.gov.br/conteudo/";
+const COHAB_FAQ = `${COHAB}duvidas-frequentes/1869`;
+const COHAB_ENDERECOS = `${COHAB}enderecos-de-atendimento/1868`;
+const ALO_COHAB =
+  "Alô Cohab: 0800 041 3233 ou (41) 3221-8133 (este, segundo a página Quitação, para celular ou interurbano), de segunda a sexta, das 9h às 15h";
+const cohabSources = (pages) => ({
+  checkedAt: COHAB_1_AT,
+  licenseNote:
+    `Guide written by this project on ${COHAB_1_AT} from ${pages} of the Companhia de Habitação Popular de Curitiba ` +
+    "(cohab.curitiba.pr.gov.br), read that day, in this project's own words; the Carta page of each service " +
+    "(servicos.curitiba.pr.gov.br) and www.curitiba.pr.gov.br were not read. Carta links come from your local copy of the " +
+    "Prefeitura's Carta de Serviços. ",
+});
+
 const GUIDES_0_42_CHECKED_AT = "2026-11-25";
 const GUIDES_0_43_CHECKED_AT = "2026-11-25";
 const CGM_EMAIL = "falecomacgm@curitiba.pr.gov.br";
@@ -3460,6 +3475,180 @@ export default {
           "sinalização o interessado pede à SETRAN; a SMU vistoria calçamento, guias rebaixadas e rampas. Sai primeiro o Termo " +
           "Provisório; o Definitivo, 90 dias depois, se pedido e atendidas as observações do provisório. Obra sem projeto " +
           "aprovado ou sem acompanhamento da fiscalização fica sujeita ao Termo de Compromisso padrão da SMOP.",
+      },
+    ],
+  },
+  cohab_alvara_simplificado: {
+    title: "Alvará simplificado de moradia popular da Cohab (projeto gratuito): o que a página da Cohab diz",
+    what:
+      "Segundo a página \"Projetos gratuitos para construção e ampliação\" da Cohab, famílias de Curitiba com renda mensal de " +
+      "até cinco salários mínimos que vão construir ou ampliar a casa por conta própria podem ter o projeto e a orientação " +
+      "técnica da Cohab, com o alvará simplificado para moradia popular, nas condições que a página lista. A Cohab decide cada " +
+      "caso: o CuritibAI não diz se alguém se enquadra e não envia nada.",
+    carta: [["alvara", "moradia", "popular"]],
+    fromDocument: cohabSources("one page (Projetos gratuitos para construção e ampliação), the Contatos page and the Dúvidas Frequentes page"),
+    note:
+      "Guide note (cohab_alvara_simplificado): the page shows no date and no page read links to it (found by a web search, " +
+      "then read directly); its phones and e-mail may be out of date, so the Alô Cohab line (Contatos and Dúvidas pages) is given too. " +
+      "The page lists two documents only; it states no opening hours and does not say whether an appointment is needed. " +
+      "Matched by the words of two titles. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Projetos gratuitos para construção e ampliação\" da Cohab e conferir as condições. Segundo a página: " +
+          "é um serviço gratuito da Cohab para famílias de Curitiba com renda mensal de até cinco salários mínimos que vão " +
+          "construir por conta própria ou ampliar; vale para moradia térrea de até 70 m², com todas as construções do lote " +
+          "somando no máximo isso. O alvará simplificado só vale para residência térrea de até 70,00 m², em terreno onde as " +
+          "construções não passem de 70,00 m² de área construída, em imóvel exclusivo de uso residencial e para quem não tenha " +
+          "outro imóvel no município. A página diz que a Cohab responde pelo projeto e que o proprietário fica dispensado de " +
+          "contratar responsável técnico para a obra. Quem confirma se o caso se enquadra é a Cohab.",
+        `${COHAB}projetos-gratuitos-para-construcao-e-ampliacao/1860`,
+      ),
+      {
+        action:
+          "Dizer o que levar, segundo a página: comprovante de renda mensal de até 5 salários mínimos e documento do terreno " +
+          "(escritura ou contrato de compra e venda). A página lista só esses dois; outros documentos podem ser pedidos no " +
+          "atendimento, caso a caso, então confirme com a Cohab antes de ir.",
+      },
+      {
+        action:
+          "Atendimento, segundo a página: Setor de Aprovação de Projetos da Cohab, 5º andar da sede, Rua Barão do Rio Branco, 45; " +
+          "telefones 3221-8074 ou 3221-8073; e-mail setpcohab@curitiba.pr.gov.br. A página não traz horário nem diz se precisa " +
+          "agendar. Pelas páginas de contatos e de dúvidas da Cohab: " + ALO_COHAB + ". " + NO_MESSAGE,
+      },
+      {
+        action:
+          "Explicar o que a página diz sobre o depois: o alvará é entregue num prazo médio de 45 dias (média, não promessa); ao " +
+          "terminar a obra o proprietário pede vistoria da Prefeitura para obter o CVCO (Certificado de Vistoria de Conclusão " +
+          "de Obras), que permite averbar a edificação no cartório de registro de imóveis. Como vantagens a página lista o " +
+          "projeto gratuito, a dispensa de responsável técnico pela obra e a isenção de taxas municipais e de INSS.",
+      },
+    ],
+  },
+  cohab_segunda_via_boleto: {
+    title: "Cohab: segunda via do boleto da prestação (o que a página de dúvidas da Cohab diz)",
+    what:
+      "Segundo a página \"Dúvidas Frequentes\" da Cohab, o mutuário tira a segunda via do boleto da prestação nas agências " +
+      "da Cohab, no site da Cohab ou pelo Alô Cohab. O CuritibAI não pede CPF nem CNR e não emite boleto: o cidadão faz isso " +
+      "por conta própria.",
+    carta: [["via", "boleto", "prestacao"]],
+    fromDocument: cohabSources("the Dúvidas Frequentes, Endereços de atendimento and Contatos pages"),
+    note:
+      "Guide note (cohab_segunda_via_boleto): the Carta link (www2.cohabct.com.br) is not on the link allowlist and was not " +
+      "read; the Dúvidas page says the site has a link \"Segunda via de boletos\", which points to a Carta page on " +
+      "www.curitiba.pr.gov.br, not read either. No fee is stated. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Dúvidas Frequentes\" da Cohab, parte Prestações. Ela diz que a segunda via sai: nas agências da Cohab " +
+          "que funcionam nas Ruas da Cidadania e nas sedes das Administrações Regionais; no site da Cohab, no link \"Segunda via de " +
+          "boletos\"; ou pelo Alô Cohab, informando CPF e nome completo do titular do financiamento (nesse caso o boleto vem por e-mail).",
+        COHAB_FAQ,
+      ),
+      {
+        action:
+          "Para obter o documento, a página diz ter em mãos o CNR (Código Numérico Reduzido) e o CPF do titular do financiamento. " +
+          "O CNR está num boleto já pago, no terceiro campo do canto esquerdo (\"Nosso Número\"): são os seis algarismos que vêm " +
+          "depois dos oito primeiros dígitos do número. O cidadão informa esses dados só no site da Cohab ou na agência; não peça " +
+          "CPF nem CNR nesta conversa.",
+        consent: "O cidadão digita o CPF do titular e o CNR no site da Cohab ou os informa na agência. O assistente não pede nem digita esses dados.",
+        types: ["CPF do titular do financiamento", "CNR (Código Numérico Reduzido)"],
+      },
+      openFixed(
+        "Se preferir uma agência, abrir a página \"Endereços de atendimento\" da Cohab: ela lista as agências com endereço e horário " +
+          "de cada uma (os horários diferem). Segundo a página de dúvidas, as agências não atendem por telefone. Lista das " +
+          "agências: " + facilities("cohab") + ".",
+        COHAB_ENDERECOS,
+      ),
+      PAY,
+      {
+        action:
+          "Para os financiamentos da Cohab, se uma prestação foi paga em duplicidade, a página de dúvidas diz que o crédito é " +
+          "lançado automaticamente no mês seguinte; se não for, ir a uma agência com os dois comprovantes. Para outras dúvidas: " + ALO_COHAB + ". " + NO_MESSAGE,
+      },
+    ],
+  },
+  cohab_transferir_financiamento: {
+    title: "Cohab: transferir imóvel com financiamento ativo (o que a página de transferência da Cohab diz)",
+    what:
+      "Segundo a página \"Transferência\" da Cohab, o mutuário ou morador atual agenda atendimento pela Agenda Online e vai a " +
+      "uma agência com o comprador, levando os documentos que a página lista; depois da análise a Cohab entrega a lista " +
+      "completa para concluir. O CuritibAI não agenda nem envia nada.",
+    carta: [["transferir", "imoveis", "financiamento"]],
+    fromDocument: cohabSources("the Transferência and Dúvidas Frequentes pages"),
+    note:
+      "Guide note (cohab_transferir_financiamento): the Transferência page shows no date. No fee is stated on these pages; the " +
+      "Cohab site also has a Tabela de Tarifas, but the pages read do not say which item applies to a transfer, so the guide gives none. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Transferência\" da Cohab. Segundo a página, no dia e horário marcados o mutuário (ou o procurador) e o " +
+          "comprador vão juntos à agência indicada. Vendedor (mutuário): RG, CPF do titular do financiamento e o contrato do " +
+          "imóvel. Comprador: CPF, RG e certidão de nascimento ou casamento (e do cônjuge, se casado). Procurador: procuração e " +
+          "substabelecimento, se houver, RG e CPF dele e RG, CPF e certidão de nascimento ou casamento do vendedor. A página diz " +
+          "que depois da análise a Cohab entrega a lista completa de documentos para concluir a transferência: esta é a lista " +
+          "inicial, não a final.",
+        `${COHAB}transferencia/1862`,
+      ),
+      {
+        action:
+          "Conferir as condições que a página destaca: o comprador não pode ter outro imóvel quitado ou financiado em seu nome; " +
+          "se for apartamento, o condomínio deve estar em dia; o IPTU deve estar quitado; as prestações do financiamento devem " +
+          "estar em dia ou o contrato ter sido repactuado. Quem decide é a Cohab.",
+      },
+      openFixed(
+        "Abrir a página \"Dúvidas Frequentes\" da Cohab, parte Compra de terceiros. Ela recomenda que comprador e vendedor " +
+          "procurem a Cohab antes de fechar negócio para ver a situação do imóvel (prestações, cobrança judicial, condomínio); diz " +
+          "que o contrato de gaveta não tem valor perante a Cohab e que o seguro habitacional só cobre sinistro quando o contrato " +
+          "está no nome do comprador.",
+        COHAB_FAQ,
+      ),
+      {
+        action:
+          "Agendar o atendimento pela Agenda Online (guia agenda_online); o cidadão escolhe dia e horário, o assistente não " +
+          "agenda. Agências: " + facilities("cohab") + ". Dúvidas: " + ALO_COHAB + ". As páginas lidas não informam valor para a " +
+          "transferência nem prazo. " + NO_MESSAGE,
+      },
+    ],
+  },
+  cohab_escritura: {
+    title: "Cohab: escritura do imóvel financiado (o que as páginas da Cohab dizem)",
+    what:
+      "Segundo a página de dúvidas e a página \"Quitação\" da Cohab, depois de confirmada a quitação o mutuário pode iniciar o " +
+      "processo da escritura na Cohab ou em cartório de sua preferência, com as condições que as páginas listam. O CuritibAI " +
+      "não agenda nem envia nada.",
+    carta: [["escritura", "definitiva", "imovel"], ["orientacao", "escritura", "registro"]],
+    fromDocument: cohabSources("the Dúvidas Frequentes and Quitação pages"),
+    note:
+      "Guide note (cohab_escritura): neither page lists the documents for the escritura nor a fee or deadline; the Quitação " +
+      "page describes the Carta de Encaminhamento in the context of the FCVS discount (contracts signed before 31 December " +
+      "1987) and of negotiated debts, and does not say whether it is required in other cases. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Dúvidas Frequentes\" da Cohab, parte Prestações (depois de pagas todas as prestações). Ela diz que, " +
+          "confirmada a quitação, o mutuário pode iniciar o processo de escritura procurando a Cohab ou um cartório de sua " +
+          "preferência; para receber a escritura, as taxas de condomínio e o IPTU precisam estar em dia e a matrícula do imóvel " +
+          "não pode ter ônus.",
+        COHAB_FAQ,
+      ),
+      openFixed(
+        "Abrir a página \"Quitação\" da Cohab. Ao descrever o pedido de desconto na quitação de contrato do Sistema Financeiro " +
+          "de Habitação com cobertura do FCVS assinado antes de 31 de dezembro de 1987, ela diz que depois de pagar os boletos " +
+          "liberados pela Cohab o mutuário providencia a escritura pedindo a Carta de Encaminhamento da Escritura na própria " +
+          "agência, e que, se houve negociação de parcelas atrasadas ou de saldo devedor, a carta só é entregue depois da " +
+          "quitação total da dívida. A página não diz se a carta é necessária em outros casos de quitação: pergunte à Cohab.",
+        `${COHAB}quitacao/1861`,
+      ),
+      {
+        action:
+          "Para atendimento presencial, a página Quitação diz agendar pela Agenda Online (guia agenda_online); o cidadão agenda por " +
+          "conta própria. Agências: " + facilities("cohab") + ". Dúvidas: " + ALO_COHAB + ", com CPF e nome completo do titular " +
+          "do contrato, ditos só na ligação. As páginas lidas não listam documentos, valor nem prazo. " + NO_MESSAGE,
       },
     ],
   },
