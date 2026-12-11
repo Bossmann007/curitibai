@@ -37,7 +37,7 @@ const TITLES: [number, string, string | undefined][] = [
   [9106, "Solicitar Carta de Aceite sintética para Depósito de Material Biológico - MHNCI", "mhnci_colecoes"],
   [9107, "Solicitar Depósito sintético de Material Científico - MHNCI", "mhnci_colecoes"],
   [9108, "Solicitação sintética de Recurso Administrativo em 1ª Instancia de Auto de Infração Ambiental", undefined],
-  [9109, "Fiscalização Ambiental sintética - Recursos Administrativos", undefined],
+  [9109, "Fiscalização Ambiental sintética - Recursos Administrativos", "recurso_fiscalizacao_ambiental"],
   [9110, "Apresentar sintético recurso administrativo 2ª instância - equipamentos comerciais", undefined],
   [9111, "Solicitação sintética de Levantamento de Embargo Ambiental", "notificacao_ambiental"],
 ];
@@ -47,6 +47,7 @@ const CATALOG = buildCatalog({
   count: TITLES.length,
   items: TITLES.map(([id, title]) => ({ cat: "Teste", title, what: "Texto.", url: `https://servicos.curitiba.pr.gov.br/x/${id}`, online: null })),
 });
+const FILE_ONLY: string[] = [...IDS, "recurso_fiscalizacao_ambiental"];
 const guides = () => committed()!;
 const steps = (id: Id) => guides()[id]!.steps;
 const text = (id: Id) => [guides()[id]!.what, guides()[id]!.note ?? "", ...steps(id).flatMap((s) => [s.action, s.consent ?? ""])].join(" ");
@@ -57,11 +58,11 @@ describe("Meio Ambiente guides (corte de árvores, serviços administrativos, MH
   it("the committed file passes the loader checks; the package holds nothing for these guides and routes none of their titles", () => {
     expect(committed()).not.toBeNull();
     for (const id of IDS) expect([Object.keys(guides()).includes(id), GUIDE_IDS.includes(id as never)], id).toEqual([true, false]);
-    for (const [, title, guide] of TITLES.filter((t) => !IDS.includes(t[2] as Id))) expect(handWrittenFor(title) !== undefined, title).toBe(guide !== undefined);
-    for (const [, title] of TITLES.filter((t) => IDS.includes(t[2] as Id))) expect(handWrittenFor(title), title).toBeUndefined();
+    for (const [, title, guide] of TITLES.filter((t) => !FILE_ONLY.includes(t[2] as string))) expect(handWrittenFor(title) !== undefined, title).toBe(guide !== undefined);
+    for (const [, title] of TITLES.filter((t) => FILE_ONLY.includes(t[2] as string))) expect(handWrittenFor(title), title).toBeUndefined();
   });
 
-  it("each Carta title is served by its guide; the 1ª and 2ª instância, Fiscalização and equipamentos titles keep the generated guide, the embargo title its package guide", async () => {
+  it("each Carta title is served by its guide; the 1ª and 2ª instância and equipamentos titles keep the generated guide, the Fiscalização appeals title the guide of the eighth batch, the embargo title its package guide", async () => {
     loader.load = async () => committed();
     for (const [id, title, guide] of TITLES) {
       const r = await cartaGuideResult(id, undefined, CATALOG, undefined);
