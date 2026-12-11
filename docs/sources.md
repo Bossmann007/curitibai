@@ -3173,6 +3173,65 @@ nothing from `servicos.curitiba.pr.gov.br` was fetched; no login, form, protocol
   subjects, 7677 read and 7775, 7776 only fetched (2495, 2388, 2389; their Carta text was not compared). Not examined: the rest of the 63.
 - Not given, because no page read states it: any fee, any deadline in days, what the Serviço Digital screens ask today.
 
+<a id="imovel-guides-fourth-batch"></a>
+
+Imóvel e Construção guides, fourth batch (`recolhimento_10_area_liquida`, `termo_execucao_obra_viaria`,
+`subvencao_economica_centro`, `domingo_centro_patrocinio`; written 2026-12-11). File-only guides in `guides/guides.json`
+([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value. Each is
+written from the public detail of one or two PROCEC subjects, read by hand with curl on 2026-12-11, a browser User-Agent,
+about one request a second; the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br` was fetched;
+no login, form, protocol or personal data.
+
+- Method per code: `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>` (200), `GET /Home/Index/<code>` (200, the link each
+  guide gives) and `POST /Home/InformacaoAssunto` with `idAssuntoTema=<id>`. The first two POSTs, for 7640 and 7779, sent
+  without the cookie of `GET /Home/Index/<code>` and without `X-Requested-With: XMLHttpRequest`, got HTTP 500 (an error page,
+  no data); with both, every POST answered 200 with one `DOCUMENTO` entry, and no other PROCEC request failed.
+  `procec.curitiba.pr.gov.br/robots.txt` answered 404 on 2026-12-10 ([second batch](#procec-guides-imovel-second-batch)); not asked again.
+- `recolhimento_10_area_liquida` (Carta 1899): subject 7640 "Recolhimento de valores - 10% área líquida / e-SUP" (Urbanismo,
+  tema Cadastro Técnico). The Carta link carries 7640 and the start of the Carta excerpt is the start of the subject text. Facts: the
+  CMU decision, art. 15, II of Decreto Municipal 255/2026, the valuation by the SMF reference value used for the ITBI, the
+  protocol resulting only in the guia de recolhimento, indeferimento without CMU anuência. No documents, fee amount or
+  deadline is given.
+- `termo_execucao_obra_viaria` (Carta 2500): subject 7779 "Compromisso execução arruamento / e-SUP" (same tema). The Carta
+  entry has no link (`online` null), so the guide is matched by name and says so; the start of the Carta excerpt is the
+  start of the subject text. Facts: the model of Decreto 255/2026, the garantia over remaining lots equal to the budgeted works,
+  analysis by the SMU with possible complementações.
+- `subvencao_economica_centro` (Carta 2388, 2389): subjects 7776 and 7775 (Subvenção Econômica, secretaria "De volta ao
+  Centro"), the codes in the two Carta links; their texts are identical (3,506 characters after removing tags) and the
+  Carta excerpts open them. Facts: up to 25% and up to 50% reimbursement, the mandatory and optional documents, the lists
+  by kind of owner and proponent, consórcio. The Edital and the Anexo IV are not linked by the subject and were not read;
+  the page gives no dates, so the guide does not say whether registrations are open.
+- `domingo_centro_patrocinio` (Carta 2495): subject 7677 (SGM, tema Cópia de Protocolos 156), the code in the Carta link, the
+  Carta excerpt equal to the subject's opening. Facts: sponsors, no financial transfer, publicity as the only counterpart,
+  the document list (it ends at the licença sanitária) and the sponsor's duties. Corpo de Bombeiros and Vigilância Sanitária
+  appear only as licences the sponsor must obtain: the guide gives no emergency contact.
+- Read and not used. The Secretaria Municipal do Urbanismo page `urbanismo.curitiba.pr.gov.br/Conteudo/manuais-e-modelos-uce/353`
+  (200), re-read for per-service sources: the seven `.docx` authorization models of 2024 (`mid.curitiba.pr.gov.br/2024/00429236`
+  to `00429242`, 200), the 2025 PDF tutorial of project files (`2025/00461646.pdf`, 37 pages, 200), and again the 2020
+  Licenciamento Urbano manual (`2020/00304556.pdf`, 25 services listed, one generic flow). Each model says only who signs and
+  what is authorized, never when it is required, and the manual gives no rule per service, so no guide was written for
+  176, 178, 180, 699 to 704 and 179. The tutorial is about printing project PDFs, not a Carta service. `robots.txt` of `urbanismo` and `mid` as recorded in the
+  [third batch](#imovel-guides-third-batch) (404 or a redirect to the 404 page, no rule); not asked again.
+- Fetched by mistake: the annex of the decree that subject 7779 names is on `legisladocexterno.curitiba.pr.gov.br`. It was
+  requested once before that host's `robots.txt` was read, and `robots.txt` says `Disallow: /`, against CONTRIBUTING's
+  robots rule. The response was deleted after its first 2,500 characters were printed; nothing from it is used, quoted or
+  linked, and the guide only says the subject page tells where to get the model.
+- Decided by the operator on 2026-12-11: 702, 703, 180 and 704 stay on the generated guide, with no guide that only lists
+  the 2024 authorization models, because those models do not say when each one is required.
+- Left generated, with the reason. Usefulness 3 (the nine are 176, 178, 197, 391, 689, 700, 819, 1925 and 2314; the reasons are the
+  third batch's, and today only their Carta links were read again, plus the Carta text of 176, 178 and 700, nothing new found):
+  176, 178, 700, 819 (Serviço Digital portal, robots `Disallow: /`, not read; no per-service rule in any source
+  above), 689 (link: PROCEC 7790, the appeal, which the third batch found not to match the Carta text; not re-read), 391,
+  1925, 2314 (no Carta link), 197 (link `guiaamarela.curitiba.pr.gov.br`, 403 in the previous batch, not retried). Usefulness 2: the rest of the
+  63 as listed in the [third batch](#imovel-guides-third-batch), unchanged; 959 keeps the generated guide for the reason
+  given in the second batch. Nothing in this batch involves health or emergency channels.
+- Not given, because no page read states it: any fee amount, any deadline, the dates of the edital and of the
+  subvenção, what the screens after the login ask.
+- Carta side, from the local Carta copy of 2026-12-09 (no request): only the five titles above change route (checked
+  against all 769 titles, before and after, with the routing rule of `scripts/coverage-report.mjs`); `notFor` keeps
+  cancelamento, retificação and prorrogação of the termo, and prestação de contas and recurso of the subvenção, on the
+  generated guide.
+
 <a id="transito-guides-first-batch"></a>
 
 Trânsito guides, first batch (`alerta_autuacao_pj`, `extrato_debitos_veiculo`, `pontuacao_cnh`; written 2026-12-10).

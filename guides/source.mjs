@@ -216,6 +216,7 @@ const procec = (p, at = PROCEC_AT) => ({
 });
 
 const IMOVEL_3_AT = "2026-12-11";
+const IMOVEL_4_AT = "2026-12-11";
 const SMU_MANUAIS = "https://urbanismo.curitiba.pr.gov.br/Conteudo/manuais-e-modelos-uce/353";
 const smuManual = (manual) => ({
   checkedAt: IMOVEL_3_AT,
@@ -2599,4 +2600,84 @@ export default {
       "ICP-Brasil ou assinatura manual digitalizada, e a análise pode pedir documentos complementares.",
     contact: ["eventosmu@curitiba.pr.gov.br"],
   }, IMOVEL_3_AT),
+  recolhimento_10_area_liquida: procec({
+    id: "recolhimento_10_area_liquida",
+    title: "Parcelamento do solo: recolhimento em dinheiro de 10% da área líquida, guia pedida no PROCEC",
+    what:
+      "Serviço de quem tem projeto de parcelamento do solo em andamento, com decisão do Conselho Municipal do Urbanismo " +
+      "(CMU) de recolher aos cofres municipais o valor equivalente a 10% da área líquida (art. 15, II, do Decreto " +
+      "Municipal 255/2026). Segundo o assunto do PROCEC (Secretaria Municipal do Urbanismo, tema Cadastro Técnico), o " +
+      "protocolo só resulta na guia de recolhimento, emitida com decisão prévia do CMU e com o protocolo de parcelamento " +
+      "em andamento; sem anuência do CMU, ou de outro assunto, ele é indeferido. O CuritibAI não calcula o valor.",
+    carta: [["recolhimento", "valores", "10", "area", "liquida"]],
+    subjects: [[7640, "Recolhimento de valores - 10% área líquida"]],
+    noDocuments: true,
+    documents:
+      "ela não lista documentos: diz só que o protocolo resulta apenas na guia de recolhimento e exige a decisão prévia do " +
+      "CMU; o que o PROCEC pede depois do login não foi visto aqui.",
+    fee:
+      "Pagar a guia de recolhimento quando a Prefeitura a emitir. A página do assunto não diz o valor, o prazo nem como " +
+      "pagar; ela diz que o valor é avaliado com base no valor de referência da SMF usado no cálculo do ITBI.",
+  }, IMOVEL_4_AT),
+  termo_execucao_obra_viaria: procec({
+    id: "termo_execucao_obra_viaria",
+    title: "Termo de Compromisso de Execução de Obra Viária (arruamento) em parcelamento do solo ou alvará de obra, no PROCEC",
+    what:
+      "Formalização do Termo de Compromisso de Execução de Obra Viária exigido nos processos de parcelamento do solo " +
+      "urbano e de alvará de obra, segundo o assunto do PROCEC (Secretaria Municipal do Urbanismo, tema Cadastro Técnico). " +
+      "O termo segue o modelo do Decreto Municipal 255/2026 e vai com a documentação da garantia, que é o valor orçado " +
+      "das obras de infraestrutura, oferecida em imóveis remanescentes. O CuritibAI não prepara o termo.",
+    carta: [["compromisso", "execucao", "arruamento"]],
+    notFor: ["cancelamento", "retificacao", "prorrogacao"],
+    byName: true,
+    subjects: [[7779, "Compromisso execução arruamento"]],
+    documents:
+      "o termo conforme o modelo anexo ao Decreto Municipal 255/2026 (a página diz onde obtê-lo) e a documentação para " +
+      "constituir a garantia mediante os imóveis remanescentes. A Secretaria Municipal do Urbanismo analisa e pode pedir " +
+      "complementações durante a instrução.",
+  }, IMOVEL_4_AT),
+  subvencao_economica_centro: procec({
+    id: "subvencao_economica_centro",
+    title: "Programa de Subvenção Econômica do Centro de Curitiba (De volta ao Centro): inscrição de proposta no PROCEC",
+    what:
+      "Programa que reembolsa gastos com obras de construção e requalificação de edifícios e empreendimentos do Centro: " +
+      "até 25% nas intervenções em edifícios inteiros e até 50% para comércios no térreo, segundo o assunto do PROCEC " +
+      "(tema Subvenção Econômica, De volta ao Centro). A página não diz se há inscrições abertas nem datas, e o Edital e " +
+      "o Anexo IV não foram lidos aqui. O CuritibAI não diz quem pode receber nem quanto.",
+    carta: [["subvencao", "economica", "comercios", "ativos"], ["subvencao", "economica", "intervencoes", "globais"]],
+    notFor: ["prestacao", "contas", "recurso"],
+    subjects: [[7776, "Subvenção Econômica - Comércios Ativos", "Comércios Ativos"], [7775, "Subvenção Econômica - Intervenções Globais", "Intervenções Globais"]],
+    documents:
+      "o requerimento de inscrição (Modelo 1 do Anexo IV), a caracterização do proponente (Modelo 2), a ficha da proposta " +
+      "de intervenção (Modelo 3), a ficha de pontuação (Modelo 4), a declaração de responsabilidade, ciência e compromisso " +
+      "(Modelo 5), o comprovante de inexistência de débitos municipais, os documentos de titularidade do imóvel e os de " +
+      "identificação do proponente. Titularidade: proprietário, certidão atualizada da matrícula; adquirente, compromisso " +
+      "de compra e venda registrado; representante do proprietário e locatário, Modelo 8 (o representante junta também o " +
+      "contrato e o Modelo 6); condomínio, atas da eleição do síndico, da reforma e da participação no chamamento. " +
+      "Identificação: empresas e associações, CNPJ e contrato social ou estatuto; MEI, CNPJ, identidade e CPF; pessoa " +
+      "física, identidade e CPF. Opcionais: o Modelo 7, para pontuar em certificação sustentável, e a declaração de poderes " +
+      "específicos. Empresas em consórcio juntam o termo de compromisso de constituição do consórcio.",
+  }, IMOVEL_4_AT),
+  domingo_centro_patrocinio: procec({
+    id: "domingo_centro_patrocinio",
+    title: "Domingo no Centro: proposta de patrocínio ao Edital de Chamamento Público, no PROCEC",
+    what:
+      "O Edital de Chamamento Público seleciona patrocinadores, pessoas jurídicas, para ações e eventos da Prefeitura. " +
+      "Segundo o assunto do PROCEC (SGM, tema Cópia de Protocolos 156), o patrocínio não envolve repasse financeiro do " +
+      "Município e a única contrapartida é explorar publicidade nos materiais e locais autorizados, conforme as regras " +
+      "da Secretaria Municipal da Comunicação Social. A página não diz prazos nem se o edital está aberto. O CuritibAI " +
+      "não envia propostas.",
+    carta: [["domingo", "centro", "edital", "chamamento"]],
+    subjects: [[7677, "Domingo no Centro - Edital de Chamamento Público"]],
+    documents:
+      "a proposta de patrocínio; o projeto detalhado da ação, quando aplicável; o ato constitutivo, estatuto ou contrato " +
+      "social, com a última ata de eleição (S/A); a certidão unificada de tributos federais e previdenciários (ou positiva " +
+      "com efeitos de negativa); o certificado de regularidade do FGTS; as certidões de regularidade fiscal municipal " +
+      "(Curitiba) e estadual; a certidão de regularidade trabalhista; a declaração de não inscrição municipal, quando " +
+      "aplicável; e a licença sanitária válida, quando exigida (a lista da página termina aí). A página lista também as " +
+      "obrigações do patrocinador aprovado: executar o projeto (instalação, operação, manutenção e desmontagem), obter as " +
+      "licenças técnicas (CREA, CAU, Vigilância Sanitária, Corpo de Bombeiros, entre outras), garantir segurança, limpeza " +
+      "e funcionamento da estrutura, fornecer ART ou RRT, seguro, EPIs, sinalização e acessibilidade, e reparar danos a " +
+      "bens públicos.",
+  }, IMOVEL_4_AT),
 };
