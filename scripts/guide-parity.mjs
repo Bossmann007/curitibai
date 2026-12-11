@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // city_service_guide must answer byte for byte the same on two built checkouts (docs/adr/0019) for every service id,
 // Central 156 topic and carta_id of the Carta copy (none when the folder has no copy), without open_step and with
-// open_step 0 to one past the longest guide under each client reply (accept, decline, cancel, error, unsupported, no
+// open_step 0 to one past the guide's last step (at least 11) under each client reply (accept, decline, cancel, error, unsupported, no
 // client), the consent prompt and link the client is asked to show included. Each checkout names the dist module that
 // exports cityServiceGuide and GUIDE_IDS. No network: fetch is replaced and the guides URL gets each checkout's own
 // guides/guides.json (404 when it has none); CURITIBAI_REMOTE_DATA is read as set. Exit 0 same, 1 differs, 2 usage.

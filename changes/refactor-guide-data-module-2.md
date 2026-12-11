@@ -23,4 +23,5 @@ Guide text, `allowedUrl`, `EXACT_HOSTS`, `CITY_ZONE`, `NO_HEALTH_DATA`, emergenc
 
 ## Check
 
-`scripts/verify` exit 0; `scripts/guide-parity.mjs` against `main` and against the last commit before the split: 0 differ.
+`scripts/verify` exit 0; `scripts/guide-parity.mjs` against `main`: 0 differ. Against the last commit before the split
+(older `guides/guides.json`): 0 differ with remote reading off, or without a Carta copy.
