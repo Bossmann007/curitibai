@@ -2,6 +2,131 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.136.0 - 2026-12-11
+
+Release of 11 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### README: every tool that reads `CURITIBAI_DATA_DIR`, and what is not done yet
+
+README: the Portuguese summary now names every tool that needs a file in `CURITIBAI_DATA_DIR` (`local_csv_summary`,
+`grocery_prices`, `city_points_search`, the six bus tools, `city_services_search`) and those that use it when it exists
+(`events_search`, `useful_phones`, `fuel_prices`, `city_service_guide`). Optional settings now lists `grocery_prices`,
+which returns `data_dir_not_set` without the folder, and its Claude Code `-e` example starts the server with `npx -y curitibai-mcp`
+like option 1. A new "Not done yet" section states the guides gap (489 Carta services with no hand-reviewed guide, 409
+of them with no skip reason), the 3 `partial` Curitiba App rows and the missing `Approved:` line; `docs/roadmap-1.0.md`
+records the same numbers. No tool changes.
+
+### Node.js 22.18.0 or newer: `engines` lowered from 26.13.1, CI runs three Node lines
+
+Node.js: `engines` is now `>=22.18.0`; it was `>=26.13.1`. `scripts/verify` exits 0 on Node 22.18.0, 24.24.0 and 26.13.1. 22.18.0 is the lowest Node 22 that passes: type stripping, which
+`scripts/*.mjs` and the verify smoke test need, is on by default from 22.18.0, and `tls.getCACertificates` (INEP trust list) exists from 22.15.0.
+Anyone who ran the server on Node 26 sees no change. This widens the stated support in a patch release.
+
+### README storefront: npx first, Portuguese summary, Curitiba banner and a real example
+
+The README is the page people land on from npm and GitHub, so it now starts for a Curitiba audience. Docs only, no code change.
+
+- The npm section no longer says "Not on npm yet": `npx -y curitibai-mcp` and the Claude Desktop and Claude Code configuration are the first quick start; clone and build is the second option. The Node.js requirement is stated plainly (`engines` `>=22.18.0`).
+- A short Portuguese summary at the top: what it is, for whom, how to try it, and that the project is independent and unofficial.
+- The external capsule-render banner is replaced by a hand-written SVG, `docs/assets/banner.svg` (araucárias, no external font or image, no city mark), linked from the README by its raw GitHub URL so the npm page can show it too.
+- A section "Exemplo real" with one `guaira_events` call made over stdio on the local build, dated 2026-12-11, trimmed and labelled as trimmed.
+
+### Three more Assistência Social guides, file-only: CMAS registration, COMTIBA ofício and ILPI in the CMDPI
+
+`city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for four Carta services of Assistência Social (checked against a local Carta copy of 2026-12-09):
+each replaces the generated guide there while the pinned file is readable. Written from the public detail of PROCEC
+subjects 7766, 6529, 7719 and 7720, read on 2026-12-11. Four services get a written skip reason. Publishes nothing.
+
+- `cmas_inscricao` ("Inscrição nos Conselhos Municipais"): registration or renewal of an organization in the Conselho
+  Municipal de Assistência Social, its documents and the Secretaria Executiva's contacts.
+- `comtiba_oficio` ("Protocolar Ofício Eletrônico ao COMTIBA"): the documents to validate an apprenticeship course.
+- `ilpi_cmdpi` ("Solicitar Inscrição ILPI no CMDPI", "Solicitar Renovação ILPI no CMDPI"): what the subject says and its
+  phone for doubts about attachments.
+
+### Four Cohab guides, file-only: alvará simplificado de moradia popular, 2ª via do boleto, transferência de financiamento, escritura
+
+`city_service_guide` gets four hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for six Carta services of Cohab (checked against a local Carta copy of 2026-12-09): they replace the
+generated guide there while the pinned file is readable. Written from pages of the Cohab site read on 2026-12-11, in this project's
+own words. Publishes nothing.
+
+- `cohab_alvara_simplificado` ("Emitir Alvará Simplificado Para Moradia Popular", "Alvará de Moradia Popular"): the conditions, the two
+  documents and the contacts the Cohab page gives; the page is undated and linked from no page read, and the guide says so.
+- `cohab_segunda_via_boleto` ("2ª Via do boleto para pagamento da prestação"): the three channels, the CNR and where to find it.
+- `cohab_transferir_financiamento` ("Transferir imóveis com financiamento ativo"): the initial documents, the conditions and the care
+  to take when buying from a third party; the final document list comes from Cohab after the analysis.
+- `cohab_escritura` ("Escritura definitiva do imóvel", "Solicitar orientação sobre escritura ou registro de imóvel popular"): what
+  the pages say before and after the escritura; the Carta de Encaminhamento is tied to the FCVS discount and negotiated debts, as the page does.
+- No skip entry. The fila group (73, 82, 74, 1094, 2107, 81, 2104) stays generated: the Cohab pages disagree on income, age and
+  scheduling, so it needs its own batch.
+
+### Five Serviços Funerários guides, file-only: certidão de inteiro teor, restituição, reclamação ou sugestão, recurso de 2ª instância and alteração de contrato social
+
+`city_service_guide` gets five hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for five Carta services of Serviços Funerários (checked against a local Carta copy of 2026-12-09):
+each replaces the generated guide there while the pinned file is readable. Written from the public detail of PROCEC
+subjects 7558, 7507, 7373, 7560 and 7315, read on 2026-12-11. Fourteen services get a written skip reason. Publishes nothing.
+
+- `mase_inteiro_teor` ("Solicitar Certidão de Inteiro Teor - cópia de documento - MASE"): the documents for a copy of a
+  document or process, and the fee warning without a value.
+- `mase_restituicao` ("Solicitar restituição de valores - mase"): the two cases, the six items and the bank-account rule.
+- `mase_sugestao` ("Sugestão de usuários"): complaint, suggestion, praise or report about the funeral service, with the
+  anonymous report the page allows.
+- `mase_recurso_2a` ("Apresentar recurso 2ª instância de auto de infração - MASE"): the documents, the multa receipt and
+  the 5 dias úteis the page says "atualmente" applies, dated.
+- `mase_alteracao_contrato` ("Solicitar alteração do contrato social de concessionária"): the prior anuência and its items.
+
+### Two more Imóvel e Construção guides, file-only: cancelling an unregistered unificação or subdivisão, and street paving projects
+
+`city_service_guide` gets two hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for two Carta services of Imóvel e Construção (checked against a local Carta copy of 2026-12-09):
+each replaces the generated guide there while the pinned file is readable. Six services get a written skip reason.
+Publishes nothing.
+
+- `cancelamento_parcelamento_solo` ("Cancelamento de Projeto Aprovado"): the conditions of the PROCEC subject for
+  cancelling a unificação or subdivisão project not yet taken to the Registro de Imóveis, the owners' authorization, the
+  IPTU and debt consequences and the complementação rule; no fee amount, no analysis deadline.
+- `pavimentacao_projetos_vistorias` ("Pavimentação - Projetos e Vistorias"): the SMOP page and its June 2019 procedure
+  (documents to file, analysis rule, Termo de Responsabilidade, recebimento), dated, with the protocol address, phones and hours.
+
+### Two more Meio Ambiente guides, file-only: 2ª instância appeals by kind of auto and municipal environmental law, and nine skip reasons
+
+`city_service_guide` gets two hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for two Carta services of Meio Ambiente (checked against a local Carta copy of 2026-12-09): each replaces the
+generated guide there while the pinned file is readable. Written from the public detail of PROCEC subjects 7087, 7210, 7471 and 7546 and
+from the Secretaria Municipal do Meio Ambiente page "Legislação Municipal sobre Meio Ambiente" with its four lists, read on 2026-12-11.
+Nine more services get a written skip reason. Publishes nothing.
+
+- `recurso_2a_instancia_ambiental` ("Solicitação de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental"): the four PROCEC
+  subjects for a 2ª instância appeal (Fiscalização Ambiental, limpeza pública, fauna, hidrossanitário), each with its own deadline and
+  document list. It reverses the earlier decision to leave this title generated, because the guide lists every kind instead of picking one.
+- `legislacao_ambiental_municipal` ("Legislação Ambiental Municipal"): opens the Secretaria's page and its lists of leis, decretos,
+  portarias and resoluções; it gives the content of no act.
+
+### Carta text cleanup, routing and Carta matching move to the tool module (part 4)
+
+Internal only, no change to any `city_service_guide` answer. The Carta text cleanup (`cleanCartaText` and its patterns),
+the routing of Carta titles to hand-written guides (`titleRoutesTo`, `matchCarta`, `BARE_FILLER`) and `cartaFor`, which
+calls them, move verbatim from `src/tools/guideData.ts` to `src/tools/guideTool.ts`. In `guideData.ts` no string
+changes: `CartaLinks` only gains the `export` keyword.
+
+### Guide schemas and step building move to the tool module (part 5)
+
+Internal only, no change to any `city_service_guide` answer or schema. `GuideId`, `GUIDE_IDS`, `CONSENT_RULE`, the
+input and output schemas, `CartaInfo`, `StepOut`, `CartaLinks`, `CARTA_HOW_TO` and `buildSteps` move verbatim from
+`src/tools/guideData.ts` to `src/tools/guideTool.ts`. The temporary exports added in parts 1 to 4 on `CONSENT_RULE`,
+`CartaText`, `CartaInfo`, `StepOut`, `CartaLinks` and `CARTA_HOW_TO` are dropped.
+
+### Link allowlist moves to the tool module, which is cityServiceGuide.ts again (part 6)
+
+Internal only, no change to any `city_service_guide` answer or to which links pass. The step-link allowlist
+(`EXACT_HOSTS`, `CITY_ZONE`, `UNSAFE_RAW`, `allowedUrl`, `isAllowedUrl`) moves verbatim from `src/tools/guideData.ts`
+to the tool module, which is renamed back from `src/tools/guideTool.ts` to `src/tools/cityServiceGuide.ts`. The
+temporary `export * from "./guideData.js"` is gone: guide data is imported from `guideData.ts`, the tool from
+`cityServiceGuide.ts`. A test keeps one definition of `allowedUrl` and `EXACT_HOSTS` in `src/` and checks that
+`loadRemoteGuides` still receives `allowedUrl` from the tool.
+
 ## 0.135.0 - 2026-12-11
 
 Release of 3 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
