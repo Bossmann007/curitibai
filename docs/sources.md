@@ -2845,6 +2845,50 @@ above on the same day (no robots.txt), not repeated here.
   (the two funds, the 6% and 1% limits, the SMDH Assessoria Financeira line). Its donation forms
   (`servicos-fas.curitiba.pr.gov.br`) are not linked.
 
+<a id="assistencia-social-guides-fourth-batch"></a>
+
+Assistência Social guides, fourth batch (`cmas_inscricao`, `comtiba_oficio`, `ilpi_cmdpi`; written 2026-12-11). File-only
+guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`,
+never a `service` value. Each is written from the public detail of the PROCEC subject whose code is in its Carta link, read
+by hand with curl on 2026-12-11 between 07:27 and 07:29 UTC, a browser User-Agent, about one request a second; the server
+never contacts these hosts. GET only, except the read-only `POST /Home/InformacaoAssunto` (no login, form, protocol or
+personal data). Nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.pr.gov.br`, `autenticacao-ecidadao`,
+`servicodigital`, `portaldosconselhos` or `legisladocexterno` was fetched. No guide names an emergency channel.
+
+- `robots.txt`, read before the first request to each host that day: `procec.curitiba.pr.gov.br` 404 (no rule);
+  `fas.curitiba.pr.gov.br`, `desenvolvimentohumano.curitiba.pr.gov.br` and `pessoacomdeficiencia.curitiba.pr.gov.br`
+  each a 302 to `/Erro/404`, a 200 "Página não encontrada" page (no rule). Only PROCEC was then read.
+- Method per code: `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>`, `GET /Home/Index/<code>` (the link each guide
+  gives) and `POST /Home/InformacaoAssunto` with `idAssuntoTema=<id>`, the cookie of the index page and
+  `X-Requested-With: XMLHttpRequest`. Codes 7519, 7719, 7720, 6529, 7766 and 7728: every request 200, one `DOCUMENTO`
+  entry each. Codes 7753, 7752 and 7711: lookup 200 with an empty body, index 200; the three POSTs that followed were sent
+  with an empty `idAssuntoTema` by the reading script and answered 500. They say nothing about the site.
+- `cmas_inscricao` (Carta 280): subject 7766 (CMAS, "Inscrição/Renovação CMAS"). The Carta title is plural and its excerpt
+  does not open the subject text, so the code in the link is the only tie; the guide says it covers the CMAS only. Facts: the
+  Resolução CMAS nº 370/2021 and annexes (named, not read), the models on the Portal do CMAS or the FAS CMAS page (named as
+  text, not linked or fetched), the logo, the renovação report and the fundação documents, the other items case by case, the
+  Secretaria Executiva e-mail and the phones `3250-7943 / 3250-7411 / 3250-7661 / 3250-7992 (WhatsApp)`, copied as
+  written (no area code given).
+- `comtiba_oficio` (Carta 1627): subject 6529 (SMDH, tema Criança e Adolescente), whose text the Carta excerpt opens. Facts:
+  only the validation of apprenticeship courses; the five documents; what the Plano de Ação holds; Art. 21 of Portaria
+  nº 3.872/2023, as written ("CNAP" and "CONAP" kept as the page writes them).
+- `ilpi_cmdpi` (Carta 1588, 1589): subjects 7719 and 7720 (SMDH, tema Pessoa Idosa - CMDPI, both "com fins lucrativos"),
+  identical texts that the two Carta excerpts open. Facts: the purpose, RDC 502/2021 art. 31, no document list, the
+  normativas on the Portal dos Conselhos (named, not read) and the phone `(41) 3350-3576`, 9H to 16H, for doubts about
+  attaching documents in PROCEC.
+- The `procec` helper's note in each guide names the Central 156 (phone 156), as in every PROCEC guide.
+- Skip reasons added (`guides/skip-reasons.json`): 1314 (`source_conflict`: the Carta text is a care service for
+  families with disabled or older members, the link opens 7519, the FAS accreditation of elderly shelters); 1780, 1781 and
+  1824 (`no_primary_source`: subjects 7753, 7752 and 7711 answer an empty lookup).
+- Read and not used: subject 7728 (Carta 1552, accreditation of therapeutic communities, usefulness 1): it matches the Carta
+  text but business services are out of this batch.
+- Left generated, not examined in this batch: the other Assistência Social entries reached only by the generated guide,
+  most with no Carta link (1307, 1310, 1311, 1343, 1357, 1358, 1359, 1447, 157, 1621, 1726, 1762, 1779, 1822, 266, 270, 426,
+  582, 664, 785, 803, 811, 843, 846, 961, 971, 972, 981) and 215 (`servicodigital`), 410 and 1451 (`www.curitiba.pr.gov.br`)
+  and 499 (`portaldosconselhos`), whose links were not read.
+- Carta side, from the local Carta copy of 2026-12-09 (no request): only 280, 1588, 1589 and 1627 change route (all 769
+  titles, before and after, with the routing rule of `scripts/coverage-report.mjs`).
+
 <a id="saude-file-guides"></a>
 
 Saúde guides, file-only (`especialidades`, `dengue`, `medicamentos`; written 2026-12-10, ported from the closed pull
