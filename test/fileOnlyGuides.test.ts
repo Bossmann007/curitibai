@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderGuides, sha256 } from "../scripts/build-guides.mjs";
 import { buildCatalog } from "../src/tools/cityServicesSearch.js";
-import { allowedUrl, cartaGuideResult, cityServiceGuideOutput, FIRST_STEP, GUIDE_IDS, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
+import { allowedUrl, cartaGuideResult, cityServiceGuideOutput, FIRST_STEP, GUIDE_IDS, GUIDES, type GuideDef } from "../src/tools/guideTool.js";
 import { parseGuidesFile } from "../src/tools/remoteGuides.js";
 
 // A guide that is only in guides/guides.json (docs/adr/0019): no stub, title and routing from the file, reached by

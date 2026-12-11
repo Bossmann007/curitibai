@@ -21,7 +21,7 @@ export function titleWords(text) {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 }
 
-/** city_service_guide's Carta queries (GUIDES[id].carta in src/tools/cityServiceGuide.ts; a test keeps them equal). */
+/** city_service_guide's Carta queries (GUIDES[id].carta in src/tools/guideData.ts; a test keeps them equal). */
 export const GUIDE_TERMS = {
   156: [["156"]],
   saude_ja: [["saude", "ja"]],
@@ -137,7 +137,7 @@ export const FILE_ONLY_GUIDES = fileOnlyGuides(
   Object.keys(GUIDE_TERMS),
 );
 
-/** Words a bare title may have around it (BARE_FILLER in src/tools/cityServiceGuide.ts; a test keeps them equal). */
+/** Words a bare title may have around it (BARE_FILLER in src/tools/guideData.ts; a test keeps them equal). */
 export const BARE_FILLER = ["de", "da", "do", "curitiba", "urbs"];
 const bareKey = (words) => [...new Set(words.filter((w) => !BARE_FILLER.includes(w)))].sort().join(" ");
 

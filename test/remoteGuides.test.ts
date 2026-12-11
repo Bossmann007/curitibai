@@ -4,7 +4,7 @@ import { buildGuidesFile, GUIDES_PATH, renderGuides, sha256 } from "../scripts/b
 import { ALLOWED_HOSTS } from "../src/config.js";
 import { clearPublishedState, REMOTE_DATA_ENV } from "../src/sources/publishedData.js";
 import { buildCatalog } from "../src/tools/cityServicesSearch.js";
-import { allowedUrl, cartaGuideResult, cityServiceGuideResult, FIRST_STEP, GUIDE_IDS, GUIDES, type GuideDef } from "../src/tools/cityServiceGuide.js";
+import { allowedUrl, cartaGuideResult, cityServiceGuideResult, FIRST_STEP, GUIDE_IDS, GUIDES, type GuideDef } from "../src/tools/guideTool.js";
 import * as remote from "../src/tools/remoteGuides.js";
 import { DATA_DIR_ENV } from "../src/localfs.js";
 import { connectClient, errorOf, stubFetch } from "./helpers.js";
