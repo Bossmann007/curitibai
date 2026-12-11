@@ -3016,7 +3016,7 @@ nothing from `servicos.curitiba.pr.gov.br` was fetched; no login, form, protocol
 - Other requests: `urbanismo.curitiba.pr.gov.br` (`robots.txt` redirected to its 404 page, no rule): `/`, `conteudo/controle-de-edificacoes/3031`,
   `conteudo/solicitacao-de-servicos-online/218`, `conteudo/legislacao-smu/229` (not used); `mid.curitiba.pr.gov.br/2020/00304556.pdf`
   (the generic Licenciamento Urbano manual, 23 pages, read and not used: it gives the flow, no per-service rule);
-  `servicodigital.curitiba.pr.gov.br/robots.txt`; refused to curl: `www.curitiba.pr.gov.br` (`robots.txt` and
+  `robots.txt` of `mid` and `procec` (both 404) and of `servicodigital` (above); refused to curl: `www.curitiba.pr.gov.br` (`robots.txt` and
   `conteudo/analise-de-projetos-de-drenagem/621`, 403) and `guiaamarela.curitiba.pr.gov.br` (403), not worked around.
 - Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only the six titles above change route
   (checked against all 769 titles, before and after, with the routing rule of `scripts/coverage-report.mjs`); `notFor`
