@@ -21,7 +21,7 @@
 
 ## Em português
 
-CuritibAI é um servidor [MCP](https://modelcontextprotocol.io) **somente leitura** que dá a assistentes de IA (Claude Desktop, Claude Code e outros clientes MCP) 32 ferramentas sobre dados públicos de Curitiba. É para quem usa um assistente de IA e quer respostas sobre a cidade com fonte, e para quem desenvolve com dados abertos de Curitiba. Funcionam direto com `npx`: previsão do tempo, eventos do Teatro Guaíra, unidades de saúde, locais de vacinação, preços de combustíveis, feriados municipais, nível dos rios e mais; 30 das 32 ferramentas devolvem o endereço da fonte (`source_url`). As ferramentas de ônibus e a busca na Carta de Serviços leem arquivos que você baixa ([arquivos locais](docs/local-data.md)).
+CuritibAI é um servidor [MCP](https://modelcontextprotocol.io) **somente leitura** que dá a assistentes de IA (Claude Desktop, Claude Code e outros clientes MCP) 32 ferramentas sobre dados públicos de Curitiba. É para quem usa um assistente de IA e quer respostas sobre a cidade com fonte, e para quem desenvolve com dados abertos de Curitiba. Funcionam direto com `npx`: previsão do tempo, eventos do Teatro Guaíra, unidades de saúde, locais de vacinação, preços de combustíveis, feriados municipais, nível dos rios e mais; 30 das 32 ferramentas devolvem o endereço da fonte (`source_url`). Precisam de arquivos que você baixa para a pasta `CURITIBAI_DATA_DIR` ([arquivos locais](docs/local-data.md)): `local_csv_summary`, `grocery_prices`, `city_points_search`, as seis ferramentas de ônibus (`bus_lines_search`, `bus_line_stops`, `bus_departures`, `bus_stops_near`, `next_buses_near`, `bus_route_between`; sem os arquivos, `bus_stops_near` lista só as paradas) e a busca na Carta de Serviços (`city_services_search`). Usam a pasta quando ela existe: `events_search`, `useful_phones` e `fuel_prices` (sem ela, leem a cópia que o projeto publica) e `city_service_guide` (sem a cópia da Carta, os guias saem sem os links da Carta e `carta_id` não gera guia).
 
 **Como testar:** instale o [Node.js](https://nodejs.org) 22.18.0 ou mais novo e adicione o servidor ao seu cliente MCP com `npx -y curitibai-mcp` ([passo a passo](#quick-start)). Sem conta, sem chave de API; o servidor não guarda nem registra as consultas. Veja uma [chamada real](#exemplo-real) logo abaixo.
 
@@ -108,6 +108,7 @@ or the 156 (Prefeitura). **Not for emergencies: call 190 (Polícia Militar), 192
 - [Tools at a glance](#tools-at-a-glance)
 - [How data stays updated](#how-data-stays-updated)
 - [Privacy notice](#privacy-notice)
+- [Not done yet](#not-done-yet)
 - [Documentation](#documentation)
 - [Contributing, security and removal requests](#contributing-security-and-removal-requests)
 - [Licences](#licences)
@@ -182,12 +183,12 @@ Other MCP clients: configure a stdio server with the command `node` and the sing
 
 ### Optional settings
 
-To use `local_csv_summary`, `city_services_search`, `city_points_search`, `events_search`, `useful_phones` or the bus tools, add `"env": {"CURITIBAI_DATA_DIR": "/absolute/path/to/a/folder"}` next to `args`
-(Claude Code: `claude mcp add curitibai -e CURITIBAI_DATA_DIR=/absolute/path/to/a/folder -- node ...`). Without it,
-`local_csv_summary` returns `{"error":"data_dir_not_set"}`, `city_services_search` returns
+To use `local_csv_summary`, `grocery_prices`, `city_services_search`, `city_points_search`, `events_search`, `useful_phones` or the bus tools, add `"env": {"CURITIBAI_DATA_DIR": "/absolute/path/to/a/folder"}` next to `args`
+(Claude Code: `claude mcp add curitibai -e CURITIBAI_DATA_DIR=/absolute/path/to/a/folder -- npx -y curitibai-mcp`). Without it,
+`local_csv_summary` and `grocery_prices` return `{"error":"data_dir_not_set"}`, `city_services_search` returns
 `{"error":"data_not_available"}` (the bus tools and `city_points_search` too, except `bus_stops_near`, which then
 lists the nearby stops without their lines from IPPUC's GeoCuritiba layer), and the other tools work as usual. The
-message of those errors, and of `grocery_prices`, starts with the official place to get the answer.
+message of those errors starts with the official place to get the answer; `city_service_guide` then leaves out the Carta links and generates no `carta_id` guide.
 `events_search` and `useful_phones` work without it: they then read the copy the nightly collection publishes
 ([Events and useful phones](#events-and-useful-phones)); `fuel_prices` likewise reads the weekly copy ([Fuel prices](#fuel-prices)). [Local data files](docs/local-data.md) says what to put in that folder.
 
@@ -252,7 +253,7 @@ nightly GitHub workflow publishes (cached 1 hour; `CURITIBAI_REMOTE_DATA=0` turn
 - **Weekly tool** (`fuel_prices`) reads a copy that a GitHub Actions workflow collects every Saturday from ANP and
   publishes on the same `data` branch ([Fuel prices](#fuel-prices)).
 - **Local tools** read files you download yourself into `CURITIBAI_DATA_DIR`: the URBS daily exports (bus tools and
-  `city_points_search`), a copy of the Carta de Serviços (`city_services_search`) and any CSV (`local_csv_summary`).
+  `city_points_search`), a copy of the Carta de Serviços (`city_services_search`), the Clique Economia CSVs (`grocery_prices`) and any CSV (`local_csv_summary`).
   The server never downloads these files. [Local data files](docs/local-data.md) has the steps.
 - **Bundled tools** (`detran_pr_info`, `city_calendar`, `sus_medicines`, and the police and fire stations of `places_search`) use data taken once by
   hand and shipped in the code; a code update refreshes it.
@@ -298,6 +299,20 @@ by CuritibAI ([docs/licences.md](docs/licences.md)).
 <!-- Sections that moved to docs/ keep their old ids here, so saved links land on this list. -->
 <a id="tool-reference"></a><a id="compared-with-the-curitiba-app"></a><a id="deferred"></a><a id="limits"></a>
 <a id="local-data-files"></a><a id="privacy-and-safety"></a><a id="collection-rules"></a><a id="development"></a>
+
+## Not done yet
+
+CuritibAI is not at 1.0 ([Roadmap to 1.0](docs/roadmap-1.0.md#not-done-yet)). Open as of 2026-12-11:
+
+- **Guides gap: 489 Carta de Serviços services have no hand-reviewed guide.** On the owner's Carta copy of 2026-12-09
+  (769 services), `node scripts/coverage-report.mjs --carta <copy>` counts 44 answered by a data tool, 236 by a
+  hand-written guide and 489 only by the guide `city_service_guide` generates from the copy (`reviewed_by_hand: false`);
+  80 of those 489 carry a written reason in `guides/skip-reasons.json`, so 409 are still unreviewed.
+- **3 of 17 gated Curitiba App rows are `partial`**: Consultas (`city_services_search` needs the Carta copy),
+  Transport information (the bus tools need the URBS export) and Education information (state schools come only from
+  `city_points_search`, which needs the URBS export). A plain `npx` install covers 14 of 17.
+- **`SPEC.md` has no `Approved:` line**: the release copies one only when a change fragment carries it
+  ([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
 
 ## Documentation
 

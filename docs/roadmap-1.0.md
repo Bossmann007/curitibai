@@ -501,3 +501,12 @@ no extra data file. The Consultas row (`city_services_search` needs the Carta co
 and vaccination sites answer over the network without a file. The scoreboard goes from 17 of 17 gated rows covered
 (100%; 94.4% over all 18) to 14 of 17 (82.4%; 77.8% over all 18): data 7 to 4, guide 10. Those tools, and `city_points_search` and
 `grocery_prices`, now start their missing-file answer with the official place to get the information.
+
+## Not done yet
+
+On 2026-12-11 (docs only, before 0.136.0) the scoreboard on the same Carta copy of 2026-12-09 (769 services):
+`node scripts/coverage-report.mjs --carta <copy>` gives data 44, guide 725 (489 generated), reachable 100%, reachable
+without the generated guides 36.4%. The guides gap, services with no hand-reviewed guide, is 489: 80 carry a skip
+reason (`guides/skip-reasons.json`) and 409 are unreviewed (`generated_only_unreviewed`). Part (a) is unchanged: 14 of
+17 gated rows covered, 3 `partial` (Consultas, Transport information, Education information). Gate 1 and gate 2 stay
+open, so 1.0 is not reached.
