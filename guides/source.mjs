@@ -106,6 +106,7 @@ const ALVARAS_3_AT = "2026-12-11";
 const MEIO_AMBIENTE_6_AT = "2026-12-11";
 const MEIO_AMBIENTE_7_AT = "2026-12-11";
 const MEIO_AMBIENTE_8_AT = "2026-12-11";
+const MEIO_AMBIENTE_9_AT = "2026-12-11";
 const PROTOCOLO_AMBIENTAL = `${SMMA}protocolo-de-licenciamento-ambiental/2043`;
 const PLANTAS_AMBIENTAIS =
   "Plantas, projetos e levantamentos usam a mesma escala, com letras e números de ao menos 2 mm de altura, e trazem a escala, " +
@@ -1784,6 +1785,80 @@ export default {
       "not confirmed. The generic 2ª instância title keeps the generated guide: its Carta link is the PROCEC protocols page " +
       "and PROCEC has one 2ª instância subject per kind of infraction. ",
   }, MEIO_AMBIENTE_8_AT),
+  recurso_2a_instancia_ambiental: procec({
+    id: "recurso_2a_instancia_ambiental",
+    title: "Recurso em 2ª instância de auto de infração ambiental: o assunto do PROCEC depende do tipo de auto",
+    what:
+      "O PROCEC tem um assunto de recurso em 2ª instância para cada tipo de Auto de Infração Ambiental, e o pedido vai no " +
+      "assunto do seu tipo (os da Fiscalização Ambiental e o hidrossanitário avisam que outros pedidos protocolados ali podem " +
+      "ser indeferidos). Cada assunto dá o prazo de um jeito: Fiscalização Ambiental, o da Lei Municipal 15.852/2021, " +
+      "que o assunto manda consultar, sob pena de ser intempestivo; limpeza pública (MALP), o prazo indicado, contado da ciência " +
+      "do parecer da defesa prévia; fauna, por maus-tratos ou comércio ilegal de animais (MAPCF), até 20 dias úteis; " +
+      "hidrossanitário, o que está em destaque no auto. Nos assuntos da Fiscalização Ambiental, de MALP e hidrossanitário o recurso é para quem " +
+      "discorda da decisão anterior e tem fato novo; no de fauna, para quem não concordou com o resultado do 1º recurso, e " +
+      "o Conselho Municipal de Proteção aos Animais o julga. Os autos da MASE (Serviços Especiais) têm assunto próprio no " +
+      "PROCEC, que este guia não descreve. Confira no auto e na decisão da 1ª instância qual é o seu tipo; o CuritibAI não " +
+      "decide por você nem diz se o recurso será aceito.",
+    carta: [["recurso", "administrativo", "2ª", "instancia", "auto", "infracao", "ambiental"]],
+    subjects: [
+      [7087, "Recurso 2ª instância - auto de infração ambiental - CMMA", "Auto da Fiscalização Ambiental"],
+      [7210, "Recurso 2ª instância - auto de infração ambiental - CMMA (MALP)", "Auto de limpeza pública (MALP)"],
+      [7471, "Recurso em 2ª instância a auto de infração ambiental-MAPCF", "Auto de fauna: maus-tratos ou comércio ilegal de animais (MAPCF)"],
+      [7546, "Recurso 2ª instância - auto de infração ambiental hidrossanitário", "Auto hidrossanitário"],
+    ],
+    documents:
+      "cada assunto tem a sua lista, não misture. Fiscalização Ambiental e limpeza pública (MALP), a mesma lista: " +
+      "o recurso com a justificativa da discordância e o fato novo, se houver, que não foi apresentado na defesa prévia; o número " +
+      "do protocolo do recurso em 1ª instância; cópia digitalizada do Auto de Infração Ambiental; de pessoa física, " +
+      "documento de identificação com foto, frente e verso (RG, CPF, RNE, CNH ou Carteira de Trabalho) do autuado; de " +
+      "empresa, inscrição CNPJ, contrato social atualizado e o documento de identificação do representante legal; por " +
+      "terceiros, procuração e documento do procurador. Fauna (MAPCF): documento oficial, CPF ou CNPJ, comprovante de " +
+      "endereço, procuração, documento oficial e CPF do procurador, fotos e comprovantes. Hidrossanitário: a página do assunto " +
+      "não lista documentos e manda ver a aba \"Anexe os Documentos\" do PROCEC, e diz que o Certificado de Regularidade das " +
+      "Instalações Hidrossanitárias é peça fundamental da defesa e pode reduzir bastante a multa.",
+    noteExtra:
+      "The Carta link of this service is the PROCEC protocols page (procec.curitiba.pr.gov.br/Home/Protocolos, which answered a 302 " +
+      "to the home page on " + MEIO_AMBIENTE_9_AT + " and was not followed), so no code ties the guide to one subject; the Carta page was not read, so which kind " +
+      "of auto it means is not confirmed. The guide lists the four 2ª instância subjects that PROCEC gives for an Auto de Infração " +
+      "Ambiental (themes 42, 23, 51 and 15). The 1ª instância twin of this title (Carta 1335) is filed under Serviços Funerários and " +
+      "links the MASE subject 7559, and theme 65 has a 2ª instância subject for MASE autos (7560, read, not described): the twin and " +
+      "the MASE title keep the generated guide. ",
+  }, MEIO_AMBIENTE_9_AT),
+  legislacao_ambiental_municipal: {
+    title: "Legislação ambiental municipal: as listas de leis, decretos, portarias e resoluções da Secretaria do Meio Ambiente",
+    what:
+      "A página \"Legislação Municipal sobre Meio Ambiente\" da Secretaria Municipal do Meio Ambiente reúne alguns dos atos " +
+      "normativos (leis, decretos, portarias e resoluções) que norteiam a Secretaria, em quatro listas, em ordem decrescente " +
+      "pelo número do ato ou pelo ano de publicação. A página avisa que o conteúdo está em constante atualização e, para " +
+      "outras legislações municipais, manda consultar a página de legislação municipal do site da Prefeitura. Cada item traz o " +
+      "número, a data e a ementa do ato, com um link para o texto. O CuritibAI não abre nem resume nenhum ato.",
+    carta: [["legislacao", "ambiental", "municipal"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Legislação Municipal sobre Meio Ambiente\" and its four lists (Leis, Decretos, Portarias, Resoluções)",
+      MEIO_AMBIENTE_9_AT,
+    ),
+    note:
+      "Guide note (legislacao_ambiental_municipal): the Carta entry has no online link and its page was not read; it is matched by " +
+      "words of the title to the Secretaria page of the same subject, which names the same acts the Carta line says the citizen can " +
+      "consult. The items of the lists link to legisladocexterno.curitiba.pr.gov.br, which this project does not use, or to " +
+      "mid.curitiba.pr.gov.br PDFs, in different proportions in each list: no act was opened or summarised, so the guide gives no content of any act, fee or " +
+      "penalty value. The page says it holds only some of the acts, so it may not list the one you need. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed("Abrir a página \"Legislação Municipal sobre Meio Ambiente\" da Secretaria do Meio Ambiente, que dá acesso às quatro listas.", `${SMMA}legislacao-municipal-sobre-meio-ambiente/260`),
+      openFixed("Abrir a lista de Leis, se o que o cidadão procura é uma lei municipal.", `${SMMA}leis/2624`),
+      openFixed("Abrir a lista de Decretos, que traz também, por exemplo, os decretos que fixam taxas e atualizam multas por ano: conferir o ano do ato.", `${SMMA}decretos/2625`),
+      openFixed("Abrir a lista de Portarias, que traz também, por exemplo, atos que atualizam o procedimento eletrônico de alguns pedidos da Secretaria.", `${SMMA}portarias/2626`),
+      openFixed("Abrir a lista de Resoluções.", `${SMMA}resolucao/2677`),
+      {
+        action:
+          "Explicar ao cidadão, pela página: cada item traz número, data e ementa e abre o texto em outro site da Prefeitura; a lista " +
+          "pode não ter o ato que ele procura, e, para outras legislações municipais, a página manda usar a página de legislação " +
+          "municipal do site da Prefeitura.",
+      },
+    ],
+  },
   consulta_corte_arvore: {
     title: "Cortes e podas de árvores autorizados (e negados): conferir por ano e mês no site da Secretaria do Meio Ambiente",
     what:
