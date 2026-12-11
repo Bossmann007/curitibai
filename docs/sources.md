@@ -3042,6 +3042,53 @@ contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`, `www.curitiba.
 - Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only the five titles above change route
   (checked against all 769 titles, before and after). The Carta text is truncated to a line in that copy, so none of it is quoted.
 
+<a id="imovel-guides-third-batch"></a>
+
+Imóvel e Construção guides, third batch (`cvco_demolicao`, `alvara_obra_projeto`, `evento_grande_porte`,
+`evento_esportivo_area_publica`; written 2026-12-11). File-only guides in `guides/guides.json`
+([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a `service` value. Read
+by hand with curl on 2026-12-11, a browser User-Agent, about one request a second; the server never contacts these hosts;
+nothing from `servicos.curitiba.pr.gov.br` was fetched; no login, form, protocol or personal data.
+
+- `cvco_demolicao` (Carta 362 "Certificado de Vistoria Conclusão Obras - CVCO", 189 "Certidão de Demolição"): the
+  Secretaria Municipal do Urbanismo page `urbanismo.curitiba.pr.gov.br/Conteudo/manuais-e-modelos-uce/353` lists the
+  "Manual do Usuário" of the CVCO and of the Certidão de Demolição as `mid.curitiba.pr.gov.br/2021/00320285.pdf` (38 pages,
+  "3ª edição, julho de 2021"), read except the last two pages (error messages).
+- `alvara_obra_projeto` (Carta 175 "Alvará de Obra - Emissão Eletrônica", 944 "Certidão de Aprovação de Projeto - Emissão
+  Eletrônica"): the same page lists `mid.curitiba.pr.gov.br/2020/00304555.pdf` (86 pages, "3ª edição, setembro de 2020"); read
+  in part: the introduction, the first stage, the lot and project tabs in summary, the owners and responsibility terms and the
+  follow-up. The field-by-field chapters of the project tab and the sublote de condomínio chapter were not read.
+- Both manuals carry an all-rights-reserved notice and are 2020 and 2021 editions: the guides paraphrase, quote nothing,
+  name the edition, and say the rules may have changed. The page itself says to follow its links for the current file. No fee
+  amount and no deadline in days is given. The Carta links of the four titles are the Serviço Digital portal
+  (`servicodigital.curitiba.pr.gov.br/robots.txt`: `Disallow: /`), not read, so its screens are not described. An earlier note
+  of this file (PROCEC guides of Imóvel e Construção, "Not written") left these services out for that reason; the manuals are
+  the new source, the portal is still unread.
+- `evento_grande_porte` (Carta 2092) and `evento_esportivo_area_publica` (2095): PROCEC subjects 7340 and 7343 (tema Eventos,
+  Urbanismo), whose Carta links carry the code and whose Carta text matches the subject. Each: `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>`,
+  then `POST /Home/InformacaoAssunto` with the body `idAssuntoTema=<id>`; `GET /Home/Index/7340` and `/7343`, the links the guides give, answered 200. The first POST of every code, with the bare number as
+  body, got an HTTP error page (no data; 13 requests in all) and was repeated with the parameter name. Same method for 7539, 7677, 7775,
+  7776, 7779, 7640, 7010, 7790, 7041, 7309 and 7763 (read, not written, below); for 7478 the GET returned an empty body.
+  Both subjects state no analysis fee, and name an e-mail for questions. They list an ambulance contract and the Corpo de Bombeiros,
+  Polícia Militar and DEMAFE consents as documents of the organizer: the guides give no emergency contact.
+- Other requests: `urbanismo.curitiba.pr.gov.br` (`robots.txt` redirected to its 404 page, no rule): `/`, `conteudo/controle-de-edificacoes/3031`,
+  `conteudo/solicitacao-de-servicos-online/218`, `conteudo/legislacao-smu/229` (not used); `mid.curitiba.pr.gov.br/2020/00304556.pdf`
+  (the generic Licenciamento Urbano manual, 23 pages, read and not used: it gives the flow, no per-service rule);
+  `robots.txt` of `mid` and `procec` (both 404) and of `servicodigital` (above); refused to curl: `www.curitiba.pr.gov.br` (`robots.txt` and
+  `conteudo/analise-de-projetos-de-drenagem/621`, 403) and `guiaamarela.curitiba.pr.gov.br` (403), not worked around.
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only the six titles above change route
+  (checked against all 769 titles, before and after, with the routing rule of `scripts/coverage-report.mjs`); `notFor`
+  keeps retificação, segunda via, cancelamento, prorrogação and transferência titles on the generated guide.
+- Left generated, with the reason. Carta text and link disagree: 689 "Cosedi - Fiscalização Segurança de Edificações" (text:
+  report cracks; link: PROCEC 7790, the appeal) and 2090 "Carta de ciência - editais culturais" (text: events on private property;
+  link: 7539, the carta de ciência). Portal unreadable and no manual rule per service: 176, 178, 700, 177, 179, 180, 699, 701 to
+  704 (Licenciamento Urbano), 819, 820, 943, 2557 (potencial construtivo), 527, 528, 903, 904, 220. Hosts not read: 925 and 926 (`potencialconstrutivo*`), 764 (`geocuritiba.ippuc.org.br`), 1318 (Agenda Online). Other: 197 (403), 1275 (SIMA
+  environmental CVC), 919 (link: a PROCEC service page on `www.curitiba.pr.gov.br`, 403), 124 (7041, one sentence), 285 and 918 (links point to 7763, the De Volta ao Centro ISS reduction,
+  and 7309, the substitution of drainage projects), 2357 (7010 is for the registry offices only), 2350 (no answer), 391, 1925, 2314 (no link). Read, the Carta text
+  matching, and left for a later batch to keep this pull request within 400 lines: 1899 (7640) and 2500 (7779). Business
+  subjects, 7677 read and 7775, 7776 only fetched (2495, 2388, 2389; their Carta text was not compared). Not examined: the rest of the 63.
+- Not given, because no page read states it: any fee, any deadline in days, what the Serviço Digital screens ask today.
+
 <a id="transito-guides-first-batch"></a>
 
 Trânsito guides, first batch (`alerta_autuacao_pj`, `extrato_debitos_veiculo`, `pontuacao_cnh`; written 2026-12-10).
