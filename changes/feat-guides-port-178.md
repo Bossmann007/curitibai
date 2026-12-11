@@ -12,7 +12,7 @@ medical advice; nothing is sent to the Prefeitura.
   (free call, 24 hours, per the Ministério da Saúde) in `urgencia` and `saude_mental`. It asks no symptom, diagnosis,
   medicine name or Cartão SUS number.
 - The 156 step where the citizen writes the request and the assistant never sees the text is one shared step
-  (`WRITE_156_OWN`), used by `zoonoses` and the 156 category guides, whose output is unchanged.
+  (`WRITE_156_OWN`), used by the 156 category guides (and the file-only `dengue`), whose output is unchanged.
 
 ## Goal
 

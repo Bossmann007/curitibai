@@ -1945,7 +1945,7 @@ describe("Saúde risk guides, bundled (written 2026-12-10)", () => {
     expect(await fixedLinks("urgencia")).toEqual(["https://saudeja.curitiba.pr.gov.br/atendimento-urgencia/menu"]);
     expect(await fixedLinks("saude_mental")).toEqual([`${SMS}saude-mental/1953`]);
     expect(await fixedLinks("dentista")).toEqual([`${SMS}saude-bucal/1563`]);
-    expect(await fixedLinks("zoonoses")).toEqual([`${SMS}zoonoses-e-vetores/1603`, "https://156.curitiba.pr.gov.br/"]);
+    expect(await fixedLinks("zoonoses")).toEqual([`${SMS}zoonoses-e-vetores/1603`]);
   });
 
   it("start with the emergency channel in the summary and step 1, CVV 188 where suicide risk can come up, and ask no health data", async () => {
@@ -1968,6 +1968,21 @@ describe("Saúde risk guides, bundled (written 2026-12-10)", () => {
       expect(allSteps(o).length, id).toBeLessThanOrEqual(10);
       expect(allSteps(o).map((s) => s.action).join(" "), id).not.toMatch(/\bprazo de \d|em até \d/);
     }
+  });
+
+  it("dentist: dental urgency only at the unit or at the four UPAs, with the hours the SMS page gives", async () => {
+    const text = allSteps(await assistencia("dentista")).map((s) => s.action).join(" ");
+    expect(text).toMatch(/Urgência no dente: só onde e quando diz a etapa seguinte/);
+    expect(text).toContain(
+      "Boa Vista (seg. a sex. 19h–23h; sáb. e dom. 9h–18h), Cajuru e Fazendinha (seg. a sex. 19h–7h; sáb. e dom. 24h), " +
+        "Sítio Cercado (todo dia 19h–7h)",
+    );
+  });
+
+  it("zoonoses: the UVZ address and hours for rabies vaccination, and the 156 phone the page gives", async () => {
+    const text = allSteps(await assistencia("zoonoses")).map((s) => s.action).join(" ");
+    expect(text).toContain("UVZ, Rua Lodovico Kaminski, 1381, CIC, seg. a sex. 8h–12h e 13h–17h");
+    expect(text).toMatch(/Ligar 156: morcego caído, .*macaco morto \(não tocar\)/);
   });
 
   it("Carta words: each guide's services route to it, and neighbouring titles keep the generated guide or their tool", () => {
