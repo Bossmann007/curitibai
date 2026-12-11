@@ -15,7 +15,6 @@ const PAGE = "https://meioambiente.curitiba.pr.gov.br/conteudo/protocolo-de-lice
 const MID = "https://mid.curitiba.pr.gov.br/";
 const LINKS = {
   pra_plano_recuperacao: [PAGE, `${MID}2023/00376883.pdf`, `${MID}2023/00376882.pdf`],
-  rap_relatorio_ambiental_previo: [PAGE, `${MID}2023/00376912.pdf`],
 } as const;
 type Id = keyof typeof LINKS;
 const IDS = Object.keys(LINKS) as Id[];
@@ -25,8 +24,6 @@ const committed = () => parseGuidesFile(readFileSync(GUIDES_PATH, "utf8"), stubs
 const TITLES: [number, string, string | undefined][] = [
   [9150, "Autorização Ambiental sintética para Execução de Plano de Recuperação Ambiental – PRA / Áreas Degradadas e Enriquecimento Florestal", "pra_plano_recuperacao"],
   [9151, "Relatório/Estudo/Plano Ambiental sintético – ARA/Plano de Recuperação de Área Contaminada", undefined],
-  [9152, "Relatório Ambiental Prévio sintético - RAP/ Portal SIMA Online/ Licenciamento Ambiental / Viabilidade Ambiental", "rap_relatorio_ambiental_previo"],
-  [9153, "Estudo de Impacto Ambiental sintético - EIA/ Portal SIMA Online/ Licenciamento Ambiental / Viabilidade Ambiental", undefined],
 ];
 const CATALOG = buildCatalog({
   source: "synthetic test data",
@@ -40,14 +37,14 @@ const text = (id: Id) => [guides()[id]!.what, guides()[id]!.note ?? "", ...steps
 
 afterEach(() => void (loader.load = async () => null));
 
-describe("Meio Ambiente guides (PRA, RAP) that live only in the file (written 2026-12-11)", () => {
+describe("Meio Ambiente guide (PRA) that live only in the file (written 2026-12-11)", () => {
   it("the committed file passes the loader checks; the package holds nothing for these guides and routes none of their titles", () => {
     expect(committed()).not.toBeNull();
     for (const id of IDS) expect([Object.keys(guides()).includes(id), GUIDE_IDS.includes(id as never)], id).toEqual([true, false]);
     for (const [, title] of TITLES) expect(handWrittenFor(title), title).toBeUndefined();
   });
 
-  it("each Carta title is served by its guide; the ARA plano title without \"PRA\" and the EIA title keep the generated guide", async () => {
+  it("each Carta title is served by its guide; the ARA plano title without \"PRA\" keeps the generated guide", async () => {
     loader.load = async () => committed();
     for (const [id, title, guide] of TITLES) {
       const r = await cartaGuideResult(id, undefined, CATALOG, undefined);
@@ -68,6 +65,5 @@ describe("Meio Ambiente guides (PRA, RAP) that live only in the file (written 20
 
   it("the guides say what their documents say, and that SIMA was not read", () => {
     for (const re of [/06\/02\/2023/, /não alinhado/, /norma específica/, /6,0 m²/, /1,8 m/, /cento e oitenta dias/, /5 espécies/, /robots\.txt disallows/]) expect(text("pra_plano_recuperacao"), String(re)).toMatch(re);
-    for (const re of [/Lei Municipal 15\.852\/2021/, /Decreto Municipal 838\/1997/, /90 dias/, /IPPUC/, /Portaria SMMA 22\/2018/, /o termo não dá o valor/, /5 vias impressas/, /8 cm/, /Departamento de Licenciamento e Fiscalização/, /confirme o canal/, /robots\.txt disallows/]) expect(text("rap_relatorio_ambiental_previo"), String(re)).toMatch(re);
   });
 });

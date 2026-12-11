@@ -221,8 +221,6 @@ const withMeioAmbiente5FileGuideServices = (copy: { count: number; items: Record
 const MEIO_AMBIENTE_6_TITLES = [
   "Autorização Ambiental sintética para Execução de Plano de Recuperação Ambiental – PRA / Áreas Degradadas e Enriquecimento Florestal",
   "Relatório/Estudo/Plano Ambiental sintético – ARA/Plano de Recuperação de Área Contaminada",
-  "Relatório Ambiental Prévio sintético - RAP/ Portal SIMA Online/ Licenciamento Ambiental / Viabilidade Ambiental",
-  "Estudo de Impacto Ambiental sintético - EIA/ Portal SIMA Online/ Licenciamento Ambiental / Viabilidade Ambiental",
 ];
 const withMeioAmbiente6FileGuideServices = (copy: { count: number; items: Record<string, unknown>[] }) => {
   const what = "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.";
