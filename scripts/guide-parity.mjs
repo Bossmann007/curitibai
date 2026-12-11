@@ -43,7 +43,7 @@ async function outputs(root, module, dataDir) {
       for (const reply of REPLIES) await call({ ...args, open_step }, reply);
     }
   }
-  return out;
+  return { out, services: services.length };
 }
 
 const [base, baseModule, head, headModule, dataDir] = process.argv.slice(2);
@@ -52,11 +52,11 @@ if (!base || !baseModule || !head || !headModule || !dataDir) {
   console.error("  module: the dist path that exports cityServiceGuide, e.g. tools/guideTool.js");
   process.exit(2);
 }
-const a = await outputs(resolve(base), baseModule, resolve(dataDir));
-const b = await outputs(resolve(head), headModule, resolve(dataDir));
+const { out: a, services } = await outputs(resolve(base), baseModule, resolve(dataDir));
+const { out: b } = await outputs(resolve(head), headModule, resolve(dataDir));
 const keys = [...new Set([...a.keys(), ...b.keys()])];
 const differ = keys.filter((k) => a.get(k) !== b.get(k));
 const prompts = [...b.values()].filter((v) => !v.endsWith('"asked":[]}')).length;
 for (const k of differ.slice(0, 10)) console.error(`guide-parity: differs: ${k}`);
-console.log(`guide-parity: ${keys.length} calls (${prompts} with a consent prompt), ${differ.length} differ`);
+console.log(`guide-parity: ${keys.length} calls (${services} Carta services, ${prompts} with a consent prompt), ${differ.length} differ`);
 process.exit(differ.length === 0 ? 0 : 1);
