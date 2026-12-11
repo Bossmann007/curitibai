@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GUIDES_PATH } from "../scripts/build-guides.mjs";
 import { buildCatalog } from "../src/tools/cityServicesSearch.js";
-import { allowedUrl, cartaGuideResult, FIRST_STEP, GUIDE_IDS, GUIDES, handWrittenFor, type GuideDef } from "../src/tools/cityServiceGuide.js";
+import { allowedUrl, cartaGuideResult, FIRST_STEP, GUIDE_IDS, GUIDES, handWrittenFor, type GuideDef } from "../src/tools/guideTool.js";
 import { parseGuidesFile } from "../src/tools/remoteGuides.js";
 
 const loader = vi.hoisted(() => ({ load: async (): Promise<Record<string, GuideDef> | null> => null }));

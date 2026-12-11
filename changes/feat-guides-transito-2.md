@@ -30,7 +30,7 @@ in packed bytes or `tools/list` size.
 ## Out of scope
 
 Any change to the package's guides, `service` values, contracts, `scripts/coverage-report.mjs` or
-`src/tools/cityServiceGuide.ts`; the link allowlist; any network call by the server; submitting anything to PROCEC;
+`src/tools/guideData.ts`, `src/tools/guideTool.ts`; the link allowlist; any network call by the server; submitting anything to PROCEC;
 reading `servicos.curitiba.pr.gov.br`.
 
 ## Check

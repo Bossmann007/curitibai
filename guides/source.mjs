@@ -1752,7 +1752,7 @@ export default {
     what:
       SINALIZACAO_SUPERINTENDENCIA + SINALIZACAO_PROJETO,
     carta: [["analise", "projeto", "sinalizacao", "retirada", "parcial", "estacionamento", "condominio"]],
-    subjects: [[7413, "Análise de projeto de sinalização - retirada parcial de estacionamento em frente a condomínio", ""]],
+    subjects: [[7413, "Análise projeto de sinalização - retirada parcial de estacionamento em frente a condomínio", ""]],
     documents:
       "a ata do condomínio em que conste o pedido; o projeto de sinalização da retirada da vaga; a ART/RRT do projeto " +
       "de sinalização.",
