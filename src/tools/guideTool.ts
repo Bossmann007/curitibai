@@ -1,15 +1,114 @@
+import { z } from "zod";
+import { FileTooLargeError, LocalFileError } from "../localfs.js";
 import { fail, ok, type ToolContext, type ToolDef } from "./common.js";
-import { CITY_SERVICES_SOURCE_URL, cityServicesLicenseNote, OPEN_156_URL, type Catalog } from "./cityServicesSearch.js";
+import {
+  CATALOG_FILE,
+  CITY_SERVICES_SOURCE_URL,
+  cityServicesLicenseNote,
+  InvalidCatalogError,
+  loadCatalog,
+  OPEN_156_URL,
+  type Catalog,
+} from "./cityServicesSearch.js";
 import type { Topic156Id } from "./guide156Topics.js";
 import {
-  allowedUrl, answer, buildSteps, CARTA_HOW_TO, cartaText, cityServiceGuideInput, cityServiceGuideOutput, cleanCartaText, CONSENT_RULE,
-  DELEGATION_INFO, FIRST_STEP, GENERATED_TITLE, generatedGuide, GUIDE_IDS, guideForTopic, guideResult, GUIDES, GUIDES_CHECKED_AT,
-  handWrittenFor, LICENSE_NOTE, matchCarta, MAX_MATCH_TITLE, readCatalog, titleRoutesTo,
-  type Base, type CartaInfo, type CartaService, type GuideDef, type GuideId, type Result,
+  allowedUrl, buildSteps, CARTA_HOW_TO, cartaFor, cartaText, cityServiceGuideInput, cityServiceGuideOutput, cleanCartaText, CONSENT_RULE,
+  FIRST_STEP, GENERATED_TITLE, generatedGuide, GUIDE_IDS, guideForTopic, GUIDES, GUIDES_CHECKED_AT, handWrittenFor, matchCarta,
+  MAX_MATCH_TITLE, titleRoutesTo, type CartaInfo, type CartaService, type GuideDef, type GuideId, type StepOut,
 } from "./guideData.js";
 import { loadRemoteGuides } from "./remoteGuides.js";
 
 export * from "./guideData.js";
+
+export const AUTORIZACAO_DIGITAL_URL =
+  "https://www.curitiba.pr.gov.br/noticias/prefeitura-de-curitiba-ganha-dois-premios-por-inovacoes-digitais-na-gestao-urbana/80104";
+
+const DELEGATION =
+  "Autorização Digital: segundo a Prefeitura (notícia de 2025-10-26), o cidadão pode autorizar, no e-Cidadão, outra " +
+  "pessoa ou empresa a usar serviços em seu nome. Quem faz isso é o cidadão, no e-Cidadão; o CuritibAI não faz nem " +
+  "verifica essa autorização.";
+
+const NOT_AFFILIATED =
+  "Unofficial; not affiliated with the Prefeitura de Curitiba, URBS or Detran-PR. The sites may change: follow what " +
+  "the official page says.";
+const webSearchLicenseNote = (date: string) =>
+  `Guide written by this project on ${date} from web search results; the official pages it links were not all read ` +
+  "(see note). Carta links come from your local copy of the Prefeitura's Carta de Serviços. " + NOT_AFFILIATED;
+const LICENSE_NOTE =
+  "Guides written by this project from the official sites named in each step (checked " + GUIDES_CHECKED_AT + "); " +
+  "Carta links come from your local copy of the Prefeitura's Carta de Serviços. " + NOT_AFFILIATED;
+
+async function readCatalog(): Promise<Catalog | Error | null> {
+  try {
+    return await loadCatalog();
+  } catch (err) {
+    if (err instanceof LocalFileError) return err.code === "file_not_allowed" ? new Error(`${CATALOG_FILE} is not allowed (see docs/local-data.md).`) : null;
+    if (err instanceof FileTooLargeError) return new Error(`${CATALOG_FILE} is too large.`);
+    if (err instanceof InvalidCatalogError) return err;
+    return new Error(`${CATALOG_FILE} could not be read.`);
+  }
+}
+
+/** Fixed server text for the elicitation: the guide's label, its fixed consent text and the link's host, never Carta text. */
+export function elicitationMessage(label: string, guide: GuideDef, step: number, host: string): string {
+  const def = guide.steps[step - 1]!;
+  return `CuritibAI, ${label}, passo ${step}: abrir ${host} no seu navegador? ${def.consent ?? ""} Você digita seus dados só no site oficial.`;
+}
+
+const ELICITATION_RESULT = { accept: "accepted", decline: "declined", cancel: "cancelled" } as const;
+
+type Output = z.infer<typeof cityServiceGuideOutput>;
+type Base = Omit<Output["data"], "steps" | "open_step">;
+type Envelope = Pick<Output, "source_url" | "checked_at" | "license_note">;
+type Result = { ok: true; payload: Output } | { ok: false; message: string; error?: "source_unavailable" };
+
+const DELEGATION_INFO = { text: DELEGATION, source_url: AUTORIZACAO_DIGITAL_URL };
+
+/** The guide answer, or, with open_step, the client's consent prompt for that step's link and its result. */
+async function answer(
+  base: Base,
+  guide: GuideDef,
+  label: string,
+  steps: StepOut[],
+  envelope: Envelope,
+  openStep: number | undefined,
+  ctx: ToolContext | undefined,
+  notePrefix = "",
+): Promise<Result> {
+  if (openStep === undefined) return { ok: true, payload: { data: { ...base, steps }, ...envelope, note: notePrefix + CONSENT_RULE } };
+
+  const step = steps[openStep - 1];
+  if (!step) return { ok: false, message: `open_step must be between 1 and ${steps.length} for this guide.` };
+  if (step.url === null || step.url_host === null) {
+    return { ok: false, message: `Step ${openStep} has no link to open (call without open_step to see the steps).` };
+  }
+  // Only the status: matches carry official_url, the very link the user may refuse. Carta text stays out too.
+  const data: Base = { ...base, carta: { status: base.carta.status, matches: [], message: null } };
+  delete data.carta_text;
+  const reply = ctx ? await ctx.elicitUrl(elicitationMessage(label, guide, openStep, step.url_host), step.url) : "unsupported";
+  const result = reply === "unsupported" ? "not_supported" : reply === "error" ? "no_answer" : ELICITATION_RESULT[reply];
+  // The link is returned only when the user accepted, or when the client cannot ask (then the assistant must ask).
+  const showLink = result === "accepted" || result === "not_supported";
+  const note =
+    result === "accepted"
+      ? "The user approved opening this link in their client. Wait for them before the next step. "
+      : result === "not_supported"
+        ? "This client cannot show a consent prompt: ask the user in the conversation before giving or opening the link. "
+        : result === "no_answer"
+          ? "No answer from the user in time: do not give or open the link; ask the user whether to try this step again. "
+          : "The user did not approve: stop here and do not give or open the link. ";
+  return {
+    ok: true,
+    payload: {
+      data: {
+        ...data,
+        open_step: { step: openStep, result, url: showLink ? step.url : null, url_host: showLink ? step.url_host : null },
+      },
+      ...envelope,
+      note: notePrefix + note + CONSENT_RULE,
+    },
+  };
+}
 
 const REMOTE_IDS = GUIDE_IDS.filter((id) => (GUIDES[id] as GuideDef).remote);
 const loadGuides = () => loadRemoteGuides(REMOTE_IDS, [...GUIDE_IDS, "carta"], FIRST_STEP, allowedUrl);
@@ -60,6 +159,37 @@ export function topic156Result(
   ctx: ToolContext | undefined,
 ): Promise<Result> {
   return guideResult("156", guideForTopic(topic), openStep, catalog, ctx);
+}
+
+async function guideResult(
+  id: string,
+  guide: GuideDef,
+  openStep: number | undefined,
+  catalog: Catalog | Error | null,
+  ctx: ToolContext | undefined,
+  notePrefix = "",
+  requested?: CartaService,
+): Promise<Result> {
+  // From carta_id: the service the user asked for gives the Carta links, not a search of the copy by the guide's words.
+  const page = requested === undefined ? null : allowedUrl(requested.official_url);
+  const { info, links } =
+    requested !== undefined && page !== null
+      ? {
+          info: { status: "matched" as const, matches: [{ title: cleanCartaText(requested.title, MAX_MATCH_TITLE), official_url: page }], message: null },
+          links: { page, online: requested.online_url === null ? null : allowedUrl(requested.online_url) },
+        }
+      : cartaFor(catalog, guide);
+  const base: Base = { service: id, title: guide.title, what: guide.what, carta: info, delegation: DELEGATION_INFO };
+  const envelope = {
+    source_url: CITY_SERVICES_SOURCE_URL,
+    checked_at: guide.fromDocument?.checkedAt ?? guide.fromWebSearchAt ?? GUIDES_CHECKED_AT,
+    license_note:
+      guide.fromDocument !== undefined
+        ? guide.fromDocument.licenseNote + NOT_AFFILIATED
+        : (guide.fromWebSearchAt === undefined ? LICENSE_NOTE : webSearchLicenseNote(guide.fromWebSearchAt)),
+  };
+  const note = notePrefix + (guide.note ?? "");
+  return answer(base, guide, `guia "${guide.title}"`, buildSteps(guide, links), envelope, openStep, ctx, note);
 }
 
 const generatedLicenseNote = (catalog: Catalog) =>
