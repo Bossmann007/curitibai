@@ -9,7 +9,7 @@ subjects read on 2026-12-10. Publishes nothing. Second batch of Trânsito, after
 
 - `alerta_guia_amarela` (7599): the alerts on the lot's Guia Amarela and the four documents the subject lists.
 - `via_local_projeto` (7579) and `arruamento_projeto` (7583): the Projeto Geométrico and the paisagismo/calçamento
-  project, the law and decree the page cites, trees and the complementary projects; the subjects list no documents.
+  project, the decree the pages cite (and the law, on 7579 only), trees and the complementary projects; the subjects list no documents.
 - `termo_referencia_pgt` (7644): the traffic-study term of reference and its two documents.
 - `sinalizacao_projeto_geometria` (7777, 7778), `sinalizacao_guia_rebaixada` (7412), `sinalizacao_vaga_condominio`
   (7413): the signage project analysis and the documents each subject lists.

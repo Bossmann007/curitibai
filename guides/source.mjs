@@ -1679,9 +1679,9 @@ export default {
     id: "via_local_projeto",
     title: "Projeto de via local (geométrico e calçamento): aprovação no IPPUC pelo PROCEC",
     what:
-      "Segundo o assunto do PROCEC (IPPUC, tema Sistema Viário): em lotes onde a implantação de via local é " +
-      "obrigatória, pela Lei Municipal 15.511/2019 é necessária a aprovação do Projeto Geométrico e do Projeto de " +
-      "paisagismo/calçamento no IPPUC. Os dois devem seguir as diretrizes e os modelos que a página linka (modelos para " +
+      "Segundo o assunto do PROCEC (IPPUC, tema Sistema Viário): em lotes onde há a obrigatoriedade de implantação " +
+      "de via local, consoante a Lei Municipal 15.511/2019, é necessária a aprovação do Projeto Geométrico e do " +
+      "Projeto de paisagismo/calçamento no IPPUC. Os dois devem seguir as diretrizes e os modelos que a página linka (modelos para " +
       "vias externas dos eixos estruturais e para a Av. Comendador Franco), que variam com a via, a posição do lote em " +
       "relação à quadra e a extensão da testada do lote. " + VIARIO_OBSERVACOES,
     carta: [["projeto", "via", "local"]],
