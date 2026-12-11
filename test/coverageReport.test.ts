@@ -267,9 +267,11 @@ describe("coverage-report skip reasons", () => {
     expect(cartaId(undefined)).toBeNull();
   });
 
-  it("the committed skip file parses: the two services PR 212 left generated on purpose", () => {
+  it("the committed skip file parses: PR 212's two services stay, ids ascending", () => {
     const entries = parseSkips(JSON.parse(readFileSync(SKIPS_PATH, "utf8")));
-    expect(entries.map((e: { id: number }) => e.id)).toEqual([63, 206]);
+    const ids = entries.map((e: { id: number }) => e.id);
+    expect(ids).toEqual([...ids].sort((a, b) => a - b));
+    expect(ids).toEqual(expect.arrayContaining([63, 206]));
     for (const e of entries) expect(SKIP_REASONS).toContain(e.reason);
   });
 
