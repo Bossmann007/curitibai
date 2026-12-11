@@ -102,6 +102,7 @@ const OPEN_CARTA_ONLINE = {
 const COLETA_LIXO = "https://coletalixo.curitiba.pr.gov.br/";
 const MEIO_AMBIENTE_4_AT = "2026-12-11";
 const MEIO_AMBIENTE_5_AT = "2026-12-11";
+const MEIO_AMBIENTE_6_AT = "2026-12-11";
 const PROTOCOLO_AMBIENTAL = `${SMMA}protocolo-de-licenciamento-ambiental/2043`;
 const meioAmbiente = (pages, at = MEIO_AMBIENTE_AT) => ({
   checkedAt: at,
@@ -2156,6 +2157,124 @@ export default {
       OPEN_CARTA_ONLINE,
       {
         action: "Enviar o pedido pelo canal que a página da Carta indicar e anotar o número do protocolo.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+    ],
+  },
+  pra_plano_recuperacao: {
+    title: "PRA: plano de recuperação ambiental e plano de enriquecimento florestal, pelas orientações da Secretaria do Meio Ambiente",
+    what:
+      "A página \"Protocolo de Licenciamento Ambiental\" da Secretaria Municipal do Meio Ambiente lista a PRA, autorização para " +
+      "execução de plano de recuperação ambiental, em \"Licença e Análise Ambiental de Áreas Verdes\", e oferece nesse grupo as " +
+      "\"Orientações para Elaboração e Execução do Plano de Recuperação Ambiental\" (última atualização em 06/02/2023) e as " +
+      "\"Orientações para Plano de Enriquecimento Florestal para Pequenas Áreas\". Elas dizem o que o plano precisa trazer: " +
+      "a área do dano, o dano, as ações de reparo e o cronograma, ou, no enriquecimento, espécies nativas, mudas e plantio. O CuritibAI não preenche nem envia nada.",
+    carta: [["pra", "plano", "recuperacao", "ambiental"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and two documents it lists (mid.curitiba.pr.gov.br, 2023/00376883 and 2023/00376882)",
+      MEIO_AMBIENTE_6_AT,
+    ),
+    note:
+      "Guide note (pra_plano_recuperacao): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
+      "read, so the request screens, the fee, the deadline and how the plan is filed are not described. The page does not say which " +
+      "of the two documents serves which request; the Carta title names both (\"Áreas Degradadas e Enriquecimento Florestal\"), so the " +
+      "guide gives both. The first document sends contamination by fuel tanks (SASC) to a specific rule, not read. Matched by " +
+      "words of the title (PRA, plano, recuperação, ambiental); the ARA \"Plano Ambiental\" titles are not matched. The documents may change: follow the page. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Protocolo de Licenciamento Ambiental\" da Secretaria do Meio Ambiente, que lista a PRA e os documentos complementares.",
+        PROTOCOLO_AMBIENTAL,
+      ),
+      openFixed("Abrir as orientações da Secretaria para o plano de recuperação ambiental (PDF).", `${MID}2023/00376883.pdf`),
+      {
+        action:
+          "Explicar ao cidadão, pelas orientações: todo dano ambiental precisa ter a recuperação assegurada, e o plano é " +
+          "apresentado em formato A4, com registros fotográficos. Ele traz a caracterização da área de influência do dano " +
+          "(delimitação por microbacia e sub-bacia e planta planialtimétrica com bosques, árvores isoladas, rios, nascentes, " +
+          "banhados, APP, edificações e depósitos); a descrição do dano, com levantamentos como inventário florestal e análises " +
+          "de água e de solo; a ação reparadora, por vegetação (local em planta, espécies, quantidade, plantio com espaçamento " +
+          "não alinhado, tutoramento, rega, replantio), solo, recursos hídricos e atmosfera; e o cronograma com contagem " +
+          "progressiva a partir do início. Contaminação por tanques subterrâneos de combustível segue norma específica.",
+      },
+      openFixed("Para o enriquecimento florestal, abrir as orientações da Secretaria para pequenas áreas (PDF).", `${MID}2023/00376882.pdf`),
+      {
+        action:
+          "Explicar também, pelas orientações do enriquecimento: o plano introduz espécies nativas da Floresta com Araucárias em " +
+          "área que já tem vegetação nativa de baixa diversidade ou com falhas. Traz croqui com as restrições ambientais e a " +
+          "área do plano, ao menos 5 espécies nativas com nome popular e científico, uma muda a cada 6,0 m² com 1,8 m de altura " +
+          "entre o colo e a primeira bifurcação, tamanho da cova, substrato, tutoramento e tratos culturais. Leva assinatura do " +
+          "responsável técnico e do proprietário, iguais às do documento de identidade, e ART. Acompanham: documento do " +
+          "solicitante (RG e CPF, ou contrato social e documento do dirigente, ou procuração registrada em cartório), registro de " +
+          "imóveis com validade de cento e oitenta dias e a ART. A Secretaria pode pedir mais documentos.",
+      },
+      OPEN_CARTA_ONLINE,
+      {
+        action: "Enviar o plano e os documentos pelo canal que a página da Carta indicar e anotar o número do protocolo.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+    ],
+  },
+  rap_relatorio_ambiental_previo: {
+    title: "RAP: relatório ambiental prévio, pelas orientações da Secretaria do Meio Ambiente",
+    what:
+      "O RAP é o estudo técnico que a Prefeitura usa para examinar a viabilidade de empreendimentos que possam afetar o meio " +
+      "ambiente ou a vida da população e concluir pela concessão ou não da Licença Ambiental Prévia. Segundo as orientações da " +
+      "Secretaria Municipal do Meio Ambiente (página \"Protocolo de Licenciamento Ambiental\"), ele é feito por equipe " +
+      "multidisciplinar às custas do empreendedor, fica disponível para consulta pública e é entregue em meio digital e impresso. O CuritibAI não preenche nem envia nada.",
+    carta: [["rap", "relatorio", "ambiental", "previo"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and the \"Termo de Referência para elaboração do RAP\" it lists (mid.curitiba.pr.gov.br, 2023/00376912)",
+      MEIO_AMBIENTE_6_AT,
+    ),
+    note:
+      "Guide note (rap_relatorio_ambiental_previo): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it " +
+      "was read, so the request screens, the fee and the deadline are not described. The term (section 4) says the RAP is delivered " +
+      "on paper at the Secretaria (5 printed copies and a digital one), while the Carta title says \"Portal SIMA Online\": the page lists " +
+      "this Carta id with the term, but no source read says how the two fit, so confirm the channel on the Carta page. The term shows no update " +
+      "date. The 90-day limit is the validity of the property registration. Matched by words of the title (RAP, relatório, ambiental, prévio); " +
+      "the EIA/RIMA title, which shares \"viabilidade ambiental\", keeps the generated guide. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Protocolo de Licenciamento Ambiental\" da Secretaria do Meio Ambiente, que lista o RAP e o termo de referência.",
+        PROTOCOLO_AMBIENTAL,
+      ),
+      openFixed("Abrir o termo de referência do RAP da Secretaria (PDF) e ler o conteúdo mínimo.", `${MID}2023/00376912.pdf`),
+      {
+        action:
+          "Explicar ao cidadão, pelo termo: o RAP segue a Lei Municipal 15.852/2021 e o Decreto Municipal 838/1997, e a análise é " +
+          "feita por técnicos de várias secretarias. O conteúdo mínimo é a identificação do empreendedor, da consultora e da " +
+          "equipe (com ART); os documentos obrigatórios; a caracterização do empreendimento e a justificativa; a legislação " +
+          "aplicável; as áreas de influência (ADA, AID e AII); o diagnóstico dos meios físico, biótico e antrópico; o estudo de " +
+          "impacto de tráfego, se aplicável; a análise dos impactos; o inventário de gases de efeito estufa; as matrizes de " +
+          "medidas; o cálculo da compensação ambiental; os planos de monitoramento; o prognóstico; as conclusões e as referências.",
+      },
+      {
+        action:
+          "Explicar também, pelo termo, os documentos obrigatórios: requerimento assinado pelo proprietário ou representante; " +
+          "ato constitutivo e CNPJ; documentos pessoais e procuração; matrícula do imóvel com no máximo 90 dias; provimento " +
+          "válido do Conselho Municipal de Urbanismo; publicação do comunicado de entrega do RAP no Diário Oficial do Estado e " +
+          "em jornal regional (Decreto 838/1997, art. 7º); guia da taxa ambiental quitada (o termo não dá o valor); projetos " +
+          "arquitetônicos simplificado e completo; levantamento planialtimétrico com árvores, araucárias, bosque e recursos " +
+          "hídricos; planta de implantação; laudo hidrogeológico; e ART quitada de cada profissional. Há outros, quando couber, " +
+          "como parecer do IPHAN e projeto de atenuação sonora.",
+      },
+      {
+        action:
+          "Explicar ainda, pelo termo: o conteúdo do estudo de impacto de tráfego é definido pelo IPPUC e pela SETRAN, e o " +
+          "empreendedor pede o termo de referência dele; a compensação ambiental usa o Decreto 362/2018 e a metodologia da " +
+          "Portaria SMMA 22/2018. A entrega, diz o termo, é por meio físico, protocolada na Secretaria (Departamento de " +
+          "Licenciamento e Fiscalização), em 5 vias impressas, com no máximo 8 cm de largura, paginadas e com índice, sem " +
+          "páginas soltas, e em meio digital (texto em PDF, dados tabulares em DBF, mapas georreferenciados). A equipe de " +
+          "análise pode pedir esclarecimentos e documentos complementares. O termo não diz como isso se liga ao pedido no " +
+          "Portal SIMA Online do título da Carta: confirme o canal na página da Carta.",
+      },
+      OPEN_CARTA_ONLINE,
+      {
+        action: "Enviar o RAP e os documentos pelo canal que a página da Carta indicar (o termo fala em protocolo físico na Secretaria) e anotar o número do protocolo.",
         consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
       },
     ],
