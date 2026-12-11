@@ -102,7 +102,16 @@ const OPEN_CARTA_ONLINE = {
 const COLETA_LIXO = "https://coletalixo.curitiba.pr.gov.br/";
 const MEIO_AMBIENTE_4_AT = "2026-12-11";
 const MEIO_AMBIENTE_5_AT = "2026-12-11";
+const ALVARAS_3_AT = "2026-12-11";
+const MEIO_AMBIENTE_6_AT = "2026-12-11";
+const MEIO_AMBIENTE_7_AT = "2026-12-11";
 const PROTOCOLO_AMBIENTAL = `${SMMA}protocolo-de-licenciamento-ambiental/2043`;
+const PLANTAS_AMBIENTAIS =
+  "Plantas, projetos e levantamentos usam a mesma escala, com letras e números de ao menos 2 mm de altura, e trazem a escala, " +
+  "o nome das ruas da testada do lote com as dimensões e um quadro de identificação (no máximo 17,5 x 9,0 cm, no canto inferior " +
+  "direito) com nome e assinatura do responsável técnico e o texto de responsabilidade do documento. Marcam e numeram as árvores " +
+  "isoladas com diâmetro de 15 cm ou mais a 1,30 m do chão, no imóvel e no passeio; a copa real das araucárias e de outras espécies " +
+  "ameaçadas; o bosque, com faixa de proteção de 3 m; e os recursos hídricos e as APP (margens, nascentes, banhados, áreas úmidas e declividades).";
 const meioAmbiente = (pages, at = MEIO_AMBIENTE_AT) => ({
   checkedAt: at,
   licenseNote:
@@ -215,6 +224,7 @@ const procec = (p, at = PROCEC_AT) => ({
 });
 
 const IMOVEL_3_AT = "2026-12-11";
+const IMOVEL_4_AT = "2026-12-11";
 const SMU_MANUAIS = "https://urbanismo.curitiba.pr.gov.br/Conteudo/manuais-e-modelos-uce/353";
 const smuManual = (manual) => ({
   checkedAt: IMOVEL_3_AT,
@@ -2160,6 +2170,181 @@ export default {
       },
     ],
   },
+  pra_plano_recuperacao: {
+    title: "PRA: plano de recuperação ambiental e plano de enriquecimento florestal, pelas orientações da Secretaria do Meio Ambiente",
+    what:
+      "A página \"Protocolo de Licenciamento Ambiental\" da Secretaria Municipal do Meio Ambiente lista a PRA, autorização para " +
+      "execução de plano de recuperação ambiental, em \"Licença e Análise Ambiental de Áreas Verdes\", e oferece nesse grupo as " +
+      "\"Orientações para Elaboração e Execução do Plano de Recuperação Ambiental\" (última atualização em 06/02/2023) e as " +
+      "\"Orientações para Plano de Enriquecimento Florestal para Pequenas Áreas\". Elas dizem o que o plano precisa trazer: " +
+      "a área do dano, o dano, as ações de reparo e o cronograma, ou, no enriquecimento, espécies nativas, mudas e plantio. O CuritibAI não preenche nem envia nada.",
+    carta: [["pra", "plano", "recuperacao", "ambiental"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and two documents it lists (mid.curitiba.pr.gov.br, 2023/00376883 and 2023/00376882)",
+      MEIO_AMBIENTE_6_AT,
+    ),
+    note:
+      "Guide note (pra_plano_recuperacao): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
+      "read, so the request screens, the fee, the deadline and how the plan is filed are not described. The page does not say which " +
+      "of the two documents serves which request; the Carta title names both (\"Áreas Degradadas e Enriquecimento Florestal\"), so the " +
+      "guide gives both. The first document sends contamination by fuel tanks (SASC) to a specific rule, not read. Matched by " +
+      "words of the title (PRA, plano, recuperação, ambiental); the ARA \"Plano Ambiental\" titles are not matched. The documents may change: follow the page. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Protocolo de Licenciamento Ambiental\" da Secretaria do Meio Ambiente, que lista a PRA e os documentos complementares.",
+        PROTOCOLO_AMBIENTAL,
+      ),
+      openFixed("Abrir as orientações da Secretaria para o plano de recuperação ambiental (PDF).", `${MID}2023/00376883.pdf`),
+      {
+        action:
+          "Explicar ao cidadão, pelas orientações: todo dano ambiental precisa ter a recuperação assegurada, e o plano é " +
+          "apresentado em formato A4, com registros fotográficos. Ele traz a caracterização da área de influência do dano " +
+          "(delimitação por microbacia e sub-bacia e planta planialtimétrica com bosques, árvores isoladas, rios, nascentes, " +
+          "banhados, APP, edificações e depósitos); a descrição do dano, com levantamentos como inventário florestal e análises " +
+          "de água e de solo; a ação reparadora, por vegetação (local em planta, espécies, quantidade, plantio com espaçamento " +
+          "não alinhado, tutoramento, rega, replantio), solo, recursos hídricos e atmosfera; e o cronograma com contagem " +
+          "progressiva a partir do início. Contaminação por tanques subterrâneos de combustível segue norma específica.",
+      },
+      openFixed("Para o enriquecimento florestal, abrir as orientações da Secretaria para pequenas áreas (PDF).", `${MID}2023/00376882.pdf`),
+      {
+        action:
+          "Explicar também, pelas orientações do enriquecimento: o plano introduz espécies nativas da Floresta com Araucárias em " +
+          "área que já tem vegetação nativa de baixa diversidade ou com falhas. Traz croqui com as restrições ambientais e a " +
+          "área do plano, ao menos 5 espécies nativas com nome popular e científico, uma muda a cada 6,0 m² com 1,8 m de altura " +
+          "entre o colo e a primeira bifurcação, tamanho da cova, substrato, tutoramento e tratos culturais. Leva assinatura do " +
+          "responsável técnico e do proprietário, iguais às do documento de identidade, e ART. Acompanham: documento do " +
+          "solicitante (RG e CPF, ou contrato social e documento do dirigente, ou procuração registrada em cartório), registro de " +
+          "imóveis com validade de cento e oitenta dias e a ART. A Secretaria pode pedir mais documentos.",
+      },
+      OPEN_CARTA_ONLINE,
+      {
+        action: "Enviar o plano e os documentos pelo canal que a página da Carta indicar e anotar o número do protocolo.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+    ],
+  },
+  lic_obras_servicos_publicos: {
+    title: "Licenciamento ambiental de obras ou serviços públicos (LP, LI, LO e RLO): documentos complementares da Secretaria do Meio Ambiente",
+    what:
+      "A página \"Protocolo de Licenciamento Ambiental\" da Secretaria Municipal do Meio Ambiente lista esse licenciamento " +
+      "(licenças prévia, de instalação e de operação e a renovação da LO, pelo SIMA Online) e oferece o documento \"Documentos " +
+      "complementares para licenciamento ambiental de obras/serviços públicos e critérios para apresentação de plantas, projetos e " +
+      "levantamentos\" (6 páginas, sem data de atualização). Ele diz o que anexar a cada licença quando o caso se aplica. O " +
+      "próprio documento se diz complementar, e a página da Carta e o SIMA Online não foram lidos: o pedido completo não está " +
+      "descrito aqui. O CuritibAI não preenche nem envia nada.",
+    carta: [["licenciamento", "obras", "servicos", "publicos"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and the document it lists for public works (mid.curitiba.pr.gov.br, 2026/00463705)",
+      MEIO_AMBIENTE_7_AT,
+    ),
+    note:
+      "Guide note (lic_obras_servicos_publicos): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
+      "read, so the request screens, whatever else the request asks, the fee and the deadline are not described. The document is an " +
+      "image-only PDF, read by eye, whose title calls the documents complementary; the page lists the title with this Carta id and the " +
+      "document under the same name. Matched by words of the title (licenciamento, obras, serviços, públicos); the AAE title " +
+      "\"Canteiro de obras públicas\" and the AEO titles are not matched. The document may change: follow the page. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Protocolo de Licenciamento Ambiental\" da Secretaria do Meio Ambiente, que lista esse licenciamento e os documentos complementares.",
+        PROTOCOLO_AMBIENTAL,
+      ),
+      openFixed("Abrir os documentos complementares da Secretaria para obras e serviços públicos (PDF).", `${MID}2026/00463705.pdf`),
+      {
+        action:
+          "Explicar ao cidadão, pelo documento, o que se anexa à Licença Prévia (LP), quando o caso se aplica: matrícula ou " +
+          "transcrição do imóvel do Cartório de Registro de Imóveis, de no máximo 90 (noventa) dias; Carta de Viabilidade da " +
+          "SANEPAR quando há edificação (sem rede de esgoto, projeto do tratamento de efluentes com ART quitada); cadastro de uso " +
+          "de água ou publicação da outorga quando há uso de água ou intervenção em recurso hídrico; anuência de outro município e " +
+          "de órgãos externos à Secretaria (como IPPUC, SMOP e DNIT); portaria específica para tanques subterrâneos de compostos " +
+          "químicos (SASC); e, havendo supressão de bosque nativo relevante da Mata Atlântica, o parecer favorável da APO, o " +
+          "inventário florístico, o memorial, o histórico por aerofotos, mapas, a certidão negativa de débitos ambientais, o " +
+          "relatório fotográfico e o cronograma, entre outros itens.",
+      },
+      {
+        action:
+          "Explicar, pelo documento, a Licença de Instalação (LI): em obras de infraestrutura urbana, projetos detalhados " +
+          "(geométrico, paisagismo, calçadas e obras de arte especial, pavimentação, drenagem e sinalização) com ART quitada e visto " +
+          "dos órgãos competentes, relatório e proposta aprovados pela SETRAN sobre os caminhões da obra, relatório da SMOP sobre a " +
+          "pavimentação antes da obra, plano de ataque e planos e programas ambientais; decreto municipal quando há " +
+          "desapropriação; em edificações, o protocolo do plano de gerenciamento de resíduos da construção civil se a área " +
+          "construída for de 600,0 m² ou mais; projeto de aterro, corte e terraplenagem com termo de responsabilidade quando há " +
+          "movimentação de solo; e itens para poços de monitoramento, caixas separadoras de água e óleo, tanques e árvores " +
+          "isoladas atingidas, e o parecer do Conselho Municipal do Urbanismo, se couber.",
+      },
+      {
+        action:
+          "Explicar, pelo documento, a Licença de Operação (LO) e a renovação (RLO). LO: termos de recebimento das obras de " +
+          "infraestrutura urbana e da sinalização; em edificações, se a área construída for de 600,0 m² ou mais, o protocolo ou parecer de aprovação do " +
+          "relatório de gerenciamento de resíduos (a LO só sai com o parecer), a carta de anuência ou o certificado de vistoria da " +
+          "SANEPAR quando o imóvel é atendido pela rede de esgoto e, sem rede, a foto da estação de tratamento de efluentes ou o " +
+          "parecer do sistema alternativo; relatórios de poços, caixas separadoras e tanques. RLO: " +
+          "comprovante da outorga ou do cadastro de uso de água; laudos do automonitoramento semestral dos poços e das caixas " +
+          "separadoras, com certificado de cadastramento do laboratório no IAT; comprovantes do destino dos resíduos das caixas; e, " +
+          "nos tanques subterrâneos, o ensaio de estanqueidade e o relatório técnico de vistoria.",
+      },
+      { action: `Explicar, pelo mesmo documento: ${PLANTAS_AMBIENTAIS}` },
+      OPEN_CARTA_ONLINE,
+      {
+        action: "Enviar o pedido e os documentos pelo canal que a página da Carta indicar e anotar o número do protocolo.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+    ],
+  },
+  lic_empreendimento_bosque: {
+    title: "Licenciamento ambiental de empreendimento imobiliário com supressão de bosque nativo: documentos adicionais da Secretaria do Meio Ambiente",
+    what:
+      "A página \"Protocolo de Licenciamento Ambiental\" da Secretaria Municipal do Meio Ambiente lista o licenciamento de " +
+      "empreendimento imobiliário com supressão de vegetação nativa (bosque) e oferece os \"Documentos adicionais para projetos com " +
+      "previsão de supressão (corte) de vegetação nos estágios secundários avançado e médio de regeneração do bioma Mata Atlântica " +
+      "- Bosque Nativo Relevante\" (2 páginas, sem data de atualização), que se anexam para a análise do licenciamento. A página da " +
+      "Carta e o SIMA Online não foram lidos: o pedido completo não está descrito aqui. O CuritibAI não preenche nem envia nada.",
+    carta: [["empreendimentos", "imobiliarios", "supressao", "vegetacao", "nativa"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and the document it lists for the suppression of native forest (mid.curitiba.pr.gov.br, 2026/00463682)",
+      MEIO_AMBIENTE_7_AT,
+    ),
+    note:
+      "Guide note (lic_empreendimento_bosque): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
+      "read, so the request screens, whatever else the request asks, the fee and the deadline are not described. The document is an " +
+      "image-only PDF, read by eye, whose title calls the documents additional and which says they are attached to the licensing analysis; the page lists the title with " +
+      "this Carta id and the document in the same group. Matched by the words of the title (empreendimentos, imobiliários, supressão, " +
+      "vegetação, nativa); the APO title (\"Análise Preliminar de Ocupação\") is not matched. The model declaration of the last " +
+      "document step is the one the page lists; the document only says \"modelo da SMMA\". The documents may change: follow the page. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Protocolo de Licenciamento Ambiental\" da Secretaria do Meio Ambiente, que lista esse licenciamento e os documentos adicionais.",
+        PROTOCOLO_AMBIENTAL,
+      ),
+      openFixed("Abrir os documentos adicionais da Secretaria para projetos com supressão de bosque nativo (PDF).", `${MID}2026/00463682.pdf`),
+      {
+        action:
+          "Explicar ao cidadão, pelo documento, o que se anexa: o parecer favorável da Análise Preliminar de Ocupação (APO, outro " +
+          "serviço da Carta); o inventário florístico por amostragem de toda a vegetação nativa da Mata Atlântica do imóvel, com ART " +
+          "quitada, conforme o Anexo II da Portaria nº 104/2024 do IAT; o memorial descritivo com ART, ligado ao levantamento " +
+          "planialtimétrico com o perímetro georreferenciado (SIRGAS 2000, UTM zona 21 ou 22, ou coordenadas geográficas); o " +
+          "histórico por aerofotos; o mapa digital da área de supressão com as APP e restrições da Lei Federal nº 12.651/2012 (PDF); " +
+          "o mapa de delimitação do imóvel com as coordenadas dos vértices, em KMZ e SHP, com precisão de 8 cm; a certidão negativa " +
+          "de débitos ambientais municipal, estadual e federal; o estudo de fauna, quando couber; o relatório fotográfico; o laudo " +
+          "geológico-geotécnico, se houver área úmida, ou a declaração de inexistência de atingimento por área úmida; e o cronograma.",
+      },
+      { action: `Explicar, pelo mesmo documento: ${PLANTAS_AMBIENTAIS}` },
+      openFixed(
+        "Abrir o modelo da Secretaria da declaração de inexistência de atingimento por área úmida, que a página lista (Word).",
+        `${MID}2026/00463680.docx`,
+      ),
+      OPEN_CARTA_ONLINE,
+      {
+        action: "Enviar o pedido e os documentos pelo canal que a página da Carta indicar e anotar o número do protocolo.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+    ],
+  },
   alerta_autuacao_pj: {
     title: "Alerta de Autuação para empresa: pedir ao Detran-PR o aviso por e-mail dos autos de trânsito dos veículos da pessoa jurídica",
     what:
@@ -2543,4 +2728,211 @@ export default {
       "ICP-Brasil ou assinatura manual digitalizada, e a análise pode pedir documentos complementares.",
     contact: ["eventosmu@curitiba.pr.gov.br"],
   }, IMOVEL_3_AT),
+  recolhimento_10_area_liquida: procec({
+    id: "recolhimento_10_area_liquida",
+    title: "Parcelamento do solo: recolhimento em dinheiro de 10% da área líquida, guia pedida no PROCEC",
+    what:
+      "Serviço de quem tem projeto de parcelamento do solo em andamento, com decisão do Conselho Municipal do Urbanismo " +
+      "(CMU) de recolher aos cofres municipais o valor equivalente a 10% da área líquida (art. 15, II, do Decreto " +
+      "Municipal 255/2026). Segundo o assunto do PROCEC (Secretaria Municipal do Urbanismo, tema Cadastro Técnico), o " +
+      "protocolo só resulta na guia de recolhimento, emitida com decisão prévia do CMU e com o protocolo de parcelamento " +
+      "em andamento; sem anuência do CMU, ou de outro assunto, ele é indeferido. O CuritibAI não calcula o valor.",
+    carta: [["recolhimento", "valores", "10", "area", "liquida"]],
+    subjects: [[7640, "Recolhimento de valores - 10% área líquida"]],
+    noDocuments: true,
+    documents:
+      "ela não lista documentos: diz só que o protocolo resulta apenas na guia de recolhimento e exige a decisão prévia do " +
+      "CMU; o que o PROCEC pede depois do login não foi visto aqui.",
+    fee:
+      "Pagar a guia de recolhimento quando a Prefeitura a emitir. A página do assunto não diz o valor, o prazo nem como " +
+      "pagar; ela diz que o valor é avaliado com base no valor de referência da SMF usado no cálculo do ITBI.",
+  }, IMOVEL_4_AT),
+  termo_execucao_obra_viaria: procec({
+    id: "termo_execucao_obra_viaria",
+    title: "Termo de Compromisso de Execução de Obra Viária (arruamento) em parcelamento do solo ou alvará de obra, no PROCEC",
+    what:
+      "Formalização do Termo de Compromisso de Execução de Obra Viária exigido nos processos de parcelamento do solo " +
+      "urbano e de alvará de obra, segundo o assunto do PROCEC (Secretaria Municipal do Urbanismo, tema Cadastro Técnico). " +
+      "O termo segue o modelo do Decreto Municipal 255/2026 e vai com a documentação da garantia, que é o valor orçado " +
+      "das obras de infraestrutura, oferecida em imóveis remanescentes. O CuritibAI não prepara o termo.",
+    carta: [["compromisso", "execucao", "arruamento"]],
+    notFor: ["cancelamento", "retificacao", "prorrogacao"],
+    byName: true,
+    subjects: [[7779, "Compromisso execução arruamento"]],
+    documents:
+      "o termo conforme o modelo anexo ao Decreto Municipal 255/2026 (a página diz onde obtê-lo) e a documentação para " +
+      "constituir a garantia mediante os imóveis remanescentes. A Secretaria Municipal do Urbanismo analisa e pode pedir " +
+      "complementações durante a instrução.",
+  }, IMOVEL_4_AT),
+  subvencao_economica_centro: procec({
+    id: "subvencao_economica_centro",
+    title: "Programa de Subvenção Econômica do Centro de Curitiba (De volta ao Centro): inscrição de proposta no PROCEC",
+    what:
+      "Programa que reembolsa gastos com obras de construção e requalificação de edifícios e empreendimentos do Centro: " +
+      "até 25% nas intervenções em edifícios inteiros e até 50% para comércios no térreo, segundo o assunto do PROCEC " +
+      "(tema Subvenção Econômica, De volta ao Centro). A página não diz se há inscrições abertas nem datas, e o Edital e " +
+      "o Anexo IV não foram lidos aqui. O CuritibAI não diz quem pode receber nem quanto.",
+    carta: [["subvencao", "economica", "comercios", "ativos"], ["subvencao", "economica", "intervencoes", "globais"]],
+    notFor: ["prestacao", "contas", "recurso"],
+    subjects: [[7776, "Subvenção Econômica - Comércios Ativos", "Comércios Ativos"], [7775, "Subvenção Econômica - Intervenções Globais", "Intervenções Globais"]],
+    documents:
+      "o requerimento de inscrição (Modelo 1 do Anexo IV), a caracterização do proponente (Modelo 2), a ficha da proposta " +
+      "de intervenção (Modelo 3), a ficha de pontuação (Modelo 4), a declaração de responsabilidade, ciência e compromisso " +
+      "(Modelo 5), o comprovante de inexistência de débitos municipais, os documentos de titularidade do imóvel e os de " +
+      "identificação do proponente. Titularidade: proprietário, certidão atualizada da matrícula; adquirente, compromisso " +
+      "de compra e venda registrado; representante do proprietário e locatário, Modelo 8 (o representante junta também o " +
+      "contrato e o Modelo 6); condomínio, atas da eleição do síndico, da reforma e da participação no chamamento. " +
+      "Identificação: empresas e associações, CNPJ e contrato social ou estatuto; MEI, CNPJ, identidade e CPF; pessoa " +
+      "física, identidade e CPF. Opcionais: o Modelo 7, para pontuar em certificação sustentável, e a declaração de poderes " +
+      "específicos. Empresas em consórcio juntam o termo de compromisso de constituição do consórcio.",
+  }, IMOVEL_4_AT),
+  domingo_centro_patrocinio: procec({
+    id: "domingo_centro_patrocinio",
+    title: "Domingo no Centro: proposta de patrocínio ao Edital de Chamamento Público, no PROCEC",
+    what:
+      "O Edital de Chamamento Público seleciona patrocinadores, pessoas jurídicas, para ações e eventos da Prefeitura. " +
+      "Segundo o assunto do PROCEC (SGM, tema Cópia de Protocolos 156), o patrocínio não envolve repasse financeiro do " +
+      "Município e a única contrapartida é explorar publicidade nos materiais e locais autorizados, conforme as regras " +
+      "da Secretaria Municipal da Comunicação Social. A página não diz prazos nem se o edital está aberto. O CuritibAI " +
+      "não envia propostas.",
+    carta: [["domingo", "centro", "edital", "chamamento"]],
+    subjects: [[7677, "Domingo no Centro - Edital de Chamamento Público"]],
+    documents:
+      "a proposta de patrocínio; o projeto detalhado da ação, quando aplicável; o ato constitutivo, estatuto ou contrato " +
+      "social, com a última ata de eleição (S/A); a certidão unificada de tributos federais e previdenciários (ou positiva " +
+      "com efeitos de negativa); o certificado de regularidade do FGTS; as certidões de regularidade fiscal municipal " +
+      "(Curitiba) e estadual; a certidão de regularidade trabalhista; a declaração de não inscrição municipal, quando " +
+      "aplicável; e a licença sanitária válida, quando exigida (a lista da página termina aí). A página lista também as " +
+      "obrigações do patrocinador aprovado: executar o projeto (instalação, operação, manutenção e desmontagem), obter as " +
+      "licenças técnicas (CREA, CAU, Vigilância Sanitária, Corpo de Bombeiros, entre outras), garantir segurança, limpeza " +
+      "e funcionamento da estrutura, fornecer ART ou RRT, seguro, EPIs, sinalização e acessibilidade, e reparar danos a " +
+      "bens públicos.",
+  }, IMOVEL_4_AT),
+  certidao_iat: procec({
+    id: "certidao_iat",
+    title: "Certidão direcionada ao IAT: renovar laudo ambiental com a certidão do alvará de funcionamento (PROCEC)",
+    what:
+      "Segundo o assunto do PROCEC da Secretaria Municipal do Urbanismo, a Certidão Direcionada ao IAT serve para renovar " +
+      "laudos ambientais no Instituto Água e Terra (IAT, antigo IAP) e atesta que a empresa tem alvará de funcionamento " +
+      "vigente e de acordo com as atividades.",
+    carta: [["certidao", "direcionada", "iat"]],
+    byName: true,
+    subjects: [[6663, "Certidão direcionada ao IAT"]],
+    documents: "o CNPJ, a inscrição municipal (IMU), o endereço (rua, CEP e bairro) e a indicação fiscal do imóvel.",
+    fee: "Pagar a taxa da certidão; segundo a página, o valor está na Tabela X do Decreto 1725/2020, com reajuste anual (a página não diz em que etapa a guia sai).",
+    contact: ["protocolouus@curitiba.pr.gov.br", false],
+  }, ALVARAS_3_AT),
+  ambulante_ponto: procec({
+    id: "ambulante_ponto",
+    title: "Comércio ambulante, o ponto: desistência, afastamento, transferência de local e troca de ponto (PROCEC)",
+    what:
+      "Segundo os assuntos do PROCEC da Secretaria Municipal do Urbanismo, o vendedor ambulante cadastrado desiste do " +
+      "ponto, pede afastamento dele (por motivo de saúde ou outro), pede para transferi-lo a outro local ou o troca com " +
+      "outro vendedor; cada caso tem o seu assunto e o pedido usa o login do próprio interessado. Dúvidas: " +
+      "comercioambulante@curitiba.pr.gov.br. A autorização de vendedor tem guia própria e a troca de preposto ou " +
+      "autorizado, outro assunto.",
+    carta: [
+      ["desistencia", "ponto", "comercio", "ambulante"],
+      ["afastamento", "ponto", "vendedor", "ambulante"],
+      ["transferencia", "local", "ambulante"],
+      ["troca", "ponto", "vendedor", "ambulante"],
+    ],
+    subjects: [
+      [6751, "Desistência ponto de comércio ambulante", "Desistência"],
+      [6752, "Afastamento do ponto vendedor ambulante", "Afastamento"],
+      [6748, "Transferência de local ambulante", "Transferência de local"],
+      [6750, "Troca de ponto vendedor ambulante", "Troca de ponto"],
+    ],
+    documents:
+      "em todos, documento com foto (RG ou CNH), telefone, e-mail, endereço completo e cópia do crachá vigente; no " +
+      "afastamento, a justificativa (atestado médico, viagem, férias ou outra); na transferência de local, a cópia do CPF, o " +
+      "endereço do novo local (rua, número e entre quais ruas), a ciência por escrito e assinada de quem é dono ou " +
+      "comerciante do imóvel em frente ao qual o vendedor vai se instalar e, se o ponto ficar perto de colégio, hospital, " +
+      "igreja, delegacia, panificadora, restaurante, lanchonete ou outros, a ciência dos titulares; na troca de ponto, um " +
+      "dos dois vendedores faz o pedido com os documentos de ambos (CPF e endereço dos pontos também) e a declaração de " +
+      "comum acordo, e a Comissão Permanente do Comércio Ambulante (CPCA) analisa a compatibilidade de produto e dos " +
+      "pontos da área central e entre bairros; a análise pode pedir documentos complementares.",
+  }, ALVARAS_3_AT),
+  ambulante_pessoas: procec({
+    id: "ambulante_pessoas",
+    title: "Comércio ambulante, as pessoas: preposto, autorizado provisório e transferência da autorização (PROCEC)",
+    what:
+      "Segundo os assuntos do PROCEC da Secretaria Municipal do Urbanismo: o vendedor ambulante com mais de um ano na " +
+      "atividade pede a inclusão ou troca de preposto (pai, mãe, filho ou cônjuge); o de 60 anos ou mais, com 12 meses no " +
+      "ponto, pede a de autorizado provisório (ajudante sem parentesco), que a CPCA analisa; a autorização só passa a outra " +
+      "pessoa com a morte do titular, ao cônjuge ou ao filho maior que prove desemprego ou dependência econômica da " +
+      "atividade (Lei Municipal 6407/1983, art. 3º, § 5º). O pedido usa o login do próprio interessado.",
+    carta: [
+      ["inclusao", "troca", "preposto"],
+      ["inclusao", "troca", "autorizado", "provisorio"],
+      ["transferencia", "autorizacao", "vendedor", "ambulante"],
+    ],
+    subjects: [
+      [6747, "Inclusão/troca de preposto", "Preposto"],
+      [7468, "Inclusão / troca de autorizado provisório (ambulante)", "Autorizado provisório"],
+      [6749, "Transferência de autorização vendedor ambulante", "Transferência da autorização"],
+    ],
+    documents:
+      "no preposto e no autorizado, documento com foto (RG ou CNH) do vendedor e do preposto ou autorizado, cópia do crachá " +
+      "vigente do vendedor, telefone, e-mail e endereço completo de ambos, foto 3x4 do preposto (crachá) ou do autorizado " +
+      "(Autorização Provisória), no preposto a prova do parentesco e, para vender alimentos, o certificado vigente do curso " +
+      "de Manipulação de Alimentos em nome de quem entra; na transferência, nome, documento com foto e CPF de quem pede, " +
+      "telefone, e-mail, endereço, cópia do crachá e da certidão de óbito do titular, a certidão de casamento ou de união " +
+      "estável (se for o cônjuge) e a declaração de desemprego, dependência socioeconômica ou outra; a página da transferência manda " +
+      "consultar o Instituto Municipal de Turismo (fone 3250-7741) para artesanato e a Secretaria Municipal de Segurança " +
+      "Alimentar e Nutricional (fone 3350-3800) para feiras livres, e lembra que é proibida a venda de bebidas alcoólicas " +
+      "em área pública; a análise pode pedir documentos complementares.",
+    contact: ["comercioambulante@curitiba.pr.gov.br", false],
+  }, ALVARAS_3_AT),
+  valet_tapume: procec({
+    id: "valet_tapume",
+    title: "Licença de serviço de valet e licença de tapume, apoio à obra e estande de vendas (PROCEC)",
+    what:
+      "Segundo os assuntos do PROCEC da Secretaria Municipal do Urbanismo: a empresa de valet precisa de licença da " +
+      "Prefeitura, uma para cada endereço do serviço, e o pedido eventual vai com pelo menos 30 dias de antecedência; a " +
+      "licença de tapume, instalações de apoio à obra e estande de vendas cobre a instalação provisória, e a Portaria nº " +
+      "11/2020 lista as condições em que o licenciamento específico é dispensado, com alvará de construção, reforma, " +
+      "restauro, ampliação, reforma simplificada ou demolição vigente.",
+    carta: [["licenca", "servico", "valet"], ["tapume", "estande", "vendas"]],
+    byName: true,
+    subjects: [
+      [6667, "Licença para serviço de valet", "Valet"],
+      [6665, "Licença para tapume, instalações de apoio à obra, estande de vendas", "Tapume"],
+    ],
+    documents:
+      "valet: cópia dos alvarás do estabelecimento contratante, da empresa de valet (que deve ser de Curitiba) e dos " +
+      "estacionamentos usados; apólice de seguro (incêndio, furto, roubo e colisão) com declaração de que atende ao Decreto " +
+      "1279/2015; declarações sobre os condutores (nomes, com cópia da CNH), o horário do serviço e do estabelecimento e a " +
+      "ciência de que eles se uniformizam e se identificam; anuência do estabelecimento contratante e contrato com o " +
+      "estacionamento, ambos com firma reconhecida e os documentos de quem representa; croquis dos trajetos e croqui cotado " +
+      "da testada, dos acessos, do totem e guarda-sol no passeio e dos cones ou sinalizadores na via, com as vagas de " +
+      "embarque e desembarque (a instalação deles segue o projeto aprovado pela SETRAN e autorizado pela SMU); tapume: endereço, indicação fiscal, alvará de construção da obra, croqui de implantação e a " +
+      "declaração sobre a Portaria nº 11/2020.",
+    fee:
+      "Pagar a taxa do valet; segundo a página, o valor consta em decreto específico, com reajuste anual, e ela cita o " +
+      "Decreto 2116/2021. O assunto do tapume não cita taxa. Pague só pelos meios que a Prefeitura indicar.",
+    contact: ["calcadas@curitiba.pr.gov.br", true],
+  }, ALVARAS_3_AT),
+  smsan_equipamentos: procec({
+    id: "smsan_equipamentos",
+    title: "Equipamentos da Segurança Alimentar: alterar permissão de uso de mercado, sacolão ou feira livre e usar espaço público (PROCEC)",
+    what:
+      "Segundo os assuntos do PROCEC da Secretaria Municipal de Segurança Alimentar e Nutricional (SMSAN, tema Equipamentos " +
+      "Comerciais): quem tem permissão de uso de mercado, sacolão ou feira livre pede alterações nela; o uso dos " +
+      "espaços públicos que a SMSAN administra segue o Decreto Municipal nº 729/2024, que prevê uso gratuito e também " +
+      "casos em que a autorização está sujeita a preço público. Defesa prévia, recurso e revogação da permissão têm " +
+      "assuntos próprios, não cobertos aqui.",
+    carta: [["permissao", "uso", "mercado", "sacolao", "feiras", "livres"], ["solicitar", "uso", "espaco", "publico"]],
+    notFor: ["evento", "eventos"],
+    noDocuments: true,
+    subjects: [
+      [7545, "Permissão de uso - mercado/sacolão/feiras livres", "Permissão de uso"],
+      [7808, "Uso do espaço público - SMSAN", "Espaço público"],
+    ],
+    documents:
+      "na permissão de uso, preencher todos os dados da permissão e detalhar o pedido (fotos e documentos podem ser " +
+      "anexados); para aumentar a metragem, informar a metragem pretendida e em quais unidades; para afastamento, a data de " +
+      "início e de fim; para incluir ou mudar estrutura comercial ou ramo de produto, fotos ajudam; no uso do espaço " +
+      "público, a página só explica o Decreto 729/2024 e não lista documentos.",
+  }, ALVARAS_3_AT),
 };

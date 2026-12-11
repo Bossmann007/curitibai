@@ -218,6 +218,16 @@ const withMeioAmbiente5FileGuideServices = (copy: { count: number; items: Record
   return { ...copy, count: copy.items.length };
 };
 
+const MEIO_AMBIENTE_6_TITLES = [
+  "Autorização Ambiental sintética para Execução de Plano de Recuperação Ambiental – PRA / Áreas Degradadas e Enriquecimento Florestal",
+  "Relatório/Estudo/Plano Ambiental sintético – ARA/Plano de Recuperação de Área Contaminada",
+];
+const withMeioAmbiente6FileGuideServices = (copy: { count: number; items: Record<string, unknown>[] }) => {
+  const what = "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.";
+  MEIO_AMBIENTE_6_TITLES.forEach((title, i) => copy.items.push({ cat: "Meio Ambiente", title, what, url: `https://servicos.curitiba.pr.gov.br/servico-sintetico/${9150 + i}`, online: null }));
+  return { ...copy, count: copy.items.length };
+};
+
 const IMOVEL_3_TITLES = [
   "Certificado sintético de Vistoria Conclusão Obras - CVCO", "Certidão sintética de Demolição", "Retificação sintética de Certidão de Demolição",
   "Alvará de Obra sintético - Emissão Eletrônica", "Certidão de Aprovação de Projeto sintética - Emissão Eletrônica",
@@ -261,11 +271,46 @@ const withSaude3FileGuideServices = (copy: { count: number; items: Record<string
   SAUDE_3_TITLES.forEach((title, i) => copy.items.push({ cat: "Saúde", title, what, url: `https://servicos.curitiba.pr.gov.br/servico-sintetico/${9140 + i}`, online: null }));
   return { ...copy, count: copy.items.length };
 };
+const IMOVEL_4_TITLES = [
+  "Recolhimento sintético de valores - 10% área líquida", "Compromisso sintético de execução de arruamento",
+  "Cancelamento sintético de compromisso de execução de arruamento", "Subvenção Econômica sintética - Comércios Ativos",
+  "Subvenção Econômica sintética - Intervenções Globais", "Subvenção Econômica sintética - Comércios Ativos - Prestação de Contas",
+  "Solicitar análise sintética de Domingo no Centro - Edital de Chamamento Público", "Domingo no Centro sintético - Programação",
+];
+const withImovel4FileGuideServices = (copy: { count: number; items: Record<string, unknown>[] }) => {
+  const what = "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.";
+  IMOVEL_4_TITLES.forEach((title, i) => copy.items.push({ cat: "Imóvel e Construção", title, what, url: `https://servicos.curitiba.pr.gov.br/servico-sintetico/${9160 + i}`, online: null }));
+  return { ...copy, count: copy.items.length };
+};
+
+const ALVARAS_3_TITLES = [
+  "Certidão Direcionada sintética ao IAT", "Desistência sintética de ponto de comércio ambulante", "Transferência sintética de Local Ambulante",
+  "Solicitar inclusão sintética / troca de preposto", "Transferência sintética de Autorização Vendedor Ambulante", "Licença sintética para Serviço de Valet",
+  "Permissão de uso sintética - mercado/sacolão/feiras livres", "Comércio Ambulante sintético", "Fiscalização sintética - Comércio Ambulante",
+  "Eventos e Uso sintético do Espaço Público",
+];
+const withAlvaras3FileGuideServices = (copy: { count: number; items: Record<string, unknown>[] }) => {
+  const what = "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.";
+  ALVARAS_3_TITLES.forEach((title, i) => copy.items.push({ cat: "Alvarás e Licenças", title, what, url: `https://servicos.curitiba.pr.gov.br/servico-sintetico/${9170 + i}`, online: null }));
+  return { ...copy, count: copy.items.length };
+};
+
+const MEIO_AMBIENTE_7_TITLES = [
+  "Licenciamento Ambiental sintético de Obras ou Serviços Públicos (LP,LI,LO,RLO)/Portal SIMA Online",
+  "Autorização Ambiental Específica sintética – AAE / Canteiro de obras públicas e armazenamento temporário de resíduos",
+  "Licenciamento Ambiental sintético de Empreendimentos Imobiliários com previsão de supressão de vegetação nativa / Bosque Nativo Relevante",
+  "Análise Preliminar de Ocupação sintética – APO / Supressão de Vegetação Nativa – Bosque Nativo Relevante",
+];
+const withMeioAmbiente7FileGuideServices = (copy: { count: number; items: Record<string, unknown>[] }) => {
+  const what = "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.";
+  MEIO_AMBIENTE_7_TITLES.forEach((title, i) => copy.items.push({ cat: "Meio Ambiente", title, what, url: `https://servicos.curitiba.pr.gov.br/servico-sintetico/${9180 + i}`, online: null }));
+  return { ...copy, count: copy.items.length };
+};
 
 export function buildDataDir(): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-eval-")));
   const carta = withFileGuideServices(readFileSync(join(FIXTURES, "carta_servicos_synthetic", "carta-servicos.json"), "utf8")) as { count: number; items: Record<string, unknown>[] };
-  writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withSaude3FileGuideServices(withImovel3FileGuideServices(withMeioAmbiente5FileGuideServices(withMeioAmbiente4FileGuideServices(withMeioAmbiente3FileGuideServices(withTransitoProcecFileGuideServices(withTransitoFileGuideServices(withProcecMeioAmbienteFileGuideServices(withMeioAmbienteFileGuideServices(withImovelFileGuideServices(withSaudeFileGuideServices(withAlimentacaoFileGuideServices(withAlvarasFileGuideServices(carta)))))))))))))));
+  writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withMeioAmbiente7FileGuideServices(withAlvaras3FileGuideServices(withImovel4FileGuideServices(withMeioAmbiente6FileGuideServices(withSaude3FileGuideServices(withImovel3FileGuideServices(withMeioAmbiente5FileGuideServices(withMeioAmbiente4FileGuideServices(withMeioAmbiente3FileGuideServices(withTransitoProcecFileGuideServices(withTransitoFileGuideServices(withProcecMeioAmbienteFileGuideServices(withMeioAmbienteFileGuideServices(withImovelFileGuideServices(withSaudeFileGuideServices(withAlimentacaoFileGuideServices(withAlvarasFileGuideServices(carta)))))))))))))))))));
   mkdirSync(join(dir, "urbs"));
   for (const kind of ["linhas", "pontosLinha", "tabelaLinha", "pois"]) {
     copyFileSync(join(FIXTURES, "urbs_synthetic", `${kind}.json`), join(dir, "urbs", `2026_11_20_${kind}.json`));
