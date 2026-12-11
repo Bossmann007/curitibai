@@ -12,7 +12,7 @@ export interface Expect {
   error?: string;
   /** Dotted paths in the structured result that must be present and non-empty. */
   fields?: string[];
-  /** Dotted path → the exact value the synthetic fixture holds there (a name, a time, an address). Compared whole. */
+  /** Dotted path → the exact value the fixture holds there (a name, a time, an address). Compared whole. */
   values?: Record<string, unknown>;
   /** Dotted path of the source or official link (an https URL). Default "source_url"; null: the tool has none. */
   link?: string | null;

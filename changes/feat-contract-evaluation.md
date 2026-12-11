@@ -7,7 +7,7 @@ expected shape. It never checked that an answer is correct, so it is now called 
 line of `scripts/verify` and `scripts/eval-summary.mjs` reads "contract evaluation: N / M questions mapped to a tool,
 K pin a fixture value", and the roadmap section says its counts are not an accuracy or quality score.
 
-- New optional `values` in a question's `expect`: a path and the exact value the synthetic fixture holds there (a stop
+- New optional `values` in a question's `expect`: a path and the exact value the fixture holds there (a stop
   name, a departure time, an address, a phone number). 21 questions over 19 tools pin one or two values, so a tool that
   returns another value fails the question.
 - No tool code, question id, synthetic id, file path or tool contract changes; every question that passed still passes.

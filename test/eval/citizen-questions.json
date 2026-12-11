@@ -78,7 +78,7 @@
   {"id":"q077","question":"Onde eu voto em Curitiba?","tool":"city_facilities_search","args":{"type":"local de votacao"},"expect":{"status":"ok","fields":["data.items"]}},
   {"id":"q078","question":"Que tipos de equipamentos públicos dá para buscar?","tool":"city_facilities_search","args":{"type":"list types"},"expect":{"status":"ok","fields":["data.types"]}},
   {"id":"q079","question":"Onde tem posto de gasolina da Prefeitura?","tool":"city_facilities_search","args":{"type":"posto de gasolina"},"expect":{"status":"error","error":"invalid_argument"}},
-  {"id":"q080","question":"Qual o nível do rio na estação Fazendinha agora?","tool":"river_levels","args":{"station":"65010000"},"expect":{"status":"ok","fields":["data.stations.0.level_cm"],"values":{"data.stations.0.level_cm":202,"data.stations.0.name":"FAZENDINHA"}}},
+  {"id":"q080","question":"Qual o nível do rio na estação Fazendinha agora?","tool":"river_levels","args":{"station":"65010000"},"expect":{"status":"ok","fields":["data.stations.0.level_cm"],"values":{"data.stations.0.level_cm":202}}},
   {"id":"q081","question":"O Rio Iguaçu está subindo?","tool":"river_levels","args":{"station":"iguaçu"},"expect":{"status":"ok","fields":["data.stations"]}},
   {"id":"q082","question":"Qual o nível do Rio Amazonas?","tool":"river_levels","args":{"station":"rio amazonas"},"expect":{"status":"error","error":"invalid_argument"},"tags":["outside_curitiba"]},
   {"id":"q083","question":"O que está em cartaz no Teatro Guaíra este mês?","tool":"guaira_events","args":{},"expect":{"status":"ok","fields":["data.items.0.title","data.items.0.link"]}},

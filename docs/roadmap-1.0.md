@@ -100,8 +100,8 @@ named only by public landmarks. Each names the tool that should answer it, the a
   not in Curitiba), `guide` (a `city_service_guide` answer) or `error` with its code;
 - `fields`: paths that must be present and non-empty; `link`: the path of the source or official link (`source_url`
   unless given; `null` for `local_csv_summary`, which reads a local file and has none);
-- `values`: for 21 questions over 19 tools, a path and the exact value the synthetic fixture holds there (a stop name,
-  a time, an address, a phone number), so a tool that returns another value fails the question;
+- `values`: for 21 questions over 19 tools, a path and the exact value the fixture holds there (a stop name,
+  a time, an address, a phone number; never a value read from `src/`), so a tool that returns another value fails the question;
 - for a guide, at least one step that needs consent, each such step with its consent text, and an official link.
 
 Free text is never compared, and a value is pinned only for a fixture of this repository: bundled data (the Detran
