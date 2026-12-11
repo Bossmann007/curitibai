@@ -2881,6 +2881,59 @@ The server never contacts PROCEC. Subjects 6998, 7027, 6999 (`bloqueio_hidrossan
 - Not given, because no page read states it: a day count for the notices and appeals (7078, 7080 and 7546 give none).
   Left out: the PROCEC mask requirement of the hidrossanitário pages (it looks stale).
 
+<a id="transito-guides-first-batch"></a>
+
+Trânsito guides, first batch (`alerta_autuacao_pj`, `extrato_debitos_veiculo`, `pontuacao_cnh`; written 2026-12-10).
+File-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached
+through `carta_id`, never a `service` value. Each is written from the page its Carta entry links (the `online` field of
+the local Carta copy of 2026-12-09), read by hand on 2026-12-10 with curl `GET` (redirects followed, no cookie kept),
+plus the Carta text of the service in that copy. The server never contacts these hosts; no login, form, captcha or
+search was submitted; nothing was fetched from `servicos.curitiba.pr.gov.br`.
+
+- `alerta_autuacao_pj` (Carta "Multa - Alerta de Autuação para Pessoa Jurídica"): `GET
+  https://www.detran.pr.gov.br/servicos/Infracoes/Alerta-de-autuacao/Solicitar-Adesao-ao-Servico-Alerta-de-Autuacao-lqNJ9nox`
+  (the Carta link) answers 200 after a redirect to `.../Infracoes/Adesoes-e-convenios/Solicitar-Adesao-ao-Servico-Alerta-de-Autuacao-lqNJ9nox`,
+  the address the guide links. The page states what it is, who may ask (pessoa jurídica proprietária do veículo), where
+  and how (electronic form, "Clique em Solicitar"), the five documents, the "caráter informativo" warning, the 30-day
+  analysis time, "Gratuito" and the Detran-PR central 0800-6437373. It does not name the Prefeitura de Curitiba. Not
+  given: an address (the page shows "Tarumã" and "Capão da Imbuia" for the same street number), what happens after
+  sending, how to follow the request.
+- `extrato_debitos_veiculo` (Carta "Extrato de débitos de multa do veículo"): the Carta link
+  `http://www.detran.pr.gov.br/servico/extratodebito` is http, so the generated guide leaves it out (the link allowlist
+  takes https only). `GET https://www.detran.pr.gov.br/servico/extratodebito` answers 301 to
+  `https://www.extratodebito.detran.pr.gov.br/detranextratos/geraExtrato.do?action=iniciarProcesso` (200, a host the
+  allowlist does not hold, so the guide links the `www.detran.pr.gov.br` address). That page is titled "Consulta
+  Consolidada do Veículo" and holds a "Renavam" field, an "Imagem de Controle" field ("Digite o texto da imagem"), the
+  buttons "Pesquisar" and "Limpar" and the button "Autenticar - Pesquisa Completa". Not given: what the extrato shows,
+  what the "Pesquisa Completa" adds (nothing was typed or sent), what "Limpar" does.
+- `pontuacao_cnh` (Carta "Multa - Consulta Pontuação na Carteira Nacional de Motorista"): the Carta link
+  `http://www.detran.pr.gov.br/servicos/consultar-a-pontuacao-da-cnh/` redirects to https, then to
+  `www.extratodebito.detran.pr.gov.br/detranextratos/gerarExtratoPontuacao.do?action=viewExtract`, then to the Central
+  de Segurança of the Estado do Paraná (`auth-cs.identidadedigital.pr.gov.br/centralautenticacao/login.html`, 200, page
+  title "Central de Segurança"). Only that is given. Not given: the ways to sign in (the login URL carries
+  `modulosDeAutenticacao=btnCpf,btnCentral` and `captcha=false`, so the page's template may show options that this
+  service hides; its script was not read), and anything after the login. A `HEAD` with redirects ended at an
+  `unauthorized_client` error page instead; the three `GET`s ended at the login screen.
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): the service descriptions ("consultar
+  e emitir o extrato de débitos relacionados ao veículo", "consultar a pontuação registrada na sua Carteira Nacional de
+  Habilitação"). Each Carta title routes to exactly one guide and to no other service of the copy.
+- Lookups made, nothing else (all read-only, no login, no form, no personal data): `GET` of the three Detran-PR pages
+  above and `robots.txt` of `www.detran.pr.gov.br` (200, none of the paths read is disallowed),
+  `www.extratodebito.detran.pr.gov.br` (404) and `auth-cs.identidadedigital.pr.gov.br` (404), fetched after the first
+  page of each host, not before; one guessed Detran-PR address (`/servicos/Veiculo/Guias-para-pagamento-e-taxas/Consultar-extrato-de-veiculo`,
+  404, not used). For the services that were skipped: `GET` of the `online` link of each of the Carta entries below,
+  to see whether it holds text (`robots.txt` was not read for these hosts): `procec.curitiba.pr.gov.br` (`/Home/index/7777`
+  and `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>` for 7776, 7777, 7778, 7579, 7599, 7583, 7644, 7413 and 7412,
+  which return only the subject name, theme and secretaria; 7776 is a subject of another service, read by mistake),
+  `portal-autorizacaotransito.curitiba.pr.gov.br` (redirects to the e-Cidadão login screen), `git-processos.paas.pr.gov.br`
+  (home and its one script bundle: no user-visible text of the services), `gitcidadao.paas.pr.gov.br` and
+  `www.gitcidadao.pr.gov.br` (script shell), `www.geproc.pr.gov.br` (two routes, script shell),
+  `portalservicos.senatran.serpro.gov.br` (script shell) and `www.curitiba.pr.gov.br/boletimtransito/` (403 Access
+  Denied; asked once more with curl's default User-Agent, same answer; nothing was read and the block was not worked
+  around). `HEAD` requests with redirects (to see where each link ends) were also made on some of these links.
+- Skipped, with the reason: see the pull request body (the other Trânsito entries link a login-only page, a script-only
+  page, a host the allowlist does not hold, or no page at all).
+
 <a id="meio-ambiente-guides"></a>
 
 Meio Ambiente guides (`arvore_rua`, `animais_156`, `fauna_silvestre`, `adote_praca`, `ressarcimento_arvore`,
