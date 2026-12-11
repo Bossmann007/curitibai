@@ -4,7 +4,25 @@ Newest first. Current behaviour and its sources are described in [docs/sources.m
 
 ## 0.133.0 - 2026-12-11
 
-Release of 3 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+Release of 4 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### Four more Imóvel e Construção guides, file-only: CVCO and Certidão de Demolição, alvará de obra, events in public areas
+
+`city_service_guide` gets four hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for six Carta services of Imóvel e Construção (checked against a local Carta copy of 2026-12-09):
+they replace the generated guide there while the pinned file is readable. Written from the Secretaria Municipal do
+Urbanismo page "Manuais e Modelos UCE", two of its user manuals (2020 and 2021 editions, paraphrased, the edition named
+in the guides) and two PROCEC subjects, read on 2026-12-11. Publishes nothing.
+
+- `cvco_demolicao` ("Certificado de Vistoria Conclusão Obras - CVCO", "Certidão de Demolição"): who may ask, what to have
+  ready (ISS certificate, Sanepar report, waste report, photos) and how the vistoria proceeds, from the manual.
+- `alvara_obra_projeto` ("Alvará de Obra - Emissão Eletrônica", "Certidão de Aprovação de Projeto - Emissão Eletrônica"):
+  the author of the project files, what the owners sign, what the certidão does not allow, from the manual.
+- `evento_grande_porte` ("Solicitar alvará para evento de grande porte em área pública") and `evento_esportivo_area_publica`
+  ("Evento esportivo em área pública"): the documents and lead time of PROCEC subjects 7340 and 7343, no emergency contact.
+- `test/guidesImovelFile.test.ts` pinned the title "Evento esportivo sintético em área pública" to the generated guide; that
+  title now has a guide, so the pin moves to "Evento cultural sintético em área pública".
+- `notFor` keeps retificação, segunda via, cancelamento, prorrogação and transferência titles on the generated guide.
 
 ### Three more Meio Ambiente guides, file-only: AES for events, PGRCC and RGRCC, research in conservation units
 

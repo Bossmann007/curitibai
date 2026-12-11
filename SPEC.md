@@ -1,6 +1,30 @@
 # SPEC: v0.133.0
 
-Release of 3 changes merged since 0.132.0, written by `scripts/release.mjs` from the fragments in `changes/` ([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)). This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
+Release of 4 changes merged since 0.132.0, written by `scripts/release.mjs` from the fragments in `changes/` ([ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)). This file describes the current version only ([ADR 0006](docs/adr/0006-spec-holds-the-current-version.md)). Earlier versions: `CHANGELOG.md`, `git show v<version>:SPEC.md` and the ADRs in `docs/adr/`.
+
+## Four more Imóvel e Construção guides, file-only: CVCO and Certidão de Demolição, alvará de obra, events in public areas
+
+### Goal
+
+A citizen asking about these services gets the manual's conditions instead of generic steps, at no cost in packed bytes or
+`tools/list` size, and a guide that says which edition of the manual it follows.
+
+### Changes
+
+`guides/source.mjs` (four guides, `procec()` takes the reading date), `guides/guides.json`, the `GUIDES_SHA256` pin,
+`test/guidesImovelThirdFile.test.ts`, ten citizen questions (q323 to q332) and nine synthetic Carta titles in
+`test/eval/world.ts` (9130 to 9138), and docs.
+
+### Out of scope
+
+Any change to the package's guides, `service` values, contracts, `scripts/coverage-report.mjs`, the link allowlist or
+`MAX_PACKED_BYTES`; any network call by the server; submitting anything to the Prefeitura; reading
+`servicos.curitiba.pr.gov.br` or the Serviço Digital portal (robots.txt `Disallow: /`); the other Imóvel e Construção
+entries (reasons in the pull request and in `docs/sources.md`).
+
+### Check
+
+`scripts/verify` exit 0; `test/guidesImovelThirdFile.test.ts` serves the committed file and checks `data.service`.
 
 ## Three more Meio Ambiente guides, file-only: AES for events, PGRCC and RGRCC, research in conservation units
 
