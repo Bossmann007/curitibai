@@ -143,20 +143,20 @@ const VIARIO_PROJETOS =
   "(levantamento topográfico, projeto geométrico e projeto de paisagismo/calçamento).";
 
 const PROCEC_AT = "2026-12-10";
-const procec = (p) => ({
+const procec = (p, at = PROCEC_AT) => ({
   title: p.title,
   what: p.what,
   carta: p.carta,
   ...(p.notFor === undefined ? {} : { notFor: p.notFor }),
   fromDocument: {
-    checkedAt: PROCEC_AT,
+    checkedAt: at,
     licenseNote:
-      `Guide written by this project on ${PROCEC_AT} from the public detail of the PROCEC subject it links ` +
+      `Guide written by this project on ${at} from the public detail of the PROCEC subject it links ` +
       "(procec.curitiba.pr.gov.br, the text shown before login), in this project's own words. Carta links come from " +
       "your local copy of the Prefeitura's Carta de Serviços. ",
   },
   note:
-    `Guide note (${p.id}): written from PROCEC subject ${p.subjects.map((s) => s[0]).join(" and ")} as read on ${PROCEC_AT}. ` +
+    `Guide note (${p.id}): written from PROCEC subject ${p.subjects.map((s) => s[0]).join(" and ")} as read on ${at}. ` +
     "The screens after the e-Cidadão login were not seen here, so the fill-in, send and follow-up steps are generic; " +
     "documents and rules may change: follow what the PROCEC page says. " +
     (p.byName || p.subjects.some((s) => s[3]) ? "Matched by name, not by a code in its Carta link. " : "") +
@@ -210,6 +210,21 @@ const procec = (p) => ({
       : []),
   ],
 });
+
+const IMOVEL_3_AT = "2026-12-11";
+const SMU_MANUAIS = "https://urbanismo.curitiba.pr.gov.br/Conteudo/manuais-e-modelos-uce/353";
+const smuManual = (manual) => ({
+  checkedAt: IMOVEL_3_AT,
+  licenseNote:
+    `Guide written by this project on ${IMOVEL_3_AT} from the Secretaria Municipal do Urbanismo page "Manuais e Modelos UCE" ` +
+    `and its ${manual} (mid.curitiba.pr.gov.br), read that day, in this project's own words; the manual carries an ` +
+    "all-rights-reserved notice, so nothing is copied from it. The Carta page of each service (servicos.curitiba.pr.gov.br) " +
+    "was not read. Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
+});
+const SMU_NOTE =
+  "the Carta link is the Serviço Digital portal (servicodigital.curitiba.pr.gov.br, robots.txt \"Disallow: /\"), which " +
+  "was not read, so its screens, the fee and the deadlines are not described. The manual is the edition the SMU page " +
+  "linked on that day; rules may have changed since: follow the manual the page lists and the notice of the form. ";
 
 export default {
   agenda_online: {
@@ -2027,4 +2042,166 @@ export default {
       "a ata do condomínio em que conste o pedido; o projeto de sinalização da retirada da vaga; a ART/RRT do projeto " +
       "de sinalização.",
   }),
+  cvco_demolicao: {
+    title: "CVCO (habite-se) e Certidão de Demolição: o que o Manual do Usuário da SMU pede antes de pedir a vistoria",
+    what:
+      "O CVCO atesta a conclusão de uma obra licenciada por alvará de construção, reforma, ampliação, restauro, " +
+      "regularização ou reforma simplificada; a Certidão de Demolição, a de um alvará de demolição. Segundo o Manual do " +
+      "Usuário da Secretaria Municipal do Urbanismo (3ª edição, julho de 2021, que a página \"Manuais e Modelos UCE\" da " +
+      "SMU lista), cada pedido é um protocolo à parte, feito pelo responsável técnico da obra, pelo proprietário ou por " +
+      "procurador, e a Prefeitura só analisa depois de compensada a taxa. O CuritibAI não preenche nem envia nada.",
+    carta: [["certificado", "vistoria", "conclusao", "obras", "cvco"], ["certidao", "demolicao"]],
+    notFor: ["retificacao", "segunda", "via", "cancelamento", "prorrogacao", "transferencia"],
+    fromDocument: smuManual("Manual do Usuário do CVCO e da Certidão de Demolição (00320285)"),
+    note:
+      `Guide note (cvco_demolicao): ${SMU_NOTE}Matched by the words of two titles ("Certificado de Vistoria Conclusão Obras - ` +
+      'CVCO" and "Certidão de Demolição"); the titles for retificação, segunda via, "Vistorias para CVCO" and the CVC of ' +
+      "the SIMA keep the generated guide. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed("Abrir a página \"Manuais e Modelos UCE\" da Secretaria Municipal do Urbanismo, que lista o manual vigente do CVCO e da Certidão de Demolição.", SMU_MANUAIS),
+      openFixed("Abrir o Manual do Usuário do CVCO e da Certidão de Demolição (PDF) e conferir se é o que a página lista.", `${MID}2021/00320285.pdf`),
+      {
+        action:
+          "Explicar ao cidadão, pelo manual: o formulário tem três opções, CVCO (construção, reforma, ampliação, restauro e " +
+          "regularização), Certidão de Demolição e CVCO de reforma simplificada, e cada uma é um protocolo próprio. Pedem o " +
+          "responsável técnico da obra (com ciência do proprietário), o proprietário (com ciência do responsável técnico) ou " +
+          "o procurador do proprietário. Se o responsável técnico ou o proprietário do alvará mudou, a transferência vem " +
+          "antes, em processo próprio. Todos assinam com certificado digital ICP-Brasil, menos o proprietário pessoa física.",
+      },
+      {
+        action:
+          "Explicar o que ter pronto antes de abrir o formulário: os documentos que o alvará deixou condicionados; a certidão " +
+          "negativa de ISS da mão de obra, sempre; no CVCO de construção, o laudo da Sanepar sobre a ligação do esgoto ou, " +
+          "sem rede, a fossa aprovada pela Secretaria do Meio Ambiente; o relatório de resíduos da construção civil, quando " +
+          "o alvará o condiciona (na demolição, ele vem antes, pedido à Secretaria do Meio Ambiente); e as fotos: no CVCO, " +
+          "fachadas, passeio público, recuo frontal ajardinado, número predial, sanitário, cozinha e ambientes internos; na " +
+          "demolição, o lote sem as edificações e o passeio com vedação e número predial.",
+      },
+      OPEN_CARTA_ONLINE,
+      {
+        action:
+          "Preencher o formulário do serviço: indicação fiscal, número do alvará, vistoria total ou parcial, fotos, " +
+          "condicionantes e termos de compromisso do proprietário e do responsável técnico. Não peça para ver nem revisar " +
+          "esses dados nesta conversa.",
+        consent: "O cidadão preenche o formulário e anexa os documentos e as fotos no site oficial. O assistente não pede esses dados.",
+        types: ["indicação fiscal e número do alvará", "documentos e fotos do imóvel, só no site oficial", "assinatura digital dos termos"],
+      },
+      {
+        action: "Concluir e enviar o pedido e anotar o número do protocolo. Depois de concluído, o manual diz que o formulário não pode mais ser editado.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+      {
+        action:
+          "Explicar o andamento, pelo manual: a análise começa quando a taxa é compensada (o valor não consta no manual); " +
+          "depois vêm a triagem, a vistoria com a análise (a vistoria presencial pode ser dispensada) e a análise superior; " +
+          "uma nova vistoria tem taxa adicional; pendências não atendidas no prazo do parecer levam ao indeferimento e a " +
+          "novo protocolo com nova taxa. Não prometa prazo nem resultado.",
+        consent: "O cidadão acompanha o protocolo e paga a guia por conta própria. O assistente nunca digita dados de cartão, senha de banco ou código PIX.",
+        types: ["dados de pagamento, só no banco ou no meio que a guia indicar"],
+      },
+    ],
+  },
+  alvara_obra_projeto: {
+    title: "Alvará de Obra e Certidão de Aprovação de Projeto: o que o Manual do Autor do Projeto da SMU pede",
+    what:
+      "Segundo o Manual do Autor do Projeto da Secretaria Municipal do Urbanismo (3ª edição, setembro de 2020, que a página " +
+      "\"Manuais e Modelos UCE\" da SMU lista), só o profissional habilitado autor do projeto, entrando com o próprio CPF, " +
+      "cadastra o pedido de alvará de obra ou de Certidão de Aprovação de Projeto, com o aval do proprietário. A certidão " +
+      "não permite começar a obra: só o alvará permite. O CuritibAI não preenche nem envia nada.",
+    carta: [["alvara", "obra", "emissao", "eletronica"], ["certidao", "aprovacao", "projeto", "emissao", "eletronica"]],
+    notFor: ["retificacao", "segunda", "via", "cancelamento", "prorrogacao", "transferencia"],
+    fromDocument: smuManual("Manual do Autor do Projeto (00304555)"),
+    note:
+      `Guide note (alvara_obra_projeto): ${SMU_NOTE}Matched by the words of two titles ("Alvará de Obra - Emissão ` +
+      'Eletrônica" and "Certidão de Aprovação de Projeto - Emissão Eletrônica"); the demolição, muro frontal, ' +
+      'cancelamento, prorrogação, transferência, retificação and segunda via titles and "Alvará de Obra e Demolição" keep ' +
+      "the generated guide. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed("Abrir a página \"Manuais e Modelos UCE\" da Secretaria Municipal do Urbanismo, que lista o manual vigente do alvará de obra e os modelos de autorização.", SMU_MANUAIS),
+      openFixed("Abrir o Manual do Autor do Projeto, do alvará de obra (PDF), e conferir se é o que a página lista.", `${MID}2020/00304555.pdf`),
+      {
+        action:
+          "Explicar ao cidadão, pelo manual: o proprietário contrata o profissional, que faz o projeto e cadastra o pedido " +
+          "com o CPF dele; o formulário tem três etapas (confirmar os dados do autor e gerar o número do protocolo, preencher " +
+          "os dados do projeto, emitir a taxa e acompanhar), e dá para parar e continuar depois. Se o responsável técnico da " +
+          "obra ainda não está definido, sai a Certidão de Aprovação de Projeto, que depois precisa virar alvará; começar a " +
+          "obra sem alvará é obra irregular.",
+      },
+      {
+        action:
+          "Explicar o que o profissional anexa: a matrícula atualizada do imóvel (até 90 dias), o levantamento topográfico " +
+          "assinado digitalmente pelo topógrafo, o projeto simplificado, a ART, o RRT ou o TRT, e, quando houver, certidões de " +
+          "potencial construtivo, CEPAC e deliberações do CMU ou da CAPC. Há ainda questionários de Meio Ambiente, Trânsito, " +
+          "IPPUC e Obras Públicas, e o autor precisa estar regular no ISS (ou a empresa da ART/RRT).",
+      },
+      {
+        action:
+          "Explicar o que cabe ao proprietário: constam todos os donos da matrícula; para o alvará sair em nome de só alguns " +
+          "ou de terceiros, cada outro dono assina uma autorização (modelo no formulário e na página da SMU), todas num " +
+          "único PDF; o novo dono sem registro só entra com escritura pública, nunca com contrato particular. Os termos de " +
+          "responsabilidade do proprietário, do autor e do responsável técnico vão assinados.",
+      },
+      OPEN_CARTA_ONLINE,
+      {
+        action:
+          "O profissional preenche o formulário do serviço, com os dados do lote, do projeto e dos participantes. Não peça " +
+          "para ver nem revisar esses dados nesta conversa.",
+        consent: "O profissional (autor do projeto) preenche o formulário e anexa os documentos no site oficial. O assistente não pede esses dados.",
+        types: ["CPF do autor e dados do projeto", "matrícula, topográfico, ART/RRT/TRT e termos assinados, só no site oficial"],
+      },
+      {
+        action:
+          "Enviar o pedido, anotar o número do protocolo e acompanhá-lo em \"Meu Painel\": Novo espera o pagamento da taxa " +
+          "(o valor não consta no manual), Aguardando espera o autor, Pendente já foi respondido, Em andamento está em análise e " +
+          "Fechado foi deferido ou indeferido. Pelo manual, o projeto devolvido sem atender todas as secretarias é indeferido. " +
+          "Não prometa prazo nem resultado.",
+        consent: "Enviar o pedido à Prefeitura e pagar a taxa por conta própria, no site oficial. Só se o cidadão confirmar; o assistente nunca digita dados de cartão, senha de banco ou código PIX.",
+        types: ["dados de pagamento, só no banco ou no meio que a guia indicar"],
+      },
+    ],
+  },
+  evento_grande_porte: procec({
+    id: "evento_grande_porte",
+    title: "Evento de grande porte em área pública (público acima de 3.999 pessoas): pedido de licenciamento à SMU pelo PROCEC",
+    what:
+      "Licenciamento de evento em local aberto sem delimitação (praças, parques, largos, terrenos vagos sem vedação e " +
+      "outros) com capacidade acima de 3.999 pessoas. Segundo o assunto do PROCEC (Secretaria Municipal do Urbanismo, tema " +
+      "Eventos), o pedido vai com no mínimo 45 dias de antecedência, por empresa promotora de eventos, e não tem taxa de " +
+      "análise; as anuências de outros órgãos podem ter custo. O CuritibAI não preenche nem envia nada.",
+    carta: [["evento", "grande", "porte", "area", "publica"]],
+    subjects: [[7340, "Eventos de grande porte em área pública", ""]],
+    documents:
+      "os dados do evento (nome, endereço, dias, horários e público previsto); o documento da empresa promotora, com ramo " +
+      "que permita eventos; as certidões negativas municipais; documento com foto do solicitante e procuração, se for por " +
+      "terceiros; ART ou RRT de palco, arquibancada, infláveis, geradores e outras estruturas; licenças sanitárias, se houver " +
+      "alimentos; a licença ambiental de sonorização AES/AFU; memorial descritivo e croqui da montagem, com a programação; " +
+      "contratos de limpeza, de ambulância, de segurança e de banheiros químicos; apólice de seguro quitada; anuência do " +
+      "Corpo de Bombeiros, da Polícia Militar e da DEMAFE; e a Declaração de Veracidade. Os anexos levam certificação " +
+      "ICP-Brasil ou assinatura manual digitalizada, e a análise pode pedir documentos complementares.",
+    contact: ["eventosmu@curitiba.pr.gov.br"],
+  }, IMOVEL_3_AT),
+  evento_esportivo_area_publica: procec({
+    id: "evento_esportivo_area_publica",
+    title: "Evento esportivo em área pública: pedido de licenciamento à SMU pelo PROCEC",
+    what:
+      "Licenciamento de evento em imóvel público. Segundo o assunto do PROCEC (Secretaria Municipal do Urbanismo, tema " +
+      "Eventos), o pedido vai, de preferência, de 30 a 60 dias antes do evento, e com público acima de 3.999 pessoas em " +
+      "local aberto delimitado ele passa a ser de grande porte. Não tem taxa de análise; as anuências de outros órgãos " +
+      "podem ter custo. O CuritibAI não preenche nem envia nada.",
+    carta: [["evento", "esportivo", "area", "publica"]],
+    subjects: [[7343, "Evento esportivo em área pública", ""]],
+    documents:
+      "os dados do evento (endereço, nome, dias, horários e público total e por dia); o documento da empresa promotora, " +
+      "com ramo que permita eventos; as certidões negativas municipais; documento com foto do solicitante e procuração, se " +
+      "for por terceiros; ART ou RRT das estruturas montadas; a licença ambiental de sonorização AES/AFU, se houver som; " +
+      "memorial descritivo e croqui da montagem, com o percurso de corrida ou caminhada; contratos de limpeza, de " +
+      "ambulância, de segurança e de banheiros químicos, compatíveis com o público; apólice de seguro quitada; anuência do " +
+      "Corpo de Bombeiros, da Polícia Militar e da DEMAFE; e a Declaração de Veracidade. Os anexos levam certificação " +
+      "ICP-Brasil ou assinatura manual digitalizada, e a análise pode pedir documentos complementares.",
+    contact: ["eventosmu@curitiba.pr.gov.br"],
+  }, IMOVEL_3_AT),
 };
