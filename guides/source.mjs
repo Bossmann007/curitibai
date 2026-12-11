@@ -229,6 +229,9 @@ const procec = (p, at = PROCEC_AT) => ({
 const IMOVEL_3_AT = "2026-12-11";
 const IMOVEL_4_AT = "2026-12-11";
 const IMOVEL_5_AT = "2026-12-11";
+const IMOVEL_6_AT = "2026-12-11";
+const PROCEC_HOME = "https://procec.curitiba.pr.gov.br/Home/Index/";
+const SMOP_PAVIMENTACAO = "https://obras.curitiba.pr.gov.br/conteudo/pavimentacao-projetos-e-vistoria/196";
 const UCT = "https://urbanismo.curitiba.pr.gov.br/";
 const uctSources = (what) => ({
   checkedAt: IMOVEL_5_AT,
@@ -3228,6 +3231,157 @@ export default {
         action:
           "Dúvidas sobre dados do lote e processos em andamento: e-mail cadastrotecnico@curitiba.pr.gov.br; atendimento " +
           "do Cadastro Técnico só com dia e hora marcados na Agenda Online (guia agenda_online), segundo a página \"Plantão Técnico\" da SMU.",
+      },
+    ],
+  },
+  cancelamento_parcelamento_solo: {
+    title: "Cancelamento de projeto aprovado de unificação ou subdivisão de lotes ainda não levado ao Registro de Imóveis: pedido no PROCEC",
+    what:
+      "Cancelamento de um projeto de unificação e/ou subdivisão de lotes já aprovado pela Secretaria Municipal do Urbanismo, " +
+      "desde que ainda não tenha sido levado ao Registro de Imóveis. Segundo o assunto do PROCEC (Urbanismo, tema Cadastro " +
+      "Técnico), ele se refere apenas à unificação e/ou subdivisão, e os lotes voltam à configuração anterior à aprovação, " +
+      "com novas indicações fiscais. O CuritibAI não preenche nem envia nada.",
+    carta: [["cancelamento", "projeto", "aprovado"]],
+    notFor: ["alvara", "demolicao", "pranchas"],
+    fromDocument: {
+      checkedAt: IMOVEL_6_AT,
+      licenseNote:
+        `Guide written by this project on ${IMOVEL_6_AT} from the public detail of PROCEC subject 6993 (procec.curitiba.pr.gov.br, ` +
+        "the text shown before login), in this project's own words. Carta links come from your local copy of the Prefeitura's " +
+        "Carta de Serviços. ",
+    },
+    note:
+      "Guide note (cancelamento_parcelamento_solo): written from PROCEC subject 6993 as read on 2026-12-11. The Carta link is " +
+      "the PROCEC protocol list, with no subject code: the match rests on item 10 of the subject, which points to the Carta page " +
+      "of this service (760), and on the Carta excerpt, which is the subject's first sentence. The screens after the e-Cidadão " +
+      "login were not seen. The page names no document but the owners' authorization, no fee amount and no analysis deadline. " +
+      "The model of the anuência term is linked by the page on www.curitiba.pr.gov.br (robots.txt 403), which was not opened. " +
+      "Rules may change: follow what the PROCEC page says. If a link fails, open procec.curitiba.pr.gov.br and pick the " +
+      "subject, or use the Central 156 (phone 156). ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        'Abrir no PROCEC o assunto "Cancelamento projeto parcelamento do solo" e conferir as condições antes de pedir. Vale só ' +
+          "para projeto de unificação e/ou subdivisão de lotes que ainda não foi levado ao Registro de Imóveis. Quem pede é o " +
+          "proprietário registrado na matrícula ou o procurador. Os lotes voltam à configuração anterior à aprovação do projeto " +
+          "e ganham novas indicações fiscais; não dá para voltar à indicação fiscal anterior, porque o histórico do lote é preservado.",
+        `${PROCEC_HOME}6993`,
+      ),
+      {
+        action:
+          "Avisar o cidadão do que a página diz sobre custo e débitos: o cancelamento pode gerar suplementação de IPTU, conforme " +
+          "análise da Secretaria Municipal de Finanças, e a Prefeitura pode pedir a quitação total dos débitos municipais do " +
+          "imóvel relativos ao ano vigente para deferir o pedido. A página não traz valores.",
+      },
+      {
+        action: "Entrar no PROCEC com a conta e-Cidadão (o site também mostra o login ISS-Curitiba).",
+        consent: "O cidadão entra no PROCEC e digita ali o login. O assistente não digita a senha.",
+        types: ["CPF e senha do e-Cidadão, ou o login ISS-Curitiba"],
+      },
+      {
+        action:
+          "Preencher o pedido no PROCEC. O único documento que a página cita é a autorização: havendo mais de um proprietário " +
+          "registrado, todos precisam anuir com autorização assinada, anexada ao processo (a página linka um modelo de termo de " +
+          "anuência, em outro endereço da Prefeitura que não foi aberto aqui). Ela não lista outros documentos, e o que o PROCEC " +
+          "pede depois do login não foi visto aqui: o restante varia conforme o caso e se vê na tela do pedido.",
+        consent: "O cidadão preenche o pedido e anexa a autorização no site oficial. Nada é enviado nesta etapa.",
+        types: ["dados do pedido que o PROCEC pedir", "autorização assinada dos proprietários, só no PROCEC"],
+      },
+      {
+        action:
+          "Enviar o pedido e anotar o número do protocolo. A página não diz o valor da taxa nem como ou quando pagá-la; só diz que " +
+          "um novo protocolo, depois de um indeferimento, exige novo recolhimento de taxa.",
+        consent: "Enviar o pedido à Prefeitura pelo PROCEC. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+      {
+        action:
+          "Explicar o que vem depois da análise do Departamento de Cadastro Técnico: se houver pedido de complementação, o prazo " +
+          "para atender é de 30 dias depois da publicação do parecer, e só se admite uma complementação. O protocolo é " +
+          "indeferido se os prazos e critérios não forem atendidos. A página não diz em quanto tempo a análise termina.",
+      },
+      {
+        action:
+          'Acompanhar o protocolo no próprio PROCEC ("Meus Protocolos"): a página diz que acompanhar é responsabilidade do ' +
+          "interessado. Não prometa prazo nem resultado.",
+        consent: "O cidadão acompanha e responde no PROCEC, com o login dele. Só envia algo se confirmar.",
+      },
+    ],
+  },
+  pavimentacao_projetos_vistorias: {
+    title: "Pavimentação de ruas: aprovação do projeto e vistoria da obra na Secretaria Municipal de Obras Públicas (SMOP)",
+    what:
+      "Os projetos de obras de pavimentação de ruas do Município (loteamentos, vias locais, abertura de ruas como " +
+      "condicionante de alvará de construção e outras) passam por análise e aprovação da SMOP, que também vistoria os " +
+      "serviços. Segundo a página da SMOP e o procedimento de junho de 2019 que ela linka, o responsável técnico protocola o " +
+      "projeto e a obra só pode começar depois da aprovação. O CuritibAI não protocola nem analisa nada.",
+    carta: [["pavimentacao", "projetos", "vistorias"]],
+    fromDocument: {
+      checkedAt: IMOVEL_6_AT,
+      licenseNote:
+        `Guide written by this project on ${IMOVEL_6_AT} from the SMOP page "Pavimentação - Projetos e Vistoria" ` +
+        "(obras.curitiba.pr.gov.br) and the procedure PDF it links (mid.curitiba.pr.gov.br/2019/00274129.pdf, June 2019 " +
+        "revision, no rights notice seen), read that day, in this project's own words. The Carta page of the service " +
+        "(servicos.curitiba.pr.gov.br) was not read. Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
+    },
+    note:
+      "Guide note (pavimentacao_projetos_vistorias): the Carta entry has no online link; the SMOP page's title and first " +
+      "paragraph are the Carta title and excerpt. The PDF is the June 2019 revision and predates the Decreto 255/2026 the page " +
+      "now cites, so deadlines and lists in it may have changed; the guide gives the page's phones and hours, not the PDF's. " +
+      "Annexes I and II of the PDF (technical criteria, meio-fio drawing) are not described. The Decreto (legisladocexterno) " +
+      "was not opened. No fee: the R$ figures are the page's cost per km to measure the guarantee. Follow what the SMOP page " +
+      "and its protocol say. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        'Abrir a página "Pavimentação - Projetos e Vistoria" da SMOP. Ela diz que o projeto de pavimentação de rua precisa ser ' +
+          "analisado e aprovado pela SMOP, que também vistoria os serviços; que a execução é de responsabilidade do proprietário " +
+          "e do responsável técnico (engenheiro ou arquiteto); e que obra feita sem autorização da Prefeitura sujeita a autuação e " +
+          "multas (Lei 11.095/2004). Pelo Decreto 255/2026, a garantia se mede pelo custo do km: R$ 8,5 milhões por km em rua de " +
+          "tráfego leve e R$ 14,5 milhões por km em rua de tráfego médio a pesado (não é taxa).",
+        SMOP_PAVIMENTACAO,
+      ),
+      {
+        action:
+          "Dizer onde protocolar, segundo a página: sede da SMOP, Rua Emílio de Menezes, 450, São Francisco; telefones (41) " +
+          "3350-9666 e (41) 3350-9667; segunda a sexta, das 9h às 12h e das 14h às 17h. A página não diz se há protocolo online " +
+          "nem taxa de análise. Quem trata do projeto é o responsável técnico: não peça dados pessoais nesta conversa.",
+      },
+      openFixed(
+        "Abrir o procedimento de aprovação (PDF, revisão de junho de 2019) que a página linka. Item 1, o que se protocola, com " +
+          "índice da folha de cada documento: cópia do alvará de construção ou do parecer da SMU ou do IPPUC com as medidas " +
+          "mitigadoras; documento do imóvel com a doação da área da rua, quando for o caso; projeto geométrico e de paisagismo ou " +
+          "calçamento, aprovados no IPPUC; projeto de galerias de águas pluviais, aprovado na SMOP; sinalização horizontal e vertical " +
+          "(e semafórica, se exigida), aprovada na SETRAN; iluminação pública, aprovada na COPEL, com consulta prévia por " +
+          "escrito à SMOP; projeto de contenção ou declaração de que não precisa; terraplenagem; e o projeto de pavimentação, " +
+          "com estudo de tráfego, estudos geotécnicos e ensaios. A ART vem com o comprovante de quitação. Alguns itens só se " +
+          "aplicam em certos casos (doação de área, sinalização semafórica, iluminação, contenção); os elementos mínimos do " +
+          "projeto de pavimentação e dois anexos técnicos estão no PDF.",
+        `${MID}2019/00274129.pdf`,
+      ),
+      {
+        action:
+          "Explicar o prazo do PDF: parecer em até 30 dias, contados do recebimento de toda a documentação. Protocolo incompleto " +
+          "não é analisado nem corrigido, e o novo prazo de até 30 dias só começa quando o que faltava for entregue; se estiver " +
+          "completo mas precisar de correções, conta-se novo prazo de até 30 dias de reanálise depois de protocoladas. O PDF é " +
+          "de 2019, anterior ao Decreto 255/2026, e a página não repete esse prazo.",
+      },
+      {
+        action:
+          "Explicar o que vem depois da aprovação, pelo PDF: o Departamento de Pavimentação emite o Termo de Responsabilidade, " +
+          "assinado pelo responsável legal do empreendimento, e só então a obra pode começar. A empresa executora precisa de " +
+          "cadastro na SEPLAD e de comprovação de qualificação técnica, dela e do engenheiro responsável. No mesmo processo vão " +
+          "a data de início da obra (com pelo menos 15 dias de antecedência), nome e contato da executora, ART da execução, " +
+          "cronograma, alvará da COC e cópia do Termo assinado. A SMOP designa um fiscal; laboratório e topografia são do executor.",
+      },
+      {
+        action:
+          "Explicar a conclusão, pelo PDF: feitas as correções da fiscalização, o interessado pede por escrito à SMOP, no " +
+          "protocolo, o Termo de Recebimento da Obra. A SMOP junta os termos de conclusão de drenagem e iluminação; os de " +
+          "sinalização o interessado pede à SETRAN; a SMU vistoria calçamento, guias rebaixadas e rampas. Sai primeiro o Termo " +
+          "Provisório; o Definitivo, 90 dias depois, se pedido e atendidas as observações do provisório. Obra sem projeto " +
+          "aprovado ou sem acompanhamento da fiscalização fica sujeita ao Termo de Compromisso padrão da SMOP.",
       },
     ],
   },

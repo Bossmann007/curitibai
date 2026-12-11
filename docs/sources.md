@@ -3492,6 +3492,61 @@ these hosts; nothing from `servicos.curitiba.pr.gov.br` was fetched; no login, f
   titles, before and after, with the routing rule of `scripts/coverage-report.mjs`); `notFor` keeps cancelamento, retificação and
   CIL alertas titles on the generated guide.
 
+<a id="imovel-guides-sixth-batch"></a>
+
+Imóvel e Construção guides, sixth batch (`cancelamento_parcelamento_solo`, `pavimentacao_projetos_vistorias`; written
+2026-12-11). File-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached
+through `carta_id`, never a `service` value. Read by hand with curl on 2026-12-11 (browser User-Agent, about one request a
+second, no redirect followed on a page); the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`
+or `legisladocexterno` was fetched; no login, form, protocol or personal data. Both guides are usefulness 2 and 3 in the
+scoreboard's terms (760 is 2, 391 is 3); the batch is two guides because no other service had a source this session could use.
+
+- `robots.txt`, asked before the first page of each host, with redirects off: `procec` 404 and `mid` 404 (no rule, read);
+  `urbanismo` 503 on five tries over several minutes, then 302 to `/Erro/404` (whose page, "Página não encontrada", answers 200:
+  no rule, as in the [third](#imovel-guides-third-batch) and [fifth](#imovel-guides-fifth-batch) batches), so no urbanismo page was
+  requested during the 503s; `obras` 302 to `/Erro/404` and `centro` 302 to `/Erro/404` (503 on the first ask). The `obras` home page
+  was requested after the 302 and before its target page was read (read right after, same answer as `urbanismo`); no `centro`
+  page was requested. `www.curitiba.pr.gov.br` 403 and `servicodigital.curitiba.pr.gov.br` 200 `Disallow: /`: not read.
+- PROCEC requests (all read-only, no login): `GET /` (200) and its two scripts `/Scripts/js/etapas.js`, `/search.js` (200), read to
+  learn the read-only endpoints; `POST /Home/Secretarias` without a body (411, nothing returned); `POST /Home/AssuntosParteNome` with
+  about 25 name fragments (vistoria, condom, pavimenta, viabilidade, fra, obra, alvar, habite, demoli, cadastro, imobili, potencial,
+  cepac, reurb, unifica, subdiv, loteamento, asfalt, muro, lote, edifica, cvco, matr and similar); `POST /Home/Temas` for
+  secretarias 2 (16 temas) and 3 (1) and `POST /Home/Assuntos` for each (63 subjects of Urbanismo and Obras); and, per subject
+  read, `GET /Home/Index/<code>`, `GET /Home/AssuntoPorCodigo?codigoAssunto=<code>` and `POST /Home/InformacaoAssunto` with
+  `idAssuntoTema=<id>` (X-Requested-With header, the cookie of `GET /Home/Index`), all 200: 6993 (written), and 6913, 7104, 6736,
+  6735, 7435, 7437, 7042, 7577, 6638, 7041, 7202 (read, not used: none is tied to a generated Carta title).
+- `cancelamento_parcelamento_solo` (Carta 760 "Cancelamento de Projeto Aprovado"): PROCEC subject 6993 "Cancelamento projeto
+  parcelamento do solo" (Urbanismo, tema Cadastro Técnico), found in that catalogue. The Carta link is the PROCEC protocol list with
+  no code; identity rests on item 10 of the subject, which points to the Carta page of this service (760), and on the Carta excerpt,
+  which is the subject's first sentence. This replaces the [first batch](#procec-guides-imovel-e-construcao) note ("not looked up
+  further") and the fifth batch's "760: only a `.docx` model". Facts: only unificação and subdivisão, not yet taken to the Registro de
+  Imóveis; owner on the matrícula or procurador; all owners' signed authorization (model linked by the page on `www.curitiba.pr.gov.br`,
+  not opened); possible IPTU supplement; debts of the current year may be required; one complementação within 30 days of the parecer;
+  indeferimento and a new fee on a new protocol; new indicações fiscais, the old one not restorable. Not given: any fee amount or
+  analysis deadline, other documents, what the screens after the login ask.
+- `pavimentacao_projetos_vistorias` (Carta 391 "Pavimentação - Projetos e Vistorias", no Carta link): the SMOP page
+  `obras.curitiba.pr.gov.br/conteudo/pavimentacao-projetos-e-vistoria/196` (200; its title and first paragraph are the Carta title and
+  excerpt) and the PDF it links, `mid.curitiba.pr.gov.br/2019/00274129.pdf` (200, "Revisão junho/2019", text extracted, annex II is
+  a drawing). From the page: the SMOP analyses and approves and does the vistorias, the cost per km for the guarantee under
+  Decreto 255/2026 (R$ 8,5 and R$ 14,5 million per km), the protocol address, the two phones and the hours, the fines for work without
+  authorization. From the PDF: the item 1 document list, the 30-day analysis rule, the Termo de Responsabilidade, SEPLAD
+  registration, 15 days' notice of start, the Termo de Recebimento (provisório, definitivo after 90 days). The PDF predates the Decreto
+  and gives another phone (3350-9704); the guide says so and gives the page's. Annexes and the PDF's minimum project elements are
+  not described, only named. The Decreto itself is on `legisladocexterno` and was not opened.
+- Skip entries added (`no_primary_source`): 176, 178, 700 and 819 (their only Carta link is `servicodigital`, `Disallow: /`, read
+  today; the SMU manuals and pages read in the [third](#imovel-guides-third-batch) to [fifth](#imovel-guides-fifth-batch) batches
+  give one generic licensing flow and no rule per service; for 819 the UCE page read today names potencial construtivo only as a
+  competence), and 1925 and 2314 (sections with no link and no text).
+- Left generated, with the reason. Read here and not usable: 195 and 749 (no Carta link; the urbanismo pages read today, Cadastro
+  Técnico, Parcelamento do Solo, Uso do Solo, Controle de Edificações and Fiscalização, have no text for them; PROCEC 6913 "Instituição
+  de condomínio" is an IPTU subject, not tied to 195, so it was not used), 919 (link on `www`, 403; PROCEC 7042 is two sentences and
+  not tied to it) and 959 (link opens 7576, a calculation subject, as in the second batch). Not examined today: the other portal-only
+  services (177, 179, 180, 699, 701 to 704, 820, 943, 2557, 527, 528, 1318), 925, 926, 1275, 1324 and the sections (they keep the reasons of
+  the earlier batches), 996 and 2491 (centro host, not requested). Nothing here involves health or emergencies.
+- Carta side, from the local Carta copy of 2026-12-09 (no request): only the two titles above change route (checked against all 769
+  titles, before and after, with the routing rule of `scripts/coverage-report.mjs`); `notFor` keeps alvará, demolição and pranchas
+  titles on the generated guide for 760.
+
 <a id="transito-guides-first-batch"></a>
 
 Trânsito guides, first batch (`alerta_autuacao_pj`, `extrato_debitos_veiculo`, `pontuacao_cnh`; written 2026-12-10).
