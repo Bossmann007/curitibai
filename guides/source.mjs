@@ -118,14 +118,19 @@ const DETRAN_CENTRAL = "0800-6437373";
 const SINALIZACAO_PROJETO =
   "o projeto precisa mostrar as cores das pinturas e das placas, com as escritas legíveis, o quantitativo de pinturas " +
   "e placas e os detalhes dos dispositivos a implantar. ";
+const SINALIZACAO_SUPERINTENDENCIA =
+  "Segundo o assunto do PROCEC (SETRAN, tema Sinalização), as sinalizações horizontal e vertical devem seguir os " +
+  "Manuais de Sinalizações do CONTRAN, o Manual de Sinalização da SETRAN e o caderno de encargos de sinalização da " +
+  "Superintendência de Trânsito de Curitiba; ";
 const VIARIO_OBSERVACOES =
   "Se árvores forem atingidas pelo projeto, o corte precisa de autorização da Secretaria Municipal do Meio Ambiente " +
-  "(SMMA). Antes da obra, a página diz que é preciso aprovar os projetos complementares nos órgãos da Prefeitura que ela " +
-  "lista: sinalização horizontal e vertical (Superintendência de Trânsito da Secretaria Municipal de Defesa Social e " +
-  "Trânsito, SMDT), drenagem (Departamento de Pontes e Drenagem da Secretaria Municipal de Obras Públicas), iluminação " +
-  "pública (Departamento de Iluminação Pública, conforme o Decreto Municipal 477/2024; se for preciso realocar a rede de " +
-  "distribuição urbana de energia, também o projeto de rede na COPEL) e terraplenagem e pavimentação (Departamento de " +
-  "Pavimentação). As diretrizes de cada projeto vêm dos respectivos órgãos. ";
+  "(SMMA). Antes da execução da obra da via local e das ruas, a página diz que é preciso aprovar os projetos " +
+  "complementares nos órgãos da Prefeitura que ela lista: sinalização horizontal e vertical (Superintendência de " +
+  "Trânsito da Secretaria Municipal de Defesa Social e Trânsito, SMDT) e, na Secretaria Municipal de Obras Públicas " +
+  "(SMOP), drenagem (Departamento de Pontes e Drenagem), iluminação pública (Departamento de Iluminação Pública, " +
+  "conforme o Decreto Municipal 477/2024; se for preciso realocar estrutura(s) da rede de distribuição urbana de " +
+  "energia elétrica, também o Projeto de Rede de Distribuição Urbana, na COPEL) e terraplenagem e pavimentação " +
+  "(Departamento de Pavimentação). As diretrizes de cada projeto vêm dos respectivos órgãos. ";
 const VIARIO_PROJETOS =
   "ela trata da aprovação do Projeto Geométrico e do Projeto de paisagismo/calçamento, que seguem as diretrizes que a página linka " +
   "(levantamento topográfico, projeto geométrico e projeto de paisagismo/calçamento).";
@@ -1662,7 +1667,7 @@ export default {
       "Segundo o assunto do PROCEC (IPPUC, tema Sistema Viário), o alerta na consulta informativa de lotes (Guia " +
       "Amarela) traz informações sobre o Sistema Viário, Transporte, Ciclomobilidade, Planejamento Viário, Patrimônio " +
       "Histórico, Uso do Solo e Calçadas, pertinentes ao lote. A Carta diz que é possível obter informações sobre os " +
-      "alertas e bloqueios que constam na Guia Amarela.",
+      "alertas e bloqueios que constam na Guia Amarela, decorrentes de estudos e projetos.",
     carta: [["alertas", "bloqueios", "consulta", "informativa", "lote"]],
     subjects: [[7599, "Alertas na consulta informativa de lotes/Guia Amarela", ""]],
     documents:
@@ -1676,8 +1681,9 @@ export default {
     what:
       "Segundo o assunto do PROCEC (IPPUC, tema Sistema Viário): em lotes onde a implantação de via local é " +
       "obrigatória, pela Lei Municipal 15.511/2019 é necessária a aprovação do Projeto Geométrico e do Projeto de " +
-      "paisagismo/calçamento no IPPUC. Os dois devem seguir as diretrizes e os modelos que a página linka, que variam " +
-      "com a via, a posição do lote na quadra e a extensão da testada. " + VIARIO_OBSERVACOES,
+      "paisagismo/calçamento no IPPUC. Os dois devem seguir as diretrizes e os modelos que a página linka (modelos para " +
+      "vias externas dos eixos estruturais e para a Av. Comendador Franco), que variam com a via, a posição do lote em " +
+      "relação à quadra e a extensão da testada do lote. " + VIARIO_OBSERVACOES,
     carta: [["projeto", "via", "local"]],
     subjects: [[7579, "Projeto de via local (geométrico e calçamento)", ""]],
     documents: VIARIO_PROJETOS,
@@ -1700,8 +1706,9 @@ export default {
     title: "Termo de referência do estudo de tráfego de polo gerador de tráfego (PGT): pedido pelo PROCEC",
     what:
       "Segundo o assunto do PROCEC (IPPUC, tema Sistema Viário), o termo de referência é um roteiro a seguir para " +
-      "apresentar o estudo de impacto de tráfego de empreendimento caracterizado como polo gerador de tráfego (PGT), " +
-      "conforme condição do Conselho Municipal de Urbanismo (CMU) ou exigência da legislação vigente (RAP ou EIV).",
+      "apresentar o estudo de impacto de tráfego, para aprovação de empreendimentos caracterizados como polos geradores " +
+      "de tráfego (PGT), conforme condição do Conselho Municipal de Urbanismo (CMU) ou exigência da legislação vigente " +
+      "(RAP ou EIV).",
     carta: [["termo", "referencia", "estudo", "trafego", "pgt"]],
     subjects: [[7644, "Termo de referência para elaboração de estudo de tráfego para PGT", ""]],
     documents:
@@ -1731,9 +1738,7 @@ export default {
     id: "sinalizacao_guia_rebaixada",
     title: "Análise de projeto de sinalização para adequação em guia rebaixada: pedido à SETRAN pelo PROCEC",
     what:
-      "Segundo o assunto do PROCEC (SETRAN, tema Sinalização), as sinalizações horizontal e vertical devem seguir os " +
-      "Manuais de Sinalizações do CONTRAN, o Manual de Sinalização da SETRAN e o caderno de encargos de sinalização da " +
-      "Superintendência de Trânsito de Curitiba; " + SINALIZACAO_PROJETO,
+      SINALIZACAO_SUPERINTENDENCIA + SINALIZACAO_PROJETO,
     carta: [["analise", "projeto", "sinalizacao", "guia", "rebaixada"]],
     subjects: [[7412, "Análise de projeto de sinalização - adequação em guia rebaixada", ""]],
     documents:
@@ -1745,9 +1750,7 @@ export default {
     id: "sinalizacao_vaga_condominio",
     title: "Análise de projeto de sinalização para retirada parcial de estacionamento em frente a condomínio: pedido à SETRAN pelo PROCEC",
     what:
-      "Segundo o assunto do PROCEC (SETRAN, tema Sinalização), as sinalizações horizontal e vertical devem seguir os " +
-      "Manuais de Sinalizações do CONTRAN, o Manual de Sinalização da SETRAN e o caderno de encargos de sinalização da " +
-      "Superintendência de Trânsito de Curitiba; " + SINALIZACAO_PROJETO,
+      SINALIZACAO_SUPERINTENDENCIA + SINALIZACAO_PROJETO,
     carta: [["analise", "projeto", "sinalizacao", "retirada", "parcial", "estacionamento", "condominio"]],
     subjects: [[7413, "Análise de projeto de sinalização - retirada parcial de estacionamento em frente a condomínio", ""]],
     documents:
