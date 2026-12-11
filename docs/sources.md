@@ -2430,7 +2430,7 @@ front matter copied (the front matter names municipal staff).
 
 ### `city_service_guide`: guides and official links for services that need a login (bundled, since 0.28.0)
 
-The steps are written by this project and bundled in `src/tools/cityServiceGuide.ts`. The server makes no request:
+The steps are written by this project and bundled in `src/tools/guideData.ts`. The server makes no request:
 it reads only the user's Carta copy (`carta-servicos.json`, as `city_services_search` does). Links, consent design and
 the host allowlist: [docs/tools.md](tools.md#city_service_guide-consent-and-links) and
 [ADR 0010](adr/0010-service-guides-consent-at-every-step.md). Since 0.37.0 a guide generated for any Carta service

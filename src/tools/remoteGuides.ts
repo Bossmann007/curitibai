@@ -3,7 +3,7 @@ import { z } from "zod";
 import { InvalidPublishedError, loadFixed, PUBLISHED_ORIGIN, remoteDataEnabled } from "../sources/publishedData.js";
 import { VERSION } from "../config.js";
 import { queryWords } from "./cityServicesSearch.js";
-import type { GuideDef } from "./cityServiceGuide.js";
+import type { GuideDef } from "./guideData.js";
 
 /**
  * Hand-written guides read at run time (docs/adr/0019): all of guides/guides.json in one fetch from one fixed URL, the

@@ -20,7 +20,7 @@ import {
   handWrittenFor,
   isAllowedUrl,
   topic156Result,
-} from "../src/tools/cityServiceGuide.js";
+} from "../src/tools/guideTool.js";
 import { TOPIC_156_IDS } from "../src/tools/guide156Topics.js";
 import { connectClient, errorOf } from "./helpers.js";
 

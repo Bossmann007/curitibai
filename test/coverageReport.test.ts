@@ -18,7 +18,7 @@ import {
   summary,
   usefulness,
 } from "../scripts/coverage-report.mjs";
-import { BARE_FILLER as GUIDE_BARE_FILLER, GUIDES } from "../src/tools/cityServiceGuide.js";
+import { BARE_FILLER as GUIDE_BARE_FILLER, GUIDES } from "../src/tools/guideTool.js";
 
 // Synthetic catalog items (invented titles, not real catalog text).
 const ITEMS = [
