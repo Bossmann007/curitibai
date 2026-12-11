@@ -307,6 +307,17 @@ const withMeioAmbiente7FileGuideServices = (copy: { count: number; items: Record
   return { ...copy, count: copy.items.length };
 };
 
+const IMOVEL_5_TITLES = [
+  "Consulta Informativa sintética de Lote - CIL", "Alertas sintéticos na Consulta Informativa de Lote - CIL",
+  "Prancha Autenticada sintética - Loteamento/projeto/croqui", "Pranchas Autenticadas sintéticas de Projeto Aprovado",
+  "Lote sintético - Cadastramento", "Lote sintético - Regularização", "Lote sintético - Cadastramento - Cancelamento",
+];
+const withImovel5FileGuideServices = (copy: { count: number; items: Record<string, unknown>[] }) => {
+  const what = "Texto sintético, serviço inventado para testar um guia escrito à mão que só existe no arquivo.";
+  IMOVEL_5_TITLES.forEach((title, i) => copy.items.push({ cat: "Imóvel e Construção", title, what, url: `https://servicos.curitiba.pr.gov.br/servico-sintetico/${9210 + i}`, online: null }));
+  return { ...copy, count: copy.items.length };
+};
+
 const MEIO_AMBIENTE_8_TITLES = [
   "Fiscalização Ambiental sintética - Recursos Administrativos",
   "Solicitação sintética de Recurso Administrativo em 2ª Instancia de Auto de Infração Ambiental",
@@ -336,7 +347,7 @@ const withAssistencia4FileGuideServices = (copy: { count: number; items: Record<
 export function buildDataDir(): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "curitibai-eval-")));
   const carta = withFileGuideServices(readFileSync(join(FIXTURES, "carta_servicos_synthetic", "carta-servicos.json"), "utf8")) as { count: number; items: Record<string, unknown>[] };
-  writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withAssistencia4FileGuideServices(withMeioAmbiente8FileGuideServices(withMeioAmbiente7FileGuideServices(withAlvaras3FileGuideServices(withImovel4FileGuideServices(withMeioAmbiente6FileGuideServices(withSaude3FileGuideServices(withImovel3FileGuideServices(withMeioAmbiente5FileGuideServices(withMeioAmbiente4FileGuideServices(withMeioAmbiente3FileGuideServices(withTransitoProcecFileGuideServices(withTransitoFileGuideServices(withProcecMeioAmbienteFileGuideServices(withMeioAmbienteFileGuideServices(withImovelFileGuideServices(withSaudeFileGuideServices(withAlimentacaoFileGuideServices(withAlvarasFileGuideServices(carta)))))))))))))))))))));
+  writeFileSync(join(dir, "carta-servicos.json"), JSON.stringify(withAssistencia4FileGuideServices(withImovel5FileGuideServices(withMeioAmbiente8FileGuideServices(withMeioAmbiente7FileGuideServices(withAlvaras3FileGuideServices(withImovel4FileGuideServices(withMeioAmbiente6FileGuideServices(withSaude3FileGuideServices(withImovel3FileGuideServices(withMeioAmbiente5FileGuideServices(withMeioAmbiente4FileGuideServices(withMeioAmbiente3FileGuideServices(withTransitoProcecFileGuideServices(withTransitoFileGuideServices(withProcecMeioAmbienteFileGuideServices(withMeioAmbienteFileGuideServices(withImovelFileGuideServices(withSaudeFileGuideServices(withAlimentacaoFileGuideServices(withAlvarasFileGuideServices(carta))))))))))))))))))))));
   mkdirSync(join(dir, "urbs"));
   for (const kind of ["linhas", "pontosLinha", "tabelaLinha", "pois"]) {
     copyFileSync(join(FIXTURES, "urbs_synthetic", `${kind}.json`), join(dir, "urbs", `2026_11_20_${kind}.json`));
