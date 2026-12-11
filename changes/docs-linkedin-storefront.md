@@ -4,7 +4,7 @@
 
 The README is the page people land on from npm and GitHub, so it now starts for a Curitiba audience. Docs only, no code change.
 
-- The npm section no longer says "Not on npm yet": `npx -y curitibai-mcp` and the Claude Desktop and Claude Code configuration are the first quick start; clone and build is the second option. The Node.js requirement is stated plainly (`engines` `>=26.13.1`).
+- The npm section no longer says "Not on npm yet": `npx -y curitibai-mcp` and the Claude Desktop and Claude Code configuration are the first quick start; clone and build is the second option. The Node.js requirement is stated plainly (`engines` `>=22.18.0`).
 - A short Portuguese summary at the top: what it is, for whom, how to try it, and that the project is independent and unofficial.
 - The external capsule-render banner is replaced by a hand-written SVG, `docs/assets/banner.svg` (araucárias, no external font or image, no city mark), linked from the README by its raw GitHub URL so the npm page can show it too.
 - A section "Exemplo real" with one `guaira_events` call made over stdio on the local build, dated 2026-12-11, trimmed and labelled as trimmed.
