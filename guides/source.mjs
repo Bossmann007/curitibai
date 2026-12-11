@@ -1814,9 +1814,9 @@ export default {
       "não lista documentos e manda ver a aba \"Anexe os Documentos\" do PROCEC, e diz que o Certificado de Regularidade das " +
       "Instalações Hidrossanitárias é peça fundamental da defesa e pode reduzir bastante a multa.",
     noteExtra:
-      "The Carta link of this service is the PROCEC protocols page (procec.curitiba.pr.gov.br/Home/Protocolos, not requested), " +
-      "which holds many subjects, so no code ties the guide to one; the Carta page was not read, so which kind of auto it " +
-      "means is not confirmed. The guide lists the four 2ª instância subjects that PROCEC gives for an Auto de Infração " +
+      "The Carta link of this service is the PROCEC protocols page (procec.curitiba.pr.gov.br/Home/Protocolos, which answered a 302 " +
+      "to the home page on " + MEIO_AMBIENTE_9_AT + " and was not followed), so no code ties the guide to one subject; the Carta page was not read, so which kind " +
+      "of auto it means is not confirmed. The guide lists the four 2ª instância subjects that PROCEC gives for an Auto de Infração " +
       "Ambiental (themes 42, 23, 51 and 15). The 1ª instância twin of this title (Carta 1335) is filed under Serviços Funerários and " +
       "links the MASE subject 7559, and theme 65 has a 2ª instância subject for MASE autos (7560, read, not described): the twin and " +
       "the MASE title keep the generated guide. ",

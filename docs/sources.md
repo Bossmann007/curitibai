@@ -3338,9 +3338,9 @@ no login, form, protocol or personal data. `robots.txt` was requested first on e
 
 <a id="meio-ambiente-guides-ninth-batch"></a>
 
-Meio Ambiente guides, ninth batch (`recurso_2a_instancia_ambiental`, `legislacao_ambiental_municipal`; written 2026-12-11) and ten skip
+Meio Ambiente guides, ninth batch (`recurso_2a_instancia_ambiental`, `legislacao_ambiental_municipal`; written 2026-12-11) and nine skip
 entries. File-only guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`,
-never a `service` value. Read by hand with curl (GET, and the read-only `POST`s of the earlier PROCEC batches) from 15:08 to 15:25 (-03),
+never a `service` value. Read by hand with curl (GET, and the read-only `POST`s of the earlier PROCEC batches) from 15:08 to 15:28 (-03, from the file times of the saved responses),
 about one request a second, User-Agent `research-client/1.0` on every request, redirects off (no `-L`): the only redirects followed were
 by hand, on the same host, after reading their `Location` (the `robots.txt` 302 of `meioambiente` to its `/Erro/404`, and three 301s of
 `meioambiente` to its own renamed paths). The server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`,
@@ -3358,7 +3358,9 @@ its `robots.txt`; no login, form, protocol or personal data. `robots.txt` was re
   and, after a same-host 301 each, `reserva-particular-rppnm/1259`, `sobre-pesquisa-flora-e-fauna/282` and `mudancas-climaticas/758` (read, not used);
   `planos-municipais/1248` (requested and saved, not read); `sitemap.xml` and a `/busca` query answered 503 and were not retried. PROCEC: `POST /Home/Temas`
   (`idSecretaria=4`); `POST /Home/Assuntos` for themes 15, 18, 19, 23, 41, 42, 50, 51, 65 and 86; `POST /Home/InformacaoAssunto` for `idAssuntoTema` 121 (7087),
-  142 (7210), 215 (7471) and 266 (7546), used, and 282 (7560, MASE, read, not described).
+  142 (7210), 215 (7471) and 266 (7546), used, and 282 (7560, MASE, read, not described); the four `GET /Home/Index/<code>` pages the guide links (7087, 7210,
+  7471 and 7546, 200, 10,237 bytes each, 15:27:38 to 15:27:41: the same page shell, the subject text comes from the `POST`s above); and `GET /Home/Protocolos` (the Carta link of 1336),
+  which answered 302 to `/`, not followed.
 - `recurso_2a_instancia_ambiental` (Carta 1336). Its Carta link is the PROCEC protocols page (not requested), so no code ties it to one subject; the
   third Meio Ambiente batch left it generated, and the eighth confirmed it, because PROCEC has one 2ª instância subject per kind of auto. This
   batch answers that by listing all four, each as its own step, with its own deadline and document list and a `when` that names the kind
@@ -3373,7 +3375,7 @@ its `robots.txt`; no login, form, protocol or personal data. `robots.txt` was re
   can consult ("alguns dos atos normativos", in four lists); the guide opens the page and the four lists and gives the content of no act, fee or
   penalty. Most list items link to `legisladocexterno`, which was not opened; the rest to `mid.curitiba.pr.gov.br` PDFs, not opened.
 - Skip entries (`no_primary_source`), each checked in this batch: 2001 and 2109 (Carta sections with no link and no text, from the local copy);
-  358 (page 1258 is nine links with no text of the service); 674 (`protecaoanimal` `robots.txt` 403; page 757 only mentions periodic adoption
+  674 (`protecaoanimal` `robots.txt` 403; page 757 only mentions periodic adoption
   events); 1086, 1269, 1270, 1276, 1277 (Carta link on `sima`, `Disallow: /`; the protocol page 2043 lists each with no document of its own; for 1086
   and 1270 the portaria on AAE is on `legisladocexterno`); 1329 (Carta link on `servicodigital`, `Disallow: /` read in earlier batches, not requested here;
   same page 2043).
@@ -3386,8 +3388,15 @@ its `robots.txt`; no login, form, protocol or personal data. `robots.txt` was re
   471 (page 283 sends the identification request to the Carta page on `www.curitiba.pr.gov.br`, not read, and its e-mail is for scheduling research visits);
   2004 (PROCEC 7116 was not read again); 718, 719, 720 and 575 (one-line Carta text, no link, page 2044 is three links); 561, 1083, 1084, 1085, 1273,
   2134, 2142 and the licence, AFU, DLA and ARA titles on `sima` (not re-examined; their reasons in the earlier batches stand); 892, 2329, 373,
-  560 and 851 (no source read names them). Health or emergency, for the separate batch: 963, 885, and the castração, microchipagem and
-  banco de ração titles (673, 2326, 540, 894), not examined. Not examined: the rest.
+  560 and 851 (no source read names them); 358 (page 1258 is nine links with no text of the service, but four of them are same-host pages not
+  read for it, such as the list of praças, so "no source" is not confirmed). Health or emergency, for the separate batch: 963 and 885; the
+  castração, microchipagem and Rede de Proteção Animal titles (673, 2326, 540) are veterinary programmes, not examined; 894 (banco de ração) is
+  not examined either and is not filed as health. Not examined: the rest.
+- Reversals, for the owner to confirm. 1336 (above) and 576: the eighth batch left 576 generated because the page it found led to the
+  legislation system; here the four lists are pages of the Secretaria's own host, the guide opens only those and gives the content of no act. Pins
+  changed with them: the 2ª instância title is now served by the new guide in `test/guidesMeioAmbienteThirdFile.test.ts`,
+  `test/guidesMeioAmbienteProcecFile.test.ts` and `test/guidesMeioAmbienteEighthFile.test.ts`, and eval question q395 now expects
+  `recurso_2a_instancia_ambiental` (its text changed too: it no longer asks about the Fiscalização guide).
 - Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only titles 576 and 1336 change route (all 769 titles run
   through `titleRoutesTo` with main's `guides.json` and this one). The Carta text is truncated to a line in that copy, so none of it is quoted.
   The synthetic ids 9230 to 9234 of `test/eval/world.ts` and 9230 to 9236 of the new test are in catalogs of their own.

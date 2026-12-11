@@ -36,7 +36,7 @@ const CATALOG = buildCatalog({
 const guide = (id: string) => committed()![id]!;
 const text = (id: string) => [guide(id).what, guide(id).note ?? "", ...guide(id).steps.flatMap((s) => [s.action, s.consent ?? ""])].join(" ");
 const links = (id: string) => guide(id).steps.flatMap((s) => (s.link && typeof s.link === "object" ? [s.link.fixed] : []));
-const SKIPPED = [358, 674, 1086, 1269, 1270, 1276, 1277, 1329, 2001, 2109];
+const SKIPPED = [674, 1086, 1269, 1270, 1276, 1277, 1329, 2001, 2109];
 
 afterEach(() => void (loader.load = async () => null));
 
@@ -94,7 +94,7 @@ describe("Meio Ambiente guides (ninth batch) that live only in the file: 2ª ins
     expect(links(LAWS).some((u) => u.includes("legisladocexterno"))).toBe(false);
   });
 
-  it("the ten skip entries are no_primary_source, short, and name no service title", () => {
+  it("the nine skip entries are no_primary_source and at most 300 characters", () => {
     const skips = (JSON.parse(readFileSync(new URL("../guides/skip-reasons.json", import.meta.url), "utf8")) as { skips: { id: number; reason: string; note: string }[] }).skips;
     for (const id of SKIPPED) {
       const e = skips.find((s) => s.id === id)!;
