@@ -10,18 +10,58 @@ import {
   cityServicesLicenseNote,
   InvalidCatalogError,
   loadCatalog,
+  OBITUARY_HOST,
   OPEN_156_URL,
   queryWords,
   type Catalog,
 } from "./cityServicesSearch.js";
 import { GUIDES_0_92_CHECKED_AT, TOPIC_156_IDS, TOPICS_156, type Topic156Id } from "./guide156Topics.js";
 import {
-  allowedUrl, CARTA_PAGE, FIRST_STEP, GUIDES, GUIDES_CHECKED_AT, LOGIN_ECIDADAO, LOGIN_IF_ASKED, OPEN_ONLINE, PAY, SEND_156_REQUEST,
+  CARTA_PAGE, FIRST_STEP, GUIDES, GUIDES_CHECKED_AT, LOGIN_ECIDADAO, LOGIN_IF_ASKED, OPEN_ONLINE, PAY, SEND_156_REQUEST,
   typeLine, WRITE_156_REQUEST, type GuideDef, type StepDef,
 } from "./guideData.js";
 import { GUIDE_ID, loadRemoteGuides } from "./remoteGuides.js";
 
-export * from "./guideData.js";
+/**
+ * Hosts a step link may point to (docs/adr/0010). Exact hosts, plus any subdomain of curitiba.pr.gov.br (the
+ * Prefeitura's zone) except the obituary system. How each was checked: docs/tools.md, `city_service_guide`.
+ */
+export const EXACT_HOSTS: readonly string[] = [
+  "www.detran.pr.gov.br",
+  "www.agendamento.detran.pr.gov.br",
+  "www.gov.br",
+  "www.ipardes.pr.gov.br",
+];
+export const CITY_ZONE = "curitiba.pr.gov.br";
+
+/**
+ * Backslash, whitespace and control characters: WHATWG URL parsing strips or rewrites them, so the raw text could be
+ * read with another host by a different parser (`https://www.gov.br\\@evil.com/` is evil.com to RFC 3986).
+ */
+const UNSAFE_RAW = /[\\\s\x00-\x20\x7f]/;
+
+/**
+ * The normalized URL (`URL.href`) when `raw` is an https URL on an allowed host, with no credentials, no port, no
+ * punycode label and no character that parsers read differently; else null. Only the normalized form is ever emitted.
+ */
+export function allowedUrl(raw: string): string | null {
+  if (UNSAFE_RAW.test(raw)) return null;
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || u.username !== "" || u.password !== "" || u.port !== "") return null;
+  const host = u.hostname.toLowerCase();
+  if (host.split(".").some((label) => label.startsWith("xn--"))) return null;
+  if (host === OBITUARY_HOST || host.endsWith(`.${OBITUARY_HOST}`)) return null;
+  return EXACT_HOSTS.includes(host) || host.endsWith(`.${CITY_ZONE}`) ? u.href : null;
+}
+
+export function isAllowedUrl(raw: string): boolean {
+  return allowedUrl(raw) !== null;
+}
 
 export const AUTORIZACAO_DIGITAL_URL =
   "https://www.curitiba.pr.gov.br/noticias/prefeitura-de-curitiba-ganha-dois-premios-por-inovacoes-digitais-na-gestao-urbana/80104";

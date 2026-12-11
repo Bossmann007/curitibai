@@ -16,11 +16,11 @@ import {
   cityServiceGuideOutput,
   cityServiceGuideResult,
   GUIDE_IDS,
-  GUIDES,
   handWrittenFor,
   isAllowedUrl,
   topic156Result,
-} from "../src/tools/guideTool.js";
+} from "../src/tools/cityServiceGuide.js";
+import { GUIDES } from "../src/tools/guideData.js";
 import { TOPIC_156_IDS } from "../src/tools/guide156Topics.js";
 import { connectClient, errorOf } from "./helpers.js";
 

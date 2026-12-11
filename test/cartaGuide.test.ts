@@ -19,7 +19,7 @@ import {
   LINK_REMOVED,
   MAX_CARTA_FIELD,
   reachesCartaService,
-} from "../src/tools/guideTool.js";
+} from "../src/tools/cityServiceGuide.js";
 import { cartaReport, classifyService, GENERIC_GUIDE_URL } from "../scripts/coverage-report.mjs";
 import { connectClient, errorOf } from "./helpers.js";
 
