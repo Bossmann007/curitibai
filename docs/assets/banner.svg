@@ -30,12 +30,11 @@
   <path d="M0 216Q400 216 560 196Q720 160 860 180T1000 170V250H0Z" fill="#9fb3b8"/>
   <use href="#araucaria" color="#8ba39f" transform="translate(655 214) scale(0.55)"/>
   <use href="#araucaria" color="#8ba39f" transform="translate(745 208) scale(0.5)"/>
-  <use href="#araucaria" color="#8ba39f" transform="translate(955 212) scale(0.6)"/>
+  <use href="#araucaria" color="#8ba39f" transform="translate(945 212) scale(0.5)"/>
   <rect y="160" width="1000" height="66" fill="url(#fog)"/>
   <use href="#araucaria" color="#3f6553" transform="translate(700 226) scale(0.78)"/>
-  <use href="#araucaria" color="#3f6553" transform="translate(900 226) scale(0.7)"/>
+  <use href="#araucaria" color="#3f6553" transform="translate(870 226) scale(0.7)"/>
   <use href="#araucaria" color="#183a29" transform="translate(805 232) scale(1.05)"/>
-  <use href="#araucaria" color="#183a29" transform="translate(938 238) scale(0.86)"/>
   <path d="M0 228Q250 216 520 226T1000 224V250H0Z" fill="#26402f"/>
   <rect y="240" width="1000" height="10" fill="#5a3820"/>
   <text x="56" y="124" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="78" font-weight="700" letter-spacing="-1" fill="#14301f">Curitib<tspan fill="#7a4524">AI</tspan></text>

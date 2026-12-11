@@ -21,7 +21,7 @@
 
 ## Em português
 
-CuritibAI é um servidor [MCP](https://modelcontextprotocol.io) **somente leitura** que dá a assistentes de IA (Claude Desktop, Claude Code e outros clientes MCP) 32 ferramentas sobre dados públicos de Curitiba: ônibus, saúde, clima, eventos do Teatro Guaíra, serviços da Prefeitura, preços de combustíveis e mais, com a fonte de cada resposta indicada. É para quem usa um assistente de IA e quer respostas sobre a cidade com fonte, e para quem desenvolve com dados abertos de Curitiba.
+CuritibAI é um servidor [MCP](https://modelcontextprotocol.io) **somente leitura** que dá a assistentes de IA (Claude Desktop, Claude Code e outros clientes MCP) 32 ferramentas sobre dados públicos de Curitiba. É para quem usa um assistente de IA e quer respostas sobre a cidade com fonte, e para quem desenvolve com dados abertos de Curitiba. Funcionam direto com `npx`: previsão do tempo, eventos do Teatro Guaíra, unidades de saúde, locais de vacinação, preços de combustíveis, feriados municipais, nível dos rios e mais; 30 das 32 ferramentas devolvem o endereço da fonte (`source_url`). As ferramentas de ônibus e a busca na Carta de Serviços leem arquivos que você baixa ([arquivos locais](docs/local-data.md)).
 
 **Como testar:** instale o [Node.js](https://nodejs.org) 26.13.1 ou mais novo e adicione o servidor ao seu cliente MCP com `npx -y curitibai-mcp` ([passo a passo](#quick-start)). Sem conta, sem chave de API; o servidor não guarda nem registra as consultas. Veja uma [chamada real](#exemplo-real) logo abaixo.
 
@@ -31,7 +31,7 @@ CuritibAI é um servidor [MCP](https://modelcontextprotocol.io) **somente leitur
 
 ## Exemplo real
 
-Pergunta: **"O que tem no Teatro Guaíra neste fim de semana?"** Um assistente responderia chamando a ferramenta `guaira_events`. Abaixo, a chamada feita direto (`tools/call` via stdio) no build local da versão 0.135.0, em **2026-12-11** (a resposta do assistente não aparece: não foi gerada aqui).
+Pergunta: **"O que tem no Teatro Guaíra neste fim de semana?"** A ferramenta que cobre essa pergunta é `guaira_events`. Abaixo, a chamada feita direto (`tools/call` via stdio) no build local da versão 0.135.0, em **2026-12-11** (a resposta do assistente não aparece: não foi gerada aqui).
 
 ```text
 tools/call  name: guaira_events
@@ -81,7 +81,7 @@ Resposta real, cortada: 2 dos 4 itens (os dois com `details: "read"`) e sem os c
 }
 ```
 
-Os outros 2 eventos vieram só com título, data e link (`details_pending: 2`): a ferramenta lê no máximo 2 páginas de evento novas por chamada e orienta chamar de novo para completar local e preço. Fonte: [calendário público do Teatro Guaíra](https://www.teatroguaira.pr.gov.br/calendario-eventos) (Governo do Paraná; sem vínculo com o projeto). Confirme data, horário e preço no link do evento antes de ir.
+Os outros 2 eventos vieram sem `venue`, `age_rating` e `price` (`details_pending: 2`): a ferramenta lê no máximo 2 páginas de evento novas por chamada e orienta chamar de novo para completar local e preço. Fonte: [calendário público do Teatro Guaíra](https://www.teatroguaira.pr.gov.br/calendario-eventos) (Governo do Paraná; sem vínculo com o projeto). Confirme data, horário e preço no link do evento antes de ir.
 
 ## In English
 
@@ -118,6 +118,8 @@ or the 156 (Prefeitura). **Not for emergencies: call 190 (Polícia Militar), 192
 
 Requires Node.js 26.13.1 or newer (`engines` in `package.json` is `>=26.13.1`; check with `node -v`).
 
+<a id="install-from-npm-after-the-first-release"></a>
+
 ### Option 1: npx (no clone, no build)
 
 `npx` downloads the [`curitibai-mcp`](https://www.npmjs.com/package/curitibai-mcp) package from npm and runs it:
@@ -146,8 +148,6 @@ client's documentation for where that setting goes.
 
 The server will also be listed in the [MCP Registry](https://registry.modelcontextprotocol.io/) as
 `io.github.Bossmann007/curitibai` (`server.json`).
-
-<a id="install-from-npm-after-the-first-release"></a>
 
 ### Option 2: clone and build
 
