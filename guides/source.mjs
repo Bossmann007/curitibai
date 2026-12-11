@@ -106,6 +106,7 @@ const ALVARAS_3_AT = "2026-12-11";
 const MEIO_AMBIENTE_6_AT = "2026-12-11";
 const MEIO_AMBIENTE_7_AT = "2026-12-11";
 const MEIO_AMBIENTE_8_AT = "2026-12-11";
+const MEIO_AMBIENTE_9_AT = "2026-12-11";
 const PROTOCOLO_AMBIENTAL = `${SMMA}protocolo-de-licenciamento-ambiental/2043`;
 const PLANTAS_AMBIENTAIS =
   "Plantas, projetos e levantamentos usam a mesma escala, com letras e números de ao menos 2 mm de altura, e trazem a escala, " +
@@ -119,6 +120,21 @@ const meioAmbiente = (pages, at = MEIO_AMBIENTE_AT) => ({
     `Guide written by this project on ${at} from ${pages}, read that day, in this project's own words; ` +
     "the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your local copy " +
     "of the Prefeitura's Carta de Serviços. ",
+});
+
+const COHAB_1_AT = "2026-12-11";
+const COHAB = "https://cohab.curitiba.pr.gov.br/conteudo/";
+const COHAB_FAQ = `${COHAB}duvidas-frequentes/1869`;
+const COHAB_ENDERECOS = `${COHAB}enderecos-de-atendimento/1868`;
+const ALO_COHAB =
+  "Alô Cohab: 0800 041 3233 ou (41) 3221-8133 (este, segundo a página Quitação, para celular ou interurbano), de segunda a sexta, das 9h às 15h";
+const cohabSources = (pages) => ({
+  checkedAt: COHAB_1_AT,
+  licenseNote:
+    `Guide written by this project on ${COHAB_1_AT} from ${pages} of the Companhia de Habitação Popular de Curitiba ` +
+    "(cohab.curitiba.pr.gov.br), read that day, in this project's own words; the Carta page of each service " +
+    "(servicos.curitiba.pr.gov.br) and www.curitiba.pr.gov.br were not read. Carta links come from your local copy of the " +
+    "Prefeitura's Carta de Serviços. ",
 });
 
 const GUIDES_0_42_CHECKED_AT = "2026-11-25";
@@ -239,6 +255,9 @@ const procec = (p, at = PROCEC_AT) => ({
 const IMOVEL_3_AT = "2026-12-11";
 const IMOVEL_4_AT = "2026-12-11";
 const IMOVEL_5_AT = "2026-12-11";
+const IMOVEL_6_AT = "2026-12-11";
+const PROCEC_HOME = "https://procec.curitiba.pr.gov.br/Home/Index/";
+const SMOP_PAVIMENTACAO = "https://obras.curitiba.pr.gov.br/conteudo/pavimentacao-projetos-e-vistoria/196";
 const UCT = "https://urbanismo.curitiba.pr.gov.br/";
 const uctSources = (what) => ({
   checkedAt: IMOVEL_5_AT,
@@ -1791,6 +1810,80 @@ export default {
       "not confirmed. The generic 2ª instância title keeps the generated guide: its Carta link is the PROCEC protocols page " +
       "and PROCEC has one 2ª instância subject per kind of infraction. ",
   }, MEIO_AMBIENTE_8_AT),
+  recurso_2a_instancia_ambiental: procec({
+    id: "recurso_2a_instancia_ambiental",
+    title: "Recurso em 2ª instância de auto de infração ambiental: o assunto do PROCEC depende do tipo de auto",
+    what:
+      "O PROCEC tem um assunto de recurso em 2ª instância para cada tipo de Auto de Infração Ambiental, e o pedido vai no " +
+      "assunto do seu tipo (os da Fiscalização Ambiental e o hidrossanitário avisam que outros pedidos protocolados ali podem " +
+      "ser indeferidos). Cada assunto dá o prazo de um jeito: Fiscalização Ambiental, o da Lei Municipal 15.852/2021, " +
+      "que o assunto manda consultar, sob pena de ser intempestivo; limpeza pública (MALP), o prazo indicado, contado da ciência " +
+      "do parecer da defesa prévia; fauna, por maus-tratos ou comércio ilegal de animais (MAPCF), até 20 dias úteis; " +
+      "hidrossanitário, o que está em destaque no auto. Nos assuntos da Fiscalização Ambiental, de MALP e hidrossanitário o recurso é para quem " +
+      "discorda da decisão anterior e tem fato novo; no de fauna, para quem não concordou com o resultado do 1º recurso, e " +
+      "o Conselho Municipal de Proteção aos Animais o julga. Os autos da MASE (Serviços Especiais) têm assunto próprio no " +
+      "PROCEC, que este guia não descreve. Confira no auto e na decisão da 1ª instância qual é o seu tipo; o CuritibAI não " +
+      "decide por você nem diz se o recurso será aceito.",
+    carta: [["recurso", "administrativo", "2ª", "instancia", "auto", "infracao", "ambiental"]],
+    subjects: [
+      [7087, "Recurso 2ª instância - auto de infração ambiental - CMMA", "Auto da Fiscalização Ambiental"],
+      [7210, "Recurso 2ª instância - auto de infração ambiental - CMMA (MALP)", "Auto de limpeza pública (MALP)"],
+      [7471, "Recurso em 2ª instância a auto de infração ambiental-MAPCF", "Auto de fauna: maus-tratos ou comércio ilegal de animais (MAPCF)"],
+      [7546, "Recurso 2ª instância - auto de infração ambiental hidrossanitário", "Auto hidrossanitário"],
+    ],
+    documents:
+      "cada assunto tem a sua lista, não misture. Fiscalização Ambiental e limpeza pública (MALP), a mesma lista: " +
+      "o recurso com a justificativa da discordância e o fato novo, se houver, que não foi apresentado na defesa prévia; o número " +
+      "do protocolo do recurso em 1ª instância; cópia digitalizada do Auto de Infração Ambiental; de pessoa física, " +
+      "documento de identificação com foto, frente e verso (RG, CPF, RNE, CNH ou Carteira de Trabalho) do autuado; de " +
+      "empresa, inscrição CNPJ, contrato social atualizado e o documento de identificação do representante legal; por " +
+      "terceiros, procuração e documento do procurador. Fauna (MAPCF): documento oficial, CPF ou CNPJ, comprovante de " +
+      "endereço, procuração, documento oficial e CPF do procurador, fotos e comprovantes. Hidrossanitário: a página do assunto " +
+      "não lista documentos e manda ver a aba \"Anexe os Documentos\" do PROCEC, e diz que o Certificado de Regularidade das " +
+      "Instalações Hidrossanitárias é peça fundamental da defesa e pode reduzir bastante a multa.",
+    noteExtra:
+      "The Carta link of this service is the PROCEC protocols page (procec.curitiba.pr.gov.br/Home/Protocolos, which answered a 302 " +
+      "to the home page on " + MEIO_AMBIENTE_9_AT + " and was not followed), so no code ties the guide to one subject; the Carta page was not read, so which kind " +
+      "of auto it means is not confirmed. The guide lists the four 2ª instância subjects that PROCEC gives for an Auto de Infração " +
+      "Ambiental (themes 42, 23, 51 and 15). The 1ª instância twin of this title (Carta 1335) is filed under Serviços Funerários and " +
+      "links the MASE subject 7559, and theme 65 has a 2ª instância subject for MASE autos (7560, read, not described): the twin and " +
+      "the MASE title keep the generated guide. ",
+  }, MEIO_AMBIENTE_9_AT),
+  legislacao_ambiental_municipal: {
+    title: "Legislação ambiental municipal: as listas de leis, decretos, portarias e resoluções da Secretaria do Meio Ambiente",
+    what:
+      "A página \"Legislação Municipal sobre Meio Ambiente\" da Secretaria Municipal do Meio Ambiente reúne alguns dos atos " +
+      "normativos (leis, decretos, portarias e resoluções) que norteiam a Secretaria, em quatro listas, em ordem decrescente " +
+      "pelo número do ato ou pelo ano de publicação. A página avisa que o conteúdo está em constante atualização e, para " +
+      "outras legislações municipais, manda consultar a página de legislação municipal do site da Prefeitura. Cada item traz o " +
+      "número, a data e a ementa do ato, com um link para o texto. O CuritibAI não abre nem resume nenhum ato.",
+    carta: [["legislacao", "ambiental", "municipal"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Legislação Municipal sobre Meio Ambiente\" and its four lists (Leis, Decretos, Portarias, Resoluções)",
+      MEIO_AMBIENTE_9_AT,
+    ),
+    note:
+      "Guide note (legislacao_ambiental_municipal): the Carta entry has no online link and its page was not read; it is matched by " +
+      "words of the title to the Secretaria page of the same subject, which names the same acts the Carta line says the citizen can " +
+      "consult. The items of the lists link to legisladocexterno.curitiba.pr.gov.br, which this project does not use, or to " +
+      "mid.curitiba.pr.gov.br PDFs, in different proportions in each list: no act was opened or summarised, so the guide gives no content of any act, fee or " +
+      "penalty value. The page says it holds only some of the acts, so it may not list the one you need. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed("Abrir a página \"Legislação Municipal sobre Meio Ambiente\" da Secretaria do Meio Ambiente, que dá acesso às quatro listas.", `${SMMA}legislacao-municipal-sobre-meio-ambiente/260`),
+      openFixed("Abrir a lista de Leis, se o que o cidadão procura é uma lei municipal.", `${SMMA}leis/2624`),
+      openFixed("Abrir a lista de Decretos, que traz também, por exemplo, os decretos que fixam taxas e atualizam multas por ano: conferir o ano do ato.", `${SMMA}decretos/2625`),
+      openFixed("Abrir a lista de Portarias, que traz também, por exemplo, atos que atualizam o procedimento eletrônico de alguns pedidos da Secretaria.", `${SMMA}portarias/2626`),
+      openFixed("Abrir a lista de Resoluções.", `${SMMA}resolucao/2677`),
+      {
+        action:
+          "Explicar ao cidadão, pela página: cada item traz número, data e ementa e abre o texto em outro site da Prefeitura; a lista " +
+          "pode não ter o ato que ele procura, e, para outras legislações municipais, a página manda usar a página de legislação " +
+          "municipal do site da Prefeitura.",
+      },
+    ],
+  },
   consulta_corte_arvore: {
     title: "Cortes e podas de árvores autorizados (e negados): conferir por ano e mês no site da Secretaria do Meio Ambiente",
     what:
@@ -3338,6 +3431,334 @@ export default {
         action:
           "Dúvidas sobre dados do lote e processos em andamento: e-mail cadastrotecnico@curitiba.pr.gov.br; atendimento " +
           "do Cadastro Técnico só com dia e hora marcados na Agenda Online (guia agenda_online), segundo a página \"Plantão Técnico\" da SMU.",
+      },
+    ],
+  },
+  cancelamento_parcelamento_solo: {
+    title: "Cancelamento de projeto aprovado de unificação ou subdivisão de lotes ainda não levado ao Registro de Imóveis: pedido no PROCEC",
+    what:
+      "Cancelamento de um projeto de unificação e/ou subdivisão de lotes já aprovado pela Secretaria Municipal do Urbanismo, " +
+      "desde que ainda não tenha sido levado ao Registro de Imóveis. Segundo o assunto do PROCEC (Urbanismo, tema Cadastro " +
+      "Técnico), ele se refere apenas à unificação e/ou subdivisão, e os lotes voltam à configuração anterior à aprovação, " +
+      "com novas indicações fiscais. O CuritibAI não preenche nem envia nada.",
+    carta: [["cancelamento", "projeto", "aprovado"]],
+    notFor: ["alvara", "demolicao", "pranchas"],
+    fromDocument: {
+      checkedAt: IMOVEL_6_AT,
+      licenseNote:
+        `Guide written by this project on ${IMOVEL_6_AT} from the public detail of PROCEC subject 6993 (procec.curitiba.pr.gov.br, ` +
+        "the text shown before login), in this project's own words. Carta links come from your local copy of the Prefeitura's " +
+        "Carta de Serviços. ",
+    },
+    note:
+      "Guide note (cancelamento_parcelamento_solo): written from PROCEC subject 6993 as read on 2026-12-11. The Carta link is " +
+      "the PROCEC protocol list, with no subject code: the match rests on item 10 of the subject, which points to the Carta page " +
+      "of this service (760), and on the Carta excerpt, which is the subject's first sentence. The screens after the e-Cidadão " +
+      "login were not seen. The page names no document but the owners' authorization, no fee amount and no analysis deadline. " +
+      "The model of the anuência term is linked by the page on www.curitiba.pr.gov.br (robots.txt 403), which was not opened. " +
+      "Rules may change: follow what the PROCEC page says. If a link fails, open procec.curitiba.pr.gov.br and pick the " +
+      "subject, or use the Central 156 (phone 156). ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        'Abrir no PROCEC o assunto "Cancelamento projeto parcelamento do solo" e conferir as condições antes de pedir. Vale só ' +
+          "para projeto de unificação e/ou subdivisão de lotes que ainda não foi levado ao Registro de Imóveis. Quem pede é o " +
+          "proprietário registrado na matrícula ou o procurador. Os lotes voltam à configuração anterior à aprovação do projeto " +
+          "e ganham novas indicações fiscais; não dá para voltar à indicação fiscal anterior, porque o histórico do lote é preservado.",
+        `${PROCEC_HOME}6993`,
+      ),
+      {
+        action:
+          "Avisar o cidadão do que a página diz sobre custo e débitos: o cancelamento pode gerar suplementação de IPTU, conforme " +
+          "análise da Secretaria Municipal de Finanças, e a Prefeitura pode pedir a quitação total dos débitos municipais do " +
+          "imóvel relativos ao ano vigente para deferir o pedido. A página não traz valores.",
+      },
+      {
+        action: "Entrar no PROCEC com a conta e-Cidadão (o site também mostra o login ISS-Curitiba).",
+        consent: "O cidadão entra no PROCEC e digita ali o login. O assistente não digita a senha.",
+        types: ["CPF e senha do e-Cidadão, ou o login ISS-Curitiba"],
+      },
+      {
+        action:
+          "Preencher o pedido no PROCEC. O único documento que a página cita é a autorização: havendo mais de um proprietário " +
+          "registrado, todos precisam anuir com autorização assinada, anexada ao processo (a página linka um modelo de termo de " +
+          "anuência, em outro endereço da Prefeitura que não foi aberto aqui). Ela não lista outros documentos, e o que o PROCEC " +
+          "pede depois do login não foi visto aqui.",
+        consent: "O cidadão preenche o pedido e anexa a autorização no site oficial. Nada é enviado nesta etapa.",
+        types: ["dados do pedido que o PROCEC pedir", "autorização assinada dos proprietários, só no PROCEC"],
+      },
+      {
+        action:
+          "Enviar o pedido e anotar o número do protocolo. A página não diz o valor da taxa nem como ou quando pagá-la; só diz que " +
+          "um novo protocolo, depois de um indeferimento, exige novo recolhimento de taxa.",
+        consent: "Enviar o pedido à Prefeitura pelo PROCEC. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+      {
+        action:
+          "Explicar o que vem depois da análise do Departamento de Cadastro Técnico: se houver pedido de complementação, o prazo " +
+          "para atender é de 30 dias depois da publicação do parecer, e só se admite uma complementação. O protocolo é " +
+          "indeferido se os prazos e critérios não forem atendidos. A página não diz em quanto tempo a análise termina.",
+      },
+      {
+        action:
+          'Acompanhar o protocolo no próprio PROCEC ("Meus Protocolos"): a página diz que acompanhar é responsabilidade do ' +
+          "interessado. Não prometa prazo nem resultado.",
+        consent: "O cidadão acompanha e responde no PROCEC, com o login dele. Só envia algo se confirmar.",
+      },
+    ],
+  },
+  pavimentacao_projetos_vistorias: {
+    title: "Pavimentação de ruas: aprovação do projeto e vistoria da obra na Secretaria Municipal de Obras Públicas (SMOP)",
+    what:
+      "Os projetos de obras de pavimentação de ruas do Município (loteamentos, vias locais, abertura de ruas como " +
+      "condicionante de alvará de construção e outras) passam por análise e aprovação da SMOP, que também vistoria os " +
+      "serviços. Segundo a página da SMOP e o procedimento de junho de 2019 que ela linka, o projeto é protocolado para " +
+      "análise e a obra só pode começar depois da aprovação. O CuritibAI não protocola nem analisa nada.",
+    carta: [["pavimentacao", "projetos", "vistorias"]],
+    fromDocument: {
+      checkedAt: IMOVEL_6_AT,
+      licenseNote:
+        `Guide written by this project on ${IMOVEL_6_AT} from the SMOP page "Pavimentação - Projetos e Vistoria" ` +
+        "(obras.curitiba.pr.gov.br) and the procedure PDF it links (mid.curitiba.pr.gov.br/2019/00274129.pdf, June 2019 " +
+        "revision, no rights notice seen), read that day, in this project's own words. The Carta page of the service " +
+        "(servicos.curitiba.pr.gov.br) was not read. Carta links come from your local copy of the Prefeitura's Carta de Serviços. ",
+    },
+    note:
+      "Guide note (pavimentacao_projetos_vistorias): the Carta entry has no online link; the SMOP page's title and first " +
+      "paragraph are the Carta title and excerpt. The PDF is the June 2019 revision and predates the Decreto 255/2026 the page " +
+      "now cites, so deadlines and lists in it may have changed; the guide gives the page's phones and hours, not the PDF's. " +
+      "Annexes I and II of the PDF (technical criteria, meio-fio drawing) are not described. The Decreto (legisladocexterno) " +
+      "was not opened. No fee amount: the R$ figures are the page's cost per km to measure the guarantee under the parcelamento decree, and the page " +
+      "does not say to whom they apply. Follow what the SMOP page and its protocol say. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        'Abrir a página "Pavimentação - Projetos e Vistoria" da SMOP. Ela diz que o projeto de pavimentação de rua precisa ser ' +
+          "analisado e aprovado pela SMOP, que também vistoria os serviços; que a execução é de responsabilidade do proprietário " +
+          "e do responsável técnico (engenheiro ou arquiteto); e que obra feita sem autorização da Prefeitura sujeita a autuação e " +
+          "multas (Lei 11.095/2004). Ela também diz que, em atendimento ao Decreto 255/2026 (procedimentos do parcelamento do solo " +
+          "de glebas ou lotes), a garantia deve ser medida pelo custo do km: R$ 8,5 milhões por km em rua de tráfego leve e R$ 14,5 " +
+          "milhões por km em rua de tráfego médio a pesado. A página não diz a quem nem em que casos isso se aplica.",
+        SMOP_PAVIMENTACAO,
+      ),
+      {
+        action:
+          "Dizer onde protocolar, segundo a página: sede da SMOP, Rua Emílio de Menezes, 450, São Francisco; telefones (41) " +
+          "3350-9666 e (41) 3350-9667; segunda a sexta, das 9h às 12h e das 14h às 17h. A página não diz se há protocolo online " +
+          "nem taxa de análise. A página se dirige ao responsável técnico, que encontra ali os documentos exigidos; o PDF chama " +
+          "quem protocola de requerente, empreendedor ou interessado. Não peça dados pessoais nesta conversa.",
+      },
+      openFixed(
+        "Abrir o procedimento de aprovação (PDF, revisão de junho de 2019) que a página linka. Item 1, o que se protocola, com " +
+          "índice da folha de cada documento: cópia do alvará de construção ou do parecer da SMU ou do IPPUC com as medidas " +
+          "mitigadoras; documento do imóvel com a doação da área da rua, quando for o caso; projeto geométrico e de paisagismo ou " +
+          "calçamento, aprovados no IPPUC; projeto de galerias de águas pluviais, aprovado na SMOP; sinalização horizontal e vertical " +
+          "(e semafórica, se exigida), aprovada na SETRAN; projeto de iluminação pública, aprovado na COPEL (antes, " +
+          "consultar a SMOP por escrito sobre a necessidade desse projeto e anexar o parecer dela ao processo); projeto de " +
+          "contenção ou declaração de que não precisa; terraplenagem; e o projeto de pavimentação, com estudo de tráfego, " +
+          "estudos geotécnicos e ensaios. A ART vem com o comprovante de quitação. Pelo PDF, só a doação da área da rua " +
+          "(\"quando for o caso\") e a sinalização semafórica (\"se exigido\") são condicionais; os demais itens constam da " +
+          "lista sem essa ressalva. Os elementos mínimos do projeto de pavimentação e dois anexos técnicos estão no PDF.",
+        `${MID}2019/00274129.pdf`,
+      ),
+      {
+        action:
+          "Explicar o prazo do PDF: parecer em até 30 dias, contados do recebimento de toda a documentação. Protocolo incompleto " +
+          "não é analisado nem corrigido, e o novo prazo de até 30 dias só começa quando o que faltava for entregue; se estiver " +
+          "completo mas precisar de correções, conta-se novo prazo de até 30 dias de reanálise depois de protocoladas. O PDF é " +
+          "de 2019, anterior ao Decreto 255/2026, e a página não repete esse prazo.",
+      },
+      {
+        action:
+          "Explicar o que vem depois da aprovação, pelo PDF: o Departamento de Pavimentação emite o Termo de Responsabilidade, " +
+          "assinado pelo responsável legal do empreendimento, e só então a obra pode começar. A empresa executora precisa de " +
+          "cadastro na SEPLAD e de comprovação de qualificação técnica, dela e do engenheiro responsável. No mesmo processo vão " +
+          "a data de início da obra (com pelo menos 15 dias de antecedência), nome e contato da executora, ART da execução, " +
+          "cronograma, alvará da COC e cópia do Termo assinado. A SMOP designa um fiscal; laboratório e topografia são do executor.",
+      },
+      {
+        action:
+          "Explicar a conclusão, pelo PDF: feitas as correções da fiscalização, o interessado pede por escrito à SMOP, no " +
+          "protocolo, o Termo de Recebimento da Obra. A SMOP junta os termos de conclusão de drenagem e iluminação; os de " +
+          "sinalização o interessado pede à SETRAN; a SMU vistoria calçamento, guias rebaixadas e rampas. Sai primeiro o Termo " +
+          "Provisório; o Definitivo, 90 dias depois, se pedido e atendidas as observações do provisório. Obra sem projeto " +
+          "aprovado ou sem acompanhamento da fiscalização fica sujeita ao Termo de Compromisso padrão da SMOP.",
+      },
+    ],
+  },
+  cohab_alvara_simplificado: {
+    title: "Alvará simplificado de moradia popular da Cohab (projeto gratuito): o que a página da Cohab diz",
+    what:
+      "Segundo a página \"Projetos gratuitos para construção e ampliação\" da Cohab, famílias de Curitiba com renda mensal de " +
+      "até cinco salários mínimos que vão construir ou ampliar a casa por conta própria podem ter o projeto e a orientação " +
+      "técnica da Cohab, com o alvará simplificado para moradia popular, nas condições que a página lista. A Cohab decide cada " +
+      "caso: o CuritibAI não diz se alguém se enquadra e não envia nada.",
+    carta: [["alvara", "moradia", "popular"]],
+    fromDocument: cohabSources("one page (Projetos gratuitos para construção e ampliação), the Contatos page and the Dúvidas Frequentes page"),
+    note:
+      "Guide note (cohab_alvara_simplificado): the page shows no date and no page read links to it (found by a web search, " +
+      "then read directly); its phones and e-mail may be out of date, so the Alô Cohab line (Contatos and Dúvidas pages) is given too. " +
+      "The page lists two documents only; it states no opening hours and does not say whether an appointment is needed. " +
+      "Matched by the words of two titles. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Projetos gratuitos para construção e ampliação\" da Cohab e conferir as condições. Segundo a página: " +
+          "é um serviço gratuito da Cohab para famílias de Curitiba com renda mensal de até cinco salários mínimos que vão " +
+          "construir por conta própria ou ampliar; vale para moradia térrea de até 70 m², com todas as construções do lote " +
+          "somando no máximo isso. O alvará simplificado só vale para residência térrea de até 70,00 m², em terreno onde as " +
+          "construções não passem de 70,00 m² de área construída, em imóvel exclusivo de uso residencial e para quem não tenha " +
+          "outro imóvel no município. A página diz que a Cohab responde pelo projeto e que o proprietário fica dispensado de " +
+          "contratar responsável técnico para a obra. Quem confirma se o caso se enquadra é a Cohab.",
+        `${COHAB}projetos-gratuitos-para-construcao-e-ampliacao/1860`,
+      ),
+      {
+        action:
+          "Dizer o que levar, segundo a página: comprovante de renda mensal de até 5 salários mínimos e documento do terreno " +
+          "(escritura ou contrato de compra e venda). A página lista só esses dois; outros documentos podem ser pedidos no " +
+          "atendimento, caso a caso, então confirme com a Cohab antes de ir.",
+      },
+      {
+        action:
+          "Atendimento, segundo a página: Setor de Aprovação de Projetos da Cohab, 5º andar da sede, Rua Barão do Rio Branco, 45; " +
+          "telefones 3221-8074 ou 3221-8073; e-mail setpcohab@curitiba.pr.gov.br. A página não traz horário nem diz se precisa " +
+          "agendar. Pelas páginas de contatos e de dúvidas da Cohab: " + ALO_COHAB + ". " + NO_MESSAGE,
+      },
+      {
+        action:
+          "Explicar o que a página diz sobre o depois: o alvará é entregue num prazo médio de 45 dias (média, não promessa); ao " +
+          "terminar a obra o proprietário pede vistoria da Prefeitura para obter o CVCO (Certificado de Vistoria de Conclusão " +
+          "de Obras), que permite averbar a edificação no cartório de registro de imóveis. Como vantagens a página lista o " +
+          "projeto gratuito, a dispensa de responsável técnico pela obra e a isenção de taxas municipais e de INSS.",
+      },
+    ],
+  },
+  cohab_segunda_via_boleto: {
+    title: "Cohab: segunda via do boleto da prestação (o que a página de dúvidas da Cohab diz)",
+    what:
+      "Segundo a página \"Dúvidas Frequentes\" da Cohab, o mutuário tira a segunda via do boleto da prestação nas agências " +
+      "da Cohab, no site da Cohab ou pelo Alô Cohab. O CuritibAI não pede CPF nem CNR e não emite boleto: o cidadão faz isso " +
+      "por conta própria.",
+    carta: [["via", "boleto", "prestacao"]],
+    fromDocument: cohabSources("the Dúvidas Frequentes, Endereços de atendimento and Contatos pages"),
+    note:
+      "Guide note (cohab_segunda_via_boleto): the Carta link (www2.cohabct.com.br) is not on the link allowlist and was not " +
+      "read; the Dúvidas page says the site has a link \"Segunda via de boletos\", which points to a Carta page on " +
+      "www.curitiba.pr.gov.br, not read either. No fee is stated. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Dúvidas Frequentes\" da Cohab, parte Prestações. Ela diz que a segunda via sai: nas agências da Cohab " +
+          "que funcionam nas Ruas da Cidadania e nas sedes das Administrações Regionais; no site da Cohab, no link \"Segunda via de " +
+          "boletos\"; ou pelo Alô Cohab, informando CPF e nome completo do titular do financiamento (nesse caso o boleto vem por e-mail).",
+        COHAB_FAQ,
+      ),
+      {
+        action:
+          "Para obter o documento, a página diz ter em mãos o CNR (Código Numérico Reduzido) e o CPF do titular do financiamento. " +
+          "O CNR está num boleto já pago, no terceiro campo do canto esquerdo (\"Nosso Número\"): são os seis algarismos que vêm " +
+          "depois dos oito primeiros dígitos do número. O cidadão informa esses dados só no site da Cohab ou na agência; não peça " +
+          "CPF nem CNR nesta conversa.",
+        consent: "O cidadão digita o CPF do titular e o CNR no site da Cohab ou os informa na agência. O assistente não pede nem digita esses dados.",
+        types: ["CPF do titular do financiamento", "CNR (Código Numérico Reduzido)"],
+      },
+      openFixed(
+        "Se preferir uma agência, abrir a página \"Endereços de atendimento\" da Cohab: ela lista as agências com endereço e horário " +
+          "de cada uma (os horários diferem). Segundo a página de dúvidas, as agências não atendem por telefone. Lista das " +
+          "agências: " + facilities("cohab") + ".",
+        COHAB_ENDERECOS,
+      ),
+      PAY,
+      {
+        action:
+          "Para os financiamentos da Cohab, se uma prestação foi paga em duplicidade, a página de dúvidas diz que o crédito é " +
+          "lançado automaticamente no mês seguinte; se não for, ir a uma agência com os dois comprovantes. Para outras dúvidas: " + ALO_COHAB + ". " + NO_MESSAGE,
+      },
+    ],
+  },
+  cohab_transferir_financiamento: {
+    title: "Cohab: transferir imóvel com financiamento ativo (o que a página de transferência da Cohab diz)",
+    what:
+      "Segundo a página \"Transferência\" da Cohab, o mutuário ou morador atual agenda atendimento pela Agenda Online e vai a " +
+      "uma agência com o comprador, levando os documentos que a página lista; depois da análise a Cohab entrega a lista " +
+      "completa para concluir. O CuritibAI não agenda nem envia nada.",
+    carta: [["transferir", "imoveis", "financiamento"]],
+    fromDocument: cohabSources("the Transferência and Dúvidas Frequentes pages"),
+    note:
+      "Guide note (cohab_transferir_financiamento): the Transferência page shows no date. No fee is stated on these pages; the " +
+      "Cohab site also has a Tabela de Tarifas, but the pages read do not say which item applies to a transfer, so the guide gives none. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Transferência\" da Cohab. Segundo a página, no dia e horário marcados o mutuário (ou o procurador) e o " +
+          "comprador vão juntos à agência indicada. Vendedor (mutuário): RG, CPF do titular do financiamento e o contrato do " +
+          "imóvel. Comprador: CPF, RG e certidão de nascimento ou casamento (e do cônjuge, se casado). Procurador: procuração e " +
+          "substabelecimento, se houver, RG e CPF dele e RG, CPF e certidão de nascimento ou casamento do vendedor. A página diz " +
+          "que depois da análise a Cohab entrega a lista completa de documentos para concluir a transferência: esta é a lista " +
+          "inicial, não a final.",
+        `${COHAB}transferencia/1862`,
+      ),
+      {
+        action:
+          "Conferir as condições que a página destaca: o comprador não pode ter outro imóvel quitado ou financiado em seu nome; " +
+          "se for apartamento, o condomínio deve estar em dia; o IPTU deve estar quitado; as prestações do financiamento devem " +
+          "estar em dia ou o contrato ter sido repactuado. Quem decide é a Cohab.",
+      },
+      openFixed(
+        "Abrir a página \"Dúvidas Frequentes\" da Cohab, parte Compra de terceiros. Ela recomenda que comprador e vendedor " +
+          "procurem a Cohab antes de fechar negócio para ver a situação do imóvel (prestações, cobrança judicial, condomínio); diz " +
+          "que o contrato de gaveta não tem valor perante a Cohab e que o seguro habitacional só cobre sinistro quando o contrato " +
+          "está no nome do comprador.",
+        COHAB_FAQ,
+      ),
+      {
+        action:
+          "Agendar o atendimento pela Agenda Online (guia agenda_online); o cidadão escolhe dia e horário, o assistente não " +
+          "agenda. Agências: " + facilities("cohab") + ". Dúvidas: " + ALO_COHAB + ". As páginas lidas não informam valor para a " +
+          "transferência nem prazo. " + NO_MESSAGE,
+      },
+    ],
+  },
+  cohab_escritura: {
+    title: "Cohab: escritura do imóvel financiado (o que as páginas da Cohab dizem)",
+    what:
+      "Segundo a página de dúvidas e a página \"Quitação\" da Cohab, depois de confirmada a quitação o mutuário pode iniciar o " +
+      "processo da escritura na Cohab ou em cartório de sua preferência, com as condições que as páginas listam. O CuritibAI " +
+      "não agenda nem envia nada.",
+    carta: [["escritura", "definitiva", "imovel"], ["orientacao", "escritura", "registro"]],
+    fromDocument: cohabSources("the Dúvidas Frequentes and Quitação pages"),
+    note:
+      "Guide note (cohab_escritura): neither page lists the documents for the escritura nor a fee or deadline; the Quitação " +
+      "page describes the Carta de Encaminhamento in the context of the FCVS discount (contracts signed before 31 December " +
+      "1987) and of negotiated debts, and does not say whether it is required in other cases. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Dúvidas Frequentes\" da Cohab, parte Prestações (depois de pagas todas as prestações). Ela diz que, " +
+          "confirmada a quitação, o mutuário pode iniciar o processo de escritura procurando a Cohab ou um cartório de sua " +
+          "preferência; para receber a escritura, as taxas de condomínio e o IPTU precisam estar em dia e a matrícula do imóvel " +
+          "não pode ter ônus.",
+        COHAB_FAQ,
+      ),
+      openFixed(
+        "Abrir a página \"Quitação\" da Cohab. Ao descrever o pedido de desconto na quitação de contrato do Sistema Financeiro " +
+          "de Habitação com cobertura do FCVS assinado antes de 31 de dezembro de 1987, ela diz que depois de pagar os boletos " +
+          "liberados pela Cohab o mutuário providencia a escritura pedindo a Carta de Encaminhamento da Escritura na própria " +
+          "agência, e que, se houve negociação de parcelas atrasadas ou de saldo devedor, a carta só é entregue depois da " +
+          "quitação total da dívida. A página não diz se a carta é necessária em outros casos de quitação: pergunte à Cohab.",
+        `${COHAB}quitacao/1861`,
+      ),
+      {
+        action:
+          "Para atendimento presencial, a página Quitação diz agendar pela Agenda Online (guia agenda_online); o cidadão agenda por " +
+          "conta própria. Agências: " + facilities("cohab") + ". Dúvidas: " + ALO_COHAB + ", com CPF e nome completo do titular " +
+          "do contrato, ditos só na ligação. As páginas lidas não listam documentos, valor nem prazo. " + NO_MESSAGE,
       },
     ],
   },
