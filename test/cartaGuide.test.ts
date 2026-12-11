@@ -377,6 +377,6 @@ describe("tool input and the scoreboard", () => {
       { cat: "T", title: "Serviço sintético sem link" },
     ]);
     expect(r).toMatchObject({ guide: 2, guide_generated: 1, none: 1, reachable_pct: 66.7, reachable_without_generated_pct: 33.3 });
-    expect(r.generated_only).toEqual([{ category: "T", title: "Licença sintética online", usefulness: 2 }]);
+    expect(r.generated_only).toEqual([{ id: 9008, category: "T", title: "Licença sintética online", usefulness: 2 }]);
   });
 });
