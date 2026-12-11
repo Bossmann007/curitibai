@@ -14,7 +14,7 @@ async function outputs(root, dataDir) {
     return existsSync(file) ? new Response(readFileSync(file)) : new Response("", { status: 404 });
   };
   const load = (p) => import(pathToFileURL(resolve(root, "dist", p)).href);
-  const { cityServiceGuide, GUIDE_IDS } = await load("tools/cityServiceGuide.js");
+  const { cityServiceGuide, GUIDE_IDS } = await load("tools/guideTool.js");
   const { TOPIC_156_IDS } = await load("tools/guide156Topics.js");
   const { loadCatalog } = await load("tools/cityServicesSearch.js");
   const calls = [
