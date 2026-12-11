@@ -7,9 +7,6 @@
 //     the tool generates from the copy, counted apart as guide_generated) or none, by the rules below. Absent copy:
 //     part (a) only.
 // Uncovered services are ranked by usefulness to a Curitiba citizen (usefulness below); their titles go to the terminal only; the JSON summary at the end holds numbers per category (category labels, counts, percentages), never a service title.
-// A service only the generated guide reaches may carry a written reason for not getting a hand-written guide
-// (guides/skip-reasons.json, keyed by Carta id, no title). The report counts those as skipped, the rest as unreviewed;
-// the 1.0 exit condition is 0 unreviewed.
 // Usage: scripts/coverage-report.mjs [--tools <docs/tools.md>] [--carta <carta-servicos.json>] [--skips <skip-reasons.json>]
 // Exit: 0 report printed, 2 an input could not be read or parsed (unknown table status, bad catalog shape, a --carta
 // file that does not exist, an invalid skip file; only the CURITIBAI_DATA_DIR copy may be absent).
@@ -260,19 +257,17 @@ export function classifyService(title, url) {
 
 export class InputError extends Error {}
 
-/** Carta id of a service: the number its Carta page URL ends with (what city_service_guide's carta_id takes); null if the url is not one. */
 export function cartaId(url) {
   const m = typeof url === "string" ? GENERIC_GUIDE_URL.exec(url) : null;
   return m ? Number(m[1]) : null;
 }
 
-/** Why a generated-only service gets no hand-written guide: its sources disagree, or no primary source was found. */
 export const SKIP_REASONS = ["source_conflict", "no_primary_source"];
 export const SKIPS_PATH = fileURLToPath(new URL("../guides/skip-reasons.json", import.meta.url));
-const SKIP_KEYS = ["id", "note", "reason"];
+const SKIP_KEYS = ["id", "reason", "note"].sort();
 const SKIP_NOTE_MAX = 300;
 
-/** Validates guides/skip-reasons.json ({"skips": [{id, reason, note}]}), strictly; returns the entries or throws InputError. */
+/** Throws InputError unless the skip file is exactly as documented in docs/roadmap-1.0.md. */
 export function parseSkips(json) {
   if (json === null || typeof json !== "object" || Array.isArray(json) || Object.keys(json).join() !== "skips" || !Array.isArray(json.skips)) {
     throw new InputError('the skip file must be {"skips": [...]}');
@@ -368,11 +363,7 @@ export function cartaItems(json) {
   return items;
 }
 
-/**
- * Part (b): per category counts and %, overall totals, and the uncovered services (category, title) for the terminal.
- * `skips` (parseSkips): a skip counts only when its id is one of the generated-only services; any other entry is stale
- * (id not in the copy, or the service now has a hand-written guide or a tool), so it never hides an unreviewed service.
- */
+/** Part (b): per category counts and %, overall totals, and the uncovered services (category, title) for the terminal. */
 export function cartaReport(items, skips = []) {
   const byCat = new Map();
   const uncovered = [];
@@ -434,7 +425,7 @@ export function cartaReport(items, skips = []) {
 
 const TERMINAL_ONLY = new Set(["uncovered", "generated_only", "unreviewed", "stale"]);
 
-/** The JSON summary: numbers per category (labels, counts, percentages), never a service title or id. */
+/** The JSON summary: numbers per category (labels, counts, percentages), never a service title. */
 export function summary(app, carta) {
   return {
     app: { ...app },
@@ -497,12 +488,13 @@ export function main(argv, env = process.env, out = console.log, err = console.e
     out(`  data ${app.data} | guide ${app.guide} | partial ${app.partial} | none ${app.none} | out of scope ${app.out_of_scope.length} | extras ${app.extra}`);
     for (const f of app.not_covered) out(`  not covered: ${f}`);
     for (const f of app.out_of_scope) out(`  out of scope: ${f}`);
+    const skips = readSkips(opts.skips);
     const items = opts.carta === null ? null : readCarta(opts.carta, opts.explicit);
     let carta = null;
     if (items === null) {
       out(opts.carta === null ? "Carta de Serviços: CURITIBAI_DATA_DIR not set and no --carta; part (b) skipped" : "Carta de Serviços: no carta-servicos.json in CURITIBAI_DATA_DIR; part (b) skipped");
     } else {
-      carta = cartaReport(items, readSkips(opts.skips));
+      carta = cartaReport(items, skips);
       out(`Carta de Serviços (local copy): ${carta.total} services, reachable ${carta.reachable_pct}%`);
       out(`  data ${carta.data} (${carta.data_pct}%) | guide ${carta.guide} (${carta.guide_pct}%; generated ${carta.guide_generated}) | none ${carta.none} (${carta.none_pct}%)`);
       for (const c of carta.categories) out(`  ${c.category}: ${c.total} | data ${c.data} | guide ${c.guide} (generated ${c.guide_generated}) | none ${c.none} | reachable ${c.reachable_pct}%`);

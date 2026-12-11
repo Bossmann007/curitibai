@@ -17,8 +17,9 @@ The program's exit condition, "every Carta service has a hand-written guide or a
 
 ## Changes
 
-`scripts/coverage-report.mjs` (`parseSkips`, `cartaId`, `--skips`), `guides/skip-reasons.json`,
-`test/coverageReport.test.ts` and `docs/roadmap-1.0.md`.
+`scripts/coverage-report.mjs` (`parseSkips`, `cartaId`, `--skips`) and its `scripts/coverage-report.d.mts`,
+`guides/skip-reasons.json`, `test/coverageReport.test.ts` and `docs/roadmap-1.0.md`. The report's `generated_only`
+entries now carry the Carta `id`, so one assertion of `test/cartaGuide.test.ts` changed to expect it.
 
 ## Out of scope
 

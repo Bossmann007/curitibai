@@ -213,7 +213,6 @@ describe("coverage-report", () => {
   });
 });
 
-// Synthetic services with Carta page URLs: four only the generated guide reaches, one a hand-written guide routes.
 const link = (slug: string, id: number) => `https://servicos.curitiba.pr.gov.br/${slug}/${id}`;
 const WITH_URLS = [
   { cat: "Meio Ambiente", title: "Serviço sintético alfa", url: link("servico-sintetico-alfa", 9001) },
@@ -299,6 +298,7 @@ describe("coverage-report skip reasons", () => {
       expect([bad.code, bad.error]).toEqual([2, expect.stringMatching(/^coverage-report: FAIL: .*reason/)]);
       writeFileSync(skips, "{");
       expect(run(["--tools", tools, "--carta", carta, "--skips", skips]).code).toBe(2);
+      expect(run(["--tools", tools, "--skips", skips]).code).toBe(2);
       expect(run(["--tools", tools, "--carta", carta, "--skips", join(dir, "missing.json")]).code).toBe(2);
     } finally {
       rmSync(dir, { recursive: true, force: true });
