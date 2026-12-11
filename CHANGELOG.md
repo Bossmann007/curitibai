@@ -2,6 +2,62 @@
 
 Newest first. Current behaviour and its sources are described in [docs/sources.md](docs/sources.md).
 
+## 0.131.0 - 2026-12-11
+
+Release of 4 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
+
+### Four Saúde guides with an emergency first step: urgência, saúde mental, dentista, zoonoses
+
+`city_service_guide` gets four hand-written guides, new `service` values `urgencia`, `saude_mental`, `dentista` and
+`zoonoses`, for eight Saúde services of the Carta that had only the generated guide. Ported from the closed pull
+request 178 and written again from official pages read on 2026-12-10; bundled in the package, since each starts with an
+emergency step ([ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)). Public service navigation, never
+medical advice; nothing is sent to the Prefeitura.
+
+- Step 1 gives the emergency channel first: SAMU 192 and a UPA 24 horas, SIATE 193 in `urgencia`, and the CVV 188
+  (free call, 24 hours, per the Ministério da Saúde) in `urgencia` and `saude_mental`. It asks no symptom, diagnosis,
+  medicine name or Cartão SUS number.
+- The 156 step where the citizen writes the request and the assistant never sees the text is one shared step
+  (`WRITE_156_OWN`), used by `zoonoses` and the 156 category guides, whose output is unchanged.
+
+### Three Imóvel e Construção guides, file-only: De Volta ao Centro autonomous exemption and two CAPC services
+
+`city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for the Carta services of Imóvel e Construção that the closed pull request 179 listed (not
+checked again against a Carta copy): they replace the generated guide there while the pinned file is readable. Written
+from the public detail of their PROCEC subjects, read again on 2026-12-10. Publishes nothing.
+
+- `iss_autonomos_volta_centro` (7765): the subject lists no documents, so the guide says so and asks for none; the
+  steps builder in `guides/source.mjs` gets the same "no documents" form the package's PROCEC guides have.
+- `capc_cpv` (7534) and `capc_potencial` (7576, matched by name and says so): the documents their subjects list.
+- Not ported: `ligacao_pluvial` (7041). Pull request 170 skipped it as a one-sentence detail and the page still is one.
+
+### Four Meio Ambiente PROCEC guides, file-only: sewage block, notice and appeals, MALP
+
+`city_service_guide` gets four hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for eight Carta services of Meio Ambiente listed by the closed pull request 180 (checked
+against a local Carta copy of 2026-12-09): they replace the generated guide there while the pinned file is readable.
+Written from the public detail of PROCEC subjects read again on 2026-12-10. Publishes nothing. Second half of the port
+of pull request 180, after the waste, sweeping and seedlings guides.
+
+- `bloqueio_hidrossanitario`: remove the bloqueio 119 or alerta 345 (subjects 6998, 7027, 6999).
+- `notificacao_hidrossanitaria`: meet the notice or ask for an extension (7530, 7078).
+- `recurso_hidrossanitario`: recurso em 1ª e 2ª instância (7080, 7546).
+- `recurso_malp`: defesa prévia e recurso do auto de limpeza pública (7209, 7210).
+
+### Three Meio Ambiente guides, file-only: waste, street sweeping and seedlings
+
+`city_service_guide` gets three hand-written guides in `guides/guides.json` (file-only, [ADR 0019](docs/adr/0019-hand-written-guides-read-at-run-time.md)),
+reached through `carta_id` for six Carta services of Meio Ambiente listed by the closed pull request 180 (checked
+against a local Carta copy of 2026-12-09): they replace the generated guide there while the pinned file is readable.
+Written from official pages read again on 2026-12-10. Publishes nothing. The four PROCEC guides of that pull request
+come in a separate pull request, which also keeps the citizen question ids q257 to q260.
+
+- `descarte_lixo` (bare title "Limpeza Pública"): toxic and electronic waste, Câmbio Verde, Ecopontos; no date or place
+  that was not read.
+- `varricao_rocada`: what the Plano de Varrição covers and the owner's duty (art. 90, Lei 11.095/2004).
+- `hortos_mudas`: seedlings, community planting (Meio Milhão de Árvores) and visits to the Hortos Municipais.
+
 ## 0.130.0 - 2026-12-10
 
 Release of 7 changes from `changes/` (`scripts/release.mjs`, [ADR 0016](docs/adr/0016-version-at-release-from-change-fragments.md)).
