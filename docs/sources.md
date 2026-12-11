@@ -3149,15 +3149,13 @@ no login, form, protocol or personal data.
   no data); with both, every POST answered 200 with one `DOCUMENTO` entry, and no other PROCEC request failed.
   `procec.curitiba.pr.gov.br/robots.txt` answered 404 on 2026-12-10 ([second batch](#procec-guides-imovel-second-batch)); not asked again.
 - `recolhimento_10_area_liquida` (Carta 1899): subject 7640 "Recolhimento de valores - 10% área líquida / e-SUP" (Urbanismo,
-  tema Cadastro Técnico). The Carta link carries 7640 and the Carta excerpt ("Serviço destinado para aqueles que tem em
-  andamento projeto de parcelamento do solo com decisão do Conselho Municipal do...") opens the subject text. Facts: the
+  tema Cadastro Técnico). The Carta link carries 7640 and the start of the Carta excerpt is the start of the subject text. Facts: the
   CMU decision, art. 15, II of Decreto Municipal 255/2026, the valuation by the SMF reference value used for the ITBI, the
   protocol resulting only in the guia de recolhimento, indeferimento without CMU anuência. No documents, fee amount or
   deadline is given.
 - `termo_execucao_obra_viaria` (Carta 2500): subject 7779 "Compromisso execução arruamento / e-SUP" (same tema). The Carta
-  entry has no link (`online` null), so the guide is matched by name and says so; the Carta excerpt ("Este serviço
-  destina-se à formalização do Termo de Compromisso de Execução de Obra Viária exigido nos processos de parcelamento...")
-  opens the subject text. Facts: the model of Decreto 255/2026, the garantia over remaining lots equal to the budgeted works,
+  entry has no link (`online` null), so the guide is matched by name and says so; the start of the Carta excerpt is the
+  start of the subject text. Facts: the model of Decreto 255/2026, the garantia over remaining lots equal to the budgeted works,
   analysis by the SMU with possible complementações.
 - `subvencao_economica_centro` (Carta 2388, 2389): subjects 7776 and 7775 (Subvenção Econômica, secretaria "De volta ao
   Centro"), the codes in the two Carta links; their texts are identical (3,506 characters after removing tags) and the
@@ -3178,10 +3176,11 @@ no login, form, protocol or personal data.
 - Fetched by mistake: `legisladocexterno.curitiba.pr.gov.br/VisualizarHTML.aspx?id=464646`, the annex address that subject 7779
   gives, was requested once before its `robots.txt` was read; `robots.txt` says `Disallow: /`. The page (200, Decreto 255/2026) was deleted after its first 2,500 characters (heading and
   preamble) were printed; nothing from it is used or linked; the guide only says the subject page tells where to get the model.
-- Left generated, with the reason. Usefulness 3 (all nine re-checked against the Carta copy of 2026-12-09, nothing new
-  found): 176, 178, 700, 819 (Serviço Digital portal, robots `Disallow: /`, not read; no per-service rule in any source
-  above), 689 (text: report building-safety problems; link: PROCEC 7790, the appeal), 391, 1925, 2314 (no Carta link), 197 (link
-  `guiaamarela.curitiba.pr.gov.br`, 403 on 2026-12-11 in the previous batch, not retried). Usefulness 2: the rest of the
+- Left generated, with the reason. Usefulness 3 (the nine are 176, 178, 197, 391, 689, 700, 819, 1925 and 2314; the reasons are the
+  third batch's, and today only their Carta links were read again, plus the Carta text of 176, 178 and 700, nothing new found):
+  176, 178, 700, 819 (Serviço Digital portal, robots `Disallow: /`, not read; no per-service rule in any source
+  above), 689 (link: PROCEC 7790, the appeal, which the third batch found not to match the Carta text; not re-read), 391,
+  1925, 2314 (no Carta link), 197 (link `guiaamarela.curitiba.pr.gov.br`, 403 in the previous batch, not retried). Usefulness 2: the rest of the
   63 as listed in the [third batch](#imovel-guides-third-batch), unchanged; 959 keeps the generated guide for the reason
   given in the second batch. Nothing in this batch involves health or emergency channels.
 - Not given, because no page read states it: any fee amount, any deadline, the dates of the edital and of the

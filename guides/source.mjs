@@ -215,6 +215,7 @@ const procec = (p, at = PROCEC_AT) => ({
 });
 
 const IMOVEL_3_AT = "2026-12-11";
+const IMOVEL_4_AT = "2026-12-11";
 const SMU_MANUAIS = "https://urbanismo.curitiba.pr.gov.br/Conteudo/manuais-e-modelos-uce/353";
 const smuManual = (manual) => ({
   checkedAt: IMOVEL_3_AT,
@@ -2561,7 +2562,7 @@ export default {
     fee:
       "Pagar a guia de recolhimento quando a Prefeitura a emitir. A página do assunto não diz o valor, o prazo nem como " +
       "pagar; ela diz que o valor é avaliado com base no valor de referência da SMF usado no cálculo do ITBI.",
-  }, IMOVEL_3_AT),
+  }, IMOVEL_4_AT),
   termo_execucao_obra_viaria: procec({
     id: "termo_execucao_obra_viaria",
     title: "Termo de Compromisso de Execução de Obra Viária (arruamento) em parcelamento do solo ou alvará de obra, no PROCEC",
@@ -2578,7 +2579,7 @@ export default {
       "o termo conforme o modelo anexo ao Decreto Municipal 255/2026 (a página diz onde obtê-lo) e a documentação para " +
       "constituir a garantia mediante os imóveis remanescentes. A Secretaria Municipal do Urbanismo analisa e pode pedir " +
       "complementações durante a instrução.",
-  }, IMOVEL_3_AT),
+  }, IMOVEL_4_AT),
   subvencao_economica_centro: procec({
     id: "subvencao_economica_centro",
     title: "Programa de Subvenção Econômica do Centro de Curitiba (De volta ao Centro): inscrição de proposta no PROCEC",
@@ -2600,7 +2601,7 @@ export default {
       "Identificação: empresas e associações, CNPJ e contrato social ou estatuto; MEI, CNPJ, identidade e CPF; pessoa " +
       "física, identidade e CPF. Opcionais: o Modelo 7, para pontuar em certificação sustentável, e a declaração de poderes " +
       "específicos. Empresas em consórcio juntam o termo de compromisso de constituição do consórcio.",
-  }, IMOVEL_3_AT),
+  }, IMOVEL_4_AT),
   domingo_centro_patrocinio: procec({
     id: "domingo_centro_patrocinio",
     title: "Domingo no Centro: proposta de patrocínio ao Edital de Chamamento Público, no PROCEC",
@@ -2622,5 +2623,5 @@ export default {
       "licenças técnicas (CREA, CAU, Vigilância Sanitária, Corpo de Bombeiros, entre outras), garantir segurança, limpeza " +
       "e funcionamento da estrutura, fornecer ART ou RRT, seguro, EPIs, sinalização e acessibilidade, e reparar danos a " +
       "bens públicos.",
-  }, IMOVEL_3_AT),
+  }, IMOVEL_4_AT),
 };
