@@ -1,6 +1,6 @@
 <!-- ENZO-PORTFOLIO-BRAND -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:111111,100:7751FF&height=165&section=header&text=CuritibAI&fontSize=42&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=Read-only%20MCP%20server%20for%20public%20data%20about%20Curitiba%2C%20Brazil&descAlignY=57&descSize=14" alt="CuritibAI: read-only MCP server for public data about Curitiba, Brazil" />
+  <img src="https://raw.githubusercontent.com/Bossmann007/curitibai/main/docs/assets/banner.svg" alt="CuritibAI: dados públicos de Curitiba para assistentes de IA. Araucárias contra um céu frio." width="100%" />
 </p>
 
 <p align="center"><strong>TypeScript · MCP · Dados abertos de Curitiba</strong></p>
@@ -19,6 +19,72 @@
 
 # CuritibAI
 
+## Em português
+
+CuritibAI é um servidor [MCP](https://modelcontextprotocol.io) **somente leitura** que dá a assistentes de IA (Claude Desktop, Claude Code e outros clientes MCP) 32 ferramentas sobre dados públicos de Curitiba: ônibus, saúde, clima, eventos do Teatro Guaíra, serviços da Prefeitura, preços de combustíveis e mais, com a fonte de cada resposta indicada. É para quem usa um assistente de IA e quer respostas sobre a cidade com fonte, e para quem desenvolve com dados abertos de Curitiba.
+
+**Como testar:** instale o [Node.js](https://nodejs.org) 26.13.1 ou mais novo e adicione o servidor ao seu cliente MCP com `npx -y curitibai-mcp` ([passo a passo](#quick-start)). Sem conta, sem chave de API; o servidor não guarda nem registra as consultas. Veja uma [chamada real](#exemplo-real) logo abaixo.
+
+**Projeto independente, não oficial:** sem vínculo com a Prefeitura Municipal de Curitiba, a URBS ou qualquer órgão citado. Os dados podem estar incompletos ou desatualizados: confirme nos canais oficiais. **Não serve para emergências: ligue 190, 192, 193 ou 199.**
+
+<a id="exemplo-real"></a>
+
+## Exemplo real
+
+Pergunta: **"O que tem no Teatro Guaíra neste fim de semana?"** Um assistente responderia chamando a ferramenta `guaira_events`. Abaixo, a chamada feita direto (`tools/call` via stdio) no build local da versão 0.135.0, em **2026-12-11** (a resposta do assistente não aparece: não foi gerada aqui).
+
+```text
+tools/call  name: guaira_events
+            arguments: {"from": "2026-12-11", "to": "2026-12-13"}
+```
+
+Resposta real, cortada: 2 dos 4 itens (os dois com `details: "read"`) e sem os campos `offset`, `next_offset`, `other_city_rows`, `truncated`, `partial`, `license_note` e `note`; o resto está como a ferramenta devolveu.
+
+```text
+{
+  "data": {
+    "from": "2026-12-11",
+    "to": "2026-12-13",
+    "city": "Curitiba",
+    "total": 4,
+    "details_pending": 2,
+    "items": [
+      {
+        "title": "Marcas do Tempo, Memórias do Natal",
+        "start": "2026-12-09T18:30",
+        "end": "2026-12-13T20:30",
+        "city": "Curitiba",
+        "state": "PR",
+        "link": "https://www.teatroguaira.pr.gov.br/Evento/Marcas-do-Tempo-Memorias-do-Natal",
+        "venue": "Teatro José Maria Santos",
+        "age_rating": "Livre",
+        "price": null,
+        "details": "read"
+      },
+      {
+        "title": "Mostra Garalhufa 7 anos",
+        "start": "2026-12-10T20:00",
+        "end": "2026-12-20T19:00",
+        "city": "Curitiba",
+        "state": "PR",
+        "link": "https://www.teatroguaira.pr.gov.br/Evento/Mostra-Garalhufa-7-anos",
+        "venue": "Auditório Glauco Flores de Sá Brito (Miniauditório)",
+        "age_rating": "14 anos",
+        "price": null,
+        "details": "read"
+      }
+    ]
+  },
+  "source": "Centro Cultural Teatro Guaíra / Governo do Paraná",
+  "source_url": "https://www.teatroguaira.pr.gov.br/calendario-eventos",
+  "checked_at": "2026-12-11T19:44:26.985Z"
+}
+```
+
+Os outros 2 eventos vieram só com título, data e link (`details_pending: 2`): a ferramenta lê no máximo 2 páginas de evento novas por chamada e orienta chamar de novo para completar local e preço. Fonte: [calendário público do Teatro Guaíra](https://www.teatroguaira.pr.gov.br/calendario-eventos) (Governo do Paraná; sem vínculo com o projeto). Confirme data, horário e preço no link do evento antes de ir.
+
+## In English
+
 CuritibAI is a read-only [MCP](https://modelcontextprotocol.io) server. It gives AI assistants 32 tools over public
 data about Curitiba (Brazil): buses, fuel prices per station, grocery prices (from files you download), public health units, vaccination sites, city services, city facilities, voting places, police and fire areas, census figures, city statistics, places, events, weather, river levels and rain, Teatro Guaíra events,
 municipal holidays, municipal procurement, IDEB results of public schools, Detran-PR, the city's open-data portal, and step-by-step guides with official links to city services that need a login (the citizen acts, with consent at every step). The server writes no files (except `school_ideb`, which keeps INEP's file filtered to Curitiba in your temp folder), needs no account and does not store or log queries.
@@ -36,6 +102,8 @@ or the 156 (Prefeitura). **Not for emergencies: call 190 (Polícia Militar), 192
 
 ## Contents
 
+- [Em português](#em-português)
+- [Exemplo real](#exemplo-real)
 - [Quick start](#quick-start)
 - [Tools at a glance](#tools-at-a-glance)
 - [How data stays updated](#how-data-stays-updated)
@@ -48,45 +116,14 @@ or the 156 (Prefeitura). **Not for emergencies: call 190 (Polícia Militar), 192
 
 ## Quick start
 
-Requires Node.js 26.13.1 or newer (the version CI tests, from `.nvmrc`).
+Requires Node.js 26.13.1 or newer (`engines` in `package.json` is `>=26.13.1`; check with `node -v`).
+
+### Option 1: npx (no clone, no build)
+
+`npx` downloads the [`curitibai-mcp`](https://www.npmjs.com/package/curitibai-mcp) package from npm and runs it:
 
 ```sh
-git clone https://github.com/Bossmann007/curitibai.git
-cd curitibai
-npm ci
-npm run build
-node dist/server.js   # speaks MCP over stdio; it prints nothing else
-```
-
-Then add the server to your MCP client. Every client starts the same command, `node` with the absolute path to
-`dist/server.js`, and talks to it over stdio.
-
-MCP client configuration (for example Claude Desktop's `claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "curitibai": {
-      "command": "node",
-      "args": ["/absolute/path/to/curitibai/dist/server.js"]
-    }
-  }
-}
-```
-
-Claude Code: `claude mcp add curitibai -- node /absolute/path/to/curitibai/dist/server.js`
-
-Other MCP clients: configure a stdio server with the command `node` and the single argument
-`/absolute/path/to/curitibai/dist/server.js`. Check your client's documentation for where that setting goes.
-
-### Install from npm (after the first release)
-
-Not on npm yet: this works once `curitibai-mcp` 0.26.1 or later is published ([release steps](docs/development.md#release)).
-Then no clone or build is needed; `npx` downloads the package and runs its `curitibai-mcp` command (Node.js 26.13.1
-or newer, as above):
-
-```sh
-npx -y curitibai-mcp   # speaks MCP over stdio
+npx -y curitibai-mcp   # speaks MCP over stdio; it prints nothing else
 ```
 
 Claude Desktop (`claude_desktop_config.json`):
@@ -104,8 +141,46 @@ Claude Desktop (`claude_desktop_config.json`):
 
 Claude Code: `claude mcp add curitibai -- npx -y curitibai-mcp`
 
+Other MCP clients: configure a stdio server with the command `npx` and the arguments `-y`, `curitibai-mcp`. Check your
+client's documentation for where that setting goes.
+
 The server will also be listed in the [MCP Registry](https://registry.modelcontextprotocol.io/) as
 `io.github.Bossmann007/curitibai` (`server.json`).
+
+<a id="install-from-npm-after-the-first-release"></a>
+
+### Option 2: clone and build
+
+```sh
+git clone https://github.com/Bossmann007/curitibai.git
+cd curitibai
+npm ci
+npm run build
+node dist/server.js   # speaks MCP over stdio; it prints nothing else
+```
+
+Then add the server to your MCP client. Every client starts the same command, `node` with the absolute path to
+`dist/server.js`, and talks to it over stdio.
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "curitibai": {
+      "command": "node",
+      "args": ["/absolute/path/to/curitibai/dist/server.js"]
+    }
+  }
+}
+```
+
+Claude Code: `claude mcp add curitibai -- node /absolute/path/to/curitibai/dist/server.js`
+
+Other MCP clients: configure a stdio server with the command `node` and the single argument
+`/absolute/path/to/curitibai/dist/server.js`.
+
+### Optional settings
 
 To use `local_csv_summary`, `city_services_search`, `city_points_search`, `events_search`, `useful_phones` or the bus tools, add `"env": {"CURITIBAI_DATA_DIR": "/absolute/path/to/a/folder"}` next to `args`
 (Claude Code: `claude mcp add curitibai -e CURITIBAI_DATA_DIR=/absolute/path/to/a/folder -- node ...`). Without it,
