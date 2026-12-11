@@ -354,6 +354,31 @@ const assistencia2 = (pages: string) => ({
 });
 const NO_MESSAGE = "O CuritibAI não liga, não agenda e não manda mensagem: o cidadão usa os canais oficiais por conta própria.";
 
+const GUIDES_SAUDE_CHECKED_AT = "2026-12-10";
+const SMS_PAGE = "https://saude.curitiba.pr.gov.br/conteudo/";
+const SAUDE_MENTAL_URL = `${SMS_PAGE}saude-mental/1953`;
+const SAUDE_BUCAL_URL = `${SMS_PAGE}saude-bucal/1563`;
+const ZOONOSES_URL = `${SMS_PAGE}zoonoses-e-vetores/1603`;
+const SAUDE_JA_URGENCIA_URL = "https://saudeja.curitiba.pr.gov.br/atendimento-urgencia/menu";
+const saude = (pages: string) => ({
+  checkedAt: GUIDES_SAUDE_CHECKED_AT,
+  licenseNote:
+    `Guide written by this project on ${GUIDES_SAUDE_CHECKED_AT} from ${pages}, read that day, in this project's own ` +
+    "words; the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your local " +
+    "copy of the Prefeitura's Carta de Serviços. Public service navigation, not medical advice. ",
+});
+const NO_HEALTH_DATA = ", sintomas, diagnóstico, nome de remédio, número do Cartão SUS";
+const SAMU_SIGNS = "SAMU 192 para alguém que não respira, com sangramento intenso ou que não responde";
+const SAMU_UPA = `Primeiro, diga ao cidadão: ligar já para o ${SAMU_SIGNS}; outra urgência: ir pessoalmente a uma UPA 24 horas.`;
+const CVV_188 =
+  "Pensamentos de acabar com a própria vida: também o CVV, telefone 188, ligação gratuita, 24 horas.";
+
+const WRITE_156_OWN: StepDef = {
+  action: "O cidadão escreve o pedido direto no formulário oficial. Não peça para ver nem revisar o texto nesta conversa.",
+  consent: "O cidadão escreve no formulário oficial a descrição e, se o site pedir, o endereço do local. O assistente não pede esse texto.",
+  types: ["descrição do pedido", "endereço do local, se o site pedir"],
+};
+
 const CHANNEL_156 =
   "na Central 156, pelo site ou pelo telefone 156 (24 horas, todos os dias, inclusive feriados, segundo o site da Central 156)";
 
@@ -380,11 +405,7 @@ const central156Steps = (topic: "arvore" | "animais", names: string[]): StepDef[
       consent: "O cidadão escolhe o tipo de pedido na página oficial da categoria. Nada é enviado nesta etapa.",
       types: ["tipo do pedido, na página oficial da categoria"],
     },
-    {
-      action: "O cidadão escreve o pedido direto no formulário oficial. Não peça para ver nem revisar o texto nesta conversa.",
-      consent: "O cidadão escreve no formulário oficial a descrição e, se o site pedir, o endereço do local. O assistente não pede esse texto.",
-      types: ["descrição do pedido", "endereço do local, se o site pedir"],
-    },
+    WRITE_156_OWN,
     SEND_156_REQUEST,
   ];
 };
@@ -426,6 +447,83 @@ export const GUIDES = {
         action: "Confirmar o agendamento e anotar o comprovante.",
         consent: "Confirmar o agendamento no site oficial. Só se o cidadão confirmar.",
       },
+    ],
+  },
+  urgencia: {
+    title: "Urgência e emergência: SAMU 192, SIATE 193 e UPAs 24 horas",
+    what:
+      `Emergência: ${SAMU_SIGNS}; UPA 24 horas para outra urgência; SIATE 193 para acidente de trânsito com vítima; CVV ` +
+      "188 em risco de suicídio.",
+    carta: [["samu"], ["urgencia", "emergencia"]],
+    fromDocument: saude("Saúde Já pages and the Ministério da Saúde suicide prevention page"),
+    steps: [
+      riskFirstStep(`${SAMU_UPA} Acidente de trânsito com vítima: SIATE 193. ${CVV_188}`, NO_HEALTH_DATA),
+      openFixed(`Abrir a urgência do Saúde Já (endereços das UPAs). ${NO_MESSAGE}`, SAUDE_JA_URGENCIA_URL),
+      CARTA_PAGE,
+    ],
+  },
+  saude_mental: {
+    title: "Saúde mental no SUS Curitiba: CAPS e crise",
+    what:
+      "Emergência: SAMU 192 ou UPA 24 horas nos casos graves com risco à vida; CVV 188 em risco de suicídio. Depois, " +
+      "Unidade de Saúde ou CAPS.",
+    carta: [["saude", "mental"], ["caps"]],
+    fromDocument: saude("the SMS Saúde Mental page and the Ministério da Saúde suicide prevention page"),
+    steps: [
+      riskFirstStep(
+        `Primeiro, diga ao cidadão: caso grave, com risco à vida: ligar para o SAMU 192 ou ir a uma UPA 24 horas. ${CVV_188}`,
+        NO_HEALTH_DATA,
+      ),
+      {
+        action:
+          "Pela página Saúde Mental: a Unidade de Saúde orienta e encaminha; casos graves e persistentes, o CAPS do " +
+          `distrito; leito psiquiátrico só pelos serviços de saúde. ${NO_MESSAGE}`,
+      },
+      openFixed("Abrir a página Saúde Mental da SMS.", SAUDE_MENTAL_URL),
+      CARTA_PAGE,
+    ],
+  },
+  dentista: {
+    title: "Dentista no SUS Curitiba e urgência odontológica",
+    what: `Emergência: ${SAMU_SIGNS}. Dente: Unidade de Saúde ou quatro UPAs.`,
+    carta: [["dentista"]],
+    fromDocument: saude("the SMS Saúde Bucal page and Saúde Já pages"),
+    steps: [
+      riskFirstStep(
+        `Primeiro, diga ao cidadão: ligar já para o ${SAMU_SIGNS}; outra urgência médica: ir pessoalmente a uma UPA 24 ` +
+          "horas. Urgência no dente: só onde e quando diz a etapa seguinte.",
+        NO_HEALTH_DATA,
+      ),
+      {
+        action:
+          "Pela página Saúde Bucal: urgência no dente na Unidade de Saúde, no horário dela; fechada, só nestas UPAs: Boa " +
+          "Vista (seg. a sex. 19h–23h; sáb. e dom. 9h–18h), Cajuru e Fazendinha (seg. a sex. 19h–7h; sáb. e dom. 24h), " +
+          "Sítio Cercado (todo dia 19h–7h).",
+      },
+      openFixed("Abrir a página Saúde Bucal da SMS.", SAUDE_BUCAL_URL),
+      CARTA_PAGE,
+    ],
+  },
+  zoonoses: {
+    title: "Zoonoses: vacina antirrábica e pedidos ao 156",
+    what:
+      `Emergência: ${SAMU_SIGNS}; outra urgência, UPA 24 horas. Vacina antirrábica na UVZ; pedidos pelo 156.`,
+    carta: [["controle", "zoonoses"]],
+    fromDocument: saude("the SMS Zoonoses e Vetores page and Saúde Já pages"),
+    steps: [
+      riskFirstStep(SAMU_UPA, NO_HEALTH_DATA),
+      {
+        action:
+          "Pela página Zoonoses e Vetores: vacina antirrábica do cão ou gato na UVZ, Rua Lodovico Kaminski, 1381, CIC, " +
+          "seg. a sex. 8h–12h e 13h–17h. Ligar 156: morcego caído, cão ou gato agressor sem tutor, macaco morto (não " +
+          "tocar), identificar animal peçonhento, orientação sobre esporotricose. Não prometa prazo nem visita.",
+      },
+      openFixed("Abrir a página Zoonoses e Vetores da SMS.", ZOONOSES_URL),
+      OPEN_156,
+      LOGIN_ECIDADAO,
+      WRITE_156_OWN,
+      SEND_156_REQUEST,
+      CARTA_PAGE,
     ],
   },
   iptu: {

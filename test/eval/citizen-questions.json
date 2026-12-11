@@ -217,5 +217,7 @@
   {"id":"q257","question":"Minha casa tem bloqueio 119 hidrossanitário. Como tiro?","tool":"city_service_guide","args":{"carta_id":9050},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q258","question":"Recebi notificação hidrossanitária da Prefeitura e o prazo não dá. Posso pedir mais tempo?","tool":"city_service_guide","args":{"carta_id":9051},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q259","question":"Levei multa hidrossanitária e quero recorrer. Como faço?","tool":"city_service_guide","args":{"carta_id":9052},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
-  {"id":"q260","question":"Recebi um auto de infração ambiental de limpeza pública (MALP). Como apresento a defesa?","tool":"city_service_guide","args":{"carta_id":9053},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}}
+  {"id":"q260","question":"Recebi um auto de infração ambiental de limpeza pública (MALP). Como apresento a defesa?","tool":"city_service_guide","args":{"carta_id":9053},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q243","question":"Onde procuro atendimento de saúde mental ou um CAPS pelo SUS em Curitiba?","tool":"city_service_guide","args":{"service":"saude_mental"},"expect":{"status":"guide","fields":["data.steps","data.what"]}},
+  {"id":"q244","question":"Onde tem dentista de urgência no fim de semana pelo SUS?","tool":"city_service_guide","args":{"service":"dentista"},"expect":{"status":"guide","fields":["data.steps","data.title"]}}
 ]
