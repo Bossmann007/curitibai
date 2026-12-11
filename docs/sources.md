@@ -2896,13 +2896,14 @@ fetched; no login, form, protocol or personal data.
   same subject, `meioambiente.curitiba.pr.gov.br/conteudo/resultado-das-solicitacoes-de-cortes-de-arvores/271` (Lei
   Municipal 15.376/2019, search by year and month, granted and refused requests with their opinions, QR Code), and
   `.../veracidade-de-documentos-emitidos/272`. The "Pesquisar" link of 271 (`sima.curitiba.pr.gov.br/CorteArvore/Pesquisar`)
-  is linked, not read: the `robots.txt` of `sima` is `Disallow: /`. Its home page was requested once, before the
-  `robots.txt`, and is a script shell; nothing else of `sima` was requested.
+  is linked, not read: the `robots.txt` of `sima` is `Disallow: /` (it also sets `Visit-time: 0400-0645` UT and
+  `Request-rate: 1/5`). Its home page was requested once, before the `robots.txt` was read, which was a mistake of order:
+  it is a script shell, and nothing else of `sima` was requested.
 - `licenciamento_administrativo` (Carta "Solicitação de Segunda Via de Parecer Técnico ou de Licença Ambiental", "...
   de Declaração de Nada Consta", "... de Ressarcimento de Taxa Ambiental"): PROCEC subjects 7091, 7090 and 7118 (theme
   "Licenciamento Ambiental"). The three Carta links are the generic PROCEC protocols page, so they are matched by name;
   the Carta text of each ("serviço administrativo prestado pela SMMA") and `.../protocolo-de-servicos-administrativos/2619`,
-  which lists the same three services, agree. The 2ª via subject's first document item is garbled, and 7091 and 7090 say
+  which lists these three services and the Certidão de Inteiro Teor, agree. The 2ª via subject's first document item is garbled, and 7091 and 7090 say
   the identity document is the "autuado's": the guide says only what is unambiguous.
 - `mhnci_colecoes` (Carta "Solicitar Consulta ao Material Zoológico - MHNCI", "Solicitar Carta de Aceite para Depósito
   de Material Biológico - MHNCI", "Solicitar Depósito de Material Científico - MHNCI"): PROCEC subjects 7417, 7415 and
@@ -2917,7 +2918,8 @@ fetched; no login, form, protocol or personal data.
   e-mail addresses, how to ask for a cut or a pruning, what the SIMA search form shows.
 - Lookups made, nothing else. First five, with a curl User-Agent that named this project: `GET` of
   `sima.curitiba.pr.gov.br/` and its `robots.txt`, `meioambiente.curitiba.pr.gov.br/robots.txt` (200, its error page, no
-  rule), `www.curitiba.pr.gov.br/robots.txt` and the page 3134 above (403). Then with a browser User-Agent, all 200:
+  rule), `www.curitiba.pr.gov.br/robots.txt` and the page 3134 above (403). The 403 host (`www.curitiba.pr.gov.br`) was not asked again with another User-Agent. Then, on other hosts only
+  (`meioambiente` and PROCEC, whose `robots.txt` set no rule), with a browser User-Agent, all 200:
   `meioambiente.curitiba.pr.gov.br/` and `/conteudo/` pages `arvores-imunes-ao-corte/730`,
   `licencimento-e-fiscalizacao-ambiental/2044`, `educacao-ambiental-material-grafico/1993`, `rede-de-protecao-animal/757`,
   `aguas-de-curitiba/762`, `curitiba-verde/756`, `contatos/380`, `laudos-tecnicos/3049`, `locais/1258`,

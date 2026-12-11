@@ -1547,7 +1547,7 @@ export default {
           "direito do documento confirma que ele é autêntico.",
       },
       {
-        action: "Abrir o link \"Pesquisar\" da página (sima.curitiba.pr.gov.br) e escolher o ano e o mês.",
+        action: "Abrir o link \"Pesquisar\" da página, que leva ao SIMA (sima.curitiba.pr.gov.br), e pesquisar por ano e mês, como a página explica.",
         consent: "O cidadão escolhe o ano e o mês no site oficial. O assistente não faz a pesquisa nem vê o resultado.",
         types: ["ano e mês da pesquisa, só no site oficial"],
         link: { fixed: "https://sima.curitiba.pr.gov.br/CorteArvore/Pesquisar" },
@@ -1578,7 +1578,7 @@ export default {
       [7118, "Ressarcimento de taxa ambiental", "Ressarcimento", "byName"],
     ],
     documents:
-      "nos três, uma justificativa que diga o objetivo do pedido e, de pessoa física, documento de identificação com foto, " +
+      "nos três, uma justificativa que indique o objetivo ou a solicitação a que o pedido se refere e, de pessoa física, documento de identificação com foto, " +
       "frente e verso (RG, CPF, RNE, CNH ou Carteira de Trabalho); de empresa, inscrição CNPJ e contrato social " +
       "atualizado, com o documento de identificação do representante legal; por terceiros, procuração e documento do " +
       "procurador. Mais: na 2ª via, a indicação da solicitação de que se quer a cópia e cópia do Comprovante da " +
@@ -1593,8 +1593,8 @@ export default {
       "O Museu de História Natural do Capão da Imbuia (MHNCI), da Secretaria Municipal do Meio Ambiente, recebe estudantes " +
       "e pesquisadores para consultar a coleção zoológica e recebe material biológico de fauna, preferencialmente da " +
       "Mata Atlântica, para depósito. Segundo os assuntos do PROCEC: a consulta depende de contato, autorização e " +
-      "agendamento com o curador da coleção; o depósito começa pela carta de aceite, emitida pelo Serviço de Curadoria " +
-      "de Coleções, e a entrega do material é presencial, nunca por correio, motoboy ou aplicativo.",
+      "agendamento com o curador da coleção; a carta de aceite é pedida à parte e emitida pelo Serviço de Curadoria de " +
+      "Coleções; e a página pede que a entrega do material seja presencial, nunca por correio, motoboy ou aplicativo.",
     carta: [
       ["mhnci", "consulta", "material", "zoologico"],
       ["mhnci", "carta", "aceite"],
@@ -1607,8 +1607,8 @@ export default {
     ],
     noDocuments: true,
     documents:
-      "o que ela traz são condições. A entrega do material é feita por pessoa com vínculo formal com a empresa de " +
-      "consultoria ambiental; a carta de aceite tem validade de dois anos; amostras em desacordo com as diretrizes das " +
+      "o que ela traz são condições. A página pede que a entrega do material seja presencial, por pessoa com vínculo " +
+      "formal com a empresa de consultoria ambiental; a carta de aceite tem validade de dois anos; amostras em desacordo com as diretrizes das " +
       "coleções podem ser devolvidas, mesmo depois da entrega; o MHNCI pode pedir documentação complementar; e o " +
       "acesso às coleções deve ser citado nos trabalhos científicos.",
   }),

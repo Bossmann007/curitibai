@@ -21,8 +21,8 @@ packed bytes or `tools/list` size.
 
 ## Changes
 
-`guides/source.mjs` (three guides), `guides/guides.json`, the `GUIDES_SHA256` pin, `test/guidesMeioAmbienteSimaFile.test.ts`,
-seven citizen questions (q293 to q299), synthetic Carta titles in `test/eval/world.ts` and docs.
+`guides/source.mjs` (three guides), `guides/guides.json`, the `GUIDES_SHA256` pin, `test/guidesMeioAmbienteThirdFile.test.ts`,
+nine citizen questions (q293 to q301), synthetic Carta titles in `test/eval/world.ts` and docs.
 
 ## Out of scope
 
@@ -32,4 +32,4 @@ Any change to the package's guides, `service` values, contracts, `scripts/covera
 
 ## Check
 
-`scripts/verify` exit 0; `test/guidesMeioAmbienteSimaFile.test.ts` serves the committed file and checks `data.service`.
+`scripts/verify` exit 0; `test/guidesMeioAmbienteThirdFile.test.ts` serves the committed file and checks `data.service`.

@@ -230,5 +230,7 @@
   {"id":"q296","question":"Paguei a taxa ambiental em duplicidade. Como peço o dinheiro de volta?","tool":"city_service_guide","args":{"carta_id":9103},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q297","question":"Perdi o recurso do auto de infração ambiental. Como apresento o recurso em segunda instância?","tool":"city_service_guide","args":{"carta_id":9104},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
   {"id":"q298","question":"Sou pesquisador e quero consultar a coleção zoológica do Museu do Capão da Imbuia. Como faço?","tool":"city_service_guide","args":{"carta_id":9105},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
-  {"id":"q299","question":"Abre a página da Prefeitura com os cortes de árvores autorizados","tool":"city_service_guide","args":{"carta_id":9100,"open_step":3},"expect":{"status":"guide","fields":["data.open_step.url","data.title"]}}
+  {"id":"q299","question":"Abre a página da Prefeitura com os cortes de árvores autorizados","tool":"city_service_guide","args":{"carta_id":9100,"open_step":3},"expect":{"status":"guide","fields":["data.open_step.url","data.title"]}},
+  {"id":"q300","question":"Quero pedir a carta de aceite para depositar material biológico no Museu de História Natural. Como faço?","tool":"city_service_guide","args":{"carta_id":9106},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}},
+  {"id":"q301","question":"Como peço para depositar material científico nas coleções do Museu do Capão da Imbuia?","tool":"city_service_guide","args":{"carta_id":9107},"expect":{"status":"guide","fields":["data.steps","data.title","data.what"]}}
 ]
