@@ -3,9 +3,8 @@
 ## Changelog
 
 Internal only, no change to any `city_service_guide` answer. `src/tools/cityServiceGuide.ts` is renamed
-`src/tools/guideData.ts`, which will hold only the guide data, and the tool entry (the handler, the guide lookup with
-its run-time file fallback and the generated guide answer) moves verbatim to `src/tools/guideTool.ts`. Later parts move
-the rest of the logic out of `guideData.ts`.
+`src/tools/guideData.ts`, to hold only the guide data, and the tool entry (handler, guide lookup with its run-time file
+fallback, generated guide answer) moves verbatim to `src/tools/guideTool.ts`. Later parts move the rest of the logic.
 
 ## Goal
 
@@ -14,16 +13,16 @@ without touching a line of guide text.
 
 ## Changes
 
-`src/tools/guideData.ts` (renamed; 145 lines removed, 13 internal declarations exported, imports trimmed),
-`src/tools/guideTool.ts` (new), `src/tools/index.ts`, `src/tools/remoteGuides.ts`, `scripts/guide-parity.mjs` and the
-test imports (module path only).
+`src/tools/guideData.ts` (renamed: 145 lines out, 13 declarations exported, imports trimmed), `src/tools/guideTool.ts`
+(new); module paths in `src/tools/index.ts`, `src/tools/remoteGuides.ts`, `scripts/guide-parity.mjs`,
+`scripts/coverage-report.mjs` (comments), `docs/sources.md` and the tests.
 
 ## Out of scope
 
-Any guide text, `allowedUrl`, `EXACT_HOSTS`, `CITY_ZONE`, `NO_HEALTH_DATA`, emergency numbers, `guides/guides.json`,
+Guide text, `allowedUrl`, `EXACT_HOSTS`, `CITY_ZONE`, `NO_HEALTH_DATA`, emergency numbers, `guides/guides.json`,
 `GUIDES_SHA256`, `MAX_PACKED_BYTES`.
 
 ## Check
 
-`scripts/verify` exit 0; every answer byte-identical to `main` (all service ids, 156 topics and Carta ids, every
-`open_step` and consent reply, remote reading on and off).
+`scripts/verify` exit 0; every answer byte-identical to `main` (service ids, 156 topics, Carta ids, every `open_step`
+and consent reply, remote reading on and off).
