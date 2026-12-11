@@ -146,7 +146,7 @@ describe("bus_route_between", () => {
     expect(out.note).toContain("call again with max_transfers 1");
   });
 
-  it("citizen eval q111/q120 world: Rodoferroviária to Parque Barigui and back on the shared synthetic fixture", async () => {
+  it("contract evaluation q111/q120 world: Rodoferroviária to Parque Barigui and back on the shared synthetic fixture", async () => {
     mkdirSync(join(tmp, "urbs"), { recursive: true });
     for (const kind of ["pontosLinha", "linhas"]) {
       copyFileSync(join(FIXTURES, `${kind}.json`), join(tmp, "urbs", `2026_11_20_${kind}.json`));

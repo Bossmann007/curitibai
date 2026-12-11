@@ -6,7 +6,7 @@ const err = (error: string, message?: string) => ({ isError: true, content: [{ t
 const q = (expect: Question["expect"], tool = "useful_phones"): Question => ({ id: "t", question: "pergunta de teste", tool, args: {}, expect });
 const LINK = "https://example.org/fonte";
 
-describe("citizen eval checks", () => {
+describe("contract evaluation checks", () => {
   it("an ok expectation fails on an empty answer list (never vacuous)", () => {
     const obs = observe("useful_phones", ok({ data: { total: 0, items: [] }, source_url: LINK }));
     expect(obs.status).toBe("not_found");
@@ -18,6 +18,17 @@ describe("citizen eval checks", () => {
     expect(mismatches(q({ status: "ok", fields: ["data.items.0.numbers"] }), obs)).toEqual([
       "field data.items.0.numbers missing or empty",
       "link source_url is not an https URL",
+    ]);
+  });
+
+  it("a wrong value fails, a right one passes, and a missing one is reported", () => {
+    const obs = observe("useful_phones", ok({ data: { items: [{ name: "SAMU", numbers: ["192"] }] }, source_url: LINK }));
+    expect(mismatches(q({ status: "ok", values: { "data.items.0.numbers.0": "192", "data.items.0.name": "SAMU" } }), obs)).toEqual([]);
+    expect(mismatches(q({ status: "ok", values: { "data.items.0.numbers.0": "193" } }), obs)).toEqual([
+      'value data.items.0.numbers.0 is "192", expected "193"',
+    ]);
+    expect(mismatches(q({ status: "ok", values: { "data.items.1.name": "SAMU" } }), obs)).toEqual([
+      'value data.items.1.name is undefined, expected "SAMU"',
     ]);
   });
 
