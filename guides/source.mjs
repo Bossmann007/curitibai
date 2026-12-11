@@ -92,11 +92,18 @@ const SAUDE_JA = "https://saudeja.curitiba.pr.gov.br/";
 const SMS_PAGE = "https://saude.curitiba.pr.gov.br/conteudo/";
 const MEIO_AMBIENTE_AT = "2026-12-10";
 const SMMA = "https://meioambiente.curitiba.pr.gov.br/conteudo/";
+const MID = "https://mid.curitiba.pr.gov.br/";
+const OPEN_CARTA_ONLINE = {
+  action: "Abrir o serviço online indicado pela página oficial do serviço.",
+  consent: "Abrir o serviço online oficial no navegador do cidadão. Nada é digitado.",
+  link: "carta_online",
+};
 const COLETA_LIXO = "https://coletalixo.curitiba.pr.gov.br/";
-const meioAmbiente = (pages) => ({
-  checkedAt: MEIO_AMBIENTE_AT,
+const MEIO_AMBIENTE_4_AT = "2026-12-11";
+const meioAmbiente = (pages, at = MEIO_AMBIENTE_AT) => ({
+  checkedAt: at,
   licenseNote:
-    `Guide written by this project on ${MEIO_AMBIENTE_AT} from ${pages}, read that day, in this project's own words; ` +
+    `Guide written by this project on ${at} from ${pages}, read that day, in this project's own words; ` +
     "the Carta page of each service (servicos.curitiba.pr.gov.br) was not read. Carta links come from your local copy " +
     "of the Prefeitura's Carta de Serviços. ",
 });
@@ -140,6 +147,7 @@ const procec = (p) => ({
   title: p.title,
   what: p.what,
   carta: p.carta,
+  ...(p.notFor === undefined ? {} : { notFor: p.notFor }),
   fromDocument: {
     checkedAt: PROCEC_AT,
     licenseNote:
@@ -1593,6 +1601,7 @@ export default {
       ["declaracao", "nada", "consta"],
       ["ressarcimento", "taxa", "ambiental"],
     ],
+    notFor: ["debitos"],
     subjects: [
       [7091, "2ª via de parecer técnico ou de licença ambiental - MALF", "2ª via", "byName"],
       [7090, "Declaração de nada consta - MALF", "Nada consta", "byName"],
@@ -1633,6 +1642,168 @@ export default {
       "coleções podem ser devolvidas, mesmo depois da entrega; o MHNCI pode pedir documentação complementar; e o " +
       "acesso às coleções deve ser citado nos trabalhos científicos.",
   }),
+  pgrcc_rgrcc: {
+    title: "PGRCC e RGRCC: plano e relatório de gerenciamento de resíduos da construção civil, pelos formulários da Secretaria do Meio Ambiente",
+    what:
+      "O Plano de Gerenciamento de Resíduos da Construção Civil (PGRCC) e o Relatório (RGRCC) são formulários da Secretaria " +
+      "Municipal do Meio Ambiente. A página \"Protocolo de Licenciamento Ambiental\" lista o PGRCC para a emissão do Alvará " +
+      "de Construção na SMU e para demolição de obras e outros casos, e o RGRCC para a emissão do CVCO na SMU e para demolição " +
+      "de obras e outros casos. Pelo " +
+      "termo de responsabilidade do PGRCC, o relatório é apresentado ao fim da obra, ao obter o Certificado de Vistoria de " +
+      "Conclusão de Obras ou a Certidão de Demolição. O CuritibAI não preenche nem envia nada.",
+    carta: [["pgrcc", "plano"], ["rgrcc", "relatorio"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and its PGRCC and RGRCC forms and responsibility terms (mid.curitiba.pr.gov.br, 2026/00463670, 00463671, 00463672 and 00463699)",
+      MEIO_AMBIENTE_4_AT,
+    ),
+    note:
+      "Guide note (pgrcc_rgrcc): the Carta links are a Serviços Digitais page (PGRCC with the Alvará de Construção) and SIMA " +
+      "(the other two); SIMA's robots.txt disallows automated reads and neither was read, so the filing screens, the fee " +
+      "and the deadline are not described. Matched by words of the title (PGRCC with plano, RGRCC with relatório); the " +
+      "generic PGRCC title and the construction waste carrier registration keep the generated guide. The forms may change: " +
+      "follow the page. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Protocolo de Licenciamento Ambiental\" da Secretaria do Meio Ambiente, na seção \"Gerenciamento de Resíduos\", que lista o PGRCC e o RGRCC de cada caso e seus documentos complementares.",
+        `${SMMA}protocolo-de-licenciamento-ambiental/2043`,
+      ),
+      openFixed("Para o PGRCC, baixar o \"Termo de Referência para elaboração do PGRCC\" (documento Word) e conferir o que ele pede.", `${MID}2026/00463670.docx`),
+      openFixed("Para o RGRCC, baixar o \"Termo de Referência para elaboração do RGRCC\" (documento Word) e conferir o que ele pede.", `${MID}2026/00463671.docx`),
+      {
+        action:
+          "Explicar ao cidadão, pelos formulários: ambos pedem a identificação do solicitante e do empreendimento (indicação " +
+          "fiscal, endereço, título e área da obra), a do responsável técnico, e a quantidade de resíduos, em m³, das classes " +
+          "A, B, C e D. O PGRCC pede ainda o processo construtivo, o responsável técnico pela execução da obra, a anuência " +
+          "assinada do proprietário e dos responsáveis técnicos (assinatura reconhecida em cartório ou por certificado " +
+          "digital) e o que será reutilizado ou reciclado na própria obra. O RGRCC pede o período da obra, o número do alvará " +
+          "de construção da SMU e, se houver, o da licença ambiental, e o número da ART.",
+      },
+      {
+        action:
+          "Explicar os termos de responsabilidade, também na página: no PGRCC, o Decreto Municipal 906/2022, a Portaria 280/2020 " +
+          "do MMA e o SINIR (cadastro de gerador, transportador e destinação final, MTR com o endereço completo da obra e " +
+          "CDF), a segregação dos resíduos e a proibição de descartá-los em áreas não licenciadas, bota-fora, encostas, " +
+          "corpos d'água, fundos de vale, APP e lotes vagos; no RGRCC, o MTR nacional online dos resíduos gerados após " +
+          "01/01/2021 e o CDF com os respectivos MTRs.",
+      },
+      {
+        action: "Preencher o formulário do caso e assinar o termo, como a página manda. Não peça para ver nem revisar o texto nesta conversa.",
+        consent: "O cidadão e os responsáveis técnicos preenchem e assinam os formulários por conta própria. O assistente não pede esses dados.",
+        types: ["dados do empreendimento e dos responsáveis técnicos", "assinaturas dos termos, só nos documentos oficiais"],
+      },
+      OPEN_CARTA_ONLINE,
+      {
+        action: "Enviar o pedido pelo canal que a página da Carta indicar e anotar o número do protocolo.",
+        consent: "Enviar o pedido à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+    ],
+  },
+  aes_evento_sonoro: {
+    title: "Autorização Ambiental para Uso de Equipamento Sonoro em eventos (AES): o que o memorial descritivo e as instruções da Secretaria pedem",
+    what:
+      "A AES é exigida quando um evento, em área pública ou particular, usa equipamentos sonoros fixos ou móveis. Segundo as " +
+      "instruções e o memorial descritivo da AES, da Secretaria Municipal do Meio Ambiente: em imóvel particular é preciso " +
+      "antes a Consulta Prévia de Viabilidade (CPV) para Alvará para Eventos; com trio elétrico, carro de som, palco ou " +
+      "deslocamento (passeio ciclístico, caminhada, corrida) a solicitação leva um croqui e o percurso; e eventos de grande " +
+      "porte precisam da aprovação da CAGE e de alvará pedido à Secretaria Municipal de Urbanismo. O CuritibAI não preenche nem envia nada.",
+    carta: [["aes", "equipamento", "sonoro"]],
+    fromDocument: meioAmbiente(
+      "the Secretaria Municipal do Meio Ambiente page \"Protocolo de Licenciamento Ambiental\" and its form \"Memorial Descritivo, Termo de Ciência e Responsabilidade da AES\" (mid.curitiba.pr.gov.br, 2026/00464285)",
+      MEIO_AMBIENTE_4_AT,
+    ),
+    note:
+      "Guide note (aes_evento_sonoro): the Carta link is SIMA, whose robots.txt disallows automated reads: nothing of it was " +
+      "read, so the request screens, the fee and the deadline are not described. Matched by words of the title (AES, equipamento, " +
+      "sonoro); the \"AAE - Evento SEM uso de equipamento sonoro\" title keeps the generated guide. The form may change: follow the page. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed(
+        "Abrir a página \"Protocolo de Licenciamento Ambiental\" da Secretaria do Meio Ambiente, que lista a AES e o formulário.",
+        `${SMMA}protocolo-de-licenciamento-ambiental/2043`,
+      ),
+      openFixed("Baixar o \"Memorial Descritivo, Termo de Ciência e Responsabilidade da AES\" (documento Word) e ler as instruções no começo.", `${MID}2026/00464285.docx`),
+      {
+        action:
+          "Explicar ao cidadão, pelas instruções: em área pública, o cadastro do imóvel leva o CEP do local; em imóvel " +
+          "particular, é preciso obter antes a liberação da CPV para Alvará para Eventos; com trio elétrico, carro de som, " +
+          "palco ou deslocamento, a solicitação leva um croqui com a localização do carro de som ou do palco e dos " +
+          "equipamentos e a descrição do percurso (ruas, praças ou parques, e os pontos de início, de paradas e de término).",
+      },
+      {
+        action:
+          "Explicar também: nas Praças Rui Barbosa, Santos Andrade e Osório (Boca Maldita) há estabelecimentos de saúde e " +
+          "de ensino nas imediações, geradores de zona de silêncio (GZS), e é preciso apresentar a anuência formal do " +
+          "representante da entidade; em outros locais ela pode ser pedida depois da análise técnica. Evento de grande porte precisa da aprovação da CAGE e do Alvará de Licença para " +
+          "Localização temporária, pedido à Secretaria Municipal de Urbanismo com antecedência mínima de 45 dias.",
+      },
+      {
+        action:
+          "Preencher o memorial descritivo: responsável pelo evento e representante legal (promotor), local, título e " +
+          "descrição, público máximo simultâneo previsto, equipamentos, datas e horários do evento e da montagem e " +
+          "desmontagem; e assinar o termo de responsabilidade. Não peça para ver nem revisar o texto nesta conversa.",
+        consent: "O cidadão preenche e assina o formulário por conta própria. O assistente não pede esses dados.",
+        types: ["dados do responsável e do promotor do evento", "dados do evento", "assinaturas do termo, só no documento oficial"],
+      },
+      OPEN_CARTA_ONLINE,
+      {
+        action:
+          "Enviar a solicitação no serviço online e anotar o número do protocolo. Pelo termo, se a AES for deferida, " +
+          "valem os horários e os níveis máximos de pressão sonora dela, inclusive na montagem, nos testes e na passagem de som.",
+        consent: "Enviar a solicitação à Prefeitura, no site oficial. Só se o cidadão confirmar; ele anota o número de protocolo que o site mostrar.",
+      },
+    ],
+  },
+  pesquisa_unidade_conservacao: {
+    title: "Autorização para pesquisa científica ou atividade docente em Unidade de Conservação de Curitiba",
+    what:
+      "A Carta linka o requerimento da Secretaria Municipal do Meio Ambiente para pesquisa científica ou atividades docentes " +
+      "nas Unidades de Conservação de Curitiba (documento com última atualização em 26/11/2021). Segundo ele, o protocolo é " +
+      "presencial, no Protocolo Geral da Secretaria, com o requerimento assinado pelo responsável técnico do projeto, o " +
+      "projeto de pesquisa detalhado, o currículo resumido dos pesquisadores e o termo de compromisso de entrega do produto " +
+      "final à Secretaria. A autorização não dispensa as de IBAMA, ICMBio ou CNPq, quando necessárias.",
+    carta: [["pesquisa", "unidade", "conservacao"]],
+    fromDocument: meioAmbiente(
+      "the requerimento the Carta links (mid.curitiba.pr.gov.br, 2023/00376954, last updated 26/11/2021 per the document) and the Secretaria Municipal do Meio Ambiente page \"Contatos\"",
+      MEIO_AMBIENTE_4_AT,
+    ),
+    note:
+      "Guide note (pesquisa_unidade_conservacao): the document is dated 26/11/2021 and says the filing is in person at the " +
+      "Protocolo Geral of the Secretaria; the Carta text of the service was not read, so confirm the channel on the Carta page. " +
+      "Address, hours and phone are from the Secretaria's Contatos page (sector \"Protocolo\"; the page does not say it is the Protocolo Geral of the document). Not given: a fee or a deadline. ",
+    steps: [
+      FIRST_STEP,
+      CARTA_PAGE,
+      openFixed("Abrir o requerimento e as orientações que a Carta linka (documento Word) e ler os documentos necessários.", `${MID}2023/00376954.docx`),
+      {
+        action:
+          "Explicar ao cidadão, pelo documento: o requerimento vai assinado pelo responsável técnico; o projeto de pesquisa " +
+          "traz objetivos, metodologia, resultados esperados e duração provável (cronograma das coletas); vão o currículo resumido " +
+          "dos pesquisadores e o termo de compromisso de entrega do produto final, assinado. A assinatura pode ser por " +
+          "certificado digital ou, no protocolo presencial, compatível com o documento de identidade, sem firma reconhecida " +
+          "(Lei Federal 13.726/2018, como o documento cita). Arquivos digitais devem estar em PDF/A pesquisável e legível.",
+      },
+      {
+        action:
+          "Preencher o requerimento (solicitante, unidade de conservação, nível do trabalho, instituição de ensino, " +
+          "financiador, título, duração da coleta, material a coletar e ferramentas) e assinar. Não peça para ver nem revisar o texto nesta conversa.",
+        consent: "O cidadão preenche e assina o requerimento por conta própria. O assistente não pede esses dados.",
+        types: ["dados do pesquisador e do projeto", "assinatura do requerimento e do termo, só nos documentos oficiais"],
+      },
+      openFixed(
+        "Conferir na página \"Contatos\" da Secretaria o endereço (Avenida Manoel Ribas, 2727, Mercês), o horário (das 8h às 12h e das 14h às 18h, de segunda a sexta) e o telefone do setor Protocolo (3350-8033).",
+        `${SMMA}contatos/380`,
+      ),
+      {
+        action:
+          "Protocolar os documentos pessoalmente no Protocolo da Secretaria. Segundo o documento, depois da análise prévia o " +
+          "analista pode pedir documentos complementares, vistoria no local e adequações. Não prometa prazo nem resultado.",
+        consent: "O cidadão entrega os documentos por conta própria, no balcão. O assistente não protocola nada.",
+      },
+    ],
+  },
   alerta_autuacao_pj: {
     title: "Alerta de Autuação para empresa: pedir ao Detran-PR o aviso por e-mail dos autos de trânsito dos veículos da pessoa jurídica",
     what:
