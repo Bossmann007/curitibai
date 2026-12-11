@@ -3189,6 +3189,52 @@ answered 302 to its error page (200, HTML, no rule, as in the earlier batches; r
 - Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only the title above changes route (checked
   against all 769 titles, before and after). The Carta text is truncated to a line in that copy, so none of it is quoted.
 
+<a id="meio-ambiente-guides-seventh-batch"></a>
+
+Meio Ambiente guides, seventh batch (`lic_obras_servicos_publicos`, `lic_empreendimento_bosque`; written 2026-12-11). File-only
+guides in `guides/guides.json` ([ADR 0019](adr/0019-hand-written-guides-read-at-run-time.md)), reached through `carta_id`, never a
+`service` value. Read by hand with curl (GET) between 03:38:30 and 03:40:04 (-03), about one request a second, User-Agent
+`research-client/1.0` on every request; the server never contacts these hosts; nothing from `servicos.curitiba.pr.gov.br`,
+`www.curitiba.pr.gov.br`, `sima.curitiba.pr.gov.br` or `protecaoanimal.curitiba.pr.gov.br` was fetched; no login, form, protocol or
+personal data. `robots.txt` was requested first on each host, before any other request to it: `meioambiente.curitiba.pr.gov.br` 302 to
+its error page (not followed this time; the earlier batches followed it to a 200 HTML page with no rule), `mid.curitiba.pr.gov.br` 404, `procec.curitiba.pr.gov.br` 404 (PROCEC itself was not
+requested), `156.curitiba.pr.gov.br` 200 with only `Disallow: /APP/`, `portal-faunasilvestre.curitiba.pr.gov.br` 404.
+
+- Lookups made, nothing else, all 200 unless said: on `meioambiente.curitiba.pr.gov.br/conteudo/`, `protocolo-de-licenciamento-ambiental/2043`
+  (used), `recursos-hidricos/360`, `pracas/1265`, `consultas/2046`, `protocolo/2045` and `locais/1258` (read, not used); on
+  `mid.curitiba.pr.gov.br`, `2026/00463705.pdf` and `2026/00463682.pdf` (used), `2026/00463680.docx` (used, the model declaration),
+  `2026/00463686.pdf`, `2026/00463679.docx`, `2026/00464021.docx` and `2023/00376857.pdf` (read, not used);
+  `portal-faunasilvestre.curitiba.pr.gov.br/animal-em-risco` (read for the wasp title, not used); and one `156.curitiba.pr.gov.br` guess at
+  a category URL (`/Servico/Categoria/Animais/6`) that answered 404 and was not retried.
+- The three PDFs have no text layer (`pdftotext` returns nothing), so they were read by eye as page images; every figure the guides give
+  was read twice (the licence lists of `00463682` repeat as item 7 of the LP in `00463705`, and the plant criteria close both, `00463686`
+  among them) except the 90-day registration validity and the 100 m SASC radius, read once, and only the first is given. None of the
+  three carries an update date.
+- `lic_obras_servicos_publicos` (Carta 1322): the protocol page lists "LP, LI, LO para obras ou serviços públicos - SIMA Online" with
+  this id, and `00463705.pdf` ("Documentos complementares para licenciamento ambiental de obras/serviços públicos e critérios para
+  apresentação de plantas, projetos e levantamentos") has sections for LP, LI, LO and RLO. The guide summarises them and says the
+  document calls itself complementary and that the Carta page and SIMA (Carta link `sima.curitiba.pr.gov.br/tipo-solicitacao`,
+  `robots.txt` `Disallow: /`) were not read; nothing in the document names a channel, so it does not contradict that link.
+- `lic_empreendimento_bosque` (Carta 1325): the page lists "Licenciamento ambiental de empreendimento imobiliário COM supressão de vegetação
+  nativa (Bosque)" with this id and, in the same group, `00463682.pdf` ("Documentos adicionais para projetos com previsão de supressão
+  (corte) de vegetação ... Bosque Nativo Relevante", items A to K, "para análise do licenciamento ambiental"). Same SIMA link, same
+  reading. The page lists the model `00463680.docx` ("Declaração de inexistência de atingimento por área úmida"); the PDF only says
+  "modelo da SMMA", so the guide says the page lists it. The model names AEO and LI as its object, not this licence: no AEO claim is made.
+- Left generated, with the reason (72 Meio Ambiente titles were generated-only in the Carta copy of 2026-12-09, not 83). Usefulness 3:
+  1331 (AEO; listed with no document of its own, the only document that names AEO is the area-úmida declaration) and 1270 (AAE canteiro;
+  listed, no document names it); 577, 857, 817 and the education services (395, 469, 850, 2001, 2002): not re-examined, the reasons of
+  the fourth batch stand and nothing read now ties them (the page lists no 577 or 857; its ARP is id 1272); 963 (Hospital Veterinário)
+  skipped by rule (health). Usefulness 2: 1323 (APO; the document requires its favourable opinion but does not describe it), 1276 and
+  1269 (DIV and DIR; listed, no document), 2142 (ARH; the page lists ARH as 1271, not 2142), 1086, 1083, 1084, 1085, 1277 and 1329
+  (listed, no document of their own); 892 (wasps) and 2329 (dead animals): no source read names them; the Rede de Proteção Animal
+  group (540, 673, 674, 894, 2326): host unreadable since the fourth batch, not asked again; 885 (Resgate Animal) skipped by rule
+  (emergency). Not examined: the rest.
+- Health or emergency channels, for the separate batch: 963 and 885; castração and microchipagem (673, 2326, 540) are veterinary
+  programmes, not examined.
+- Carta side, from the local Carta copy of 2026-12-09 already on disk (no request): only the two titles above change route (checked
+  against all 769 titles, with the coverage script and with the router, before and after). The Carta text is truncated to a line in that
+  copy, so none of it is quoted.
+
 <a id="imovel-guides-third-batch"></a>
 
 Imóvel e Construção guides, third batch (`cvco_demolicao`, `alvara_obra_projeto`, `evento_grande_porte`,
